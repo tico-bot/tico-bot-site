@@ -994,3 +994,41 @@ textarea {
     transition-duration: .001ms !important;
   }
 }
+
+/* Modo de interface por grupo */
+.modo-interface-config {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  min-width: 0;
+  padding: .7rem .75rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.modo-interface-config label {
+  color: var(--muted2);
+  font-size: .72rem;
+  font-weight: 600;
+}
+.modo-interface-select {
+  width: 100%;
+  min-height: 38px;
+  padding: .45rem .65rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+}
+.modo-interface-select:focus-visible {
+  outline: 2px solid var(--roxo);
+  outline-offset: 2px;
+}
+.modo-interface-select:disabled {
+  cursor: wait;
+  opacity: .65;
+}

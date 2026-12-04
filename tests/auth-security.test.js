@@ -4,7 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
-const BOT = path.resolve(ROOT, '..', 'Tico-Bot');
+const BOT_CANDIDATES = [
+  process.env.TICO_BOT_ROOT,
+  path.resolve(ROOT, '..', '..', 'Bots', 'Tico-Bot'),
+  path.resolve(ROOT, '..', 'Tico-Bot'),
+].filter(Boolean);
+const BOT = BOT_CANDIDATES.find(candidate =>
+  fs.existsSync(path.join(candidate, 'src', 'routes', 'api.js'))
+) || BOT_CANDIDATES[0];
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const readBot = file => fs.readFileSync(path.join(BOT, file), 'utf8');
 

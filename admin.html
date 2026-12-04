@@ -365,7 +365,13 @@
 
         <p class="secao-hint">
           Use o ícone <span class="hint-icon">✎</span> para renomear um grupo. Clique em
-          <strong>🪙 Ver Prata</strong> em cada grupo para ver o ranking e ajustar saldos.
+          <strong>🪙 Ver Prata</strong> para consultar o ranking e ajustar saldos. Em
+          <strong>Modo de interface</strong>, escolha separadamente para cada grupo:
+          <strong>Tradicional</strong> mantém as mensagens em texto; <strong>Interativo</strong>
+          ativa botões e listas nos recursos compatíveis — /play, PPP, Quiz, lojas, pedidos de
+          relacionamento e Tico Pets. Também pode alterar pelo WhatsApp com
+          <code>/modointerativo</code>, <code>/modotradicional</code> e consultar
+          <code>/modomenu</code> (comandos reservados aos administradores do grupo).
         </p>
 
         <div class="grupos-toolbar">
@@ -1184,6 +1190,17 @@ const titulosAbas  = {
                     <span class="toggle-status" aria-live="polite">${g.config?.boasVindas !== false ? 'Ligado' : 'Desligado'}</span>
                   </div>
                 </div>
+                <div class="modo-interface-config">
+                  <label for="modo-interface-${jidEsc.replace(/[^a-z0-9]/gi,'_')}">🎛️ Modo de interface</label>
+                  <select
+                    id="modo-interface-${jidEsc.replace(/[^a-z0-9]/gi,'_')}"
+                    class="modo-interface-select"
+                    data-jid="${jidEsc}"
+                    aria-label="Modo de interface do grupo ${nomeEsc}">
+                    <option value="tradicional" ${g.config?.modoInterface !== 'interativo' ? 'selected' : ''}>Tradicional · mensagens em texto</option>
+                    <option value="interativo" ${g.config?.modoInterface === 'interativo' ? 'selected' : ''}>Interativo · botões e listas</option>
+                  </select>
+                </div>
               </div>
             </div>
             <!-- Painel de Prata (oculto por padrão) -->
@@ -1217,6 +1234,9 @@ const titulosAbas  = {
       // Eventos
       lista.querySelectorAll('.toggle').forEach(btn => {
         btn.addEventListener('click', () => alternarToggle(btn));
+      });
+      lista.querySelectorAll('.modo-interface-select').forEach(select => {
+        select.addEventListener('change', () => salvarModoInterface(select));
       });
       lista.querySelectorAll('.btn-renomear').forEach(btn => {
         btn.addEventListener('click', () => abrirModalRenomear(btn.dataset.jid, btn.dataset.nome));
@@ -1438,6 +1458,34 @@ const titulosAbas  = {
         toast('Erro ao salvar configuração. Tente novamente.', 'erro');
       } finally {
         btn.disabled = false;
+      }
+    }
+
+    async function salvarModoInterface(select) {
+      const jid = select.dataset.jid;
+      const modo = select.value;
+      if (!['tradicional', 'interativo'].includes(modo)) return;
+
+      const grupo = gruposCache.find(g => g.idGrupo === jid);
+      const modoAnterior = grupo?.config?.modoInterface === 'interativo' ? 'interativo' : 'tradicional';
+      select.disabled = true;
+
+      try {
+        const res = await fetch(`${API}/admin/grupo/${encodeURIComponent(jid)}/config`, {
+          method: 'PATCH',
+          headers: adminHeaders(),
+          body: JSON.stringify({ modoInterface: modo })
+        });
+        if (!res.ok) throw new Error();
+        if (grupo) grupo.config = { ...grupo.config, modoInterface: modo };
+        toast(modo === 'interativo'
+          ? `Modo interativo ativado para ${nomeGrupoPorJid(jid)}.`
+          : `Modo tradicional ativado para ${nomeGrupoPorJid(jid)}.`);
+      } catch {
+        select.value = modoAnterior;
+        toast('Não foi possível alterar o modo de interface. Tente novamente.', 'erro');
+      } finally {
+        select.disabled = false;
       }
     }
 
