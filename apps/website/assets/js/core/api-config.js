@@ -26,23 +26,31 @@
   }
 
   const params = new URLSearchParams(window.location.search);
-  const estaNoLinkMagicoDoPerfil = /(?:^|\/)perfil\.html$/i.test(window.location.pathname)
-    && params.has('token');
+  const estaNaPaginaPerfil = /(?:^|\/)perfil\.html$/i.test(window.location.pathname);
+  const estaNoLinkMagicoDoPerfil = estaNaPaginaPerfil && params.has('token');
   const apiRecebida = estaNoLinkMagicoDoPerfil
     ? validarApiTemporaria(params.get('api'))
     : null;
 
+  // Túneis Quick Tunnel são temporários e nunca devem ser partilhados com
+  // Ranking, Casino, Corrida ou Admin. A cache só é lida dentro do perfil.
   let apiSalva = null;
   try {
-    apiSalva = validarApiTemporaria(sessionStorage.getItem(CHAVE_API));
-    if (!apiSalva) sessionStorage.removeItem(CHAVE_API);
+    const apiEmCache = validarApiTemporaria(sessionStorage.getItem(CHAVE_API));
+    if (estaNaPaginaPerfil) {
+      apiSalva = apiEmCache;
+    } else {
+      sessionStorage.removeItem(CHAVE_API);
+    }
+    if (!apiEmCache) sessionStorage.removeItem(CHAVE_API);
   } catch {}
 
   const hostname = window.location.hostname;
   const estaNoLocal = hostname === 'localhost' || hostname === '127.0.0.1'
     || hostname === '::1';
 
-  window.TICO_API_BASE = apiRecebida || apiSalva || (estaNoLocal ? API_LOCAL : API_PRODUCAO);
+  window.TICO_API_BASE = apiRecebida || (estaNaPaginaPerfil ? apiSalva : null)
+    || (estaNoLocal ? API_LOCAL : API_PRODUCAO);
   window.confirmarApiLocalTico = () => {
     if (!estaNoLinkMagicoDoPerfil || !apiRecebida) return false;
     try {

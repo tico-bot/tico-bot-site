@@ -38,9 +38,18 @@ test('link mágico de perfil guarda a API HTTPS temporária do bot local', () =>
   assert.equal(result.store.get('tico_api_base'), result.window.TICO_API_BASE);
 });
 
-test('a API local é reutilizada noutras páginas do mesmo site', () => {
+test('a API temporária guardada não é reutilizada fora do perfil', () => {
   const result = runConfig({
     pathname: '/tico-bot-site/index.html',
+    saved: 'https://quiet-river.trycloudflare.com/api',
+  });
+  assert.equal(result.window.TICO_API_BASE, PROD);
+  assert.equal(result.store.has('tico_api_base'), false);
+});
+
+test('a API temporária guardada continua disponível apenas dentro de perfil.html', () => {
+  const result = runConfig({
+    pathname: '/tico-bot-site/perfil.html',
     saved: 'https://quiet-river.trycloudflare.com/api',
   });
   assert.equal(result.window.TICO_API_BASE, 'https://quiet-river.trycloudflare.com/api');
