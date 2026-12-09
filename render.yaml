@@ -21,7 +21,7 @@ services:
       - key: OTP_SECRET
         sync: false
       - key: BOT_INTERNAL_API_URL
-        value: https://tico-bot-6jpn.onrender.com/internal/bot
+        value: https://tico-bot-mt64.onrender.com/internal/bot
       - key: BOT_BRIDGE_SECRET
         sync: false
       - key: CORS_ORIGINS

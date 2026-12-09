@@ -1,4 +1,4 @@
-const API = window.TICO_API_BASE || 'https://tico-bot-6jpn.onrender.com/api';
+const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
 
 // Odds alinhadas às probabilidades do servidor (peso / 37), com retorno teórico ~90%.
 const BICHOS = [

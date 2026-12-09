@@ -1,4 +1,4 @@
-    const API = window.TICO_API_BASE || 'https://tico-bot-6jpn.onrender.com/api';
+    const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
 
     const form   = document.getElementById('recuperarForm');
     const btn    = document.getElementById('btnRecuperar');

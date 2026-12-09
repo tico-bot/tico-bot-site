@@ -379,3 +379,107 @@ a {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Selector global da instância de API (Render ou Tico local). */
+.tico-api-connection {
+  position: fixed;
+  z-index: 950;
+  top: 82px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: min(430px, calc(100vw - 24px));
+  padding: 7px 9px 7px 12px;
+  border: 1px solid var(--tico-border-strong, rgba(148, 163, 184, .24));
+  border-radius: 999px;
+  background: rgba(10, 15, 26, .94);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .28);
+  color: var(--tico-text, #e5e7eb);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.tico-api-connection__mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--tico-text-muted, #94a3b8);
+  font: 600 11px/1.2 var(--tico-font-mono, monospace);
+  white-space: nowrap;
+}
+
+.tico-api-connection__mode::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a78bfa;
+  box-shadow: 0 0 10px rgba(167, 139, 250, .55);
+  content: "";
+}
+
+.tico-api-connection[data-mode="local"] .tico-api-connection__mode::before {
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, .5);
+}
+
+.tico-api-connection__button {
+  border: 1px solid rgba(167, 139, 250, .38);
+  border-radius: 999px;
+  padding: 7px 11px;
+  background: rgba(139, 92, 246, .14);
+  color: #c4b5fd;
+  font: 600 11px/1.2 var(--tico-font-sans, Inter, sans-serif);
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, opacity .18s ease;
+  white-space: nowrap;
+}
+
+.tico-api-connection[data-mode="local"] .tico-api-connection__button {
+  border-color: rgba(52, 211, 153, .32);
+  background: rgba(16, 185, 129, .12);
+  color: #6ee7b7;
+}
+
+.tico-api-connection__button:hover:not(:disabled) {
+  border-color: currentColor;
+  background: rgba(139, 92, 246, .22);
+}
+
+.tico-api-connection__button:disabled {
+  cursor: wait;
+  opacity: .55;
+}
+
+.tico-api-connection__status {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(340px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border: 1px solid var(--tico-border-strong, rgba(148, 163, 184, .24));
+  border-radius: 12px;
+  background: #101827;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+  color: var(--tico-text, #e5e7eb);
+  font: 500 12px/1.5 var(--tico-font-sans, Inter, sans-serif);
+}
+
+@media (max-width: 620px) {
+  .tico-api-connection {
+    top: 68px;
+    right: 10px;
+    gap: 6px;
+    padding: 6px 7px 6px 9px;
+  }
+
+  .tico-api-connection__mode {
+    font-size: 10px;
+  }
+
+  .tico-api-connection__button {
+    padding: 6px 9px;
+    font-size: 10px;
+  }
+}

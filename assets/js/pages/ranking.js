@@ -1,4 +1,4 @@
-  const API = window.TICO_API_BASE || 'https://tico-bot-6jpn.onrender.com/api';
+  const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
 
   // Tokens de conta ficam no armazenamento da aba, não no localStorage persistente.
   const jwtAntigo = localStorage.getItem('jwt');

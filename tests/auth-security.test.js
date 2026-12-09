@@ -106,7 +106,7 @@ test('recuperação usa OTP por mensagem privada através da ponte assinada', ()
 
 test('o frontend não contém segredos ou caminhos internos do backend', () => {
   const config = read('assets/js/core/api-config.js');
-  assert.match(config, /https:\/\/tico-bot-6jpn\.onrender\.com\/api/);
-  assert.match(config, /http:\/\/localhost:3101\/api/);
+  assert.match(config, /https:\/\/tico-bot-mt64\.onrender\.com\/api/);
+  assert.match(config, /http:\/\/127\.0\.0\.1:3000\/api/);
   assert.doesNotMatch(config, /BOT_BRIDGE_SECRET|JWT_SECRET|MONGO_URI|ADMIN_KEY/);
 });
