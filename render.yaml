@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: tico-site-api
+    runtime: node
+    rootDir: apps/api
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    autoDeployTrigger: off
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_KEY
+        sync: false
+      - key: CONTAS_KEY
+        sync: false
+      - key: OTP_SECRET
+        sync: false
+      - key: BOT_INTERNAL_API_URL
+        value: https://tico-bot-6jpn.onrender.com/internal/bot
+      - key: BOT_BRIDGE_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://tico-bot.github.io
+      - key: TRUST_PROXY
+        value: "1"

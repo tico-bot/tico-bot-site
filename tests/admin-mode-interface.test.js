@@ -7,48 +7,47 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
-const css = fs.readFileSync(path.join(root, 'admin.css'), 'utf8');
+const website = path.join(root, 'apps', 'website');
+const html = fs.readFileSync(path.join(website, 'admin.html'), 'utf8');
+const script = fs.readFileSync(path.join(root, 'dist/assets/js/pages/admin.js'), 'utf8');
+const source = html + '\\n' + script;
+const css = fs.readFileSync(path.join(website, 'assets/css/pages/admin.css'), 'utf8')
+  + fs.readFileSync(path.join(website, 'assets/css/pages/admin-extensions.css'), 'utf8');
 
 test('cada cartão de grupo apresenta as duas opções de interface', () => {
-  assert.match(html, /class="modo-interface-select"/);
-  assert.match(html, /value="tradicional"[\s\S]*?Tradicional/);
-  assert.match(html, /value="interativo"[\s\S]*?Interativo/);
-  assert.match(html, /g\.config\?\.modoInterface === 'interativo'/);
+  assert.match(script, /class="modo-interface-select"/);
+  assert.match(script, /value="tradicional"[\s\S]*?Tradicional/);
+  assert.match(script, /value="interativo"[\s\S]*?Interativo/);
+  assert.match(script, /g\.config\?\.modoInterface === 'interativo'/);
 });
 
 test('o painel explica a diferença entre os modos e os recursos compatíveis', () => {
   assert.match(html, /Tradicional<\/strong> mantém as mensagens em texto/);
   assert.match(html, /Interativo<\/strong>[\s\S]*?botões e listas/);
   for (const recurso of ['/play', 'PPP', 'Quiz', 'lojas', 'pedidos de', 'Tico Pets']) {
-    assert.ok(html.includes(recurso), `descrição do recurso ausente: ${recurso}`);
+    assert.ok(html.includes(recurso), 'descrição do recurso ausente: ' + recurso);
   }
   assert.match(html, /\/modointerativo/);
   assert.match(html, /\/modotradicional/);
   assert.match(html, /\/modomenu/);
 });
 
-test('a selecção é persistida através da API de configuração do grupo', () => {
-  assert.match(html, /querySelectorAll\('\.modo-interface-select'\)/);
-  assert.match(html, /addEventListener\('change', \(\) => salvarModoInterface\(select\)\)/);
-  assert.match(html, /JSON\.stringify\(\{ modoInterface: modo \}\)/);
-  assert.match(html, /select\.value = modoAnterior/);
-  assert.match(html, /grupo\.config = \{ \.\.\.grupo\.config, modoInterface: modo \}/);
+test('a seleção é persistida através da API de configuração do grupo', () => {
+  assert.match(script, /querySelectorAll\('\.modo-interface-select'\)/);
+  assert.match(script, /addEventListener\('change', \(\) => salvarModoInterface\(select\)\)/);
+  assert.match(script, /JSON\.stringify\(\{ modoInterface: modo \}\)/);
+  assert.match(script, /select\.value = modoAnterior/);
+  assert.match(script, /grupo\.config = \{ \.\.\.grupo\.config, modoInterface: modo \}/);
 });
 
 test('o selector permanece acessível e adaptável a ecrãs pequenos', () => {
-  assert.match(html, /aria-label="Modo de interface do grupo/);
+  assert.match(script, /aria-label="Modo de interface do grupo/);
   assert.match(css, /\.modo-interface-config\s*\{[\s\S]*?grid-column:\s*1 \/ -1/);
   assert.match(css, /\.modo-interface-select\s*\{[\s\S]*?width:\s*100%/);
   assert.match(css, /\.modo-interface-select:focus-visible/);
 });
 
-test('o JavaScript inline do painel administrativo continua sintacticamente válido', () => {
-  const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
-    .map(match => match[1].trim())
-    .filter(Boolean);
-  assert.ok(scripts.length > 0, 'o painel deve conter código inline');
-  for (const [index, source] of scripts.entries()) {
-    assert.doesNotThrow(() => new vm.Script(source, { filename: `admin-inline-${index}.js` }));
-  }
+test('o JavaScript administrativo externo continua sintaticamente válido', () => {
+  assert.doesNotThrow(() => new vm.Script(script, { filename: 'admin.js' }));
+  assert.match(html, /assets\/js\/pages\/admin\.js/);
 });

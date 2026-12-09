@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080b12" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Painel de administracao e gestao do Tico Bot." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <title>Admin — Tico Bot</title>
+  <link rel="stylesheet" href="assets/css/pages/admin.css" />
+  <link rel="stylesheet" href="./assets/css/pages/admin-extensions.css" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
+</head>
+<body>
+
+  <!-- ===== TELA DE LOGIN ===== -->
+  <div id="tela-login">
+    <div class="login-card">
+      <div class="login-logo">🔥</div>
+      <h1>Painel Admin</h1>
+      <p class="login-sub">Tico Bot</p>
+      <div class="field">
+        <label for="admin-key">Chave de Admin</label>
+        <div class="field-password-wrap">
+          <input type="password" id="admin-key" placeholder="Chave de administração" autocomplete="off" maxlength="512" />
+          <button type="button" class="btn-eye" id="btn-toggle-senha" title="Mostrar/ocultar senha" aria-label="Mostrar ou ocultar senha">👁</button>
+        </div>
+      </div>
+      <p id="login-erro" class="login-erro hidden">Chave inválida. Tente novamente.</p>
+      <button id="btn-login" class="btn-primary">Entrar</button>
+      <p class="login-hint">A sessão expira após 1 hora e fica limitada a esta aba.</p>
+    </div>
+  </div>
+
+  <!-- ===== PAINEL ===== -->
+  <div id="painel" class="hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-logo">🔥 Admin</span>
+        <button class="sidebar-close" id="btn-fechar-sidebar" aria-label="Fechar menu">✕</button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-item active" data-aba="dashboard"><span class="nav-icon">📊</span> Dashboard</a>
+        <a href="#grupos"    class="nav-item" data-aba="grupos">   <span class="nav-icon">👥</span> Grupos</a>
+        <a href="#mensagens" class="nav-item" data-aba="mensagens"><span class="nav-icon">✉️</span> Mensagens</a>
+        <a href="#warns"     class="nav-item" data-aba="warns">    <span class="nav-icon">⚠️</span> Warns / Bans</a>
+        <a href="#usuarios"  class="nav-item" data-aba="usuarios"> <span class="nav-icon">👤</span> Usuários</a>
+        <a href="#economia"  class="nav-item" data-aba="economia"> <span class="nav-icon">💰</span> Economia</a>
+        <a href="#logs"           class="nav-item" data-aba="logs">                 <span class="nav-icon">📋</span> Logs</a>
+        <a href="#contas"         class="nav-item" data-aba="contas">               <span class="nav-icon">🔐</span> Contas</a>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="sidebar-status" id="sidebar-status">
+          <span class="status-dot"></span> Conectado
+        </span>
+        <span class="sidebar-sync" id="sidebar-sync">Carregando dados...</span>
+        <label class="autosync-wrap">
+          <input type="checkbox" id="chk-autosync" /> Auto-atualizar a cada 60s
+        </label>
+        <button id="btn-logout" class="btn-logout">Sair</button>
+      </div>
+    </aside>
+
+    <!-- OVERLAY MOBILE -->
+    <div class="sidebar-overlay hidden" id="sidebar-overlay"></div>
+
+    <!-- CONTEÚDO -->
+    <div class="conteudo">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <button class="btn-menu" id="btn-abrir-sidebar" aria-label="Abrir menu">☰</button>
+        <span class="topbar-titulo" id="topbar-titulo">Dashboard</span>
+        <span class="topbar-badge">Admin</span>
+      </header>
+
+      <!-- ABAS MOBILE -->
+      <div class="abas-mobile">
+        <button class="aba active" data-aba="dashboard">📊 Painel</button>
+        <button class="aba" data-aba="grupos">👥 Grupos</button>
+        <button class="aba" data-aba="mensagens">✉️ Msgs</button>
+        <button class="aba" data-aba="warns">⚠️ Warns</button>
+        <button class="aba" data-aba="usuarios">👤 Users</button>
+        <button class="aba" data-aba="economia">💰 Eco</button>
+        <button class="aba" data-aba="logs">📋 Logs</button>
+        <button class="aba" data-aba="contas">🔐 Contas</button>
+      </div>
+
+      <!-- ===== ABA: DASHBOARD ===== -->
+      <section id="aba-dashboard" class="aba-conteudo">
+        <div class="secao-header">
+          <h2>Visão Geral</h2>
+          <button class="btn-icon" id="btn-refresh-dashboard" title="Recarregar">↺</button>
+        </div>
+        <div id="dash-loading" class="estado-loading">
+          <div class="spinner"></div> Carregando dados...
+        </div>
+        <div id="dash-conteudo" class="hidden">
+          <div class="dash-grid">
+            <div class="dash-card accent">
+              <span class="dash-card-valor" id="dash-total-grupos">0</span>
+              <span class="dash-card-label">Grupos</span>
+            </div>
+            <div class="dash-card">
+              <span class="dash-card-valor" id="dash-total-membros">0</span>
+              <span class="dash-card-label">Membros ativos</span>
+            </div>
+            <div class="dash-card mint">
+              <span class="dash-card-valor" id="dash-total-xp">0</span>
+              <span class="dash-card-label">XP acumulado</span>
+            </div>
+            <div class="dash-card warn">
+              <span class="dash-card-valor" id="dash-total-warns">0</span>
+              <span class="dash-card-label">Usuários com warn</span>
+            </div>
+            <div class="dash-card danger">
+              <span class="dash-card-valor" id="dash-total-banidos">0</span>
+              <span class="dash-card-label">Banidos</span>
+            </div>
+            <div class="dash-card">
+              <span class="dash-card-valor" id="dash-grupos-xp-ativo">0</span>
+              <span class="dash-card-label">Grupos c/ XP ativo</span>
+            </div>
+          </div>
+          <div class="dash-sub-titulo">🏆 Top 5 grupos por XP</div>
+          <div id="dash-top-grupos"></div>
+        </div>
+      </section>
+
+      <!-- ===== ABA: GRUPOS ===== -->
+      <section id="aba-grupos" class="aba-conteudo hidden">
+        <div class="secao-header">
+          <h2>Gerenciador de Grupos <span class="contagem-badge" id="grupos-contagem"></span></h2>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <button class="btn-primary" id="btn-sync-grupos" title="Sincronizar e limpar grupos antigos" style="padding:0.4rem 0.8rem;font-size:0.8rem;">🧹 Sincronizar Grupos</button>
+            <button class="btn-icon" id="btn-refresh-grupos" title="Recarregar">↺</button>
+          </div>
+        </div>
+
+        <p class="secao-hint">
+          Use o ícone <span class="hint-icon">✎</span> para renomear um grupo. Clique em
+          <strong>🪙 Ver Prata</strong> para consultar o ranking e ajustar saldos. Em
+          <strong>Modo de interface</strong>, escolha separadamente para cada grupo:
+          <strong>Tradicional</strong> mantém as mensagens em texto; <strong>Interativo</strong>
+          ativa botões e listas nos recursos compatíveis — /play, PPP, Quiz, lojas, pedidos de
+          relacionamento e Tico Pets. Também pode alterar pelo WhatsApp com
+          <code>/modointerativo</code>, <code>/modotradicional</code> e consultar
+          <code>/modomenu</code> (comandos reservados aos administradores do grupo).
+        </p>
+
+        <div class="grupos-toolbar">
+          <input type="text" id="grupos-busca" class="busca-input" placeholder="Buscar grupo por nome ou ID..." />
+          <select id="grupos-sort" class="sort-select">
+            <option value="xp">Ordenar: mais XP</option>
+            <option value="membros">Ordenar: mais membros</option>
+            <option value="nome">Ordenar: nome (A-Z)</option>
+          </select>
+        </div>
+
+        <div class="bulk-bar">
+          <span class="bulk-bar-label">Ações em massa:</span>
+          <button class="bulk-btn" data-bulk="botAtivo:true">🟢 Ligar Bot em todos</button>
+          <button class="bulk-btn" data-bulk="botAtivo:false">🔴 Desligar Bot em todos</button>
+          <button class="bulk-btn" data-bulk="xpAtivo:true">Ativar XP em todos</button>
+          <button class="bulk-btn" data-bulk="xpAtivo:false">Desativar XP em todos</button>
+          <button class="bulk-btn" data-bulk="antiLink:true">Ativar Anti-Link em todos</button>
+          <button class="bulk-btn" data-bulk="antiLink:false">Desativar Anti-Link em todos</button>
+          <button class="bulk-btn" data-bulk="boasVindas:true">Ativar Boas-Vindas em todos</button>
+          <button class="bulk-btn" data-bulk="boasVindas:false">Desativar Boas-Vindas em todos</button>
+        </div>
+
+        <div id="grupos-loading" class="estado-loading"><div class="spinner"></div> Carregando grupos...</div>
+        <div id="grupos-erro"    class="estado-erro hidden">Erro ao carregar grupos. <button class="link-btn" id="btn-retry-grupos">Tentar novamente</button></div>
+        <div id="grupos-vazio"   class="estado-vazio hidden"></div>
+        <div id="grupos-lista"   class="grupos-lista hidden"></div>
+      </section>
+
+      <!-- ===== ABA: MENSAGENS ===== -->
+      <section id="aba-mensagens" class="aba-conteudo hidden">
+        <div class="secao-header">
+          <h2>Editor de Mensagens</h2>
+        </div>
+        <div id="msgs-loading" class="estado-loading"><div class="spinner"></div> Carregando grupos...</div>
+        <div id="msgs-vazio"   class="estado-vazio hidden">Nenhum grupo encontrado.</div>
+        <div id="msgs-editor"  class="msgs-editor hidden">
+          <div class="field-group">
+            <label>Grupo selecionado</label>
+            <select id="msgs-select-grupo" class="select-grupo"></select>
+          </div>
+          <div class="field-group">
+            <label for="msg-boas-vindas">Mensagem de Boas-Vindas</label>
+            <p class="field-hint">Use <code>{nome}</code> para o nome do usuário e <code>{grupo}</code> para o nome do grupo.</p>
+            <textarea id="msg-boas-vindas" rows="5" maxlength="5000" placeholder="Bem-vindo(a) ao {grupo}, {nome}! 🎉"></textarea>
+            <span class="char-counter" id="contador-boas-vindas">0 / 5000</span>
+          </div>
+          <div class="field-group">
+            <label for="msg-regras">Regras do Grupo</label>
+            <textarea id="msg-regras" rows="7" maxlength="5000" placeholder="1. Respeite todos os membros&#10;2. Sem spam&#10;3. ..."></textarea>
+            <span class="char-counter" id="contador-regras">0 / 5000</span>
+          </div>
+          <div class="msgs-actions">
+            <span id="msgs-feedback" class="msgs-feedback hidden"></span>
+            <button class="btn-ghost" id="btn-preview-msgs">Pré-visualizar</button>
+            <button class="btn-primary" id="btn-salvar-msgs" style="width:auto;">Salvar Mensagens</button>
+          </div>
+          <div id="msgs-preview" class="msgs-preview hidden">
+            <div class="preview-titulo">Pré-visualização — Boas-Vindas</div>
+            <div class="preview-bolha" id="preview-boas-vindas"></div>
+            <div class="preview-titulo">Pré-visualização — Regras</div>
+            <div class="preview-bolha" id="preview-regras"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ABA: WARNS ===== -->
+      <section id="aba-warns" class="aba-conteudo hidden">
+        <div class="secao-header">
+          <h2>Controle de Warns / Bans <span class="contagem-badge" id="warns-contagem"></span></h2>
+          <button class="btn-icon" id="btn-refresh-warns" title="Recarregar">↺</button>
+        </div>
+        <div class="warns-toolbar">
+          <input type="text" id="warns-busca" class="busca-input" placeholder="Buscar por nome ou número..." />
+          <button class="btn-csv" id="btn-export-csv">⬇ Exportar CSV</button>
+        </div>
+        <div id="warns-loading" class="estado-loading"><div class="spinner"></div> Carregando usuários...</div>
+        <div id="warns-vazio"   class="estado-vazio hidden">✅ Nenhum usuário com warns ou banido no momento.</div>
+        <div id="warns-erro"    class="estado-erro hidden">Erro ao carregar. <button class="link-btn" id="btn-retry-warns">Tentar novamente</button></div>
+        <div id="warns-tabela-wrap" class="tabela-wrap hidden">
+          <table class="tabela-warns">
+            <thead>
+              <tr>
+                <th>Usuário</th>
+                <th>Número</th>
+                <th>Warns</th>
+                <th>Status</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="warns-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== ABA: USUÁRIOS ===== -->
+      <section id="aba-usuarios" class="aba-conteudo hidden">
+        <div class="secao-header">
+          <h2>Buscar Usuário</h2>
+          <button class="btn-icon" id="btn-refresh-usuarios" title="Limpar busca">✕</button>
+        </div>
+
+        <div class="usr-busca-row">
+          <input type="text" id="usuarios-busca-input" class="busca-input" placeholder="Número (5511999...) ou JID completo" style="margin-bottom:0;" />
+          <button class="btn-primary" id="btn-buscar-usuario">Buscar</button>
+        </div>
+
+        <div id="usuarios-loading" class="estado-loading hidden"><div class="spinner"></div> Buscando...</div>
+        <div id="usuarios-erro"    class="estado-erro hidden">Erro ao buscar. <button type="button" class="link-btn" data-action="retry-user-search">Tentar novamente</button></div>
+        <div id="usuarios-vazio"   class="estado-vazio hidden">Usuário não encontrado.</div>
+
+        <div id="usuarios-resultado" class="hidden">
+          <div class="usr-card">
+            <!-- Header do usuário -->
+            <div class="usr-header">
+              <div class="usr-avatar">👤</div>
+              <div class="usr-info">
+                <div class="usr-nome-display" id="usr-nome"></div>
+                <div class="usr-jid-display">
+                  <span id="usr-jid"></span>
+                  <button class="btn-copiar-jid" id="usr-jid-copiar" title="Copiar JID completo">copiar</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats globais -->
+            <div class="usr-stats-row">
+              <div class="usr-stat">
+                <span class="usr-stat-val xp"   id="usr-xp-global">0</span>
+                <span class="usr-stat-label">XP Global</span>
+              </div>
+              <div class="usr-stat">
+                <span class="usr-stat-val roxo" id="usr-level-global">1</span>
+                <span class="usr-stat-label">Level</span>
+              </div>
+              <div class="usr-stat">
+                <span class="usr-stat-val gold" id="usr-gold-global">0</span>
+                <span class="usr-stat-label">Saldo total em Prata</span>
+              </div>
+              <div class="usr-stat">
+                <span class="usr-stat-val"      id="usr-msgs-global">0</span>
+                <span class="usr-stat-label">Mensagens</span>
+              </div>
+            </div>
+
+            <!-- Grupos do usuário -->
+            <div>
+              <div class="usr-grupos-titulo">Grupos ativos</div>
+              <div id="usr-grupos-lista"></div>
+            </div>
+
+            <!-- Ações -->
+<div>
+  <!-- ── Prata ── -->
+  <div class="usr-acoes-titulo">Ajustar Prata</div>
+  <div class="usr-acoes-grid">
+    <div class="usr-acao-row">
+      <div class="field">
+        <label>Grupo</label>
+        <select id="usr-acao-grupo"></select>
+      </div>
+      <div class="field" style="max-width:120px;">
+        <label>Quantidade</label>
+        <input type="number" id="usr-gold-valor" min="1" placeholder="500" />
+      </div>
+      <button class="btn-gold-dar" id="btn-dar-gold">+ Dar</button>
+      <button class="btn-gold-rem" id="btn-remover-gold">− Remover</button>
+      <button class="btn-gold-reset" id="btn-resetar-gold-usuario">🗑 Zerar tudo</button>
+    </div>
+
+    <!-- Transferência -->
+    <div class="usr-acao-row">
+      <div class="usr-acao-title">🔄 Transferir Prata para outro usuário</div>
+      <div class="usr-transferencia" style="width:100%;">
+        <div class="transfer-row">
+          <div class="field">
+            <label>Grupo de origem</label>
+            <select id="transfer-grupo-origem"></select>
+          </div>
+          <div class="field">
+            <label>Destino (número/JID)</label>
+            <input type="text" id="transfer-destino" placeholder="5511999..." />
+          </div>
+          <div class="field" style="max-width:110px;">
+            <label>Quantidade</label>
+            <input type="number" id="transfer-valor" min="1" placeholder="100" />
+          </div>
+          <button class="btn-gold-dar" id="btn-transferir-gold">Transferir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Level / XP ── -->
+  <div class="usr-acoes-sep" style="margin-top:1rem;"></div>
+  <div class="usr-acoes-titulo" style="margin-top:0.85rem;">Alterar Level / XP</div>
+  <div class="usr-acoes-grid">
+    <div class="usr-acao-row" style="flex-direction:column;align-items:stretch;gap:0.75rem;">
+
+      <!-- Seletor de grupo + info atual -->
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:flex-end;">
+        <div class="field" style="flex:1;min-width:160px;">
+          <label>Grupo</label>
+          <select id="usr-level-grupo"></select>
+        </div>
+        <button class="btn-ghost" id="btn-ver-level-atual" style="min-height:36px;padding:.4rem .9rem;font-size:.82rem;">Ver atual</button>
+      </div>
+
+      <!-- Info atual (oculto até clicar em "Ver atual") -->
+      <div id="usr-level-atual-info" class="hidden" style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+        <div class="usr-stat" style="min-width:90px;">
+          <span class="usr-stat-val roxo" id="usr-level-atual-val">—</span>
+          <span class="usr-stat-label">Level atual</span>
+        </div>
+        <div class="usr-stat" style="min-width:90px;">
+          <span class="usr-stat-val xp" id="usr-xp-atual-val">—</span>
+          <span class="usr-stat-label">XP atual</span>
+        </div>
+      </div>
+
+      <!-- Campos para alterar -->
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:flex-end;border-top:1px solid var(--border);padding-top:0.65rem;">
+        <div class="field" style="max-width:110px;">
+          <label>Novo Level</label>
+          <input type="number" id="usr-level-novo" min="1" max="9999" placeholder="Ex: 5" />
+        </div>
+        <div class="field" style="max-width:130px;">
+          <label>Novo XP</label>
+          <input type="number" id="usr-xp-novo" min="0" placeholder="Ex: 1200" />
+        </div>
+        <button class="btn-ghost" id="btn-calc-xp-level" style="min-height:36px;padding:.4rem .9rem;font-size:.82rem;" title="Calcula o XP mínimo para o level digitado">⚡ Calc XP</button>
+        <button class="btn-gold-dar" id="btn-set-level">✔ Aplicar</button>
+      </div>
+
+      <p style="font-size:0.72rem;color:var(--muted);margin:0;">
+        💡 Use <strong>⚡ Calc XP</strong> para preencher automaticamente o XP mínimo do level digitado.
+        O backend salva level e XP juntos, sem inconsistência.
+      </p>
+
+    </div>
+  </div>
+
+  <!-- ── Inventário ── -->
+  <div class="usr-acoes-sep" style="margin-top:1rem;"></div>
+  <div class="usr-acoes-titulo" style="margin-top:0.85rem;">Inventário</div>
+  <div class="usr-acoes-grid">
+    <div class="usr-acao-row" style="flex-direction:column;align-items:stretch;gap:0.75rem;">
+
+      <!-- Grupo para ver/editar inventário -->
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:flex-end;">
+        <div class="field" style="flex:1;min-width:160px;">
+          <label>Grupo</label>
+          <select id="usr-inv-grupo"></select>
+        </div>
+        <button class="btn-ghost" id="btn-carregar-inv" style="min-height:36px;padding:.4rem .9rem;font-size:.82rem;">Ver inventário</button>
+      </div>
+
+      <!-- Lista de itens -->
+      <div id="usr-inv-lista" class="inv-lista hidden"></div>
+
+      <!-- Adicionar item: catálogo dividido por áreas -->
+      <div style="border-top:1px solid var(--border);padding-top:0.75rem;">
+        <div class="inv-adicionar-grid">
+          <div class="field">
+            <label for="usr-inv-item-area">Área do item</label>
+            <select id="usr-inv-item-area">
+              <option value="">Selecione uma área...</option>
+            </select>
+          </div>
+          <div class="field inv-campo-item" id="usr-inv-item-catalogo-wrap">
+            <label for="usr-inv-item-nome">Item disponível</label>
+            <select id="usr-inv-item-nome" disabled>
+              <option value="">Escolha uma área primeiro...</option>
+            </select>
+          </div>
+          <div class="field inv-campo-item hidden" id="usr-inv-item-personalizado-wrap">
+            <label for="usr-inv-item-personalizado">Nome personalizado</label>
+            <input type="text" id="usr-inv-item-personalizado" placeholder="Digite o nome do item" maxlength="100" />
+          </div>
+          <div class="field" style="max-width:90px;">
+            <label for="usr-inv-item-qtd">Qtd</label>
+            <input type="number" id="usr-inv-item-qtd" min="1" value="1" placeholder="1" />
+          </div>
+          <button class="btn-gold-dar" id="btn-inv-adicionar">+ Adicionar</button>
+        </div>
+        <p class="inv-catalogo-hint" id="usr-inv-catalogo-hint">O catálogo reúne os itens do Tico, separados por área. Também é possível adicionar um item personalizado.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ABA: ECONOMIA ===== -->
+      <section id="aba-economia" class="aba-conteudo hidden">
+        <div class="secao-header">
+          <h2>Economia Global</h2>
+          <button class="btn-icon" id="btn-refresh-economia" title="Recarregar">↺</button>
+        </div>
+
+        <div id="economia-loading" class="estado-loading">
+          <div class="spinner"></div> Carregando dados...
+        </div>
+
+        <div id="economia-conteudo" class="hidden">
+          <div class="dash-grid" style="margin-bottom:1.75rem;">
+            <div class="dash-card warn">
+              <span class="dash-card-valor" id="eco-total-gold">0</span>
+              <span class="dash-card-label">Prata em circulação</span>
+            </div>
+            <div class="dash-card mint">
+              <span class="dash-card-valor" id="eco-total-xp">0</span>
+              <span class="dash-card-label">XP total acumulado</span>
+            </div>
+            <div class="dash-card accent">
+              <span class="dash-card-valor" id="eco-media-gold">0</span>
+              <span class="dash-card-label">Média de Prata por usuário</span>
+            </div>
+            <div class="dash-card">
+              <span class="dash-card-valor" id="eco-total-usuarios">0</span>
+              <span class="dash-card-label">Usuários com saldo em Prata</span>
+            </div>
+          </div>
+
+          <div class="dash-sub-titulo">🪙 Top 10 — Maior saldo global em Prata</div>
+          <div id="eco-rank-gold" style="display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.75rem;"></div>
+
+          <div class="dash-sub-titulo">⚡ Top 10 — Maior XP Global</div>
+          <div id="eco-rank-xp" style="display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.75rem;"></div>
+
+          <div class="dash-sub-titulo">💬 Top 10 — Mais Mensagens</div>
+          <div id="eco-rank-msgs" style="display:flex;flex-direction:column;gap:.4rem;"></div>
+        </div>
+      </section>
+
+      <!-- ===== ABA: LOGS ===== -->
+      <section id="aba-logs" class="aba-conteudo hidden">
+        <div class="secao-header">
+          <h2>Logs do Bot <span class="contagem-badge" id="logs-contagem"></span></h2>
+          <button class="btn-icon" id="btn-refresh-logs" title="Recarregar">↺</button>
+        </div>
+
+        <div class="logs-toolbar">
+          <input type="text" id="logs-busca" class="busca-input" placeholder="Buscar por comando, usuário, grupo..." style="margin-bottom:0;" />
+          <select id="logs-tipo-filtro" class="log-filtro-select">
+            <option value="">Todos os tipos</option>
+            <option value="cmd">Comandos</option>
+            <option value="erro">Erros</option>
+            <option value="warn">Warnings</option>
+            <option value="info">Info</option>
+          </select>
+          <label class="logs-auto">
+            <input type="checkbox" id="chk-logs-live" /> Live (atualiza a cada 10s)
+          </label>
+        </div>
+
+        <div id="logs-loading" class="estado-loading hidden"><div class="spinner"></div> Carregando logs...</div>
+        <div id="logs-vazio"   class="estado-vazio hidden">Nenhum log encontrado.</div>
+        <div id="logs-erro"    class="estado-erro hidden">Erro ao carregar logs. <button class="link-btn" id="btn-retry-logs">Tentar novamente</button></div>
+
+        <div id="logs-lista" class="logs-lista hidden"></div>
+
+        <div id="logs-paginacao" class="logs-paginacao hidden">
+          <button id="logs-prev" disabled>← Anterior</button>
+          <span id="logs-pagina-info">Pág 1</span>
+          <button id="logs-next">Próxima →</button>
+        </div>
+      </section>
+
+    <!-- ── CONTAS ── -->
+      <section id="aba-contas" class="aba-conteudo hidden">
+        <div class="secao-header">
+          <h2>Contas Cadastradas <span class="contagem-badge" id="contas-contagem"></span></h2>
+          <button class="btn-icon" id="btn-refresh-contas" title="Recarregar">↺</button>
+        </div>
+
+        <!-- Senha de acesso -->
+        <div id="contas-lock" style="display:flex;flex-direction:column;gap:.75rem;max-width:360px;">
+          <p style="font-size:.85rem;color:var(--muted);">Digite a chave admin para visualizar os dados das contas.</p>
+          <div class="field-password-wrap">
+            <input type="password" id="contas-senha-input" maxlength="512" placeholder="Chave admin" autocomplete="off" />
+            <button type="button" class="btn-eye" id="btn-contas-eye">👁</button>
+          </div>
+          <button class="btn-primary" id="btn-contas-unlock" style="width:auto;">Desbloquear</button>
+          <p id="contas-lock-erro" class="hidden" style="color:var(--vermelho);font-size:.8rem;">Chave incorreta.</p>
+        </div>
+
+        <div id="contas-painel" class="hidden">
+          <div class="warns-toolbar" style="margin-bottom:1rem;">
+            <input type="text" id="contas-busca" class="busca-input" placeholder="Buscar por nome, usuário, email ou telefone..." style="margin-bottom:0;" />
+            <button class="btn-csv" id="btn-contas-csv">⬇ Exportar CSV</button>
+          </div>
+          <div id="contas-loading" class="estado-loading hidden"><div class="spinner"></div> Carregando contas...</div>
+          <div id="contas-vazio"   class="estado-vazio hidden">Nenhuma conta cadastrada.</div>
+          <div id="contas-tabela-wrap" class="tabela-wrap hidden">
+            <table class="tabela-warns">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Usuário</th>
+                  <th>Telefone</th>
+                  <th>Email</th>
+                  <th>Cadastrado em</th>
+                </tr>
+              </thead>
+              <tbody id="contas-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /conteudo -->
+  </div><!-- /painel -->
+
+  <!-- MODAL DE CONFIRMAÇÃO -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3 id="modal-titulo">Confirmar ação</h3>
+      <p  id="modal-msg">Tem certeza?</p>
+      <div class="modal-actions">
+        <button class="btn-ghost"  id="modal-cancelar">Cancelar</button>
+        <button class="btn-danger" id="modal-confirmar">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE RENOMEAR GRUPO -->
+  <div id="modal-renomear-overlay" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3>Renomear grupo</h3>
+      <p class="modal-jid-ref" id="renomear-jid-ref"></p>
+      <div class="field">
+        <label for="renomear-input">Nome de exibição</label>
+        <input type="text" id="renomear-input" placeholder="Ex: Galera do Trampo" maxlength="80" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost"   id="renomear-cancelar">Cancelar</button>
+        <button class="btn-primary modal-actions-btn-auto" id="renomear-salvar">Salvar nome</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/admin/inventory-catalog.js" defer></script>
+  <script src="./assets/js/pages/admin.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "tico-platform",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Monorepo do Tico: website estático e API independente integrada ao serviço do bot.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/build-site.cjs",
+    "check": "node tools/check-site.cjs",
+    "test:website": "node --test tests/*.test.js",
+    "api:install": "npm ci --prefix apps/api --ignore-scripts",
+    "api:start": "npm --prefix apps/api start",
+    "api:check": "npm --prefix apps/api run check",
+    "api:test": "npm --prefix apps/api test",
+    "test": "npm run build && npm run check && npm run test:website && npm run api:check && npm run api:test && npm run api:audit",
+    "validate": "npm run build && npm run check && npm run test:website && npm run api:check && npm run api:test && npm run api:audit",
+    "preview": "npm run build && node tools/preview-server.cjs",
+    "api:audit": "npm --prefix apps/api run audit"
+  }
+}

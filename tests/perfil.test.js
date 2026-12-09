@@ -6,12 +6,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'perfil.html'), 'utf8');
-const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
-  .map(match => match[1])
-  .filter(script => script.trim());
+const ROOT = path.resolve(__dirname, '..');
+const WEBSITE = path.join(ROOT, 'apps', 'website');
+const html = fs.readFileSync(path.join(WEBSITE, 'perfil.html'), 'utf8');
+const profileScript = fs.readFileSync(path.join(WEBSITE, 'assets/js/pages/profile.js'), 'utf8');
 
-assert.equal(inlineScripts.length, 1, 'perfil.html deve conter um script inline principal');
+assert.match(html, /assets\/js\/pages\/profile\.js/);
+assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i);
 
 function createContext(options = {}) {
   const elements = new Map();
@@ -77,7 +78,7 @@ function createContext(options = {}) {
     fetch: options.fetchImpl || (() => { throw new Error('fetch não deveria ser chamado neste teste'); }),
   };
   const context = vm.createContext(sandbox);
-  let script = inlineScripts[0];
+  let script = profileScript;
   if (options.captureInit) {
     const chamadasInit = script.match(/\n\s*init\(\);\s*$/);
     assert.ok(chamadasInit, 'chamada de inicialização deve existir no fim do script');
@@ -160,17 +161,17 @@ test('renderiza a imagem real do pet e usa um caminho estático conhecido', () =
   };
   vm.runInContext('renderPet(petTeste)', context);
   const card = elements.get('pet-card');
-  assert.match(card.innerHTML, /src="image\/Pet\/bolsonaro\.jpg"/);
+  assert.match(card.innerHTML, /src="assets\/images\/pets\/bolsonaro\.jpg"/);
   assert.match(card.innerHTML, /alt="Miau"/);
   assert.match(card.innerHTML, /Miau/);
   assert.match(card.innerHTML, /Nível 3/);
-  assert.equal(fs.existsSync(path.join(__dirname, '..', 'image', 'Pet', 'bolsonaro.jpg')), true);
+  assert.equal(fs.existsSync(path.join(WEBSITE, 'assets', 'images', 'pets', 'bolsonaro.jpg')), true);
   assert.equal(elements.get('pet-vazio').classList.contains('hidden'), true);
 });
 
 test('o perfil só troca o token mágico uma vez e não depende de Chart.js para renderizar', () => {
   const { context } = createContext();
-  assert.equal(html.split('fetch(`${API}/auth/token`').length - 1, 1);
+  assert.equal(profileScript.split('fetch(`${API}/auth/token`').length - 1, 1);
   assert.equal(html.includes('checkTokenAutoLogin'), false);
   assert.doesNotThrow(() => vm.runInContext(
     'renderChartXP({}); renderChartAtividade([1, -2, "invalido"]);',

@@ -6,9 +6,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
+const WEBSITE = path.join(ROOT, 'apps', 'website');
 const pages = {
-  cassino: path.join(ROOT, 'Jogos', 'cassino.html'),
-  corrida: path.join(ROOT, 'Jogos', 'corrida.html'),
+  cassino: path.join(WEBSITE, 'Jogos', 'cassino.html'),
+  corrida: path.join(WEBSITE, 'Jogos', 'corrida.html'),
 };
 
 function readPage(name) {
@@ -16,9 +17,10 @@ function readPage(name) {
 }
 
 function inlineScript(html) {
-  const match = html.match(/<script>([\s\S]*?)<\/script>/i);
-  assert.ok(match, 'página deve possuir script inline');
-  return match[1];
+  const match = html.match(/<script\b[^>]*src="([^"]*assets\/js\/games\/(?:casino|racing)\.js)"[^>]*>/i);
+  assert.ok(match, 'página deve carregar o seu módulo JavaScript externo');
+  const scriptPath = path.resolve(WEBSITE, 'Jogos', match[1]);
+  return fs.readFileSync(scriptPath, 'utf8');
 }
 
 function extractFunction(script, functionName) {
@@ -34,7 +36,7 @@ function extractFunction(script, functionName) {
   throw new Error(`função ${functionName} não foi fechada`);
 }
 
-test('os scripts inline de Cassino e Corrida têm sintaxe válida', () => {
+test('os módulos externos de Cassino e Corrida têm sintaxe válida', () => {
   for (const [name, file] of Object.entries(pages)) {
     assert.doesNotThrow(() => new Function(inlineScript(readPage(name))), name);
   }
@@ -85,19 +87,23 @@ test('a tabela de odds da Corrida começa escondida e pode ser alternada pelo bo
   assert.doesNotMatch(script, /\$\('odds-card'\)\.style\.display\s*=\s*show\s*\?\s*'block'\s*:\s*'none'/);
 });
 
-test('a folha de estilos global tem nome neutro e todas as referências continuam válidas', () => {
-  assert.ok(fs.existsSync(path.join(ROOT, 'site-enhancements.css')));
+test('o design system partilhado e as folhas das páginas estão organizados', () => {
+  assert.ok(fs.existsSync(path.join(WEBSITE, 'assets/css/shared/design-system.css')));
+  assert.ok(fs.existsSync(path.join(WEBSITE, 'assets/css/pages/casino.css')));
+  assert.ok(fs.existsSync(path.join(WEBSITE, 'assets/css/pages/racing.css')));
+  assert.equal(fs.existsSync(path.join(ROOT, 'site-enhancements.css')), false);
   assert.equal(fs.existsSync(path.join(ROOT, 'ios-glass.css')), false);
   const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     if (entry.name === '.git' || entry.name === 'node_modules') return [];
     const full = path.join(dir, entry.name);
     return entry.isDirectory() ? walk(full) : entry.name.endsWith('.html') ? [full] : [];
   });
-  for (const file of walk(ROOT)) {
+  for (const file of walk(WEBSITE)) {
     const html = fs.readFileSync(file, 'utf8');
-    assert.doesNotMatch(html, /ios-glass\.css/i, `${path.relative(ROOT, file)} should not reference the old filename`);
-    for (const match of html.matchAll(/<link\b[^>]*href="([^"]*site-enhancements\.css)"[^>]*>/gi)) {
-      assert.ok(fs.existsSync(path.resolve(path.dirname(file), match[1])), `stylesheet path in ${path.relative(ROOT, file)} should exist`);
+    assert.doesNotMatch(html, /ios-glass\.css/i, `${path.relative(WEBSITE, file)} should not reference the old filename`);
+    assert.match(html, /assets\/css\/shared\/design-system\.css/);
+    for (const match of html.matchAll(/<link\b[^>]*href="([^"]*\.css)"[^>]*>/gi)) {
+      assert.ok(fs.existsSync(path.resolve(path.dirname(file), match[1])), `stylesheet path in ${path.relative(WEBSITE, file)} should exist`);
     }
   }
 });
@@ -127,7 +133,7 @@ test('nomes de grupo são escapados antes de entrar no HTML', () => {
 });
 
 test('odds e probabilidades exibidas na Corrida estão no conjunto esperado', () => {
-  const corrida = readPage('corrida');
+  const corrida = inlineScript(readPage('corrida'));
   const expected = [
     { odds: 3.70, velocidade: 9 }, { odds: 4.16, velocidade: 8 },
     { odds: 4.76, velocidade: 7 }, { odds: 5.55, velocidade: 6 },
@@ -145,11 +151,13 @@ test('odds e probabilidades exibidas na Corrida estão no conjunto esperado', ()
 });
 
 test('os atalhos antigos direcionam para as versões dos jogos integradas à API', () => {
-  const cassino = fs.readFileSync(path.join(ROOT, 'cassino.html'), 'utf8');
-  const corrida = fs.readFileSync(path.join(ROOT, 'corrida.html'), 'utf8');
-  const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  assert.match(cassino, /window\.location\.replace\('Jogos\/cassino\.html'/);
-  assert.match(corrida, /window\.location\.replace\('Jogos\/corrida\.html'/);
+  const cassino = fs.readFileSync(path.join(WEBSITE, 'cassino.html'), 'utf8');
+  const corrida = fs.readFileSync(path.join(WEBSITE, 'corrida.html'), 'utf8');
+  const index = fs.readFileSync(path.join(WEBSITE, 'index.html'), 'utf8');
+  assert.match(cassino, /http-equiv="refresh" content="0; url=Jogos\/cassino\.html"/);
+  assert.match(corrida, /http-equiv="refresh" content="0; url=Jogos\/corrida\.html"/);
+  assert.match(fs.readFileSync(path.join(WEBSITE, 'assets/js/pages/casino-redirect.js'), 'utf8'), /window\.location\.replace\('Jogos\/cassino\.html'/);
+  assert.match(fs.readFileSync(path.join(WEBSITE, 'assets/js/pages/racing-redirect.js'), 'utf8'), /window\.location\.replace\('Jogos\/corrida\.html'/);
   assert.match(index, /href="Jogos\/cassino\.html"/);
   assert.match(index, /href="Jogos\/corrida\.html"/);
 });

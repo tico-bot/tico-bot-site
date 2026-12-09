@@ -1,0 +1,340 @@
+                  </div>
+                </div>
+                <div class="toggle-wrap ${g.config?.xpAtivo !== false ? 'is-active' : ''}">
+                  <div class="toggle-heading"><span class="toggle-icon" aria-hidden="true">⭐</span><span class="toggle-label">XP</span></div>
+                  <div class="toggle-control">
+                    <button type="button" class="toggle ${g.config?.xpAtivo !== false ? 'on' : ''}"
+                      data-jid="${jidEsc}" data-campo="xpAtivo" data-label="XP"
+                      aria-pressed="${g.config?.xpAtivo !== false}" aria-label="XP"></button>
+                    <span class="toggle-status" aria-live="polite">${g.config?.xpAtivo !== false ? 'Ligado' : 'Desligado'}</span>
+                  </div>
+                </div>
+                <div class="toggle-wrap ${!!g.config?.antiLink ? 'is-active' : ''}">
+                  <div class="toggle-heading"><span class="toggle-icon" aria-hidden="true">🔗</span><span class="toggle-label">Anti-Link</span></div>
+                  <div class="toggle-control">
+                    <button type="button" class="toggle ${g.config?.antiLink ? 'on' : ''}"
+                      data-jid="${jidEsc}" data-campo="antiLink" data-label="Anti-Link"
+                      aria-pressed="${!!g.config?.antiLink}" aria-label="Anti-Link"></button>
+                    <span class="toggle-status" aria-live="polite">${g.config?.antiLink ? 'Ligado' : 'Desligado'}</span>
+                  </div>
+                </div>
+                <div class="toggle-wrap ${g.config?.boasVindas !== false ? 'is-active' : ''}">
+                  <div class="toggle-heading"><span class="toggle-icon" aria-hidden="true">👋</span><span class="toggle-label">Boas-Vindas</span></div>
+                  <div class="toggle-control">
+                    <button type="button" class="toggle ${g.config?.boasVindas !== false ? 'on' : ''}"
+                      data-jid="${jidEsc}" data-campo="boasVindas" data-label="Boas-Vindas"
+                      aria-pressed="${g.config?.boasVindas !== false}" aria-label="Boas-Vindas"></button>
+                    <span class="toggle-status" aria-live="polite">${g.config?.boasVindas !== false ? 'Ligado' : 'Desligado'}</span>
+                  </div>
+                </div>
+                <div class="modo-interface-config">
+                  <label for="modo-interface-${jidEsc.replace(/[^a-z0-9]/gi,'_')}">🎛️ Modo de interface</label>
+                  <select
+                    id="modo-interface-${jidEsc.replace(/[^a-z0-9]/gi,'_')}"
+                    class="modo-interface-select"
+                    data-jid="${jidEsc}"
+                    aria-label="Modo de interface do grupo ${nomeEsc}">
+                    <option value="tradicional" ${g.config?.modoInterface !== 'interativo' ? 'selected' : ''}>Tradicional · mensagens em texto</option>
+                    <option value="interativo" ${g.config?.modoInterface === 'interativo' ? 'selected' : ''}>Interativo · botões e listas</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <!-- Painel de Prata (oculto por padrão) -->
+            <div class="gold-painel hidden" id="gold-painel-${jidEsc.replace(/[^a-z0-9]/gi,'_')}">
+              <div class="gold-painel-titulo">🪙 Ranking de saldo em Prata do grupo</div>
+              <div class="gold-loading" id="gold-loading-${jidEsc.replace(/[^a-z0-9]/gi,'_')}">
+                <div class="spinner"></div> Carregando...
+              </div>
+              <div class="gold-rank-lista" id="gold-rank-${jidEsc.replace(/[^a-z0-9]/gi,'_')}"></div>
+
+              <div class="gold-painel-titulo" style="margin-top:.85rem;">Ajustar saldo em Prata do membro</div>
+              <div class="gold-acoes">
+                <div class="field" style="flex:2;min-width:160px;">
+                  <label>Membro (número ou JID)</label>
+                  <input type="text" class="gold-membro-input" id="gold-membro-${jidEsc.replace(/[^a-z0-9]/gi,'_')}" placeholder="5511999..." />
+                </div>
+                <div class="field" style="max-width:110px;">
+                  <label>Quantidade</label>
+                  <input type="number" class="gold-qty-input" id="gold-qty-${jidEsc.replace(/[^a-z0-9]/gi,'_')}" min="1" placeholder="100" />
+                </div>
+                <button class="btn-gold-dar"   data-jid="${jidEsc}" data-op="dar">+ Dar</button>
+<button class="btn-gold-rem"   data-jid="${jidEsc}" data-op="remover">− Remover</button>
+<button class="btn-gold-reset" data-jid="${jidEsc}" data-op="reset-membro" style="background:var(--verm-dim);border-color:rgba(255,59,110,.3);color:var(--vermelho);">🗑 Zerar membro</button>
+<button class="btn-gold-reset" data-jid="${jidEsc}" data-op="reset-grupo">🗑 Zerar grupo</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      // Eventos
+      lista.querySelectorAll('.toggle').forEach(btn => {
+        btn.addEventListener('click', () => alternarToggle(btn));
+      });
+      lista.querySelectorAll('.modo-interface-select').forEach(select => {
+        select.addEventListener('change', () => salvarModoInterface(select));
+      });
+      lista.querySelectorAll('.btn-renomear').forEach(btn => {
+        btn.addEventListener('click', () => abrirModalRenomear(btn.dataset.jid, btn.dataset.nome));
+      });
+      lista.querySelectorAll('.btn-copiar-jid').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.jid);
+            toast('JID copiado para a área de transferência.');
+          } catch {
+            toast('Não foi possível copiar o JID.', 'erro');
+          }
+        });
+      });
+      lista.querySelectorAll('.btn-ver-gold').forEach(btn => {
+        btn.addEventListener('click', () => toggleGoldPainel(btn.dataset.jid));
+      });
+      lista.querySelectorAll('.btn-gold-dar, .btn-gold-rem, .btn-gold-reset').forEach(btn => {
+        btn.addEventListener('click', () => acaoGoldGrupo(btn.dataset.jid, btn.dataset.op));
+      });
+
+      show('grupos-lista');
+    }
+
+    /* ===== PAINEL DE PRATA (por grupo) ===== */
+    const goldPainelAberto = new Set();
+
+    function idSafe(jid) {
+      if (!jid || typeof jid !== 'string') return 'jid_invalido';
+      return jid.replace(/[^a-z0-9]/gi, '_').slice(0, 100);
+    }
+
+    async function toggleGoldPainel(jid) {
+      const safe   = idSafe(jid);
+      const painel = $(`gold-painel-${safe}`);
+      if (!painel) return;
+
+      if (painel.classList.contains('hidden')) {
+        painel.classList.remove('hidden');
+        goldPainelAberto.add(jid);
+        await carregarGoldRanking(jid);
+      } else {
+        painel.classList.add('hidden');
+        goldPainelAberto.delete(jid);
+      }
+    }
+
+    async function carregarGoldRanking(jid) {
+      const safe    = idSafe(jid);
+      const loading = $(`gold-loading-${safe}`);
+      const lista   = $(`gold-rank-${safe}`);
+      if (!loading || !lista) return;
+
+      loading.style.display = 'flex';
+      lista.innerHTML = '';
+
+      try {
+        const res = await fetch(`${API}/admin/grupo/${encodeURIComponent(jid)}/gold-ranking`, {
+          headers: adminHeaders()
+        });
+        if (!res.ok) throw new Error();
+        const { ranking } = await res.json();
+
+        loading.style.display = 'none';
+
+        if (!ranking || !ranking.length) {
+          lista.innerHTML = '<div class="dash-vazio">Nenhum membro com saldo em Prata neste grupo.</div>';
+          return;
+        }
+
+        lista.innerHTML = ranking.map((m, i) => {
+  const posClass    = i === 0 ? 'p1' : i === 1 ? 'p2' : i === 2 ? 'p3' : '';
+  const jidEsc      = escapeHtml(m.idWhatsApp || '');
+  const telefoneEsc = escapeHtml(m.telefone || m.idWhatsApp?.split('@')[0] || '—');
+  return `
+  <div class="gold-rank-item">
+    <span class="gold-rank-pos ${posClass}">${i+1}</span>
+    <div class="gold-rank-info">
+      <span class="gold-rank-nome">${escapeHtml(m.nome || telefoneEsc)}</span>
+      <span class="gold-rank-sub">📱 +${telefoneEsc} &nbsp;·&nbsp; ${jidEsc}</span>
+    </div>
+    <span class="gold-rank-val">🪙 ${formatNum(m.gold)}</span>
+    <button class="btn-copiar-jid gold-rank-copiar" data-jid="${jidEsc}" title="Copiar JID completo">copiar</button>
+  </div>`;
+}).join('');
+
+        lista.querySelectorAll('.gold-rank-copiar').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(btn.dataset.jid);
+              toast('JID copiado.');
+            } catch {
+              toast('Não foi possível copiar.', 'erro');
+            }
+          });
+        });
+      } catch {
+        loading.style.display = 'none';
+        lista.innerHTML = '<div class="estado-erro" style="font-size:.8rem;padding:.5rem .75rem;">Erro ao carregar ranking.</div>';
+      }
+    }
+
+    async function acaoGoldGrupo(jid, op) {
+      const safe = idSafe(jid);
+
+      if (op === 'reset-grupo') {
+        abrirModal(
+          'Zerar saldo em Prata do grupo',
+          `Isso vai zerar o saldo em Prata de TODOS os membros de "${nomeGrupoPorJid(jid)}". Não pode ser desfeito!`,
+          async () => {
+            try {
+              const res = await fetch(`${API}/admin/grupo/${encodeURIComponent(jid)}/gold/reset`, {
+                method: 'DELETE', headers: adminHeaders()
+              });
+              if (!res.ok) throw new Error();
+              toast('✅ Saldos em Prata de todos os membros zerados.');
+              await carregarGoldRanking(jid);
+            } catch {
+              toast('Erro ao zerar saldo em Prata do grupo.', 'erro');
+            }
+          }
+        );
+        return;
+      }
+
+      if (op === 'reset-membro') {
+        const membroInput = $(`gold-membro-${safe}`);
+        const membro = membroInput?.value.trim();
+        if (!membro) { toast('Digite o número ou JID do membro.', 'erro'); return; }
+        const jidMembro = membro.includes('@') ? membro : `${membro}@s.whatsapp.net`;
+        abrirModal(
+          'Zerar saldo em Prata do membro',
+          `Isso vai zerar TODO o saldo em Prata de ${membro} em "${nomeGrupoPorJid(jid)}". Não pode ser desfeito!`,
+          async () => {
+            try {
+              const res = await fetch(`${API}/admin/usuario/gold/reset-grupo`, {
+  method: 'POST',
+  headers: adminHeaders(),
+  body: JSON.stringify({ idWhatsApp: jidMembro, idGrupo: jid })
+});
+              if (!res.ok) throw new Error();
+              toast('✅ Saldo em Prata do membro zerado.');
+              if (membroInput) membroInput.value = '';
+              await carregarGoldRanking(jid);
+            } catch {
+              toast('Erro ao zerar saldo em Prata do membro.', 'erro');
+            }
+          }
+        );
+        return;
+      }
+
+      const membroInput = $(`gold-membro-${safe}`);
+      const qtyInput    = $(`gold-qty-${safe}`);
+      const membro = membroInput?.value.trim();
+      const valor  = parseInt(qtyInput?.value, 10);
+
+      if (!membro) { toast('Digite o número ou JID do membro.', 'erro'); return; }
+      if (!valor || valor <= 0) { toast('Digite uma quantidade válida.', 'erro'); return; }
+
+      const nomeG  = nomeGrupoPorJid(jid);
+      const titulo = op === 'dar' ? 'Dar Prata' : 'Remover Prata';
+      const texto  = op === 'dar'
+        ? `Dar ${formatNum(valor)} de Prata para ${membro} em "${nomeG}"?`
+        : `Remover ${formatNum(valor)} de Prata de ${membro} em "${nomeG}"?`;
+
+      abrirModal(titulo, texto, async () => {
+        try {
+          const jidMembro = membro.includes('@') ? membro : `${membro}@s.whatsapp.net`;
+          const res = await fetch(`${API}/admin/usuario/${encodeURIComponent(jidMembro)}/gold`, {
+            method: 'PATCH',
+            headers: adminHeaders(),
+            body: JSON.stringify({ idGrupo: jid, valor, operacao: op })
+          });
+          if (!res.ok) throw new Error();
+          toast(`✅ Saldo em Prata ${op === 'dar' ? 'adicionado' : 'removido'} com sucesso.`);
+          if (membroInput) membroInput.value = '';
+          if (qtyInput)    qtyInput.value    = '';
+          await carregarGoldRanking(jid);
+        } catch {
+          toast('Erro ao ajustar saldo em Prata.', 'erro');
+        }
+      });
+    }
+
+    function atualizarVisualToggle(btn, ativo) {
+      btn.classList.toggle('on', ativo);
+      btn.setAttribute('aria-pressed', String(ativo));
+      const cartao = btn.closest('.toggle-wrap');
+      cartao?.classList.toggle('is-active', ativo);
+      const estado = btn.closest('.toggle-control')?.querySelector('.toggle-status');
+      if (estado) estado.textContent = ativo ? 'Ligado' : 'Desligado';
+      const nome = btn.dataset.label || 'Configuração';
+      btn.setAttribute('aria-label', `${nome}: ${ativo ? 'ligado' : 'desligado'}`);
+      btn.title = `${ativo ? 'Desativar' : 'Ativar'} ${nome}`;
+    }
+
+    async function alternarToggle(btn) {
+      const jid      = btn.dataset.jid;
+      const campo    = btn.dataset.campo;
+      const novoValor = !btn.classList.contains('on');
+
+      btn.disabled = true;
+      atualizarVisualToggle(btn, novoValor);
+
+      try {
+        const res = await fetch(`${API}/admin/grupo/${encodeURIComponent(jid)}/config`, {
+          method: 'PATCH',
+          headers: adminHeaders(),
+          body: JSON.stringify({ [campo]: novoValor })
+        });
+        if (!res.ok) throw new Error();
+        const grupo = gruposCache.find(g => g.idGrupo === jid);
+        if (grupo) grupo.config = { ...grupo.config, [campo]: novoValor };
+        atualizarDashboard();
+        toast('Configuração salva.');
+      } catch {
+        atualizarVisualToggle(btn, !novoValor);
+        toast('Erro ao salvar configuração. Tente novamente.', 'erro');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function salvarModoInterface(select) {
+      const jid = select.dataset.jid;
+      const modo = select.value;
+      if (!['tradicional', 'interativo'].includes(modo)) return;
+
+      const grupo = gruposCache.find(g => g.idGrupo === jid);
+      const modoAnterior = grupo?.config?.modoInterface === 'interativo' ? 'interativo' : 'tradicional';
+      select.disabled = true;
+
+      try {
+        const res = await fetch(`${API}/admin/grupo/${encodeURIComponent(jid)}/config`, {
+          method: 'PATCH',
+          headers: adminHeaders(),
+          body: JSON.stringify({ modoInterface: modo })
+        });
+        if (!res.ok) throw new Error();
+        if (grupo) grupo.config = { ...grupo.config, modoInterface: modo };
+        toast(modo === 'interativo'
+          ? `Modo interativo ativado para ${nomeGrupoPorJid(jid)}.`
+          : `Modo tradicional ativado para ${nomeGrupoPorJid(jid)}.`);
+      } catch {
+        select.value = modoAnterior;
+        toast('Não foi possível alterar o modo de interface. Tente novamente.', 'erro');
+      } finally {
+        select.disabled = false;
+      }
+    }
+
+    $('btn-refresh-grupos').addEventListener('click', carregarGrupos);
+    $('btn-retry-grupos').addEventListener('click',   carregarGrupos);
+    $('btn-sync-grupos')?.addEventListener('click', async () => {
+      toast('Sincronizando e limpando grupos...', 'ok');
+      try {
+        const res = await fetch(`${API}/admin/grupos/sincronizar`, {
+          method: 'POST',
+          headers: adminHeaders()
+        });
+        const data = await res.json();
+        if (res.ok) {
+          toast(data.mensagem || 'Grupos sincronizados!', 'ok');
