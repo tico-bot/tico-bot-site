@@ -90,6 +90,21 @@ test('o artefato público não inclui API, segredos, testes ou ferramentas inter
   assert.equal(fs.existsSync(path.join(DIST, 'assets/js/admin/inventory-catalog.js')), true);
 });
 
+test('a raiz alternativa do GitHub Pages contém apenas cópias geradas e exclui fontes internas', () => {
+  const config = fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8');
+  for (const excluded of ['apps/', 'tests/', 'tools/', 'dist/', 'README.md', 'render.yaml', 'package.json']) {
+    assert.ok(config.includes('- ' + excluded), 'Jekyll deve excluir ' + excluded);
+  }
+  for (const publicFile of ['index.html', 'perfil.html', 'assets/js/core/api-config.js', 'assets/js/pages/ranking.js']) {
+    assert.equal(
+      fs.readFileSync(path.join(ROOT, publicFile), 'utf8'),
+      readDist(publicFile),
+      publicFile + ' deve corresponder exatamente ao artefato gerado'
+    );
+  }
+  assert.equal(fs.existsSync(path.join(ROOT, '.nojekyll')), false, 'não desactivar as exclusões Jekyll');
+});
+
 test('a API não carrega o bot nem os handlers internos do WhatsApp', () => {
   const api = readApi('src/routes/api.js');
   const bridge = readApi('src/services/bot-bridge.js');

@@ -1,0 +1,14 @@
+# O Pages pode estar definido para publicar main:/.
+# Apenas a cópia estática gerada pelo build deve chegar ao site público.
+exclude:
+  - README.md
+  - apps/
+  - tests/
+  - tools/
+  - dist/
+  - .github/
+  - .gitignore
+  - package.json
+  - package-lock.json
+  - render.yaml
+  - node_modules/

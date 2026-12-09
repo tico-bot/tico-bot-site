@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080b12" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Entre na sua conta Tico Bot para consultar seu perfil e seus grupos." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <title>Login — Tico Bot</title>
+  <link rel="stylesheet" href="assets/css/pages/auth.css" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-emoji">🤖</span>
+        <h1>Tico Bot</h1>
+        <p class="brand-sub">Painel do Usuário</p>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="field-group">
+          <label for="identifier">Email, telefone ou nome de usuário</label>
+          <input id="identifier" type="text" placeholder="seu_usuario, email@exemplo.com ou +55..."
+            autocomplete="username" maxlength="254" inputmode="text" required />
+        </div>
+
+        <div class="field-group">
+          <label for="password">Senha</label>
+          <div class="password-wrap">
+            <input id="password" type="password" placeholder="••••••"
+              autocomplete="current-password" maxlength="128" required />
+            <button type="button" class="toggle-pw" aria-label="Mostrar senha">👁️</button>
+          </div>
+        </div>
+
+        <div id="loginError" class="msg msg--error hidden"></div>
+        <div id="loginInfo" class="msg msg--info hidden"></div>
+
+        <button type="submit" class="btn-primary" id="btnLogin">
+          <span class="btn-label">Entrar</span>
+          <span class="btn-spinner hidden">⏳</span>
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Não tem conta? <a href="cadastro.html">Criar conta</a> · <a href="recuperar.html">Esqueceu a senha?</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="assets/js/core/api-config.js" defer></script>
+  <script src="./assets/js/auth/login.js" defer></script>
+</body>
+</html>

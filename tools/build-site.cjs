@@ -46,6 +46,25 @@ function buildAdminBundle() {
   fs.rmSync(path.join(DIST, 'assets/js/admin/page'), { recursive: true, force: true });
 }
 
+function publishPagesRoot() {
+  // O Pages ainda pode estar configurado para publicar main:/.
+  // Mantém na raiz apenas uma cópia estática do dist; o Jekyll exclui
+  // as pastas de fonte e do backend através de _config.yml.
+  const publicPaths = [
+    ...ROOT_PAGES,
+    'Jogos',
+    'assets',
+    'favicon.ico',
+  ];
+
+  for (const relativePath of publicPaths) {
+    const source = path.join(DIST, relativePath);
+    const destination = path.join(ROOT, relativePath);
+    fs.rmSync(destination, { recursive: true, force: true });
+    fs.cpSync(source, destination, { recursive: true });
+  }
+}
+
 function countFiles(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).reduce((total, entry) => {
     const fullPath = path.join(directory, entry.name);
@@ -69,6 +88,7 @@ function build() {
 
   buildAdminBundle();
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
+  publishPagesRoot();
 
   const assetFiles = countFiles(path.join(DIST, 'assets'));
   console.log('Build concluído: ' + (ROOT_PAGES.length + GAME_PAGES.length)
