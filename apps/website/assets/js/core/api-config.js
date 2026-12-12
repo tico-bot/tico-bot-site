@@ -15,7 +15,7 @@
   // A API pública já serve também as rotas de avatar e liga ao banco Social-Tico.
   // Só usa um host diferente quando TICO_MEDIA_API_PRODUCTION for explicitamente definido.
   const API_MEDIA_PRODUCAO_CONFIGURADA = String(window.TICO_MEDIA_API_PRODUCTION || '').trim();
-  const API_MEDIA_PRODUCAO = API_MEDIA_PRODUCAO_CONFIGURADA || API_PRODUCAO;
+  const API_MEDIA_PRODUCAO = API_MEDIA_PRODUCAO_CONFIGURADA || 'https://tico-media-api.onrender.com/api';
   const CHAVE_API = 'tico_api_base';
   const CHAVE_MODO = 'tico_api_mode';
 
@@ -97,6 +97,7 @@
   window.TICO_API_PRODUCTION = API_PRODUCAO;
   window.TICO_API_LOCAL = API_LOCAL;
   window.TICO_API_MODE = apiTemporariaPerfil ? 'temporary' : modoInicial;
+  window.TICO_MEDIA_API_PRODUCTION = API_MEDIA_PRODUCAO;
   window.TICO_API_BASE = apiTemporariaPerfil
     || (modoInicial === 'local' ? API_LOCAL : API_PRODUCAO);
   // Avatares usam esta API HTTP, com armazenamento isolado no banco Social-Tico.

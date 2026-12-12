@@ -4,7 +4,13 @@
   const $ = id => document.getElementById(id);
   const state = { identifier: '', profile: null, loading: false };
 
-  function apiBase() {
+  function apiBase(path = '') {
+    const recordsProfileView = /^\/user\/profile\/[^/]+\/view$/.test(path);
+    if (recordsProfileView) {
+      return window.TICO_MEDIA_API_BASE
+        || window.TICO_API_BASE
+        || 'https://tico-media-api.onrender.com/api';
+    }
     return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
   }
 
@@ -29,7 +35,7 @@
 
   async function api(path, options = {}) {
     const localMode = window.TICO_API_MODE === 'local';
-    const response = await fetch(apiBase() + path, {
+    const response = await fetch(apiBase(path) + path, {
       ...options,
       headers: { ...headers(Boolean(options.body)), ...(options.headers || {}) },
       credentials: 'omit',

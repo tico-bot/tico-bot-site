@@ -1,7 +1,14 @@
 (function () {
   'use strict';
 
-  function apiBase() {
+  function apiBase(path = '') {
+    const profileViewsRoute = path === '/user/profile-views'
+      || path.startsWith('/user/profile-views/');
+    if (profileViewsRoute) {
+      return window.TICO_MEDIA_API_BASE
+        || window.TICO_API_BASE
+        || 'https://tico-media-api.onrender.com/api';
+    }
     if (window.TICO_API_MODE === 'local') return 'http://127.0.0.1:3000/api';
     return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
   }
@@ -22,7 +29,7 @@
 
   async function request(path, options = {}) {
     const jwt = token();
-    const response = await fetch(apiBase() + path, {
+    const response = await fetch(apiBase(path) + path, {
       ...options,
       headers: {
         Accept: 'application/json',
@@ -190,7 +197,7 @@
       }
       if (reset) list.innerHTML = '';
       if (!data.visitors?.length && reset && !data.hasMore) {
-        list.innerHTML = '<p>Nenhuma visualização elegível nos últimos 7 dias.</p>';
+        list.innerHTML = '<p>Nenhuma visualização elegível nos últimos 10 dias.</p>';
       } else if (data.visitors?.length) {
         list.insertAdjacentHTML('beforeend', data.visitors.map(profileViewVisitorHtml).join(''));
       }
