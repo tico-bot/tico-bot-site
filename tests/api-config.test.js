@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..');
 const website = path.join(root, 'apps', 'website');
 const source = fs.readFileSync(path.join(website, 'assets/js/core/api-config.js'), 'utf8');
 const PROD = 'https://tico-bot-mt64.onrender.com/api';
-const LOCAL = 'http://127.0.0.1:3000/api';
+const LOCAL = 'http://127.0.0.1:3101/api';
 
 function runConfig(options = {}) {
   const pathname = options.pathname || '/perfil.html';
@@ -36,12 +36,13 @@ function runConfig(options = {}) {
       reload() { window.reloaded = true; },
     },
     TICO_MEDIA_API_PRODUCTION: options.mediaApiProduction,
+    navigator: options.navigator,
     sessionStorage,
     localStorage,
     fetch: options.fetch || (async () => ({
       ok: true,
       status: 200,
-      text: async () => 'Bot Online!',
+      json: async () => ({ status: 'ok', service: 'tico-site-api' }),
     })),
   };
   vm.runInNewContext(source, {
@@ -81,7 +82,7 @@ function criarDocumentoDeTeste() {
   };
 }
 
-test('o controlo de ambiente aparece exclusivamente no Painel ADM', () => {
+test('o controlo de ambiente aparece em todas as páginas do site', () => {
   const publicPaths = [
     '/index.html', '/perfil.html', '/ppp.html', '/login.html',
     '/Jogos/cassino.html', '/Jogos/slots.html', '/Jogos/corrida.html',
@@ -89,8 +90,9 @@ test('o controlo de ambiente aparece exclusivamente no Painel ADM', () => {
 
   for (const pathname of publicPaths) {
     const document = criarDocumentoDeTeste();
-    runConfig({ pathname, document, hostname: 'localhost', mode: 'local' });
-    assert.equal(document.added.length, 0, pathname + ' não deve exibir o controlo da API');
+    const result = runConfig({ pathname, document, hostname: 'localhost', mode: 'local' });
+    assert.equal(document.added.length, 1, pathname + ' deve permitir alternar a API');
+    assert.equal(result.window.TICO_API_MODE, 'local');
   }
 
   const document = criarDocumentoDeTeste();
@@ -116,7 +118,7 @@ test('permite configurar um host exclusivo de mídia sem exigir outro serviço',
   assert.equal(result.window.TICO_MEDIA_API_BASE, media);
 });
 
-test('usa a API principal do Tico na porta 3000 quando o ambiente é local', () => {
+test('usa a API do website na porta 3101 quando o ambiente é local', () => {
   const result = runConfig({ pathname: '/perfil.html', hostname: 'localhost' });
   assert.equal(result.window.TICO_API_BASE, LOCAL);
   assert.equal(result.window.TICO_API_MODE, 'local');
@@ -149,26 +151,57 @@ test('só selecciona a API local depois de confirmar que o Tico responde', async
   const result = runConfig({
     fetch: async (url, options) => {
       requested = { url, options };
-      return { ok: true, status: 200, text: async () => 'Bot Online!' };
+      return { ok: true, status: 200, json: async () => ({ status: 'ok', service: 'tico-site-api' }) };
     },
   });
 
   const changed = await result.window.alterarModoApiTico('local');
   assert.equal(changed.ok, true);
   assert.equal(changed.api, LOCAL);
-  assert.equal(requested.url, 'http://127.0.0.1:3000/');
+  assert.equal(requested.url, 'http://127.0.0.1:3101/health');
   assert.equal(requested.options.targetAddressSpace, 'loopback');
   assert.equal(result.localValues.get('tico_api_mode'), 'local');
 });
 
-test('não activa a API local quando o bot não responde', async () => {
+test('declara loopback automaticamente em todas as chamadas à API local', async () => {
+  let requested;
   const result = runConfig({
-    fetch: async () => ({ ok: false, status: 503, text: async () => 'Service unavailable' }),
+    mode: 'local',
+    fetch: async (url, options) => {
+      requested = { url, options };
+      return { ok: true, status: 200, json: async () => ({ ok: true }) };
+    },
+  });
+
+  await result.window.fetch('http://127.0.0.1:3101/api/user/me', { method: 'GET' });
+  assert.equal(requested.options.targetAddressSpace, 'loopback');
+
+  await result.window.fetch('https://example.com/resource', { method: 'GET' });
+  assert.equal(requested.options.targetAddressSpace, undefined, 'não altera chamadas fora da API local');
+});
+
+test('não activa a API local quando a API do site não responde', async () => {
+  const result = runConfig({
+    fetch: async () => ({ ok: false, status: 503, json: async () => ({ status: 'unavailable' }) }),
   });
 
   const changed = await result.window.alterarModoApiTico('local');
   assert.equal(changed.ok, false);
   assert.equal(result.window.TICO_API_BASE, PROD);
+  assert.equal(result.localValues.has('tico_api_mode'), false);
+});
+
+test('respeita o bloqueio da permissão de loopback do navegador', async () => {
+  let requested = false;
+  const result = runConfig({
+    navigator: { permissions: { query: async () => ({ state: 'denied' }) } },
+    fetch: async () => { requested = true; throw new Error('não deveria iniciar a conexão'); },
+  });
+
+  const changed = await result.window.alterarModoApiTico('local');
+  assert.equal(changed.ok, false);
+  assert.match(changed.error, /Rede de loopback/);
+  assert.equal(requested, false);
   assert.equal(result.localValues.has('tico_api_mode'), false);
 });
 
@@ -227,9 +260,8 @@ test('todas as páginas que consomem a API carregam a configuração central', (
       page + ' deve carregar o script próprio',
     );
     if (page === 'perfil.html' || page === 'admin.html') {
-      assert.match(pageSource, /const API = window\.TICO_API_MODE === 'local'/);
-      assert.match(pageSource, /http:\/\/127\.0\.0\.1:3000\/api/);
       assert.match(pageSource, /window\.TICO_API_BASE/);
+      assert.doesNotMatch(pageSource, /127\.0\.0\.1:3000\/api/, page + ' não deve contornar a API central');
     } else {
       assert.match(pageSource, /const API = window\.TICO_API_BASE/);
     }

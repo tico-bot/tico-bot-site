@@ -1,8 +1,5 @@
-    // No modo local, o Perfil usa as rotas do servidor principal do Tico (porta 3000).
-    // O modo Render e os links mágicos continuam usando a origem selecionada em api-config.js.
-    const API = window.TICO_API_MODE === 'local'
-      ? 'http://127.0.0.1:3000/api'
-      : (window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api');
+    // A API base é escolhida centralmente entre Render e Tico Site API local.
+    const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
 
     const $    = id => document.getElementById(id);
     let ownProfilePublicUrl = '';

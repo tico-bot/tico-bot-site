@@ -5,9 +5,7 @@
   const state = { identifier: '', profile: null, loading: false };
 
   function apiBase() {
-    return window.TICO_API_MODE === 'local'
-      ? 'http://127.0.0.1:3000/api'
-      : (window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api');
+    return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
   }
 
   function token() {

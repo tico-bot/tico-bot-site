@@ -6,17 +6,33 @@
   'use strict';
 
   const API_PRODUCAO = 'https://tico-bot-mt64.onrender.com/api';
-  // No modo local, autenticação e recursos do site usam a API principal do Tico,
-  // montada em /api pelo processo do bot na porta 3000.
-  const API_LOCAL = 'http://127.0.0.1:3000/api';
-  const API_LOCAL_ROOT = 'http://127.0.0.1:3000/';
-  const API_MEDIA_LOCAL = 'http://127.0.0.1:3101/api';
+  // O website usa a API própria na porta 3101. Ela conversa com o processo
+  // WhatsApp local pela ponte interna da porta 3000; a porta 3000 não expõe
+  // autenticação social nem deve ser usada directamente pelo frontend.
+  const API_LOCAL = 'http://127.0.0.1:3101/api';
+  const API_LOCAL_ROOT = 'http://127.0.0.1:3101/health';
+  const API_MEDIA_LOCAL = API_LOCAL;
   // A API pública já serve também as rotas de avatar e liga ao banco Social-Tico.
   // Só usa um host diferente quando TICO_MEDIA_API_PRODUCTION for explicitamente definido.
   const API_MEDIA_PRODUCAO_CONFIGURADA = String(window.TICO_MEDIA_API_PRODUCTION || '').trim();
   const API_MEDIA_PRODUCAO = API_MEDIA_PRODUCAO_CONFIGURADA || API_PRODUCAO;
   const CHAVE_API = 'tico_api_base';
   const CHAVE_MODO = 'tico_api_mode';
+
+  // Todas as chamadas feitas pelos módulos do site à API local precisam declarar
+  // o espaço de endereço loopback para o controlo de acesso local do Chromium.
+  const fetchOriginal = typeof window.fetch === 'function' ? window.fetch.bind(window) : null;
+  if (fetchOriginal) {
+    const apiLocalOrigin = new URL(API_LOCAL).origin;
+    window.fetch = (resource, init) => {
+      const requestUrl = typeof resource === 'string' ? resource : resource?.url;
+      if (typeof requestUrl === 'string'
+          && (requestUrl === apiLocalOrigin || requestUrl.startsWith(apiLocalOrigin + '/'))) {
+        return fetchOriginal(resource, { ...(init || {}), targetAddressSpace: 'loopback' });
+      }
+      return fetchOriginal(resource, init);
+    };
+  }
 
   function validarApiTemporaria(valor) {
     if (typeof valor !== 'string' || !valor.trim()) return null;
@@ -54,7 +70,6 @@
 
   const params = new URLSearchParams(window.location.search);
   const estaNaPaginaPerfil = /(?:^|\/)perfil\.html$/i.test(window.location.pathname);
-  const estaNaPaginaAdmin = window.location.pathname.toLowerCase().endsWith('/admin.html');
   const estaNoLinkMagicoDoPerfil = estaNaPaginaPerfil && params.has('token');
   const apiRecebida = estaNoLinkMagicoDoPerfil
     ? validarApiTemporaria(params.get('api'))
@@ -105,12 +120,32 @@
     window.TICO_API_BASE = modoInicial === 'local' ? API_LOCAL : API_PRODUCAO;
   };
 
+  async function estadoPermissaoLoopback() {
+    const permissions = window.navigator?.permissions;
+    if (!permissions?.query) return 'prompt';
+    try {
+      const permission = await permissions.query({ name: 'loopback-network' });
+      return permission?.state || 'prompt';
+    } catch {
+      // Navegadores sem a API de permissão granular ainda podem mostrar o prompt no fetch.
+      return 'prompt';
+    }
+  }
+
   window.alterarModoApiTico = async modo => {
     if (modo !== 'local' && modo !== 'render') {
       return { ok: false, error: 'Modo de API inválido.' };
     }
 
     if (modo === 'local') {
+      const permissaoLoopback = await estadoPermissaoLoopback();
+      if (permissaoLoopback === 'denied') {
+        return {
+          ok: false,
+          error: 'O navegador bloqueou a Rede de loopback. Abra as permissões do site para https://tico-bot.github.io e permita Rede de loopback.',
+        };
+      }
+
       try {
         const resposta = await window.fetch(API_LOCAL_ROOT, {
           method: 'GET',
@@ -119,17 +154,17 @@
           credentials: 'omit',
           targetAddressSpace: 'loopback',
         });
-        const conteudo = await resposta.text();
-        if (!resposta.ok || !/Bot Online!/i.test(conteudo)) {
+        const conteudo = await resposta.json().catch(() => ({}));
+        if (!resposta.ok || conteudo.status !== 'ok' || conteudo.service !== 'tico-site-api') {
           return {
             ok: false,
-            error: 'O Tico local não respondeu na porta 3000. Inicie o bot e tente novamente.',
+            error: 'A API local do site não respondeu na porta 3101. Inicie o serviço Tico Site API e tente novamente.',
           };
         }
       } catch {
         return {
           ok: false,
-          error: 'Não foi possível aceder ao Tico local. Verifique se o bot está ligado e permita o acesso à rede local no navegador.',
+          error: 'Não foi possível aceder à API local. Confirme se o Tico Site API está ativo na porta 3101 e permita Rede de loopback nas permissões do site no navegador.',
         };
       }
     }
@@ -149,7 +184,7 @@
   };
 
   function montarSeletorDeApi() {
-    if (typeof document === 'undefined' || !document.body || !estaNaPaginaAdmin || apiTemporariaPerfil) return;
+    if (typeof document === 'undefined' || !document.body || apiTemporariaPerfil) return;
     if (document.getElementById('tico-api-connection')) return;
 
     const container = document.createElement('div');
@@ -181,7 +216,7 @@
 
       const novoModo = window.TICO_API_MODE === 'local' ? 'render' : 'local';
       status.textContent = novoModo === 'local'
-        ? 'A verificar o Tico local. O navegador poderá pedir permissão para aceder à rede local.'
+        ? 'A verificar a API local do site. O navegador poderá pedir permissão para aceder à rede local.'
         : 'A mudar para o Render…';
 
       const resultado = await window.alterarModoApiTico(novoModo);

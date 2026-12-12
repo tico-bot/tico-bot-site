@@ -1,6 +1,4 @@
-    const API = window.TICO_API_MODE === 'local'
-      ? 'http://127.0.0.1:3000/api'
-      : (window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api');
+    const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
 
     /* ===== UTILITÁRIOS ===== */
     const $ = id => document.getElementById(id);

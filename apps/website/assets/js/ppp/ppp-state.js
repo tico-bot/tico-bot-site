@@ -2,7 +2,6 @@
   'use strict';
 
   const SESSION_KEY = 'piro_jwt';
-  const LOCAL_API = 'http://127.0.0.1:3000/api';
 
   class PppRequestError extends Error {
     constructor(message, status = 0, code = 'REQUEST_FAILED') {
@@ -26,9 +25,7 @@
   }
 
   function getApiBase() {
-    const base = window.TICO_API_MODE === 'local'
-      ? LOCAL_API
-      : (window.TICO_API_BASE || '');
+    const base = window.TICO_API_BASE || '';
     return String(base).replace(/\/+$/, '');
   }
 

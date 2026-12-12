@@ -64,7 +64,7 @@ test('a camada de estado usa a API principal local, token Bearer e endpoints PPP
 
   const api = window.TicoPPPState;
   assert.equal(api.getSessionState(), 'stored');
-  assert.equal(api.getApiBase(), 'http://127.0.0.1:3000/api');
+  assert.equal(api.getApiBase(), 'http://127.0.0.1:3101/api');
   assert.equal(api.api.groups, undefined);
   await api.api.bootstrap();
   await api.api.createProfile({ nome: 'Teste', idade: 22 });
@@ -74,7 +74,7 @@ test('a camada de estado usa a API principal local, token Bearer e endpoints PPP
   assert.equal(photo.type, 'image/webp');
 
   assert.equal(calls.length, 5);
-  assert.equal(calls[0].url, 'http://127.0.0.1:3000/api/ppp');
+  assert.equal(calls[0].url, 'http://127.0.0.1:3101/api/ppp');
   assert.equal(calls[0].options.headers.Authorization, 'Bearer test-session-token');
   assert.equal(calls[1].options.method, 'POST');
   assert.deepEqual(JSON.parse(calls[1].options.body), { nome: 'Teste', idade: 22 });

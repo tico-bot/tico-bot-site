@@ -52,7 +52,8 @@ test('o JavaScript administrativo externo continua sintaticamente válido', () =
   assert.match(html, /assets\/js\/pages\/admin\.js/);
 });
 
-test('o Painel ADM usa o backend principal do Tico em modo local', () => {
-  assert.match(script, /window\.TICO_API_MODE === 'local'[\s\S]*?http:\/\/127\.0\.0\.1:3000\/api/);
+test('o Painel ADM usa a API central também em modo local', () => {
+  assert.match(script, /window\.TICO_API_BASE/);
+  assert.doesNotMatch(script, /127\.0\.0\.1:3000\/api/);
   assert.match(script, /\/admin\/ppp\/reports/);
 });
