@@ -1,0 +1,145 @@
+/* Complemento visual da tela de recuperação, integrado ao sistema auth-pro. */
+.auth-shell--recovery {
+  grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr);
+  align-items: stretch;
+}
+
+.auth-showcase--recovery {
+  min-height: 690px;
+}
+
+.auth-panel--recovery {
+  align-self: center;
+}
+
+.auth-panel--recovery .auth-form {
+  gap: 16px;
+}
+
+.auth-help-card {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  margin: 0 0 22px;
+  padding: 15px;
+  border: 1px solid rgba(255,255,255,.11);
+  border-radius: 14px;
+  background: rgba(255,255,255,.035);
+}
+
+.auth-help-card__icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 11px;
+  background: #202020;
+  color: #f2f2f2;
+}
+
+.auth-help-card__icon .tico-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.auth-help-card__copy strong {
+  display: block;
+  margin: 1px 0 5px;
+  color: #ededed;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.auth-help-card__copy p {
+  color: #929292;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.auth-help-card__copy code {
+  display: inline-block;
+  margin: 3px 0;
+  padding: 3px 7px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 6px;
+  background: #090909;
+  color: #fff;
+  font: 600 10px "IBM Plex Mono", monospace;
+}
+
+.auth-recovery-fields {
+  display: grid;
+  gap: 15px;
+}
+
+.auth-recovery-divider {
+  height: 1px;
+  margin: 2px 0;
+  background: rgba(255,255,255,.09);
+}
+
+.auth-recovery-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px 16px;
+  margin-top: 18px;
+}
+
+.auth-recovery-footer-links a {
+  color: #e8e8e8;
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.auth-recovery-footer-links a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 920px) {
+  .auth-shell--recovery {
+    grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .auth-shell--recovery {
+    grid-template-columns: 1fr;
+    width: min(560px, 100%);
+  }
+
+  .auth-showcase--recovery {
+    min-height: 0;
+  }
+
+  .auth-panel--recovery {
+    align-self: stretch;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-help-card {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .auth-help-card__icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .auth-recovery-footer-links {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-help-card {
+    transition: none !important;
+  }
+}

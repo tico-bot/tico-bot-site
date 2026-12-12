@@ -3,68 +3,150 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080b12" />
+  <meta name="theme-color" content="#090909" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta name="description" content="Recupere o acesso a sua conta Tico Bot por verificacao privada no WhatsApp." />
+  <meta name="description" content="Recupere o acesso à sua conta Tico Bot com verificação pelo WhatsApp." />
   <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" href="favicon.ico" type="image/x-icon" />
-  <title>Recuperar Conta — Tico Bot</title>
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <title>Recuperar acesso — Tico Bot</title>
   <link rel="stylesheet" href="assets/css/pages/auth.css" />
-  <link rel="stylesheet" href="./assets/css/pages/recovery-extensions.css" />
   <link rel="stylesheet" href="assets/css/shared/design-system.css" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/pages/auth-pro.css" />
+  <link rel="stylesheet" href="assets/css/pages/auth-recovery.css" />
 </head>
-<body>
-  <div class="auth-wrapper">
-    <div class="auth-card">
-      <div class="auth-brand">
-        <span class="brand-emoji">🔑</span>
-        <h1>Recuperar Conta</h1>
-        <p class="brand-sub">Redefina sua senha usando seu WhatsApp</p>
+<body class="auth-page">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+    <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
+    <a class="tico-floating-nav__item" href="perfil.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
+    <a class="tico-floating-nav__item" href="ppp.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart"></use></svg></span><span class="tico-floating-nav__label">PPP</span></a>
+    <a class="tico-floating-nav__item" href="buscar.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg></span><span class="tico-floating-nav__label">Buscar</span></a>
+    <span class="tico-floating-nav__divider" aria-hidden="true"></span>
+    <a class="tico-floating-nav__item" href="Jogos/cassino.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
+    <a class="tico-floating-nav__item" href="admin.html" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
+  </nav>
+
+  <main class="auth-shell auth-shell--recovery">
+    <aside class="auth-showcase auth-showcase--recovery" aria-label="Informações sobre a recuperação de conta">
+      <div class="auth-showcase-top">
+        <a class="auth-brand-lockup" href="login.html" aria-label="Tico Bot — voltar ao login">
+          <span class="auth-brand-symbol"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#bot"></use></svg></span>
+          <span><span class="auth-brand-name">Tico Bot</span><span class="auth-brand-caption">Plataforma da comunidade</span></span>
+        </a>
       </div>
 
-      <div class="help-banner">
-        💡 <strong>Como obter seu código:</strong> Digite <strong>!recuperar</strong> em um grupo do WhatsApp onde o bot está presente. O código de 6 dígitos será enviado <strong>somente na sua conversa privada com o Tico Bot</strong>.
+      <div class="auth-showcase-copy">
+        <span class="auth-showcase-kicker">RECUPERAÇÃO DE CONTA</span>
+        <h1>Volte a ter acesso à sua conta.</h1>
+        <p>Confirme seu número de WhatsApp e utilize o código temporário enviado pelo Tico para definir uma nova senha.</p>
+
+        <div class="auth-benefits">
+          <div class="auth-benefit">
+            <span class="auth-benefit-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#message-square"></use></svg></span>
+            <span><strong>Confirmação privada</strong><small>O código é enviado somente na conversa privada do WhatsApp com o Tico.</small></span>
+          </div>
+          <div class="auth-benefit">
+            <span class="auth-benefit-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span>
+            <span><strong>Código de uso único</strong><small>O código é validado antes de alterar a senha da conta.</small></span>
+          </div>
+          <div class="auth-benefit">
+            <span class="auth-benefit-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#key-round"></use></svg></span>
+            <span><strong>Nova senha</strong><small>Escolha uma senha forte e mantenha-a em segurança.</small></span>
+          </div>
+        </div>
       </div>
 
-      <form id="recuperarForm" novalidate>
-        <div class="field-group">
-          <label for="idWhatsApp">Número do WhatsApp</label>
-          <input id="idWhatsApp" type="tel" placeholder="5511999999999"
-            autocomplete="tel" maxlength="15" required />
-          <span class="field-hint">DDI + DDD + número (ex: 5511999999999)</span>
-        </div>
+      <p class="auth-showcase-note">TICO BOT · ACESSO SEGURO À CONTA</p>
+    </aside>
 
-        <div class="field-group">
-          <label for="codigo">Código de 6 dígitos</label>
-          <input id="codigo" type="text" placeholder="123456"
-            inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required />
-          <span class="field-hint">Código enviado pelo Tico Bot na conversa privada do WhatsApp</span>
-        </div>
+    <section class="auth-panel auth-panel--recovery" aria-labelledby="recovery-title">
+      <header class="auth-panel-heading">
+        <span class="auth-panel-kicker">ASSISTENTE DE ACESSO</span>
+        <h2 id="recovery-title">Redefinir senha</h2>
+        <p>Preencha os dados abaixo para recuperar sua conta.</p>
+      </header>
 
-        <div class="field-group">
-          <label for="novaSenha">Nova Senha</label>
-          <div class="password-wrap">
-            <input id="novaSenha" type="password" placeholder="Mínimo 10 caracteres (máx. 72 bytes)"
-              autocomplete="new-password" minlength="10" maxlength="72" required />
-            <button type="button" class="toggle-pw" aria-label="Mostrar senha" tabindex="-1">👁️</button>
+      <div class="auth-help-card">
+        <span class="auth-help-card__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#info"></use></svg></span>
+        <div class="auth-help-card__copy">
+          <strong>Como receber seu código?</strong>
+          <p>Em um grupo do WhatsApp onde o Tico está presente, envie o comando:</p>
+          <code>!recuperar</code>
+          <p>O código de 6 dígitos será enviado somente na conversa privada do WhatsApp com o Tico Bot.</p>
+        </div>
+      </div>
+
+      <form id="recuperarForm" class="auth-form" novalidate>
+        <div class="auth-recovery-fields">
+          <div class="field-group">
+            <label for="idWhatsApp">Número do WhatsApp</label>
+            <input id="idWhatsApp" name="idWhatsApp" type="tel" placeholder="5511999999999"
+              autocomplete="tel" inputmode="tel" maxlength="15" aria-describedby="phone-hint" required />
+            <span class="field-hint" id="phone-hint">Informe DDI + DDD + número, somente dígitos.</span>
+          </div>
+
+          <div class="field-group">
+            <label for="codigo">Código de verificação</label>
+            <input id="codigo" name="codigo" type="text" placeholder="000000"
+              inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6"
+              autocomplete="one-time-code" aria-describedby="code-hint" required />
+            <span class="field-hint" id="code-hint">Digite o código de 6 dígitos recebido no WhatsApp.</span>
           </div>
         </div>
 
-        <div id="recuperarMsg" class="msg hidden"></div>
+        <div class="auth-recovery-divider" aria-hidden="true"></div>
+
+        <div class="auth-recovery-fields">
+          <div class="field-group">
+            <label for="novaSenha">Nova senha</label>
+            <div class="password-wrap">
+              <input id="novaSenha" name="novaSenha" type="password"
+                placeholder="Mínimo de 10 caracteres" autocomplete="new-password"
+                minlength="10" maxlength="128" aria-describedby="password-hint" required />
+              <button type="button" class="toggle-pw" data-password-toggle="new"
+                aria-label="Mostrar senha" aria-controls="novaSenha" aria-pressed="false">
+                <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#eye"></use></svg>
+              </button>
+            </div>
+            <span class="field-hint" id="password-hint">Mínimo de 10 caracteres e máximo de 72 bytes em UTF-8.</span>
+          </div>
+
+          <div class="field-group">
+            <label for="confirmarSenha">Confirmar nova senha</label>
+            <div class="password-wrap">
+              <input id="confirmarSenha" name="confirmarSenha" type="password"
+                placeholder="Digite a nova senha novamente" autocomplete="new-password"
+                minlength="10" maxlength="128" required />
+              <button type="button" class="toggle-pw" data-password-toggle="confirm"
+                aria-label="Mostrar senha" aria-controls="confirmarSenha" aria-pressed="false">
+                <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#eye"></use></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="recuperarMsg" class="auth-message hidden" role="alert" aria-live="assertive"></div>
 
         <button type="submit" class="btn-primary" id="btnRecuperar">
-          <span class="btn-label">Redefinir Senha</span>
-          <span class="btn-spinner hidden">⏳</span>
+          <span class="btn-label">Redefinir senha</span>
+          <span class="btn-spinner hidden" aria-hidden="true"><svg class="tico-icon" viewBox="0 0 24 24" focusable="false"><use href="/assets/icons/tico.svg#loader-circle"></use></svg></span>
         </button>
       </form>
 
-      <p class="auth-footer">
-        Lembrou a senha? <a href="login.html">Voltar para o Login</a>
-      </p>
-    </div>
-  </div>
+      <div class="auth-recovery-footer-links">
+        <a href="login.html">Voltar para o Login</a>
+        <a href="cadastro.html">Criar uma conta</a>
+      </div>
+      <div class="auth-secure-note"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg><span>Não compartilhe seu código ou sua senha com ninguém.</span></div>
+    </section>
+  </main>
 
+  <script src="assets/js/core/icons.js" defer></script>
   <script src="assets/js/core/api-config.js" defer></script>
-  <script src="./assets/js/auth/recovery.js" defer></script>
+  <script src="assets/js/core/floating-nav.js" defer></script>
+  <script src="assets/js/auth/auth-ui.js" defer></script>
+  <script src="assets/js/auth/recovery.js" defer></script>
 </body>
 </html>

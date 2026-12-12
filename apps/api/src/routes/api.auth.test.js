@@ -3,8 +3,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 process.env.JWT_SECRET = 'auth-api-test-secret-with-sufficient-length-2026';
-process.env.ADMIN_KEY = 'admin-test-key-never-use-in-prod';
+process.env.ADMIN_KEY = 'legacy-admin-test-key-never-use-in-prod';
 process.env.CONTAS_KEY = 'accounts-test-key-never-use-in-prod';
+process.env.ADMIN_BOOTSTRAP_EMAIL = 'demo@example.com';
+process.env.ADMIN_BOOTSTRAP_PHONE = '5511999999999';
 process.env.OTP_SECRET = 'otp-test-secret-with-sufficient-length';
 
 const express = require('express');
@@ -27,6 +29,7 @@ const loginUser = {
   email: 'demo@example.com',
   telefone: '5511999999999',
   passwordHash: bcrypt.hashSync(loginPassword, 4),
+  role: 'user',
   tokenVersion: 0,
 };
 const signupUserOriginal = {
@@ -64,6 +67,7 @@ function findUser(query) {
       })) return user;
       continue;
     }
+    if (query?.email && query.email === user.email) return user;
     const idQuery = query?.idWhatsApp;
     if (typeof idQuery === 'string' && idQuery === user.idWhatsApp) return user;
     if (Array.isArray(idQuery?.$in) && idQuery.$in.includes(user.idWhatsApp)) return user;
@@ -209,6 +213,7 @@ test('login accepts the identifier field sent by the page and username, email, a
     const claims = jwt.verify(data.jwt, process.env.JWT_SECRET);
     assert.equal(claims.idWhatsApp, loginJid);
     assert.equal(claims.exp - claims.iat, 24 * 60 * 60);
+    assert.equal(data.adminToken, undefined, 'regular accounts must not receive an administrative session');
   }
 });
 
@@ -338,19 +343,29 @@ test('phone lookup prefers an existing LID account over a blank duplicate PN pro
   }
 });
 
-test('admin session is JWT-based and the private accounts endpoint requires a separate scoped token', async () => {
-  const masterKey = process.env.ADMIN_KEY;
-  const login = await post('/admin/login', { key: masterKey });
+test('admin uses an individual account with persisted admin role and the private accounts endpoint requires a separate scoped token', async () => {
+  users.get(loginJid).passwordHash = bcrypt.hashSync(loginPassword, 4);
+  const login = await post('/admin/login', { email: loginUser.email, password: loginPassword });
   assert.equal(login.status, 200);
   const { token: adminToken, expiresIn } = await login.json();
   assert.equal(expiresIn, 3600);
   const claims = jwt.verify(adminToken, process.env.JWT_SECRET);
   assert.equal(claims.tokenType, 'admin-session');
+  assert.equal(claims.tokenVersion, 2);
+  assert.equal(users.get(loginJid).role, 'admin', 'configured email+phone pair must promote only the authenticated account');
+
+  const regularLoginAfterPromotion = await post('/auth/login', { identifier: loginUser.email, password: loginPassword });
+  assert.equal(regularLoginAfterPromotion.status, 200);
+  const loggedInAdmin = await regularLoginAfterPromotion.json();
+  assert.equal(typeof loggedInAdmin.adminToken, 'string', 'admin accounts receive a separate short-lived panel token on normal login');
+  assert.equal(jwt.verify(loggedInAdmin.adminToken, process.env.JWT_SECRET).tokenType, 'admin-session');
 
   const verified = await fetch(`${baseUrl}/admin/verify`, { headers: { Authorization: `Bearer ${adminToken}` } });
   assert.equal(verified.status, 200);
-  const noLegacyKey = await fetch(`${baseUrl}/admin/verify`, { headers: { 'x-admin-key': masterKey } });
-  assert.equal(noLegacyKey.status, 401, 'master key must not authorize every admin API call directly');
+  const ordinaryAccount = await post('/admin/login', { email: 'new-member@example.com', password: 'strong-password-123' });
+  assert.equal(ordinaryAccount.status, 403, 'a regular account must not access admin endpoints');
+  const noLegacyKey = await fetch(`${baseUrl}/admin/verify`, { headers: { 'x-admin-key': 'legacy-master-key' } });
+  assert.equal(noLegacyKey.status, 401, 'ADMIN_KEY must not authorize admin API calls directly');
 
   listAccountQueries = 0;
   const noScope = await fetch(`${baseUrl}/admin/contas`, { headers: { Authorization: `Bearer ${adminToken}` } });
@@ -371,7 +386,7 @@ test('admin session is JWT-based and the private accounts endpoint requires a se
   assert.ok(Array.isArray((await withScope.json()).contas));
   assert.equal(listAccountQueries, 1);
 
-  const secondLogin = await post('/admin/login', { key: masterKey });
+  const secondLogin = await post('/admin/login', { email: loginUser.email, password: loginPassword });
   const { token: otherAdminToken } = await secondLogin.json();
   const crossSession = await fetch(`${baseUrl}/admin/contas`, {
     headers: { Authorization: `Bearer ${otherAdminToken}`, 'x-contas-token': scoped.token },

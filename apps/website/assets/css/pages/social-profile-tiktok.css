@@ -1,0 +1,389 @@
+/* Perfil social do Tico — hierarquia e navegação inspiradas em páginas de perfil do TikTok. */
+
+/* Perfil público de outra pessoa. */
+.social-profile-body .social-profile-page {
+  width: min(1430px, calc(100% - 80px));
+  margin: 48px auto 0;
+  padding-bottom: 130px;
+}
+
+.social-profile-body .social-profile-card {
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.social-profile-body .social-profile-topline {
+  margin-bottom: 25px;
+}
+
+.social-profile-body .social-profile-topline .profile-eyebrow {
+  color: #777;
+  font-size: .64rem;
+}
+
+.social-profile-body .social-privacy-badge {
+  min-height: 29px;
+  padding: 5px 10px;
+  border-color: #303030;
+  background: #171717;
+  font-size: .65rem;
+}
+
+.social-profile-body .social-profile-head {
+  align-items: flex-start;
+  gap: 34px;
+}
+
+.social-profile-body .social-avatar {
+  position: relative;
+  box-sizing: border-box;
+  width: 210px;
+  height: 210px;
+  flex: 0 0 210px;
+  border: 1px solid #3a3a3a;
+  border-radius: 50%;
+  outline: 4px solid rgba(255, 255, 255, .025);
+  background: linear-gradient(145deg, #303030, #141414);
+  font-size: 3.1rem;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, .3);
+}
+
+.social-profile-body .social-avatar .tico-profile-avatar-fallback,
+.social-profile-body .social-avatar .tico-profile-avatar-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.social-profile-body .social-avatar .tico-profile-avatar-fallback {
+  display: grid;
+  place-items: center;
+}
+
+.social-profile-body .social-avatar .tico-profile-avatar-image {
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.social-profile-body .social-profile-identity {
+  display: flex;
+  min-height: 210px;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 4px;
+}
+
+.social-profile-body .social-profile-identity h1 {
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.15;
+}
+
+.social-profile-body .social-profile-identity #social-username {
+  margin-top: 6px;
+  color: #b2b2b2;
+  font-size: .87rem;
+  font-weight: 600;
+}
+
+.social-profile-body .social-counts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 30px;
+  margin: 18px 0 0;
+}
+
+.social-profile-body .social-counts button,
+.social-profile-body .social-count-static {
+  display: inline-flex;
+  min-height: 0;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #aaa;
+  text-align: left;
+}
+
+.social-profile-body .social-counts button:hover {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.social-profile-body .social-counts strong,
+.social-profile-body .social-count-static strong {
+  color: #f4f4f4;
+  font-size: 1.02rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.social-profile-body .social-counts span,
+.social-profile-body .social-count-static span {
+  color: #aaa;
+  font-size: .77rem;
+}
+
+.social-profile-body .social-count-static[hidden] {
+  display: none !important;
+}
+
+.social-profile-body .social-profile-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 19px;
+}
+
+.social-profile-body .social-primary-button,
+.social-profile-body .social-secondary-button {
+  min-height: 45px;
+  padding: 0 23px;
+  border-radius: 999px;
+  font-size: .78rem;
+}
+
+.social-profile-body .social-primary-button {
+  min-width: 154px;
+  border-color: #f1f1f1;
+  background: #f1f1f1;
+  color: #111;
+}
+
+.social-profile-body .social-primary-button:hover {
+  border-color: #fff;
+  background: #fff;
+}
+
+.social-profile-body .social-primary-button.is-following {
+  border-color: #444;
+  color: #eee;
+  background: #242424;
+}
+
+.social-profile-body .social-share-icon-button,
+.social-profile-body .social-more-icon-button {
+  display: inline-grid;
+  box-sizing: border-box;
+  width: 45px;
+  height: 45px;
+  flex: 0 0 45px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #3c3c3c;
+  border-radius: 50%;
+  background: #202020;
+  color: #eee;
+  cursor: pointer;
+  transition: background .18s, border-color .18s, transform .18s;
+}
+
+.social-profile-body .social-share-icon-button:hover,
+.social-profile-body .social-more-icon-button:hover {
+  transform: translateY(-1px);
+  border-color: #666;
+  background: #2b2b2b;
+}
+
+.social-profile-body .social-share-icon-button .tico-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.social-profile-body .social-more-icon-button svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+
+.social-profile-body .social-share-icon-button:disabled,
+.social-profile-body .social-more-icon-button:disabled {
+  cursor: wait;
+  opacity: .55;
+  transform: none;
+}
+
+.social-profile-body .social-more-wrap {
+  position: relative;
+  width: auto;
+  min-width: 0;
+}
+
+.social-profile-body .social-more-menu {
+  top: calc(100% + 9px);
+  right: 0;
+}
+
+.social-profile-body .social-edit-own {
+  min-height: 45px;
+  padding: 0 22px;
+  border-radius: 999px;
+}
+
+.social-profile-body .social-bio {
+  max-width: 650px;
+  margin: 18px 0 0 !important;
+  color: #d0d0d0 !important;
+  font-size: .86rem !important;
+  line-height: 1.65 !important;
+  white-space: pre-wrap;
+}
+
+.social-profile-body .social-feedback {
+  min-height: 0;
+  margin: 9px 0 0;
+  color: #929292;
+  font-size: .7rem;
+  text-align: left;
+}
+
+.social-profile-body .social-feedback:empty {
+  display: none;
+}
+
+.social-profile-body .social-private-lock {
+  margin-top: 48px;
+}
+
+.social-profile-body .social-profile-content {
+  margin-top: 52px;
+  border-top: 1px solid #292929;
+}
+
+.social-profile-body .social-profile-content[hidden] {
+  display: none !important;
+}
+
+.social-profile-body .social-profile-tabs {
+  display: flex;
+  min-height: 58px;
+  align-items: stretch;
+  gap: 42px;
+  border-bottom: 1px solid #292929;
+}
+
+.social-profile-body .social-profile-tabs button {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 0;
+  color: #777;
+  background: transparent;
+  cursor: pointer;
+  font: 700 .83rem Inter, sans-serif;
+  transition: color .18s;
+}
+
+.social-profile-body .social-profile-tabs button:hover,
+.social-profile-body .social-profile-tabs button.is-active {
+  color: #f5f5f5;
+}
+
+.social-profile-body .social-profile-tabs button.is-active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: #f1f1f1;
+  content: "";
+}
+
+.social-profile-body .social-profile-tabs button:focus-visible {
+  outline: 2px solid #eee;
+  outline-offset: -4px;
+  border-radius: 5px;
+}
+
+.social-profile-body .social-profile-tabs button[hidden] {
+  display: none !important;
+}
+
+.social-profile-body .social-posts-panel {
+  display: grid;
+  min-height: 390px;
+  place-items: center;
+  padding: 38px 18px;
+}
+
+.social-profile-body .social-posts-panel[hidden],
+.social-profile-body .social-profile-details[hidden] {
+  display: none !important;
+}
+
+.social-profile-body .social-empty-state {
+  display: flex;
+  max-width: 430px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.social-profile-body .social-empty-icon {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+  margin-bottom: 24px;
+  border: 1px solid #303030;
+  border-radius: 50%;
+  background: #1b1b1b;
+  color: #e8e8e8;
+}
+
+.social-profile-body .social-empty-icon svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.social-profile-body .social-empty-state strong {
+  color: #f2f2f2;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.social-profile-body .social-empty-state p {
+  margin: 9px 0 0;
+  color: #858585;
+  font-size: .8rem;
+  line-height: 1.6;
+}
+
+.social-profile-body .social-profile-details {
+  margin-top: 0;
+  padding: 28px 0 0;
+  border-top: 0;
+}
+
+.social-profile-body .social-detail-grid > div {
+  border-radius: 14px;
+  background: #141414;
+}
+
+.social-profile-body .social-profile-footer {
+  margin-top: 38px;
+}

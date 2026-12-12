@@ -1,0 +1,398 @@
+(function () {
+  'use strict';
+
+  function apiBase() {
+    if (window.TICO_API_MODE === 'local') return 'http://127.0.0.1:3000/api';
+    return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+  }
+
+  const $ = id => document.getElementById(id);
+  const profileViewsState = { offset: 0, hasMore: false, loading: false };
+
+  function token() {
+    try {
+      const legacy = localStorage.getItem('jwt');
+      if (legacy && !sessionStorage.getItem('piro_jwt')) sessionStorage.setItem('piro_jwt', legacy);
+      if (legacy) localStorage.removeItem('jwt');
+      return sessionStorage.getItem('piro_jwt');
+    } catch {
+      return null;
+    }
+  }
+
+  async function request(path, options = {}) {
+    const jwt = token();
+    const response = await fetch(apiBase() + path, {
+      ...options,
+      headers: {
+        Accept: 'application/json',
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(jwt ? { Authorization: 'Bearer ' + jwt } : {}),
+      },
+      credentials: 'omit',
+      cache: 'no-store',
+      ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(data.error || 'Não foi possível concluir a operação.');
+      error.status = response.status;
+      error.path = path;
+      throw error;
+    }
+    return data;
+  }
+
+  function setMessage(message) {
+    $('profile-private-msg').textContent = message || '';
+  }
+
+  function renderUnavailableState(message) {
+    $('own-followers-count').textContent = '—';
+    $('own-following-count').textContent = '—';
+    $('own-pending-count').textContent = '—';
+    $('profile-private-toggle').disabled = true;
+    $('profile-view-history-toggle').disabled = true;
+    $('open-profile-views').disabled = true;
+    const badge = $('profile-privacy-label');
+    if (badge) badge.textContent = 'Indisponível';
+    setMessage(message);
+  }
+
+  async function loadSocial() {
+    if (!token()) {
+      renderUnavailableState('Entre na sua conta para gerenciar a privacidade do perfil.');
+      return;
+    }
+
+    try {
+      const social = await request('/user/social/me');
+      $('profile-private-toggle').disabled = false;
+      $('profile-private-toggle').checked = social.profilePrivate === true;
+      $('profile-view-history-toggle').disabled = false;
+      $('profile-view-history-toggle').checked = social.profileViewHistoryEnabled !== false;
+      $('profile-view-history-msg').textContent = social.profileViewHistoryEnabled !== false
+        ? 'Ativado por padrão. Você verá visitantes que também mantêm o histórico ativo.'
+        : 'Desativado. Suas visitas não serão compartilhadas.';
+      const badge = $('profile-privacy-label');
+      if (badge) badge.textContent = social.profilePrivate ? 'Conta privada' : 'Conta pública';
+      $('own-followers-count').textContent = new Intl.NumberFormat('pt-BR').format(social.followersCount || 0);
+      $('own-following-count').textContent = new Intl.NumberFormat('pt-BR').format(social.followingCount || 0);
+      $('own-pending-count').textContent = new Intl.NumberFormat('pt-BR').format(social.pendingCount || 0);
+      await loadProfileViewsSummary();
+      setMessage(social.profilePrivate
+        ? 'Sua conta está privada. Novas pessoas precisam da sua aprovação.'
+        : 'Sua conta está pública e qualquer pessoa pode seguir você.');
+    } catch (error) {
+      if (error.status === 404) {
+        renderUnavailableState('A API conectada ainda não reconhece os recursos sociais. Reinicie o Tico local para carregar as rotas atualizadas e ativar seguidores e privacidade.');
+        return;
+      }
+      renderUnavailableState(error.message || 'Não foi possível carregar as informações sociais.');
+    }
+  }
+
+  async function loadProfileViewsSummary() {
+    try {
+      const data = await request('/user/profile-views');
+      const count = new Intl.NumberFormat('pt-BR').format(data.total || 0);
+      $('profile-view-count').textContent = data.hasMore ? count + '+' : count;
+    } catch {
+      $('profile-view-count').textContent = '—';
+    }
+  }
+
+  async function updateProfileViewHistory() {
+    const checkbox = $('profile-view-history-toggle');
+    const message = $('profile-view-history-msg');
+    const previous = !checkbox.checked;
+    if (checkbox.checked && !window.confirm(
+      'Ao ativar, você poderá ver quem visitar seu perfil e também permitirá que sua visita apareça para outras pessoas que ativaram o mesmo recurso. Deseja continuar?'
+    )) {
+      checkbox.checked = previous;
+      return;
+    }
+
+    checkbox.disabled = true;
+    message.textContent = 'Salvando preferência...';
+    try {
+      const result = await request('/user/profile-views/privacy', {
+        method: 'PATCH',
+        body: JSON.stringify({ profileViewHistoryEnabled: checkbox.checked }),
+      });
+      checkbox.checked = result.profileViewHistoryEnabled === true;
+      message.textContent = checkbox.checked
+        ? 'Histórico ativado. Somente visitas com adesão dos dois lados serão exibidas.'
+        : 'Histórico desativado. Suas visitas e os registros associados foram apagados.';
+      if (!checkbox.checked) {
+        profileViewsState.offset = 0;
+        profileViewsState.hasMore = false;
+        $('profile-views-list').innerHTML = '<p>Ative o histórico para consultar visitantes.</p>';
+      }
+      await loadProfileViewsSummary();
+    } catch (error) {
+      checkbox.checked = previous;
+      message.textContent = error.message || 'Não foi possível atualizar o histórico.';
+    } finally {
+      checkbox.disabled = false;
+    }
+  }
+
+  function formatViewedAt(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'Data indisponível';
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(date);
+  }
+
+  function profileViewVisitorHtml(person) {
+    const identifier = person.username ? 'u=' + encodeURIComponent(person.username)
+      : 'id=' + encodeURIComponent(person.profileId || '');
+    const name = escapeHtml(person.name || person.username || 'Participante');
+    const handle = person.username ? '@' + escapeHtml(person.username) : 'Participante da comunidade';
+    const source = window.TicoProfileAvatar?.url(person.profileId);
+    const avatar = source
+      ? '<span class="connection-avatar has-profile-avatar"><img class="tico-profile-avatar-image" src="' + escapeHtml(source) + '" alt="" loading="lazy" decoding="async"></span>'
+      : '<span class="connection-avatar">' + escapeHtml(String(person.name || 'U').trim().slice(0, 2).toUpperCase()) + '</span>';
+    return '<a class="connection-row profile-view-visitor" href="usuario.html?' + identifier + '">' +
+      avatar +
+      '<span class="profile-view-visitor-copy"><strong>' + name + '</strong><small>' + handle + '</small></span>' +
+      '<time datetime="' + escapeHtml(person.viewedAt) + '">' + escapeHtml(formatViewedAt(person.viewedAt)) + '</time>' +
+      '</a>';
+  }
+
+  async function loadProfileViewsPage(reset = false) {
+    const list = $('profile-views-list');
+    if (profileViewsState.loading || (!reset && !profileViewsState.hasMore)) return;
+    const offset = reset ? 0 : profileViewsState.offset;
+    const loadButton = list.querySelector('#profile-views-load-more');
+    profileViewsState.loading = true;
+    if (loadButton) {
+      loadButton.disabled = true;
+      loadButton.textContent = 'Carregando...';
+    }
+    if (reset) list.innerHTML = '<p>Carregando visualizações...</p>';
+
+    try {
+      const query = offset > 0 ? '?offset=' + encodeURIComponent(offset) : '';
+      const data = await request('/user/profile-views' + query);
+      const count = new Intl.NumberFormat('pt-BR').format(data.total || 0);
+      $('profile-view-count').textContent = data.hasMore ? count + '+' : count;
+      if (!data.enabled) {
+        profileViewsState.offset = 0;
+        profileViewsState.hasMore = false;
+        list.innerHTML = '<p>Ative o histórico em Editar Perfil para consultar visitantes.</p>';
+        return;
+      }
+      if (reset) list.innerHTML = '';
+      if (!data.visitors?.length && reset && !data.hasMore) {
+        list.innerHTML = '<p>Nenhuma visualização elegível nos últimos 7 dias.</p>';
+      } else if (data.visitors?.length) {
+        list.insertAdjacentHTML('beforeend', data.visitors.map(profileViewVisitorHtml).join(''));
+      }
+
+      profileViewsState.offset = Number.isSafeInteger(data.nextOffset)
+        ? data.nextOffset
+        : offset + (data.visitors?.length || 0);
+      profileViewsState.hasMore = data.hasMore === true;
+      list.querySelector('#profile-views-load-more')?.remove();
+      if (profileViewsState.hasMore) {
+        const button = document.createElement('button');
+        button.id = 'profile-views-load-more';
+        button.className = 'profile-views-load-more';
+        button.type = 'button';
+        button.textContent = 'Carregar mais visitantes';
+        list.append(button);
+      }
+    } catch (error) {
+      const message = escapeHtml(error.message || 'Não foi possível carregar as visualizações.');
+      if (reset) list.innerHTML = '<p>' + message + '</p>';
+      else {
+        const feedback = document.createElement('p');
+        feedback.textContent = error.message || 'Não foi possível carregar mais visitantes.';
+        list.append(feedback);
+        const button = list.querySelector('#profile-views-load-more');
+        if (button) {
+          button.disabled = false;
+          button.textContent = 'Tentar novamente';
+        }
+      }
+    } finally {
+      profileViewsState.loading = false;
+    }
+  }
+
+  async function openProfileViews() {
+    profileViewsState.offset = 0;
+    profileViewsState.hasMore = false;
+    $('profile-views-overlay').hidden = false;
+    await loadProfileViewsPage(true);
+  }
+
+  async function updatePrivacy() {
+    const checkbox = $('profile-private-toggle');
+    const previous = !checkbox.checked;
+    checkbox.disabled = true;
+    setMessage('Salvando privacidade...');
+    try {
+      const result = await request('/user/profile-privacy', {
+        method: 'PATCH',
+        body: JSON.stringify({ profilePrivate: checkbox.checked }),
+      });
+      checkbox.checked = result.profilePrivate === true;
+      const badge = $('profile-privacy-label');
+      if (badge) badge.textContent = checkbox.checked ? 'Conta privada' : 'Conta pública';
+      setMessage(checkbox.checked
+        ? 'Conta privada ativada. Você precisará aprovar novos seguidores.'
+        : 'Conta pública ativada. Qualquer pessoa poderá seguir você.');
+    } catch (error) {
+      checkbox.checked = previous;
+      setMessage(error.message || 'Não foi possível atualizar a privacidade.');
+    } finally {
+      checkbox.disabled = false;
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[char]));
+  }
+
+  function connectionIdentifier(person) {
+    return person.username || person.profileId || '';
+  }
+
+  function connectionHref(person) {
+    const query = person.username
+      ? 'u=' + encodeURIComponent(person.username)
+      : 'id=' + encodeURIComponent(person.profileId || '');
+    return 'usuario.html?' + query;
+  }
+
+  function connectionAvatarHtml(person) {
+    const name = escapeHtml(String(person.name || 'U').trim().slice(0, 2).toUpperCase());
+    const source = window.TicoProfileAvatar?.url(person.profileId);
+    const image = source
+      ? '<img class="tico-profile-avatar-image" src="' + escapeHtml(source) + '" alt="" loading="lazy" decoding="async">'
+      : name;
+    return '<span class="connection-avatar' + (source ? ' has-profile-avatar' : '') + '">' + image + '</span>';
+  }
+
+  function renderOwnConnections(type, people) {
+    const list = $('own-connections-list');
+    if (!people.length) {
+      const messages = {
+        followers: 'Você ainda não tem seguidores.',
+        following: 'Você ainda não está seguindo ninguém.',
+        requests: 'Você não tem solicitações pendentes.',
+      };
+      list.innerHTML = '<p>' + messages[type] + '</p>';
+      return;
+    }
+
+    list.innerHTML = people.map(person => {
+      const identifier = connectionIdentifier(person);
+      if (!identifier) return '';
+      const name = escapeHtml(person.name || person.username || 'Participante');
+      const handle = person.username ? '@' + escapeHtml(person.username) : 'Participante da comunidade';
+      let actions = '';
+      if (type === 'following') {
+        actions = '<button class="connection-action-button" type="button" data-own-action="unfollow" data-identifier="' + escapeHtml(identifier) + '">Deixar de seguir</button>';
+      } else if (type === 'requests') {
+        actions = '<div class="connection-request-actions">' +
+          '<button class="connection-action-button is-primary" type="button" data-own-action="accept" data-identifier="' + escapeHtml(identifier) + '">Aceitar</button>' +
+          '<button class="connection-action-button" type="button" data-own-action="reject" data-identifier="' + escapeHtml(identifier) + '">Recusar</button>' +
+          '</div>';
+      }
+      return '<article class="connection-row">' +
+        '<a class="connection-person" href="' + connectionHref(person) + '">' +
+          connectionAvatarHtml(person) +
+          '<span><strong>' + name + '</strong><small>' + handle + '</small></span>' +
+        '</a>' + actions + '</article>';
+    }).join('');
+  }
+
+  async function openOwnConnections(type) {
+    const overlay = $('own-connections-overlay');
+    const title = type === 'followers' ? 'Seguidores'
+      : type === 'following' ? 'Seguindo' : 'Solicitações';
+    $('own-connections-title').textContent = title;
+    $('own-connections-list').innerHTML = '<p>Carregando ' + title.toLowerCase() + '...</p>';
+    overlay.hidden = false;
+
+    try {
+      const path = type === 'requests'
+        ? '/user/follow-requests'
+        : '/user/social/me/connections?type=' + type;
+      const data = await request(path);
+      const people = type === 'requests' ? (data.requests || []) : (data.connections || []);
+      renderOwnConnections(type, people);
+    } catch (error) {
+      $('own-connections-list').innerHTML = '<p>' + escapeHtml(error.message || 'Não foi possível carregar esta lista.') + '</p>';
+    }
+  }
+
+  async function handleOwnConnectionAction(button) {
+    const action = button.dataset.ownAction;
+    const identifier = button.dataset.identifier;
+    if (!action || !identifier || button.disabled) return;
+    button.disabled = true;
+    button.textContent = 'Aguarde...';
+    try {
+      if (action === 'unfollow') {
+        await request('/user/follow/' + encodeURIComponent(identifier), { method: 'DELETE' });
+      } else {
+        await request('/user/follow-requests/' + encodeURIComponent(identifier), {
+          method: 'PATCH',
+          body: JSON.stringify({ action }),
+        });
+      }
+      await loadSocial();
+      await openOwnConnections(
+        $('own-connections-title').textContent === 'Solicitações'
+          ? 'requests'
+          : $('own-connections-title').textContent === 'Seguindo' ? 'following' : 'followers',
+      );
+      window.dispatchEvent(new Event('tico-social-refresh'));
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = action === 'unfollow' ? 'Deixar de seguir' : action === 'accept' ? 'Aceitar' : 'Recusar';
+      setMessage(error.message || 'Não foi possível atualizar esta conexão.');
+    }
+  }
+
+  document.querySelectorAll('[data-own-connections]').forEach(button => {
+    button.addEventListener('click', () => openOwnConnections(button.dataset.ownConnections));
+  });
+  $('own-connections-list')?.addEventListener('click', event => {
+    const button = event.target.closest('[data-own-action]');
+    if (button) void handleOwnConnectionAction(button);
+  });
+  $('own-connections-close')?.addEventListener('click', () => { $('own-connections-overlay').hidden = true; });
+  $('own-connections-overlay')?.addEventListener('click', event => {
+    if (event.target === $('own-connections-overlay')) $('own-connections-overlay').hidden = true;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && $('own-connections-overlay')) $('own-connections-overlay').hidden = true;
+    if (event.key === 'Escape' && $('profile-views-overlay')) $('profile-views-overlay').hidden = true;
+  });
+
+  $('profile-private-toggle')?.addEventListener('change', updatePrivacy);
+  $('profile-view-history-toggle')?.addEventListener('change', updateProfileViewHistory);
+  $('open-profile-views')?.addEventListener('click', openProfileViews);
+  $('profile-views-list')?.addEventListener('click', event => {
+    const button = event.target.closest('#profile-views-load-more');
+    if (button) void loadProfileViewsPage(false);
+  });
+  $('profile-views-close')?.addEventListener('click', () => { $('profile-views-overlay').hidden = true; });
+  $('profile-views-overlay')?.addEventListener('click', event => {
+    if (event.target === $('profile-views-overlay')) $('profile-views-overlay').hidden = true;
+  });
+  window.addEventListener('tico-social-refresh', loadSocial);
+  loadSocial();
+})();

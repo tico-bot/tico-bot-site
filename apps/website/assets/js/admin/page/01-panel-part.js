@@ -1,4 +1,6 @@
-    const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+    const API = window.TICO_API_MODE === 'local'
+      ? 'http://127.0.0.1:3000/api'
+      : (window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api');
 
     /* ===== UTILITÁRIOS ===== */
     const $ = id => document.getElementById(id);
@@ -12,6 +14,9 @@
     }
 
     function adminToken() { return sessionStorage.getItem('piro_admin_token'); }
+    function notificarNavegacaoAdmin() {
+      window.dispatchEvent(new Event('tico-admin-session-changed'));
+    }
     function adminHeaders() {
       const token = adminToken();
       return token
@@ -30,11 +35,13 @@
       clearTimeout(adminSessionTimer);
       sessionStorage.removeItem('piro_admin_token');
       sessionStorage.removeItem('piro_admin_key');
+      notificarNavegacaoAdmin();
       bloquearContas();
       if (typeof autosyncTimer !== 'undefined' && autosyncTimer) clearInterval(autosyncTimer);
       if (typeof logsLiveTimer !== 'undefined' && logsLiveTimer) clearInterval(logsLiveTimer);
       hide('painel');
       show('tela-login');
+      $('admin-email').value = '';
       $('admin-key').value = '';
       if (expirada) {
         $('login-erro').textContent = 'Sua sessão administrativa expirou. Entre novamente.';
@@ -89,8 +96,9 @@
     });
 
     $('btn-login').addEventListener('click', async () => {
-      const chave = $('admin-key').value;
-      if (!chave || chave.length > 512) return;
+      const email = $('admin-email').value.trim().toLowerCase();
+      const password = $('admin-key').value;
+      if (!email || email.length > 254 || !password || password.length > 128) return;
       $('btn-login').disabled = true;
       $('btn-login').textContent = 'Verificando...';
       hide('login-erro');
@@ -98,21 +106,23 @@
         const res = await fetch(`${API}/admin/login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ key: chave }),
+          body: JSON.stringify({ email, password }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || typeof data.token !== 'string' || !data.token) {
           $('login-erro').textContent = res.status === 429
             ? 'Muitas tentativas de login. Aguarde 15 minutos.'
-            : (data.error || 'Chave inválida. Tente novamente.');
+            : (data.error || 'Email ou senha inválidos.');
           show('login-erro');
           return;
         }
         sessionStorage.setItem('piro_admin_token', data.token);
+        notificarNavegacaoAdmin();
         sessionStorage.removeItem('piro_admin_key');
         sessionStorage.removeItem('piro_contas_token');
         agendarExpiracaoAdmin(Number(data.expiresIn) || 3600);
         $('admin-key').value = '';
+        $('admin-email').value = '';
         hide('tela-login');
         show('painel');
         iniciarPainel();
@@ -125,6 +135,7 @@
       }
     });
 
+    $('admin-email').addEventListener('keydown', e => { if (e.key === 'Enter') $('admin-key').focus(); });
     $('admin-key').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-login').click(); });
 
     /* ===== LOGOUT ===== */
@@ -144,10 +155,10 @@
     }
 
     /* ===== NAVEGAÇÃO ===== */
-    const ABAS_VALIDAS = ['dashboard', 'grupos', 'mensagens', 'warns', 'usuarios', 'economia', 'logs', 'contas'];
+    const ABAS_VALIDAS = ['dashboard', 'grupos', 'mensagens', 'warns', 'ppp', 'usuarios', 'economia', 'logs', 'contas'];
 const titulosAbas  = {
   dashboard: 'Dashboard', grupos: 'Grupos', mensagens: 'Mensagens',
-  warns: 'Warns / Bans', usuarios: 'Usuários', economia: 'Economia', logs: 'Logs', contas: 'Contas'
+  warns: 'Warns / Bans', ppp: 'Moderação PPP', usuarios: 'Usuários', economia: 'Economia', logs: 'Logs', contas: 'Contas'
 };
 
     function ativarAba(aba) {
@@ -164,6 +175,7 @@ const titulosAbas  = {
 
       if (aba === 'economia') carregarEconomia();
       if (aba === 'logs')     carregarLogs();
+      if (aba === 'ppp')      window.carregarModeracaoPPP?.();
     }
 
     document.querySelectorAll('.nav-item').forEach(el => {
@@ -324,15 +336,15 @@ const titulosAbas  = {
               <div class="grupo-info" style="flex:1;min-width:180px;">
                 <div class="grupo-nome-linha">
                   <span class="grupo-nome">${nomeEsc}</span>
-                  <button class="btn-renomear" data-jid="${jidEsc}" data-nome="${nomeEsc}" title="Renomear grupo">✎</button>
+                  <button class="btn-renomear" data-jid="${jidEsc}" data-nome="${nomeEsc}" title="Renomear grupo">${TicoIcons.svg("pencil")}</button>
                 </div>
                 <span class="grupo-jid">${jidEsc}<button class="btn-copiar-jid" data-jid="${jidEsc}">copiar</button></span>
-                ${(membrosTxt || xpTxt) ? `<span class="grupo-meta">${[membrosTxt, xpTxt].filter(Boolean).join(' · ')}</span>` : ''}
-                <button class="btn-ver-gold" data-jid="${jidEsc}">🪙 Ver Prata</button>
+                ${(membrosTxt || xpTxt) ? `<div class="grupo-meta" aria-label="Resumo do grupo">${membrosTxt ? `<span class="grupo-meta-item"><span class="grupo-meta-icon">${TicoIcons.svg("users-round")}</span>${membrosTxt}</span>` : ''}${xpTxt ? `<span class="grupo-meta-item"><span class="grupo-meta-icon">${TicoIcons.svg("zap")}</span>${xpTxt}</span>` : ''} </div>` : ''}
+                <button class="btn-ver-gold" data-jid="${jidEsc}">${TicoIcons.svg("coins")} Ver Prata</button>
               </div>
               <div class="grupo-toggles" role="group" aria-label="Configurações do grupo">
                 <div class="toggle-wrap ${g.config?.botAtivo !== false ? 'is-active' : ''}">
-                  <div class="toggle-heading"><span class="toggle-icon" aria-hidden="true">🤖</span><span class="toggle-label">Bot</span></div>
+                  <div class="toggle-heading"><span class="toggle-icon" aria-hidden="true">${TicoIcons.svg("bot")}</span><span class="toggle-label">Bot</span></div>
                   <div class="toggle-control">
                     <button type="button" class="toggle ${g.config?.botAtivo !== false ? 'on' : ''}"
                       data-jid="${jidEsc}" data-campo="botAtivo" data-label="Bot"

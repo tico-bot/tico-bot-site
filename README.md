@@ -1,65 +1,52 @@
 # Tico Platform
 
-Monorepo do website e da API HTTP do Tico. O serviço de WhatsApp continua num repositório e processo independente.
+Monorepo do website e da API HTTP do Tico Bot. O processo WhatsApp permanece num serviço independente.
 
-## Organização
+## Estrutura
 
-- apps/website/: HTML, CSS, JavaScript e imagens públicas do site.
-- apps/api/: API Node.js, modelos Mongoose, autenticação, carteira, catálogo de inventário e ponte interna.
-- tests/: testes de integração e arquitetura do monorepo.
-- tools/: build, validação e preview do website.
-- dist/: artefato estático gerado; não é fonte e não deve ser editado manualmente.
+- apps/website/: única fonte do frontend (HTML, CSS, JavaScript e imagens).
+- apps/api/: API Node.js independente, modelos, rotas, serviços e testes do backend.
+- tests/: testes de arquitectura e comportamento do website.
+- tools/: compilação, validação e pré-visualização local.
+- docs/: arquitectura e procedimentos operacionais.
+- dist/: artefacto gerado pelo build; nunca editar ou versionar manualmente.
 
-O diretório functions do repositório do bot não foi incorporado: é um serviço distinto, com responsabilidades próprias.
+Não existem cópias de páginas ou assets na raiz. O código-fonte fica em apps/; apenas o resultado compilado é publicado.
 
-## Website
+## Desenvolvimento do website
 
-Na raiz do projeto:
+Requisitos: Node.js 22 ou superior.
 
-- npm run build: gera os arquivos públicos em dist/.
-- npm run check: valida as referências e o conteúdo publicado.
-- npm run preview: inicia o preview local em 127.0.0.1:4173.
+    npm run build
+    npm run check
+    npm run preview
 
-O GitHub Pages recebe somente dist/. Código da API, arquivos de ambiente, testes e ferramentas nunca fazem parte do artefato público.
+O preview local fica disponível em http://127.0.0.1:4173. O build compila o painel administrativo, copia os recursos públicos e valida referências locais.
 
-## Ligação ao Tico no Render ou localmente
-
-O frontend permite alternar entre as duas instâncias sem alterar ficheiros:
-
-- Render: https://tico-bot-mt64.onrender.com/api.
-- Local: http://127.0.0.1:3000/api, disponibilizada pelo servidor HTTP do processo Tico.
-
-No site público, o modo Render é o padrão. Para usar o bot que está neste computador, inicie o Tico localmente e seleccione **Conectar Tico local** no indicador de API. O navegador pode pedir autorização de acesso à rede local; permita-a para o site. Depois da verificação, a preferência local fica guardada neste navegador. Use **Voltar ao Render** para regressar à instância hospedada.
-
-Quando o próprio website é aberto em localhost ou 127.0.0.1, a configuração selecciona a API local por padrão. O preview local usa a porta 4173 e o bot local usa a porta 3000. O serviço local precisa de estar em execução para o modo local funcionar.
-
-Os links temporários trycloudflare continuam restritos aos links mágicos da página de perfil. Não são usados pelo Ranking, jogos, Admin nem pelas restantes páginas.
+O GitHub Actions publica exclusivamente dist/ no GitHub Pages. A workflow está em .github/workflows/pages.yml.
 
 ## API independente
 
-A API independente está em apps/api e escuta em 3101 por padrão. Ela é o serviço preparado para a migração da lógica HTTP para um processo separado; não é o endpoint local utilizado pelo selector de instância acima.
+A API está em apps/api/ e tem instalação e lockfile próprios.
 
-- npm run api:install: instala as dependências da API.
-- npm run api:start: inicia o serviço HTTP.
-- npm run api:check: verifica a sintaxe dos módulos.
-- npm run api:test: executa os testes do backend.
+1. Copie apps/api/.env.example para apps/api/.env.
+2. Configure um MongoDB e segredos exclusivos de desenvolvimento.
+3. Instale as dependências com npm run api:install.
+4. Inicie com npm run api:start.
 
-Copie apps/api/.env.example para apps/api/.env e configure um MongoDB de desenvolvimento e segredos de desenvolvimento. Nunca use o banco de produção em testes locais.
+A API escuta em 127.0.0.1:3101 por padrão. Nunca use a base de dados de produção em testes locais e nunca versione ficheiros .env.
 
 ## Integração com o bot
 
-O backend do website mantém a lógica HTTP, autenticação, perfil, economia, inventário e jogos. O processo do bot mantém o socket WhatsApp, comandos e eventos.
+O frontend pode alternar explicitamente entre a API do Tico no Render e a instância local do bot. Essa ligação é distinta da API independente em apps/api/.
 
-A comunicação entre ambos ocorre por uma ponte interna assinada com HMAC-SHA256, timestamp, nonce, proteção contra replay e HTTPS em produção. O site API não importa bot.js, não inicia o WhatsApp e não recebe credenciais de sessão.
+A comunicação da API independente com o processo do bot usa uma ponte interna assinada com HMAC-SHA256, timestamp e nonce. A API não inicia o WhatsApp nem carrega o socket ou a sessão do bot.
 
-## Migração de produção
+## Qualidade e validação
 
-A nova API deve receber os mesmos valores atuais de MONGO_URI, JWT_SECRET, ADMIN_KEY, CONTAS_KEY e OTP_SECRET para preservar os dados e a compatibilidade de autenticação. Configure-os diretamente no provedor, nunca em arquivos versionados.
+- npm test: executa os testes do website e da API.
+- npm run api:check: verifica a sintaxe dos módulos principais do backend.
+- npm run api:audit: audita dependências de produção da API.
+- npm run validate: executa build, verificações, todos os testes e auditoria.
 
-Gere um BOT_BRIDGE_SECRET aleatório de pelo menos 32 caracteres e configure exactamente o mesmo segredo no serviço do bot e no serviço da API. Na API, BOT_INTERNAL_API_URL deve apontar para o endpoint interno do bot.
-
-A URL de produção do frontend continua a usar a API do serviço Tico até a nova instância independente ser implantada, validada com o banco e testada. O blueprint da API está em render.yaml na raiz do monorepo; o blueprint do bot recebe apenas a variável BOT_BRIDGE_SECRET.
-
-## Validação
-
-npm run validate executa build, verificação do artefacto estático, testes do frontend e testes do backend. A implantação do Pages publica apenas dist/. A API independente é implantada separadamente no Render.
+Antes de publicar, execute npm run validate. A workflow de CI usa esse mesmo comando.

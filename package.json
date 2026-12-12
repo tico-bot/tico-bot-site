@@ -14,8 +14,8 @@
     "api:start": "npm --prefix apps/api start",
     "api:check": "npm --prefix apps/api run check",
     "api:test": "npm --prefix apps/api test",
-    "test": "npm run build && npm run check && npm run test:website && npm run api:check && npm run api:test && npm run api:audit",
-    "validate": "npm run build && npm run check && npm run test:website && npm run api:check && npm run api:test && npm run api:audit",
+    "test": "npm run test:website && npm run api:test",
+    "validate": "npm run build && npm run check && npm test && npm run api:check && npm run api:audit",
     "preview": "npm run build && node tools/preview-server.cjs",
     "api:audit": "npm --prefix apps/api run audit"
   }

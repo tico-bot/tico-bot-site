@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Jogue Slots no Tico Bot, aposte sua Prata e acompanhe os resultados da sessão." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="icon" href="../favicon.png" type="image/png" />
+  <title>Slots — Cassino Tico Bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/pages/ranking.css" />
+  <link rel="stylesheet" href="../assets/css/pages/casino.css" />
+  <link rel="stylesheet" href="../assets/css/shared/design-system.css" />
+  <link rel="stylesheet" href="../assets/css/shared/games-theme.css" />
+  <link rel="stylesheet" href="../assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="../assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="../assets/css/shared/site-theme.css" />
+
+  <script src="../assets/js/core/auth-pending.js"></script>
+  <link rel="stylesheet" href="../assets/css/shared/auth-guard.css" />
+</head>
+
+<body>
+
+<nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+  <a class="tico-floating-nav__item" href="../index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
+  <a class="tico-floating-nav__item" href="../perfil.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
+  <a class="tico-floating-nav__item" href="../ppp.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart"></use></svg></span><span class="tico-floating-nav__label">PPP</span></a>
+    <a class="tico-floating-nav__item" href="../buscar.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg></span><span class="tico-floating-nav__label">Buscar</span></a>
+  <span class="tico-floating-nav__divider" aria-hidden="true"></span>
+  <a class="tico-floating-nav__item is-active" href="cassino.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
+  <a class="tico-floating-nav__item" href="../admin.html" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
+</nav>
+
+
+<!-- Cabeçalho da marca -->
+<nav class="top-nav" aria-label="Marca">
+  <div class="nav-inner">
+    <div class="tico-brand-group">
+      <a href="../index.html" class="nav-brand"><span class="nav-brand-name">Tico Bot</span></a>
+      <span class="tico-brand-context">COMUNIDADE</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero">
+  <p class="hero-eyebrow">Tico Bot · Cassino</p>
+  <h1 class="hero-title">Slots <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></h1>
+  <p class="hero-sub">Aposte sua Prata e tente a sorte nos slots — resultados salvos no grupo.</p>
+</section>
+
+<!-- ══════════ MAIN ══════════ -->
+<div class="cassino-wrap">
+
+  <!-- LOGIN GATE (visível quando não logado) -->
+  <div class="login-gate" id="login-gate">
+    <span class="glyph">$ auth --required</span>
+    <h3>Faça login para jogar</h3>
+    <p>Use <strong>!meupainel</strong> no WhatsApp para receber seu link de acesso.</p>
+    <a href="../perfil.html" class="btn-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Ir para Login
+    </a>
+  </div>
+
+  <!-- ÁREA DO CASSINO (visível quando logado) -->
+  <div id="cassino-area" style="display:none">
+
+    <!-- Seletor de grupo + saldo -->
+    <div class="group-selector-card">
+      <label for="grupo-select">Jogar no grupo</label>
+      <div class="group-select-wrap">
+        <select id="grupo-select">
+          <option value="">Carregando seus grupos…</option>
+        </select>
+      </div>
+      <div class="saldo-chip" id="saldo-chip" style="display:none">
+        <span><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#wallet"></use></svg> Saldo disponível</span>
+        <strong id="saldo-val">— Prata</strong>
+      </div>
+    </div>
+
+    <!-- Slot Machine -->
+    <div class="slot-machine" id="slot-machine" style="display:none">
+      <div class="slot-title"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg> Slots Tico</div>
+
+      <!-- Rolos -->
+      <div class="reels-wrap" id="reels-wrap">
+        <div class="reels" id="reels">
+          <div class="reel" id="reel-0">
+            <div class="reel-inner" id="reel-inner-0">
+              <div class="reel-symbol">🎲</div>
+            </div>
+          </div>
+          <div class="reel" id="reel-1">
+            <div class="reel-inner" id="reel-inner-1">
+              <div class="reel-symbol">🎲</div>
+            </div>
+          </div>
+          <div class="reel" id="reel-2">
+            <div class="reel-inner" id="reel-inner-2">
+              <div class="reel-symbol">🎲</div>
+            </div>
+          </div>
+        </div>
+        <div class="result-line"></div>
+      </div>
+
+      <!-- Status -->
+      <div class="slot-status" id="slot-status">Escolha um grupo e aposte para jogar</div>
+
+      <!-- Resultado -->
+      <div class="slot-result" id="slot-result">
+        <div class="slot-result-title" id="result-title"></div>
+        <div class="slot-result-grid">
+          <div class="slot-result-item">
+            <span>Aposta</span>
+            <strong id="result-aposta">—</strong>
+          </div>
+          <div class="slot-result-item gold-val">
+            <span>Multiplicador</span>
+            <strong id="result-mult">—</strong>
+          </div>
+          <div class="slot-result-item mint-val" id="result-premio-wrap">
+            <span>Prêmio</span>
+            <strong id="result-premio">—</strong>
+          </div>
+          <div class="slot-result-item gold-val">
+            <span>Novo Saldo</span>
+            <strong id="result-saldo">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input de aposta -->
+      <div class="aposta-row">
+        <div class="aposta-input-wrap">
+          <input
+            type="number"
+            id="aposta-input"
+            placeholder="Valor da aposta…"
+            min="10"
+            max="100000"
+            step="1"
+            inputmode="numeric"
+          />
+        </div>
+        <button class="btn-spin" id="btn-spin" disabled>
+          <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#play"></use></svg> Girar
+        </button>
+      </div>
+
+      <!-- Contador de sessão -->
+      <div class="session-stats" id="session-stats" style="display:none">
+        <div class="session-stat" id="stat-rodadas">
+          <span>Rodadas</span>
+          <strong id="stat-rodadas-val">0</strong>
+        </div>
+        <div class="session-stat pos" id="stat-ganhos">
+          <span>Ganhos</span>
+          <strong id="stat-ganhos-val">0 Prata</strong>
+        </div>
+        <div class="session-stat neg" id="stat-perdas">
+          <span>Perdas</span>
+          <strong id="stat-perdas-val">0 Prata</strong>
+        </div>
+      </div>
+
+      <!-- Chips de aposta rápida -->
+      <div class="quick-bets">
+        <button class="quick-bet" data-val="50">50</button>
+        <button class="quick-bet" data-val="100">100</button>
+        <button class="quick-bet" data-val="500">500</button>
+        <button class="quick-bet" data-val="1000">1k</button>
+        <button class="quick-bet" data-val="5000">5k</button>
+        <button class="quick-bet" data-val="max">MAX</button>
+        <button class="quick-bet repeat-bet" id="btn-repeat" data-val="repeat" style="display:none"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#repeat"></use></svg> Repetir</button>
+      </div>
+    </div>
+
+    <!-- Tabela de prêmios: fechada por padrão e controlada pelo botão abaixo. -->
+    <button
+      type="button"
+      class="game-table-toggle"
+      id="btn-toggle-paytable"
+      aria-controls="paytable"
+      aria-expanded="false"
+    >
+      <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#trophy"></use></svg> Mostrar tabela de prêmios <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chevron-down"></use></svg>
+    </button>
+    <div class="paytable-card" id="paytable" style="display:none">
+      <div class="paytable-title">Tabela de Prêmios</div>
+      <div id="paytable-rows"></div>
+    </div>
+
+    <!-- Histórico da sessão -->
+    <div class="history-card" id="history-card" style="display:none">
+      <div class="history-title">Histórico da Sessão</div>
+      <div class="history-list" id="history-list">
+        <div class="history-empty">Nenhuma rodada ainda.</div>
+      </div>
+    </div>
+
+  </div><!-- /cassino-area -->
+
+</div><!-- /cassino-wrap -->
+
+<canvas id="confete-canvas"></canvas>
+<div id="toast"></div>
+
+
+<script src="../assets/js/core/icons.js" defer></script>
+  <script src="../assets/js/core/api-config.js" defer></script>
+  <script src="../assets/js/core/auth-guard.js" defer></script>
+  <script src="../assets/js/core/floating-nav.js" defer></script>
+<script src="../assets/js/games/casino.js" defer></script>
+
+</body>
+</html>

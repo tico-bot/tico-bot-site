@@ -1,78 +1,107 @@
-    const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+'use strict';
 
-    const form   = document.getElementById('recuperarForm');
-    const btn    = document.getElementById('btnRecuperar');
-    const msgBox = document.getElementById('recuperarMsg');
+(() => {
+  const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+  const UI = window.TicoAuthUI;
+  if (!UI) throw new Error('A interface de autenticação não foi carregada.');
 
-    document.querySelector('.toggle-pw').addEventListener('click', () => {
-      const inp = document.getElementById('novaSenha');
-      const show = inp.type === 'password';
-      inp.type = show ? 'text' : 'password';
-      document.querySelector('.toggle-pw').textContent = show ? '🙈' : '👁️';
-    });
+  const form = document.getElementById('recuperarForm');
+  const button = document.getElementById('btnRecuperar');
+  const messageBox = document.getElementById('recuperarMsg');
+  const phoneInput = document.getElementById('idWhatsApp');
+  const codeInput = document.getElementById('codigo');
+  const passwordInput = document.getElementById('novaSenha');
+  const confirmationInput = document.getElementById('confirmarSenha');
 
-    function setLoading(on) {
-      btn.disabled = on;
-      btn.querySelector('.btn-label').classList.toggle('hidden', on);
-      btn.querySelector('.btn-spinner').classList.toggle('hidden', !on);
+  UI.bindPasswordToggle(document.querySelector('[data-password-toggle="new"]'), passwordInput);
+  UI.bindPasswordToggle(document.querySelector('[data-password-toggle="confirm"]'), confirmationInput);
+  UI.bindValidationReset(form);
+
+  function showMessage(message, type = 'error') {
+    UI.setMessage(messageBox, message, type);
+  }
+
+  function validateForm() {
+    const idWhatsApp = UI.normalizePhone(phoneInput.value);
+    const codigo = codeInput.value.trim();
+    const novaSenha = passwordInput.value;
+    const confirmacao = confirmationInput.value;
+
+    if (idWhatsApp.length < 8 || idWhatsApp.length > 15) {
+      UI.setInvalid(phoneInput, true);
+      showMessage('Informe um número válido com DDI, DDD e telefone.');
+      phoneInput.focus();
+      return null;
     }
 
-    function showMsg(text, isError = true) {
-      msgBox.textContent = text;
-      msgBox.className = `msg ${isError ? 'msg--error' : 'msg--info'}`;
-      msgBox.classList.remove('hidden');
+    if (!/^\d{6}$/.test(codigo)) {
+      UI.setInvalid(codeInput, true);
+      showMessage('Informe o código de 6 dígitos recebido na conversa privada do Tico Bot.');
+      codeInput.focus();
+      return null;
     }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      msgBox.classList.add('hidden');
+    if (novaSenha.length < 10 || novaSenha.length > 128) {
+      UI.setInvalid(passwordInput, true);
+      showMessage('A nova senha deve ter pelo menos 10 caracteres.');
+      passwordInput.focus();
+      return null;
+    }
 
-      const idWhatsApp = document.getElementById('idWhatsApp').value.trim();
-      const codigo     = document.getElementById('codigo').value.trim();
-      const novaSenha  = document.getElementById('novaSenha').value;
+    const passwordError = UI.passwordIssue(novaSenha);
+    if (passwordError) {
+      UI.setInvalid(passwordInput, true);
+      showMessage(passwordError);
+      passwordInput.focus();
+      return null;
+    }
 
-      if (!idWhatsApp || !codigo || !novaSenha) {
-        showMsg('Preencha todos os campos.');
-        return;
-      }
+    if (novaSenha !== confirmacao) {
+      UI.setInvalid(confirmationInput, true);
+      showMessage('As senhas não conferem. Digite a mesma senha nos dois campos.');
+      confirmationInput.focus();
+      return null;
+    }
 
-      if (!/^\d{6}$/.test(codigo)) {
-        showMsg('Informe o código de 6 dígitos recebido na conversa privada do Tico Bot.');
-        return;
-      }
+    return { idWhatsApp, codigo, novaSenha };
+  }
 
-      if (novaSenha.length < 10 || novaSenha.length > 128) {
-        showMsg('A nova senha deve ter pelo menos 10 caracteres.');
-        return;
-      }
-      if (new TextEncoder().encode(novaSenha).length > 72) {
-        showMsg('A nova senha deve ter no máximo 72 bytes em UTF-8. Evite palavras muito longas ou emojis.');
-        return;
-      }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    UI.clearMessage(messageBox);
+    UI.clearInvalid(form);
 
-      setLoading(true);
-      try {
-        const res = await fetch(`${API}/auth/recuperar`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idWhatsApp, codigo, novaSenha }),
-        });
+    const payload = validateForm();
+    if (!payload) return;
 
-        const data = await res.json();
+    UI.setBusy(button, true);
+    try {
+      const response = await window.fetch(API + '/auth/recuperar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await UI.readJson(response);
 
-        if (!res.ok) {
-          showMsg(data.error || 'Erro ao redefinir senha.');
-          return;
+      if (!response.ok) {
+        if (response.status === 400 || response.status === 404) {
+          showMessage(data.error || 'O código ou os dados informados não foram aceitos. Confira e tente novamente.');
+        } else if (response.status === 429) {
+          showMessage('Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.');
+        } else if (response.status >= 500) {
+          showMessage('O serviço está temporariamente indisponível. Tente novamente mais tarde.');
+        } else {
+          showMessage(data.error || 'Não foi possível redefinir sua senha.');
         }
-
-        showMsg('✅ ' + (data.message || 'Senha redefinida com sucesso! Redirecionando...'), false);
-        setTimeout(() => {
-          window.location.replace('login.html');
-        }, 2000);
-
-      } catch {
-        showMsg('Não foi possível conectar ao servidor. Tente novamente em instantes.');
-      } finally {
-        setLoading(false);
+        return;
       }
-    });
+
+      showMessage(data.message || 'Senha redefinida com sucesso. Redirecionando para o Login…', 'success');
+      window.setTimeout(() => window.location.replace('login.html'), 1800);
+    } catch {
+      showMessage('Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.');
+    } finally {
+      UI.setBusy(button, false);
+    }
+  });
+})();

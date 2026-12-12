@@ -291,9 +291,9 @@ function setOddsVisibility(visible) {
 
   oddsCard.style.display = visible ? 'block' : 'none';
   toggle.setAttribute('aria-expanded', String(visible));
-  toggle.textContent = visible
-    ? 'Ocultar tabela de odds ▲'
-    : '📊 Mostrar tabela de odds ▼';
+  toggle.innerHTML = visible
+    ? 'Ocultar tabela de odds ' + TicoIcons.svg('chevron-down')
+    : TicoIcons.svg('chart-column') + ' Mostrar tabela de odds ' + TicoIcons.svg('chevron-down');
 }
 
 function buildOddsTable() {
@@ -412,7 +412,7 @@ function atualizarSessao(lucroLiq, aposta) {
   const btnRepeat = $('btn-repeat');
   if (btnRepeat) {
     btnRepeat.style.display = 'inline-flex';
-    btnRepeat.textContent   = `🔁 ${fmtNum(aposta)}`;
+    btnRepeat.innerHTML = TicoIcons.svg('repeat') + ' ' + fmtNum(aposta);
   }
 }
 
@@ -521,7 +521,7 @@ async function apostar() {
     ]);
   } catch (error) {
     correndo = false;
-    btnCorrer.textContent = '🏁 Apostar';
+    btnCorrer.innerHTML = TicoIcons.svg('flag') + ' Apostar';
     showToast('Falha de conexão. Confira o saldo antes de apostar de novo.', 'lose');
     validarAposta();
     console.error('[Corrida] Falha na requisição:', error);
@@ -530,7 +530,7 @@ async function apostar() {
 
   if (!res.ok) {
     correndo = false;
-    btnCorrer.textContent = '🏁 Apostar';
+    btnCorrer.innerHTML = TicoIcons.svg('flag') + ' Apostar';
     if (res.status === 500) {
       showToast(res.data?.error || 'O servidor encontrou um erro. Vou conferir o saldo antes de liberar outra rodada.', 'lose');
       await liberarRodadaAposErro('corrida', requestId);
@@ -540,6 +540,8 @@ async function apostar() {
     if (res.status !== 409) limparRequestId('corrida', requestId);
     if (res.status === 401) {
       sessionStorage.removeItem('piro_jwt');
+      sessionStorage.removeItem('piro_admin_token');
+      window.dispatchEvent(new Event('tico-admin-session-changed'));
       localStorage.removeItem('jwt');
       showToast('Sessão expirada. Faça login novamente.', 'lose');
       setTimeout(() => { window.location.href = '../perfil.html'; }, 2000);
@@ -556,7 +558,7 @@ async function apostar() {
       || !Number.isFinite(Number(apiData.saldoFinal))
       || !Number.isFinite(Number(apiData.lucroLiq))) {
     correndo = false;
-    btnCorrer.textContent = '🏁 Apostar';
+    btnCorrer.innerHTML = TicoIcons.svg('flag') + ' Apostar';
     showToast('Resposta inesperada do servidor. Confira o saldo antes de tentar novamente.', 'lose');
     validarAposta();
     return;
@@ -573,7 +575,7 @@ async function apostar() {
   }
 
   correndo = false;
-  btnCorrer.textContent = '🏁 Apostar';
+  btnCorrer.innerHTML = TicoIcons.svg('flag') + ' Apostar';
   validarAposta();
 
   showToast(

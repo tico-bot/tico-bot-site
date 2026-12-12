@@ -1,0 +1,16 @@
+/* Evita mostrar conteúdo privado antes da confirmação da sessão. */
+html.auth-pending,
+html.auth-pending body {
+  min-height: 100%;
+  background: #090909;
+}
+
+html.auth-pending body {
+  visibility: hidden !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.auth-pending body {
+    scroll-behavior: auto;
+  }
+}

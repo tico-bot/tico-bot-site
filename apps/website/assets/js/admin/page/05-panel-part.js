@@ -123,7 +123,7 @@
             data-item="${escapeHtml(chave)}"
             data-area="${escapeHtml(area)}"
             data-scope="${escopo}"
-            data-jid="${escapeHtml(jid)}">✕ Remover</button>
+            data-jid="${escapeHtml(jid)}">${TicoIcons.svg("trash-2")} Remover</button>
         </div>`;
       }).join('');
 
@@ -328,7 +328,7 @@
         $('eco-media-gold').textContent     = formatNum(data.mediaGold);
         $('eco-total-usuarios').textContent = formatNum(data.totalUsuariosComGold);
 
-        renderEcoRank($('eco-rank-gold'), data.topGold,  'gold', m => `🪙 ${formatNum(m.gold)}`);
+        renderEcoRank($('eco-rank-gold'), data.topGold,  'gold', m => formatNum(m.gold));
         renderEcoRank($('eco-rank-xp'),  data.topXp,    'xp',   m => `⚡ ${formatNum(m.xp)} XP`);
         renderEcoRank($('eco-rank-msgs'), data.topMsgs, 'msg',  m => `💬 ${formatNum(m.mensagens)}`);
 

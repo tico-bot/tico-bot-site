@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Cara ou Coroa do Tico Bot: escolha um lado, aposte Prata e acompanhe o resultado." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="icon" href="../favicon.png" type="image/png" />
+  <title>Cara ou Coroa — Cassino Tico Bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/pages/ranking.css" />
+  <link rel="stylesheet" href="../assets/css/shared/design-system.css" />
+  <link rel="stylesheet" href="../assets/css/shared/games-theme.css" />
+  <link rel="stylesheet" href="../assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="../assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="../assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="../assets/css/pages/coinflip.css" />
+
+  <script src="../assets/js/core/auth-pending.js"></script>
+  <link rel="stylesheet" href="../assets/css/shared/auth-guard.css" />
+</head>
+<body>
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+    <a class="tico-floating-nav__item" href="../index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
+    <a class="tico-floating-nav__item" href="../perfil.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
+    <a class="tico-floating-nav__item" href="../ppp.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#heart"></use></svg></span><span class="tico-floating-nav__label">PPP</span></a>
+    <a class="tico-floating-nav__item" href="../buscar.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg></span><span class="tico-floating-nav__label">Buscar</span></a>
+    <span class="tico-floating-nav__divider" aria-hidden="true"></span>
+    <a class="tico-floating-nav__item is-active" href="cassino.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
+    <a class="tico-floating-nav__item" href="../admin.html" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
+  </nav>
+
+  <nav class="top-nav" aria-label="Marca">
+    <div class="nav-inner">
+      <div class="tico-brand-group">
+        <a href="../index.html" class="nav-brand"><span class="nav-brand-name">Tico Bot</span></a>
+        <span class="tico-brand-context">COMUNIDADE</span>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <p class="hero-eyebrow">Tico Bot · Cassino</p>
+    <h1 class="hero-title">Cara ou Coroa <span class="coin-title-mark" aria-hidden="true">◉</span></h1>
+    <p class="hero-sub">Escolha um lado, defina sua aposta e veja o resultado da moeda.</p>
+  </section>
+
+  <main class="coin-wrap">
+    <a class="coin-back" href="cassino.html"><span aria-hidden="true">←</span> Voltar ao Cassino</a>
+
+    <section class="login-gate coin-login-gate" id="login-gate" hidden>
+      <div class="coin-gate-mark" aria-hidden="true">◉</div>
+      <span class="coin-kicker">ACESSO AO JOGO</span>
+      <h2>Entre para jogar</h2>
+      <p>Use o acesso da sua conta do Tico. As apostas utilizam a carteira de Prata do grupo escolhido.</p>
+      <a class="btn-primary coin-login-link" href="../perfil.html">Ir para Login</a>
+    </section>
+
+    <section id="coin-area" hidden>
+      <section class="group-selector-card coin-group-card" aria-label="Carteira de apostas">
+        <div class="coin-group-heading">
+          <div>
+            <span class="coin-kicker">SUA CARTEIRA</span>
+            <label for="grupo-select">Apostar no grupo</label>
+          </div>
+          <span class="coin-group-icon" aria-hidden="true">◫</span>
+        </div>
+        <select id="grupo-select">
+          <option value="">Carregando seus grupos…</option>
+        </select>
+        <div class="saldo-chip coin-balance" id="saldo-chip" hidden>
+          <span><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#wallet"></use></svg> Saldo disponível</span>
+          <strong id="saldo-val">— Prata</strong>
+        </div>
+      </section>
+
+      <section class="coin-empty-state" id="coin-empty-state" hidden>
+        <span class="coin-empty-icon" aria-hidden="true">◉</span>
+        <strong>Escolha uma carteira para começar</strong>
+        <p>Selecione um dos seus grupos acima para carregar o saldo e liberar a mesa.</p>
+      </section>
+
+      <section class="coin-machine" id="coin-game-card" style="display:none" aria-label="Mesa de Cara ou Coroa">
+        <header class="coin-machine-header">
+          <div class="coin-machine-title">
+            <span class="coin-machine-symbol" aria-hidden="true">◉</span>
+            <div>
+              <span class="coin-kicker">JOGO DE 50 / 50</span>
+              <h2>Cara ou Coroa</h2>
+            </div>
+          </div>
+          <span class="coin-status" id="coin-status">AGUARDANDO</span>
+        </header>
+
+        <div class="coin-stage" id="coin-display" aria-live="polite">
+          <div class="coin-3d" id="coin-3d">
+            <div class="coin-face coin-face--cara"><span class="coin-face-symbol">T</span><span>CARA</span></div>
+            <div class="coin-face coin-face--coroa"><span class="coin-face-symbol">✦</span><span>COROA</span></div>
+          </div>
+          <div class="coin-result">
+            <p class="coin-result-title" id="result-title">Escolha seu lado</p>
+            <p class="coin-result-copy" id="result-copy">A moeda ainda não foi lançada nesta sessão.</p>
+          </div>
+        </div>
+
+        <div class="coin-choice-section">
+          <div class="coin-section-heading">
+            <span class="coin-kicker">01 · SUA ESCOLHA</span>
+            <span class="coin-section-hint">Selecione uma face</span>
+          </div>
+          <div class="coin-side-picker" role="group" aria-label="Escolha cara ou coroa">
+            <button type="button" class="coin-side is-selected" data-side="0" aria-pressed="true">
+              <span class="coin-side-icon coin-side-icon--cara">T</span>
+              <span><strong>Cara</strong><small>Escolher Cara</small></span>
+              <span class="coin-side-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="coin-side" data-side="1" aria-pressed="false">
+              <span class="coin-side-icon coin-side-icon--coroa">✦</span>
+              <span><strong>Coroa</strong><small>Escolher Coroa</small></span>
+              <span class="coin-side-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="coin-bet-section">
+          <div class="coin-section-heading">
+            <span class="coin-kicker">02 · VALOR DA APOSTA</span>
+            <span class="coin-section-hint">Mín. 10 · Máx. 100.000</span>
+          </div>
+          <div class="coin-input-wrap">
+            <input id="aposta-input" type="number" min="10" max="100000" step="1" inputmode="numeric" placeholder="Digite o valor" />
+            <span>PRATA</span>
+          </div>
+          <div class="coin-quick-bets" aria-label="Valores rápidos de aposta">
+            <button type="button" data-value="50">50</button>
+            <button type="button" data-value="100">100</button>
+            <button type="button" data-value="500">500</button>
+            <button type="button" data-value="1000">1k</button>
+            <button type="button" data-value="max">MAX</button>
+          </div>
+          <div class="coin-preview-row">
+            <span>Prêmio total em caso de vitória</span>
+            <strong id="prize-preview">— Prata</strong>
+          </div>
+          <p class="coin-error" id="form-error" role="alert"></p>
+          <button class="coin-play-button" id="btn-play" type="button" disabled>
+            <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#play"></use></svg>
+            <span data-play-label>Lançar moeda</span>
+            <span class="coin-play-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="coin-small-note">A aposta é debitada no lançamento. Em caso de vitória, o prêmio é creditado automaticamente.</p>
+        </div>
+      </section>
+
+      <section class="coin-session-stats" id="coin-session-stats" hidden aria-label="Estatísticas da sessão">
+        <div class="coin-session-stat">
+          <span>Rodadas</span>
+          <strong id="stat-rounds-val">0</strong>
+        </div>
+        <div class="coin-session-stat">
+          <span>Lucro líquido</span>
+          <strong id="stat-wins-val">0 Prata</strong>
+        </div>
+        <div class="coin-session-stat">
+          <span>Total perdido</span>
+          <strong id="stat-losses-val">0 Prata</strong>
+        </div>
+      </section>
+
+      <button type="button" class="game-table-toggle coin-rules-toggle" id="btn-toggle-coin-rules" aria-controls="coin-rules" aria-expanded="false" style="display:none">
+        <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-column"></use></svg>
+        <span id="coin-rules-toggle-label">Mostrar regras e pagamentos</span>
+        <span class="coin-toggle-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <section class="coin-rules-card" id="coin-rules" style="display:none">
+        <div class="coin-info-heading">
+          <div><span class="coin-kicker">INFORMAÇÕES DO JOGO</span><h3>Regras e pagamentos</h3></div>
+        </div>
+        <div class="coin-rules-grid">
+          <div><span>Probabilidade</span><strong>50% / 50%</strong></div>
+          <div><span>Prêmio total</span><strong>2,00x</strong></div>
+          <div><span>Lucro líquido</span><strong>+1,00x</strong></div>
+          <div><span>Limite por aposta</span><strong>10 – 100.000</strong></div>
+        </div>
+        <p class="coin-rules-note">O prêmio total inclui a devolução da aposta. O lançamento é definido pelo servidor do Tico; o navegador não escolhe o resultado.</p>
+      </section>
+
+      <section class="coin-history-card" id="coin-history-card" hidden>
+        <header class="coin-info-heading">
+          <div><span class="coin-kicker">ACOMPANHAMENTO</span><h3>Histórico da sessão</h3></div>
+          <span class="coin-history-count" id="history-count">0 rodadas</span>
+        </header>
+        <div class="coin-history-list" id="history-list">
+          <p class="coin-history-empty">Suas rodadas aparecerão aqui.</p>
+        </div>
+      </section>
+
+      <p class="coin-footer-note">O resultado é sorteado no servidor do Tico. O saldo exibido corresponde à carteira do grupo selecionado.</p>
+    </section>
+  </main>
+
+  <div class="coin-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../assets/js/core/icons.js" defer></script>
+  <script src="../assets/js/core/api-config.js" defer></script>
+  <script src="../assets/js/core/auth-guard.js" defer></script>
+  <script src="../assets/js/core/floating-nav.js" defer></script>
+  <script src="../assets/js/games/coinflip-interface.js" defer></script>
+  <script src="../assets/js/games/coinflip.js" defer></script>
+</body>
+</html>

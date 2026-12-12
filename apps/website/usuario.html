@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Perfil público da comunidade Tico Bot." />
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <title>Perfil — Tico Bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="assets/css/pages/profile.css" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/shared/profile-avatar.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-pro.css" />
+  <link rel="stylesheet" href="assets/css/pages/social-profile.css" />
+  <link rel="stylesheet" href="assets/css/pages/social-profile-tiktok.css" />
+  <link rel="stylesheet" href="assets/css/pages/social-profile-tiktok-responsive.css" />
+</head>
+<body class="profile-body social-profile-body">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+    <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
+    <a class="tico-floating-nav__item" href="perfil.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
+    <a class="tico-floating-nav__item" href="ppp.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#heart"></use></svg></span><span class="tico-floating-nav__label">PPP</span></a>
+    <a class="tico-floating-nav__item" href="buscar.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg></span><span class="tico-floating-nav__label">Buscar</span></a>
+    <span class="tico-floating-nav__divider" aria-hidden="true"></span>
+    <a class="tico-floating-nav__item" href="Jogos/cassino.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
+    <a class="tico-floating-nav__item" href="admin.html" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
+  </nav>
+
+  <nav class="top-nav profile-topbar" aria-label="Marca">
+    <div class="nav-inner">
+      <div class="tico-brand-group">
+        <a href="index.html" class="nav-brand"><span class="nav-brand-name">Tico Bot</span></a>
+        <span class="tico-brand-context">COMUNIDADE</span>
+      </div>
+      <a class="social-back-link" href="index.html">Voltar à comunidade</a>
+    </div>
+  </nav>
+
+  <main class="social-profile-page" id="social-profile" aria-live="polite">
+    <div id="social-loading" class="social-state">
+      <span class="social-spinner" aria-hidden="true"></span>
+      <strong>Carregando perfil</strong>
+      <p>Buscando as informações públicas desta conta.</p>
+    </div>
+
+    <section id="social-error" class="social-state" hidden>
+      <span class="social-state-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-alert"></use></svg></span>
+      <strong id="social-error-title">Perfil indisponível</strong>
+      <p id="social-error-message">Não foi possível localizar este usuário.</p>
+      <a class="social-secondary-button" href="index.html">Voltar ao Ranking</a>
+    </section>
+
+    <article id="social-profile-card" class="social-profile-card" hidden>
+      <div class="social-profile-topline">
+        <span class="profile-eyebrow">PERFIL DA COMUNIDADE</span>
+        <div class="social-profile-topline-actions">
+          <span id="social-privacy-badge" class="social-privacy-badge">Conta pública</span>
+        </div>
+      </div>
+      <div class="social-profile-head">
+        <div class="social-avatar" id="social-avatar" aria-hidden="true">—</div>
+        <div class="social-profile-identity">
+          <h1 id="social-name">—</h1>
+          <p id="social-username">@usuario</p>
+          <div class="social-counts" aria-label="Conexões e atividade do perfil">
+            <button type="button" data-connections="following">
+              <strong id="social-following">0</strong><span>Seguindo</span>
+            </button>
+            <button type="button" data-connections="followers">
+              <strong id="social-followers">0</strong><span>Seguidores</span>
+            </button>
+            <div id="social-messages-metric" class="social-count-static">
+              <strong id="social-messages-count">—</strong><span>Mensagens</span>
+            </div>
+          </div>
+          <div class="social-profile-actions">
+            <button id="social-follow-action" class="social-primary-button" type="button">Seguir</button>
+            <button id="social-share-profile" class="social-share-icon-button" type="button"
+              aria-label="Compartilhar perfil" title="Compartilhar perfil">
+              <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <use href="/assets/icons/tico.svg#arrow-up-right"></use>
+              </svg>
+            </button>
+            <div class="social-more-wrap">
+              <button id="social-more-action" class="social-more-icon-button" type="button"
+                aria-label="Mais opções" title="Mais opções" aria-haspopup="true"
+                aria-expanded="false" aria-controls="social-more-menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="19" cy="12" r="1.7"></circle></svg>
+              </button>
+              <div id="social-more-menu" class="social-more-menu" hidden>
+                <button id="social-block-action" type="button">Bloquear perfil</button>
+                <button id="social-report-open" type="button">Denunciar perfil</button>
+              </div>
+            </div>
+            <a id="social-edit-own" class="social-secondary-button" href="perfil.html" hidden>Editar meu perfil</a>
+          </div>
+          <p id="social-bio" class="social-bio" hidden></p>
+        </div>
+      </div>
+      <p id="social-feedback" class="social-feedback" role="status" aria-live="polite"></p>
+
+      <section id="social-private-lock" class="social-private-lock" hidden>
+        <span class="social-lock-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span>
+        <strong>Esta conta é privada</strong>
+        <p>Envie uma solicitação para seguir. As informações ampliadas ficam disponíveis depois que o proprietário aprovar seu pedido.</p>
+      </section>
+
+      <section id="social-profile-content" class="social-profile-content" hidden>
+        <nav class="social-profile-tabs" role="tablist" aria-label="Conteúdo do perfil">
+          <button id="social-posts-tab" class="is-active" type="button" role="tab"
+            data-profile-tab="posts" aria-selected="true" aria-controls="social-posts-panel">
+            Publicações
+          </button>
+          <button id="social-stats-tab" type="button" role="tab"
+            data-profile-tab="stats" aria-selected="false" aria-controls="social-profile-details">
+            Estatísticas
+          </button>
+        </nav>
+        <section id="social-posts-panel" class="social-posts-panel" role="tabpanel" aria-labelledby="social-posts-tab">
+          <div class="social-empty-state">
+            <span class="social-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+            </span>
+            <strong>Sem conteúdo público</strong>
+            <p>Este perfil ainda não tem publicações para mostrar. As Notas do Tico são temporárias e aparecem para seguidores.</p>
+          </div>
+        </section>
+        <section id="social-profile-details" class="social-profile-details" role="tabpanel"
+          aria-labelledby="social-stats-tab" hidden>
+          <div class="social-detail-heading">
+            <span class="profile-eyebrow">ATIVIDADE NO TICO</span>
+            <h2>Resumo do participante</h2>
+          </div>
+          <div class="social-detail-grid">
+            <div><span>Nível</span><strong id="social-level">—</strong></div>
+            <div><span>Experiência</span><strong id="social-xp">—</strong></div>
+            <div><span>Mensagens</span><strong id="social-messages">—</strong></div>
+          </div>
+        </section>
+      </section>
+    </article>
+    <footer class="social-profile-footer">Tico Bot <span>·</span> Comunidade</footer>
+  </main>
+
+  <div id="connections-overlay" class="connections-overlay" hidden>
+    <section class="connections-dialog" role="dialog" aria-modal="true" aria-labelledby="connections-title">
+      <header>
+        <div><span class="profile-eyebrow">COMUNIDADE</span><h2 id="connections-title">Conexões</h2></div>
+        <button id="connections-close" class="connections-close" type="button" aria-label="Fechar">×</button>
+      </header>
+      <div id="connections-list" class="connections-list"><p>Carregando...</p></div>
+    </section>
+  </div>
+
+  <div id="social-report-overlay" class="connections-overlay" hidden>
+    <section class="connections-dialog social-report-dialog" role="dialog" aria-modal="true" aria-labelledby="social-report-title">
+      <header>
+        <div><span class="profile-eyebrow">MODERAÇÃO</span><h2 id="social-report-title">Denunciar perfil</h2></div>
+        <button id="social-report-close" class="connections-close" type="button" aria-label="Fechar">×</button>
+      </header>
+      <form id="social-report-form" class="social-report-form">
+        <label for="social-report-reason">Motivo da denúncia</label>
+        <select id="social-report-reason" name="reason" required>
+          <option value="">Selecione um motivo</option>
+          <option value="spam">Spam ou conteúdo enganoso</option>
+          <option value="harassment">Assédio ou intimidação</option>
+          <option value="impersonation">Fingir ser outra pessoa</option>
+          <option value="inappropriate">Conteúdo impróprio</option>
+          <option value="scam">Golpe ou fraude</option>
+          <option value="other">Outro motivo</option>
+        </select>
+        <label for="social-report-details">Detalhes (opcional)</label>
+        <textarea id="social-report-details" name="details" maxlength="1000" rows="4"
+          placeholder="Explique o que aconteceu. Não inclua informações pessoais desnecessárias."></textarea>
+        <p id="social-report-feedback" role="status" aria-live="polite"></p>
+        <button id="social-report-submit" class="social-primary-button" type="submit">Enviar denúncia</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="social-toast" class="social-toast" role="status" aria-live="polite"></div>
+  <script src="assets/js/core/icons.js" defer></script>
+  <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/core/profile-avatar.js" defer></script>
+  <script src="assets/js/core/floating-nav.js" defer></script>
+  <script src="assets/js/pages/social-profile.js" defer></script>
+</body>
+</html>

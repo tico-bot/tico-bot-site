@@ -16,6 +16,8 @@ const ADMIN_PARTS = [
   'assets/js/admin/page/04-panel-part.js',
   'assets/js/admin/page/05-panel-part.js',
   'assets/js/admin/page/06-panel-part.js',
+  'assets/js/admin/page/06a-ppp-moderation-part.js',
+  'assets/js/admin/page/07-panel-part.js',
 ];
 
 function readWebsite(relativePath) {
@@ -36,6 +38,8 @@ test('o monorepo mantém website, API, testes e ferramentas em áreas separadas'
     'apps/website/assets/js/auth',
     'apps/website/assets/js/games',
     'apps/website/assets/js/pages',
+    'apps/website/assets/js/ranking',
+    'apps/website/assets/js/ppp',
     'apps/website/assets/js/admin',
     'apps/website/assets/images/pets',
     'apps/api/src/routes',
@@ -57,9 +61,9 @@ test('o monorepo mantém website, API, testes e ferramentas em áreas separadas'
 
 test('as páginas públicas usam scripts externos e não contêm handlers inline', () => {
   const pages = [
-    'index.html', 'perfil.html', 'admin.html', 'login.html',
+    'index.html', 'perfil.html', 'ppp.html', 'admin.html', 'login.html',
     'cadastro.html', 'recuperar.html', 'cassino.html', 'corrida.html',
-    'Jogos/cassino.html', 'Jogos/corrida.html',
+    'Jogos/cassino.html', 'Jogos/slots.html', 'Jogos/corrida.html', 'Jogos/minas.html', 'Jogos/cara-ou-coroa.html',
   ];
   for (const page of pages) {
     const html = readWebsite(page);
@@ -90,19 +94,25 @@ test('o artefato público não inclui API, segredos, testes ou ferramentas inter
   assert.equal(fs.existsSync(path.join(DIST, 'assets/js/admin/inventory-catalog.js')), true);
 });
 
-test('a raiz alternativa do GitHub Pages contém apenas cópias geradas e exclui fontes internas', () => {
-  const config = fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8');
-  for (const excluded of ['apps/', 'tests/', 'tools/', 'dist/', 'README.md', 'render.yaml', 'package.json']) {
-    assert.ok(config.includes('- ' + excluded), 'Jekyll deve excluir ' + excluded);
+test('a publicação usa exclusivamente dist e não mantém cópias geradas na raiz', () => {
+  const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8');
+  const build = fs.readFileSync(path.join(ROOT, 'tools/build-site.cjs'), 'utf8');
+  assert.match(workflow, /upload-pages-artifact@/);
+  assert.match(workflow, /path:\s*[\"']?dist[\"']?/);
+  assert.doesNotMatch(build, /publishPagesRoot/);
+  for (const generatedPath of [
+    'index.html', 'perfil.html', 'ppp.html', 'admin.html', 'login.html',
+    'cadastro.html', 'recuperar.html', 'cassino.html', 'corrida.html',
+    'favicon.ico', 'Jogos', 'assets', '_config.yml',
+  ]) {
+    assert.equal(fs.existsSync(path.join(ROOT, generatedPath)), false, generatedPath + ' não deve existir como cópia gerada na raiz');
   }
-  for (const publicFile of ['index.html', 'perfil.html', 'assets/js/core/api-config.js', 'assets/js/pages/ranking.js']) {
-    assert.equal(
-      fs.readFileSync(path.join(ROOT, publicFile), 'utf8'),
-      readDist(publicFile),
-      publicFile + ' deve corresponder exatamente ao artefato gerado'
-    );
+  for (const sourcePage of ['index.html', 'perfil.html', 'ppp.html', 'admin.html', 'Jogos/cassino.html', 'Jogos/corrida.html', 'Jogos/minas.html']) {
+    assert.equal(fs.existsSync(path.join(WEBSITE, sourcePage)), true, sourcePage + ' permanece na fonte');
+    assert.equal(fs.existsSync(path.join(DIST, sourcePage)), true, sourcePage + ' é publicado a partir do build');
   }
-  assert.equal(fs.existsSync(path.join(ROOT, '.nojekyll')), false, 'não desactivar as exclusões Jekyll');
+  assert.equal(fs.existsSync(path.join(ROOT, 'docs/architecture.md')), true);
+  assert.equal(fs.existsSync(path.join(ROOT, 'docs/operations.md')), true);
 });
 
 test('a API não carrega o bot nem os handlers internos do WhatsApp', () => {
@@ -124,6 +134,54 @@ test('o inventário do painel usa um catálogo serializado, sem iniciar handlers
   assert.equal(Object.keys(catalog.CATALOGO_PESCA).length, 176);
   assert.equal(Object.keys(catalog.ITENS_LOJA).length, 56);
   assert.doesNotMatch(source, /require\(['"]\.\.\/handlers/);
+});
+
+
+test('todos os ecrãs públicos usam o seletor visual partilhado, inclusive campos dinâmicos', () => {
+  const pages = [
+    'index.html', 'perfil.html', 'ppp.html', 'admin.html',
+    'login.html', 'cadastro.html', 'recuperar.html', 'cassino.html', 'corrida.html',
+    'Jogos/cassino.html', 'Jogos/slots.html', 'Jogos/corrida.html',
+    'Jogos/minas.html', 'Jogos/cara-ou-coroa.html',
+  ];
+  const component = readWebsite('assets/js/core/custom-selects.js');
+  const styles = readWebsite('assets/css/shared/custom-selects.css');
+
+  assert.doesNotThrow(() => new Function(component));
+  assert.match(component, /new MutationObserver/);
+  assert.match(component, /role', 'combobox'/);
+  assert.match(component, /role', 'listbox'/);
+  assert.match(component, /dispatchEvent\(new Event\('change'/);
+  assert.match(component, /ArrowDown/);
+  assert.match(component, /Escape/);
+  assert.match(component, /TicoCustomSelects/);
+  assert.match(styles, /\.tico-select__menu/);
+  assert.match(styles, /\.tico-select__option\[aria-selected="true"\]/);
+  assert.match(styles, /prefers-reduced-motion:\s*reduce/);
+
+  for (const page of pages) {
+    const html = readDist(page);
+    const prefix = page.startsWith('Jogos/') ? '../assets' : 'assets';
+    assert.ok(html.includes(prefix + '/css/shared/custom-selects.css'), page + ' deve carregar o tema dos seletores');
+    assert.ok(html.includes(prefix + '/js/core/custom-selects.js'), page + ' deve carregar o componente');
+    assert.ok(html.indexOf('custom-selects.js') < html.indexOf('</head>'), page + ' deve inicializar o componente antes dos scripts da página');
+  }
+  assert.ok(readWebsite('Jogos/cara-ou-coroa.html').includes('<select id="grupo-select">'), 'o select original continua ligado à API');
+  assert.ok(component.length < 26000, 'o componente compartilhado mantém tamanho controlado');
+});
+
+test('o Ranking apresenta somente a classificação global e não oferece o modo ao vivo', () => {
+  const html = readWebsite('index.html');
+  const script = readWebsite('assets/js/pages/ranking.js');
+  const styles = readWebsite('assets/css/pages/ranking.css');
+  assert.doesNotMatch(html, /Ativar ao vivo|id="live-badge"|id="live-progress"|live-progress-track/);
+  assert.doesNotMatch(script, /liveBadge|liveActive|cycleLive|startLive|MODO "AO VIVO"/);
+  assert.doesNotMatch(styles, /live-badge|live-dot|live-progress|live-pulse/);
+  assert.doesNotMatch(html, /Ranking por Grupo|grupo-select|search-grupo|tab-grupo|refresh-grupo|stat-groups/);
+  assert.doesNotMatch(script, /loadGrupos|loadGrupoRanking|ranking\/grupo|grupo-select|refresh-grupo|search-grupo/);
+  assert.doesNotMatch(styles, /group-filter|group-select-wrap|group-meta|tab-btn|tabs-wrap/);
+  assert.match(html, /id="refresh-global"/, 'a atualização manual continua disponível');
+  assert.match(html, /id="search-global"/, 'a pesquisa global continua disponível');
 });
 
 test('o design system centraliza cores e dimensões herdadas pelas páginas', () => {

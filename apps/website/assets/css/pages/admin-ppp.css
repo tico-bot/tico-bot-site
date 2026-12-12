@@ -1,0 +1,330 @@
+.ppp-admin-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  margin:0 0 1.1rem;
+  padding:1.35rem 1.45rem;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:16px;
+  background:linear-gradient(145deg,#181818,#0d0d0d);
+}
+.ppp-admin-eyebrow {
+  color:#aeb8c7;
+  font-size:.62rem;
+  font-weight:850;
+  letter-spacing:.16em;
+}
+.ppp-admin-heading h2 {
+  margin:.35rem 0 .3rem;
+  color:#f5f5f5;
+  font-size:1.3rem;
+}
+.ppp-admin-heading p,.ppp-admin-panel-heading p {
+  margin:0;
+  color:#9a9a9a;
+  font-size:.75rem;
+  line-height:1.55;
+}
+.ppp-admin-mark {
+  display:grid;
+  width:58px;
+  height:58px;
+  flex:0 0 58px;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:16px;
+  background:rgba(255,255,255,.04);
+  color:#f3f3f3;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1rem;
+  font-weight:800;
+  letter-spacing:.1em;
+}
+.ppp-admin-summary {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:.75rem;
+  margin-bottom:1rem;
+}
+.ppp-admin-stat {
+  display:grid;
+  gap:.5rem;
+  min-height:84px;
+  padding:1rem 1.1rem;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:13px;
+  background:linear-gradient(145deg,#171717,#101010);
+}
+.ppp-admin-stat span { color:#929292; font-size:.69rem; }
+.ppp-admin-stat strong {
+  color:#f5f5f5;
+  font-size:1.55rem;
+  font-variant-numeric:tabular-nums;
+}
+.ppp-admin-stat--pending strong { color:#f0ce88; }
+.ppp-admin-workspace {
+  padding:1rem;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:15px;
+  background:#101010;
+  box-shadow:0 18px 46px rgba(0,0,0,.16);
+}
+.ppp-admin-toolbar {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:1rem;
+  flex-wrap:wrap;
+  padding-bottom:1rem;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.ppp-admin-tabs { display:flex; gap:.35rem; }
+.ppp-admin-tab {
+  min-height:38px;
+  padding:.55rem .9rem;
+  border:1px solid transparent;
+  border-radius:9px;
+  background:transparent;
+  color:#929292;
+  font:inherit;
+  font-size:.73rem;
+  font-weight:750;
+  cursor:pointer;
+}
+.ppp-admin-tab:hover { background:rgba(255,255,255,.05); color:#fff; }
+.ppp-admin-tab.is-active {
+  border-color:rgba(255,255,255,.13);
+  background:rgba(255,255,255,.09);
+  color:#fff;
+}
+.ppp-admin-tab:focus-visible,.ppp-admin-record:focus-visible,
+.ppp-admin-action:focus-visible,.ppp-admin-toolbar button:focus-visible,
+.ppp-admin-toolbar input:focus-visible,.ppp-admin-toolbar select:focus-visible {
+  outline:2px solid #c8c8c8;
+  outline-offset:2px;
+}
+.ppp-admin-filters {
+  display:flex;
+  align-items:flex-end;
+  gap:.65rem;
+  flex-wrap:wrap;
+}
+.ppp-admin-filter,.ppp-admin-search { display:grid; gap:.3rem; }
+.ppp-admin-filter span {
+  color:#898989;
+  font-size:.61rem;
+  font-weight:700;
+}
+.ppp-admin-filter select,.ppp-admin-search input {
+  min-height:37px;
+  box-sizing:border-box;
+  padding:.5rem .65rem;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:8px;
+  background:#080808;
+  color:#f2f2f2;
+  font:inherit;
+  font-size:.7rem;
+}
+.ppp-admin-search input { width:190px; }
+.ppp-admin-toolbar .btn-icon {
+  min-width:38px;
+  min-height:37px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:8px;
+  background:#191919;
+  color:#fff;
+  cursor:pointer;
+}
+.ppp-admin-layout {
+  display:grid;
+  grid-template-columns:minmax(280px,.9fr) minmax(360px,1.1fr);
+  gap:1rem;
+  min-height:460px;
+  padding-top:1rem;
+}
+.ppp-admin-list-panel {
+  min-width:0;
+  padding-right:.85rem;
+  border-right:1px solid rgba(255,255,255,.08);
+}
+.ppp-admin-list-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  margin:0 0 .75rem;
+}
+.ppp-admin-list-heading h3 {
+  margin:0;
+  color:#f0f0f0;
+  font-size:.85rem;
+}
+.ppp-admin-list-heading span { color:#929292; font-size:.67rem; font-variant-numeric:tabular-nums; }
+.ppp-admin-list { display:grid; gap:.55rem; max-height:620px; overflow:auto; padding-right:.15rem; }
+.ppp-admin-list-state {
+  margin:.8rem 0;
+  color:#999;
+  font-size:.72rem;
+  line-height:1.5;
+}
+.ppp-admin-list-state[data-state="error"] { color:#e5a2a2; }
+.ppp-admin-record {
+  display:grid;
+  width:100%;
+  gap:.42rem;
+  padding:.8rem;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;
+  background:#151515;
+  color:#eee;
+  text-align:left;
+  cursor:pointer;
+  transition:border-color .16s ease,background .16s ease,transform .16s ease;
+}
+.ppp-admin-record:hover { border-color:rgba(255,255,255,.24); background:#1b1b1b; transform:translateY(-1px); }
+.ppp-admin-record.is-selected { border-color:rgba(255,255,255,.45); background:#202020; }
+.ppp-admin-record-top { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.ppp-admin-record-top strong { min-width:0; color:#f4f4f4; font-size:.76rem; overflow-wrap:anywhere; }
+.ppp-admin-record-meta,.ppp-admin-record-date { color:#8e8e8e; font-size:.63rem; }
+.ppp-admin-record-reason { color:#c4c4c4; font-size:.69rem; line-height:1.45; overflow-wrap:anywhere; }
+.ppp-admin-status {
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  padding:.24rem .48rem;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:99px;
+  background:rgba(255,255,255,.06);
+  color:#d1d1d1;
+  font-size:.58rem;
+  font-weight:800;
+}
+.ppp-admin-status--pendente { border-color:rgba(229,188,111,.25); background:rgba(179,127,38,.12); color:#e9c887; }
+.ppp-admin-status--analisada,.ppp-admin-status--active { border-color:rgba(126,190,147,.22); background:rgba(55,127,79,.12); color:#a9d2b5; }
+.ppp-admin-status--descartada,.ppp-admin-status--blocked { border-color:rgba(220,125,125,.2); background:rgba(151,57,57,.12); color:#dfa5a5; }
+.ppp-admin-detail {
+  min-width:0;
+  padding:.15rem .2rem .2rem .25rem;
+}
+.ppp-admin-photo-panel {
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin:.25rem 0 .9rem;
+  padding:.8rem;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:11px;
+  background:#151515;
+}
+.ppp-admin-photo-frame {
+  display:grid;
+  width:112px;
+  height:112px;
+  flex:0 0 112px;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:12px;
+  background:#090909;
+  color:#858585;
+  font-size:.62rem;
+  line-height:1.4;
+  text-align:center;
+}
+.ppp-admin-photo-frame img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.ppp-admin-photo-copy h4 { margin:0 0 .35rem; color:#e5e5e5; font-size:.72rem; }
+.ppp-admin-photo-copy p { margin:0; color:#929292; font-size:.65rem; line-height:1.5; }
+.ppp-admin-detail-empty {
+  display:grid;
+  min-height:360px;
+  place-content:center;
+  justify-items:center;
+  padding:1.5rem;
+  text-align:center;
+}
+.ppp-admin-detail-mark {
+  display:grid;
+  width:54px;
+  height:54px;
+  place-items:center;
+  margin-bottom:.8rem;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:15px;
+  color:#ddd;
+  font-size:.85rem;
+  font-weight:850;
+}
+.ppp-admin-detail-empty h3 { margin:.1rem 0 .4rem; color:#eaeaea; font-size:.9rem; }
+.ppp-admin-detail-empty p { max-width:300px; margin:0; color:#898989; font-size:.7rem; line-height:1.6; }
+.ppp-admin-detail-header { display:flex; justify-content:space-between; align-items:flex-start; gap:.8rem; margin-bottom:1rem; }
+.ppp-admin-detail-header h3 { margin:.35rem 0 .2rem; color:#f4f4f4; font-size:1.05rem; }
+.ppp-admin-detail-section { margin-top:1rem; padding-top:.9rem; border-top:1px solid rgba(255,255,255,.08); }
+.ppp-admin-detail-section h4 { margin:0 0 .6rem; color:#dcdcdc; font-size:.72rem; }
+.ppp-admin-bio,.ppp-admin-current-report p { margin:0; color:#bcbcbc; font-size:.72rem; line-height:1.6; overflow-wrap:anywhere; }
+.ppp-admin-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; margin:0; }
+.ppp-admin-detail-grid div { min-width:0; padding:.55rem .65rem; border:1px solid rgba(255,255,255,.06); border-radius:8px; background:#151515; }
+.ppp-admin-detail-grid dt { color:#818181; font-size:.59rem; }
+.ppp-admin-detail-grid dd { margin:.22rem 0 0; color:#e3e3e3; font-size:.68rem; overflow-wrap:anywhere; }
+.ppp-admin-report-meta,.ppp-admin-muted { color:#8b8b8b; font-size:.63rem; }
+.ppp-admin-history { display:grid; gap:.55rem; }
+.ppp-admin-history-item { padding:.65rem; border:1px solid rgba(255,255,255,.07); border-radius:8px; background:#151515; }
+.ppp-admin-history-item div { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.ppp-admin-history-item time { color:#858585; font-size:.6rem; }
+.ppp-admin-history-item p { margin:.5rem 0 0; color:#bcbcbc; font-size:.68rem; line-height:1.5; }
+.ppp-admin-detail-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; }
+.ppp-admin-action {
+  min-height:37px;
+  padding:.55rem .75rem;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:8px;
+  background:#202020;
+  color:#eee;
+  font:inherit;
+  font-size:.66rem;
+  font-weight:750;
+  cursor:pointer;
+}
+.ppp-admin-action:hover { filter:brightness(1.2); }
+.ppp-admin-action--soft { border-color:rgba(151,192,162,.25); background:rgba(65,119,80,.16); color:#c6e0cc; }
+.ppp-admin-action--muted { color:#c5c5c5; }
+.ppp-admin-action--danger { border-color:rgba(220,125,125,.25); background:rgba(151,57,57,.17); color:#edb5b5; }
+.ppp-admin-note {
+  margin:1rem 0 0;
+  padding-top:.8rem;
+  border-top:1px solid rgba(255,255,255,.08);
+  color:#838383;
+  font-size:.64rem;
+  line-height:1.5;
+}
+@media(max-width:900px) {
+  .ppp-admin-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ppp-admin-layout { grid-template-columns:minmax(0,1fr); }
+  .ppp-admin-list-panel { padding:0 0 .9rem; border-right:0; border-bottom:1px solid rgba(255,255,255,.08); }
+  .ppp-admin-list { max-height:360px; }
+}
+@media(max-width:640px) {
+  .ppp-admin-heading { padding:1rem; }
+  .ppp-admin-mark { width:46px; height:46px; flex-basis:46px; }
+  .ppp-admin-summary { gap:.5rem; }
+  .ppp-admin-stat { min-height:72px; padding:.75rem; }
+  .ppp-admin-stat strong { font-size:1.3rem; }
+  .ppp-admin-workspace { padding:.7rem; }
+  .ppp-admin-toolbar { align-items:stretch; }
+  .ppp-admin-filters { align-items:stretch; width:100%; }
+  .ppp-admin-filter { flex:1 1 130px; }
+  .ppp-admin-filter select { width:100%; }
+  .ppp-admin-search { flex:1 1 100%; }
+  .ppp-admin-search input { width:100%; }
+  .ppp-admin-detail-grid { grid-template-columns:minmax(0,1fr); }
+  .ppp-admin-detail-actions { flex-direction:column; }
+  .ppp-admin-action { width:100%; }
+  .ppp-admin-photo-panel { align-items:flex-start; gap:.75rem; }
+  .ppp-admin-photo-frame { width:92px; height:92px; flex-basis:92px; }
+}

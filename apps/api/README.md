@@ -27,7 +27,7 @@ Não use o banco de produção para testes locais. Não copie arquivos de sessã
 
 O novo serviço deve receber o mesmo MONGO_URI, JWT_SECRET, ADMIN_KEY, CONTAS_KEY e OTP_SECRET usados pela API anterior, para preservar a compatibilidade. Os valores devem ser configurados diretamente no painel do provedor, nunca commitados.
 
-BOT_BRIDGE_SECRET é um segredo aleatório compartilhado apenas entre este serviço e o processo do bot. Configure o mesmo valor nos dois serviços. BOT_INTERNAL_API_URL deve apontar para https://tico-bot-6jpn.onrender.com/internal/bot.
+BOT_BRIDGE_SECRET é um segredo aleatório compartilhado apenas entre este serviço e o processo do bot. Configure o mesmo valor nos dois serviços. BOT_INTERNAL_API_URL deve apontar para o endpoint interno HTTPS do serviço do bot; mantenha o valor alinhado com o blueprint render.yaml e com a configuração do serviço do bot.
 
 A URL pública atualmente configurada no frontend permanece apontando para a API antiga até a nova instância ser implantada, testada com o mesmo banco e validada. Só então a configuração de produção do frontend deve ser alterada.
 

@@ -8,7 +8,7 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const WEBSITE = path.join(ROOT, 'apps', 'website');
 const pages = {
-  cassino: path.join(WEBSITE, 'Jogos', 'cassino.html'),
+  slots: path.join(WEBSITE, 'Jogos', 'slots.html'),
   corrida: path.join(WEBSITE, 'Jogos', 'corrida.html'),
 };
 
@@ -43,25 +43,26 @@ test('os módulos externos de Cassino e Corrida têm sintaxe válida', () => {
 });
 
 test('a tabela de prêmios começa escondida e o botão alterna sua visibilidade', () => {
-  const html = readPage('cassino');
+  const html = readPage('slots');
   assert.match(html, /<button[\s\S]*?id="btn-toggle-paytable"[\s\S]*?aria-expanded="false"[\s\S]*?>[\s\S]*?Mostrar tabela de prêmios[\s\S]*?<\/button>/);
   assert.match(html, /<div class="paytable-card" id="paytable" style="display:none">/);
   const script = inlineScript(html);
   const fn = extractFunction(script, 'setPaytableVisibility');
   const paytable = { style: { display: 'none' } };
-  const button = { textContent: '🏆 Mostrar tabela de prêmios ▼', attributes: {}, setAttribute(name, value) { this.attributes[name] = value; } };
+  const button = { innerHTML: '', attributes: {}, setAttribute(name, value) { this.attributes[name] = value; } };
   const getElement = id => id === 'paytable' ? paytable : id === 'btn-toggle-paytable' ? button : null;
-  const setVisibility = new Function('$', `${fn}; return setPaytableVisibility;`)(getElement);
+  const ticoIcons = { svg: name => '<svg data-icon="' + name + '"></svg>' };
+  const setVisibility = new Function('$', 'TicoIcons', fn + '; return setPaytableVisibility;')(getElement, ticoIcons);
 
   setVisibility(true);
   assert.equal(paytable.style.display, 'block');
   assert.equal(button.attributes['aria-expanded'], 'true');
-  assert.equal(button.textContent, 'Ocultar tabela de prêmios ▲');
+  assert.equal(button.innerHTML, 'Ocultar tabela de prêmios <svg data-icon="chevron-down"></svg>');
 
   setVisibility(false);
   assert.equal(paytable.style.display, 'none');
   assert.equal(button.attributes['aria-expanded'], 'false');
-  assert.equal(button.textContent, '🏆 Mostrar tabela de prêmios ▼');
+  assert.equal(button.innerHTML, '<svg data-icon="trophy"></svg> Mostrar tabela de prêmios <svg data-icon="chevron-down"></svg>');
 });
 
 test('a tabela de odds da Corrida começa escondida e pode ser alternada pelo botão', () => {
@@ -71,19 +72,20 @@ test('a tabela de odds da Corrida começa escondida e pode ser alternada pelo bo
   const script = inlineScript(html);
   const fn = extractFunction(script, 'setOddsVisibility');
   const oddsCard = { style: { display: 'none' } };
-  const button = { textContent: '📊 Mostrar tabela de odds ▼', attributes: {}, setAttribute(name, value) { this.attributes[name] = value; } };
+  const button = { innerHTML: '', attributes: {}, setAttribute(name, value) { this.attributes[name] = value; } };
   const getElement = id => id === 'odds-card' ? oddsCard : id === 'btn-toggle-odds' ? button : null;
-  const setVisibility = new Function('$', `${fn}; return setOddsVisibility;`)(getElement);
+  const ticoIcons = { svg: name => '<svg data-icon="' + name + '"></svg>' };
+  const setVisibility = new Function('$', 'TicoIcons', fn + '; return setOddsVisibility;')(getElement, ticoIcons);
 
   setVisibility(true);
   assert.equal(oddsCard.style.display, 'block');
   assert.equal(button.attributes['aria-expanded'], 'true');
-  assert.equal(button.textContent, 'Ocultar tabela de odds ▲');
+  assert.equal(button.innerHTML, 'Ocultar tabela de odds <svg data-icon="chevron-down"></svg>');
 
   setVisibility(false);
   assert.equal(oddsCard.style.display, 'none');
   assert.equal(button.attributes['aria-expanded'], 'false');
-  assert.equal(button.textContent, '📊 Mostrar tabela de odds ▼');
+  assert.equal(button.innerHTML, '<svg data-icon="chart-column"></svg> Mostrar tabela de odds <svg data-icon="chevron-down"></svg>');
   assert.doesNotMatch(script, /\$\('odds-card'\)\.style\.display\s*=\s*show\s*\?\s*'block'\s*:\s*'none'/);
 });
 
@@ -91,6 +93,7 @@ test('o design system partilhado e as folhas das páginas estão organizados', (
   assert.ok(fs.existsSync(path.join(WEBSITE, 'assets/css/shared/design-system.css')));
   assert.ok(fs.existsSync(path.join(WEBSITE, 'assets/css/pages/casino.css')));
   assert.ok(fs.existsSync(path.join(WEBSITE, 'assets/css/pages/racing.css')));
+  assert.ok(fs.existsSync(path.join(WEBSITE, 'assets/css/pages/game-lobby.css')));
   assert.equal(fs.existsSync(path.join(ROOT, 'site-enhancements.css')), false);
   assert.equal(fs.existsSync(path.join(ROOT, 'ios-glass.css')), false);
   const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -150,6 +153,111 @@ test('odds e probabilidades exibidas na Corrida estão no conjunto esperado', ()
   }
 });
 
+test('a página Cassino funciona como central de seleção entre os quatro jogos', () => {
+  const lobby = fs.readFileSync(path.join(WEBSITE, 'Jogos', 'cassino.html'), 'utf8');
+  const script = fs.readFileSync(path.join(WEBSITE, 'assets/js/pages/game-lobby.js'), 'utf8');
+  const lobbyCss = fs.readFileSync(path.join(WEBSITE, 'assets/css/pages/game-lobby.css'), 'utf8');
+  assert.match(lobby, /class="casino-hero"/);
+  assert.match(lobby, /CENTRAL DE JOGOS · TICO BOT/);
+  assert.match(lobby, /class="casino-hero-mark"/);
+  assert.match(lobbyCss, /\.casino-hero\s*\{[^}]*display:\s*flex/s);
+  assert.match(lobbyCss, /\.casino-hero\s*\{[^}]*justify-content:\s*space-between/s);
+  assert.match(lobbyCss, /\.casino-hero-copy h1\s*\{[^}]*font:\s*700 clamp\(42px, 7vw, 66px\)/s);
+  assert.match(lobbyCss, /\.casino-hero-mark\s*\{[^}]*width:\s*164px/s);
+  assert.match(lobbyCss, /\.lobby-heading\s*\{[^}]*justify-content:\s*space-between/s);
+  assert.match(lobbyCss, /\.game-grid\s*\{[^}]*grid-auto-rows:\s*minmax\(360px, 1fr\)/s);
+  assert.match(lobbyCss, /\.game-card\s*\{[^}]*grid-template-rows:\s*auto 124px 1fr auto/s);
+  assert.match(lobbyCss, /\.game-card-content p\s*\{[^}]*min-height:\s*62px/s);
+  assert.match(lobby, /04 JOGOS/);
+  assert.match(lobby, /tico\.svg#info/);
+  assert.match(lobby, /href="slots\.html" data-game-link/);
+  assert.match(lobby, /href="corrida\.html" data-game-link/);
+  assert.match(lobby, /href="minas\.html" data-game-link/);
+  assert.match(lobby, /href="cara-ou-coroa\.html" data-game-link/);
+  assert.match(lobby, /04 JOGOS/);
+  assert.match(lobby, /Corrida de Bichos/);
+  assert.match(lobby, /Minas Tico/);
+  assert.match(lobby, /Cara ou Coroa/);
+  assert.match(lobby, /tico\.svg#minefield/);
+  assert.match(lobby, /tico\.svg#coin/);
+  assert.match(lobby, /Todos os jogos em um só lugar/);
+  assert.doesNotThrow(() => new Function(script));
+  assert.match(script, /searchParams\.set\('token', token\)/);
+  assert.match(fs.readFileSync(path.join(WEBSITE, 'Jogos', 'slots.html'), 'utf8'), /assets\/js\/games\/casino\.js/);
+});
+
+test('Minas Tico tem página independente, módulo externo e controles do tabuleiro', () => {
+  const html = fs.readFileSync(path.join(WEBSITE, 'Jogos', 'minas.html'), 'utf8');
+  const script = fs.readFileSync(path.join(WEBSITE, 'assets/js/games/minas.js'), 'utf8');
+  const css = fs.readFileSync(path.join(WEBSITE, 'assets/css/pages/minas.css'), 'utf8');
+  assert.match(html, /assets\/css\/pages\/minas\.css/);
+  assert.match(html, /assets\/js\/games\/minas\.js/);
+  assert.match(html, /id="minas-board"/);
+  assert.match(html, /id="grupo-select"/);
+  assert.match(html, /id="btn-cashout"/);
+  assert.match(html, /href="cassino\.html"/);
+  assert.doesNotThrow(() => new Function(script));
+  assert.match(script, /\/minas\/iniciar/);
+  assert.match(script, /\/minas\/ativa/);
+  assert.match(script, /\/minas\/.*\/abrir/);
+  assert.match(script, /\/minas\/.*\/sacar/);
+  assert.match(script, /\/games\/wallet\//);
+  assert.match(script, /crypto\.randomUUID/);
+  assert.match(css, /grid-template-columns:\s*repeat\(5/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.doesNotMatch(script, /!minas|router\.js/);
+});
+
+test('Cara ou Coroa tem página própria, animação, validações e integração segura com a API do Tico', () => {
+  const html = fs.readFileSync(path.join(WEBSITE, 'Jogos', 'cara-ou-coroa.html'), 'utf8');
+  const script = fs.readFileSync(path.join(WEBSITE, 'assets/js/games/coinflip.js'), 'utf8');
+  const interfaceScript = fs.readFileSync(path.join(WEBSITE, 'assets/js/games/coinflip-interface.js'), 'utf8');
+  const css = fs.readFileSync(path.join(WEBSITE, 'assets/css/pages/coinflip.css'), 'utf8');
+  const api = fs.readFileSync(path.resolve(ROOT, '..', '..', 'Bots', 'Tico-Bot', 'src', 'routes', 'api.js'), 'utf8');
+  const model = fs.readFileSync(path.resolve(ROOT, '..', '..', 'Bots', 'Tico-Bot', 'src', 'models', 'JogoRequest.js'), 'utf8');
+
+  assert.match(html, /assets\/css\/pages\/coinflip\.css/);
+  assert.match(html, /assets\/js\/games\/coinflip-interface\.js/);
+  assert.match(html, /assets\/js\/games\/coinflip\.js/);
+  assert.ok(html.indexOf('coinflip-interface.js') < html.indexOf('coinflip.js'), 'o módulo de interface deve carregar antes da lógica de apostas');
+  assert.match(html, /id="coin-session-stats"/);
+  assert.match(html, /id="coin-history-card"/);
+  assert.match(html, /id="coin-rules"/);
+  assert.doesNotThrow(() => new Function(interfaceScript));
+  assert.match(interfaceScript, /recordResult/);
+  assert.match(html, /id="coin-3d"/);
+  assert.match(html, /id="grupo-select"/);
+  assert.match(html, /id="btn-play"/);
+  assert.match(html, /data-side="0"/);
+  assert.match(html, /data-side="1"/);
+  assert.match(html, /Prêmio total[\s\S]*?2,00x/);
+  assert.doesNotThrow(() => new Function(script));
+
+  const fn = extractFunction(script, 'parseAposta');
+  let value;
+  const parse = new Function('$', fn + '; return parseAposta;')(() => ({ value }));
+  for (const [input, expected] of [
+    ['10', 10], ['100000', 100000], ['10abc', null],
+    ['10.5', null], ['-10', null], ['', null], ['1e2', null],
+    ['9007199254740992', null],
+  ]) {
+    value = input;
+    assert.equal(parse(), expected, 'entrada ' + JSON.stringify(input));
+  }
+
+  assert.match(script, /\/cassino\/cara-ou-coroa/);
+  assert.match(script, /\/games\/request\//);
+  assert.match(script, /\/games\/wallet\//);
+  assert.match(script, /crypto\.randomUUID/);
+  assert.match(script, /sessionStorage\.setItem/);
+  assert.match(api, /router\.post\('\/cassino\/cara-ou-coroa'/);
+  assert.match(api, /crypto\.randomInt\(2\)/);
+  assert.match(api, /const premio = ganhou \? valorAposta \* 2 : 0/);
+  assert.match(model, /'coinflip'/);
+  assert.match(css, /@keyframes coin-toss/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});
+
 test('os atalhos antigos direcionam para as versões dos jogos integradas à API', () => {
   const cassino = fs.readFileSync(path.join(WEBSITE, 'cassino.html'), 'utf8');
   const corrida = fs.readFileSync(path.join(WEBSITE, 'corrida.html'), 'utf8');
@@ -159,12 +267,12 @@ test('os atalhos antigos direcionam para as versões dos jogos integradas à API
   assert.match(fs.readFileSync(path.join(WEBSITE, 'assets/js/pages/casino-redirect.js'), 'utf8'), /window\.location\.replace\('Jogos\/cassino\.html'/);
   assert.match(fs.readFileSync(path.join(WEBSITE, 'assets/js/pages/racing-redirect.js'), 'utf8'), /window\.location\.replace\('Jogos\/corrida\.html'/);
   assert.match(index, /href="Jogos\/cassino\.html"/);
-  assert.match(index, /href="Jogos\/corrida\.html"/);
+  assert.match(fs.readFileSync(path.join(WEBSITE, 'Jogos', 'cassino.html'), 'utf8'), /href="corrida\.html" data-game-link/);
 });
 
 
 test('uma rodada sem confirmação reutiliza o mesmo ID e bloqueia uma aposta diferente', () => {
-  const script = inlineScript(readPage('cassino'));
+  const script = inlineScript(readPage('slots'));
   const prepareFn = extractFunction(script, 'prepararRequestId');
   const clearFn = extractFunction(script, 'limparRequestId');
   const values = new Map();

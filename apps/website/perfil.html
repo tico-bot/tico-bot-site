@@ -3,226 +3,395 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080b12" />
+  <meta name="theme-color" content="#0b0b0b" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta name="description" content="Consulte seu perfil, progresso, XP, grupos, atividade e dados da conta Tico Bot." />
+  <meta name="description" content="Seu perfil, progresso, atividade e configurações da conta Tico Bot." />
   <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" href="favicon.ico" type="image/x-icon" />
-  <title>Meu Perfil — Tico Bot</title>
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <title>Perfil — Tico Bot</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="assets/css/pages/ranking.css" />
   <link rel="stylesheet" href="assets/css/pages/profile.css" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
   <link rel="stylesheet" href="assets/css/shared/design-system.css" />
-</head>
-<body>
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/shared/profile-avatar.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-pro.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-social-own.css" />
+  <link rel="stylesheet" href="assets/css/pages/social-profile.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-own-tiktok.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-view-history.css" />
+  <script src="assets/js/core/icons.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
 
-  <nav class="top-nav">
+  <script src="assets/js/core/auth-pending.js"></script>
+  <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
+</head>
+<body class="profile-body">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+  <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
+  <a class="tico-floating-nav__item is-active" href="perfil.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
+  <a class="tico-floating-nav__item" href="ppp.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart"></use></svg></span><span class="tico-floating-nav__label">PPP</span></a>
+    <a class="tico-floating-nav__item" href="buscar.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg></span><span class="tico-floating-nav__label">Buscar</span></a>
+  <span class="tico-floating-nav__divider" aria-hidden="true"></span>
+  <a class="tico-floating-nav__item" href="Jogos/cassino.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
+  <a class="tico-floating-nav__item" href="admin.html" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
+</nav>
+
+  <nav class="top-nav profile-topbar" aria-label="Marca">
     <div class="nav-inner">
-      <a href="index.html" class="nav-brand">
-        <div class="nav-brand-mark">T</div>
-        <span class="nav-brand-name">Tico Bot</span>
-      </a>
-      <ul class="nav-links">
-        <li>
-          <a href="index.html">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            <span>Ranking</span>
-          </a>
-        </li>
-        <li>
-          <a href="perfil.html" class="active">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span>Meu Perfil</span>
-          </a>
-        </li>
-        <li>
-          <a href="cassino.html" id="nav-cassino">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-            <span>Cassino</span>
-          </a>
-        </li>
-        <li>
-          <a href="corrida.html">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6l9 6-9 6"/></svg>
-            <span>Corrida</span>
-          </a>
-        </li>
-        <li>
-          <a href="admin.html">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l2.09 6.26H21l-5.47 3.97 2.09 6.26L12 14.52l-5.62 3.97 2.09-6.26L3 8.26h6.91z"/></svg>
-            <span>Admin</span>
-          </a>
-        </li>
-      </ul>
+      <div class="tico-brand-group">
+        <a href="index.html" class="nav-brand"><span class="nav-brand-name">Tico Bot</span></a>
+        <span class="tico-brand-context">COMUNIDADE</span>
+      </div>
+      <div class="profile-topbar-actions"><span class="profile-topbar-label">&Aacute;rea pessoal</span></div>
     </div>
   </nav>
 
-  <!-- ── LOADING (skeleton) ── -->
-  <div id="tela-loading" class="hidden" style="max-width:880px;margin:0 auto;padding:2rem 1.25rem;">
-    <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid var(--border);">
-      <div class="skeleton skeleton-avatar"></div>
-      <div style="flex:1;">
-        <div class="skeleton skeleton-line lg" style="margin-bottom:10px;"></div>
-        <div class="skeleton skeleton-line sm"></div>
-      </div>
-      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-        <div class="skeleton skeleton-pill"></div>
-        <div class="skeleton skeleton-pill"></div>
-        <div class="skeleton skeleton-pill"></div>
-        <div class="skeleton skeleton-pill"></div>
-      </div>
-    </div>
-    <div class="skeleton skeleton-chart" style="margin-bottom:1rem;"></div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:2rem;">
-      <div class="skeleton skeleton-card"></div>
-      <div class="skeleton skeleton-card"></div>
-      <div class="skeleton skeleton-card"></div>
-    </div>
-    <div class="skeleton skeleton-chart"></div>
-  </div>
-
-  <!-- ── ERRO ── -->
-  <div id="tela-erro" class="erro-wrap hidden">
-    <div class="erro-card">
-      <div class="erro-icon">⚠️</div>
-      <h2 id="erro-msg">Algo deu errado</h2>
-      <p>Faça login novamente para continuar.</p>
-      <a href="login.html" class="btn-secondary">← Ir para o login</a>
+  <div id="tela-loading" class="profile-loading hidden" role="status" aria-live="polite">
+    <div class="profile-loading-mark"><span></span></div>
+    <strong>Carregando seu perfil</strong>
+    <p>Estamos organizando suas informações.</p>
+    <div class="profile-loading-grid" aria-hidden="true">
+      <div></div><div></div><div></div>
     </div>
   </div>
 
-  <!-- ── PAINEL PRINCIPAL ── -->
-  <main id="painel" class="hidden">
+  <section id="tela-erro" class="erro-wrap hidden" aria-labelledby="erro-msg">
+    <div class="erro-card profile-error-card">
+      <div class="profile-error-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#alert-triangle"></use></svg></div>
+      <span class="profile-eyebrow">ÁREA PESSOAL</span>
+      <h2 id="erro-msg">Não foi possível carregar o perfil</h2>
+      <p>Verifique sua sessão e tente novamente.</p>
+      <a href="login.html" class="btn-secondary">Voltar ao login</a>
+    </div>
+  </section>
 
-    <!-- HEADER -->
-    <section class="perfil-header">
-      <div class="perfil-header-inner">
-        <div class="avatar" id="avatar-iniciais"></div>
-        <div class="perfil-info">
-          <h1 id="perfil-nome">—</h1>
-          <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.45rem 0;">
-            <input id="display-name-input" type="text" maxlength="40" placeholder="Nome de exibição"
-              aria-label="Nome de exibição" style="max-width:220px;padding:.55rem .75rem;border:1px solid var(--border);border-radius:12px;background:var(--surface,rgba(255,255,255,.04));color:inherit;">
-            <button id="save-display-name" type="button" class="btn-acao" style="cursor:pointer;">Salvar nome</button>
-            <span id="display-name-msg" role="status" aria-live="polite" style="font-size:.85rem;"></span>
+  <main id="painel" class="profile-page hidden">
+    <section class="perfil-header profile-hero profile-social-hero" aria-labelledby="perfil-nome">
+      <div class="profile-social-main">
+        <div class="avatar profile-avatar" id="avatar-iniciais" aria-hidden="true">-</div>
+        <div class="perfil-info profile-social-identity">
+          <span class="profile-eyebrow">MEU PERFIL</span>
+          <h2 id="perfil-nome">-</h2>
+          <p class="profile-own-username" id="perfil-username"></p>
+          <div class="profile-social-metrics" aria-label="Estat&iacute;sticas sociais">
+            <button type="button" data-own-connections="following" aria-label="Ver quem você segue">
+              <strong id="own-following-count">-</strong><span>Seguindo</span>
+            </button>
+            <button type="button" data-own-connections="followers" aria-label="Ver seguidores">
+              <strong id="own-followers-count">-</strong><span>Seguidores</span>
+            </button>
+            <button id="open-profile-views" type="button" aria-label="Consultar visualizações de perfil">
+              <strong id="profile-view-count">0</strong><span>Visualizações</span>
+            </button>
+            <button type="button" data-own-connections="requests" aria-label="Ver solicitações para seguir">
+              <strong id="own-pending-count">-</strong><span>Solicita&ccedil;&otilde;es</span>
+            </button>
           </div>
-          <p class="perfil-numero" id="perfil-numero">—</p>
+          <div class="profile-social-actions">
+            <button id="open-edit-profile" class="profile-edit-trigger" type="button"
+              aria-haspopup="dialog" aria-controls="profile-edit-overlay" aria-expanded="false">
+              Editar Perfil
+            </button>
+            <button id="share-own-profile" class="profile-share-own-trigger" type="button" hidden>
+              <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#link-2"></use></svg>
+              <span>Compartilhar perfil</span>
+            </button>
+            <span id="profile-privacy-label" class="profile-privacy-badge">Privacidade</span>
+            <span id="share-own-profile-status" class="profile-share-own-status" role="status" aria-live="polite"></span>
+          </div>
           <p class="perfil-bio hidden" id="perfil-bio"></p>
-          <div class="privacy-phone-setting" id="privacy-phone-setting">
-            <label class="privacy-phone-label" for="mostrar-telefone-publico">
-              <input id="mostrar-telefone-publico" type="checkbox" checked />
-              Exibir meu telefone no ranking e perfil público
-            </label>
-            <p class="privacy-phone-help">Quando desmarcado, seu número deixa de aparecer publicamente. Seu perfil continua mostrando o número para você.</p>
-            <div class="privacy-phone-actions">
-              <button id="save-privacy-phone" type="button" class="btn-acao">Salvar privacidade</button>
-              <span id="privacy-phone-msg" role="status" aria-live="polite"></span>
+          <span class="profile-created-at" id="profile-created-at">Conta Tico Bot</span>
+          <p class="perfil-numero hidden" id="perfil-numero" aria-hidden="true"></p>
+          <div id="profile-quick-stats" class="profile-quick-stats" aria-label="Progresso no Tico">
+            <div class="stat-pill">
+              <span class="stat-label">N&iacute;vel</span>
+              <span class="stat-val" id="stat-level">-</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">XP total</span>
+              <span class="stat-val" id="stat-xp">-</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Prata</span>
+              <span class="stat-val" id="stat-gold">-</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Ranking</span>
+              <span class="stat-val" id="stat-rank">-</span>
             </div>
           </div>
         </div>
-        <div class="perfil-acoes">
-          <button id="btn-sair-conta" type="button" class="btn-acao btn-sair">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            Sair
+      </div>
+    </section>
+    <div id="profile-edit-overlay" class="profile-edit-overlay" hidden>
+      <section class="profile-edit-dialog" role="dialog" aria-modal="true"
+        aria-labelledby="profile-editor-dialog-title" tabindex="-1">
+        <header class="profile-edit-dialog-head">
+          <div>
+            <span class="profile-eyebrow">PERSONALIZA&Ccedil;&Atilde;O</span>
+            <h2 id="profile-editor-dialog-title">Editar Perfil</h2>
+            <p>Atualize as informa&ccedil;&otilde;es que aparecem no seu perfil social.</p>
+          </div>
+          <button id="close-edit-profile" class="profile-edit-close" type="button" aria-label="Fechar edi&ccedil;&atilde;o de perfil">&times;</button>
+        </header>
+
+        <section class="profile-card profile-editor" aria-labelledby="profile-editor-title">
+      <section class="profile-avatar-editor" aria-labelledby="profile-avatar-title">
+        <div id="profile-avatar-preview" class="profile-avatar-preview" aria-hidden="true">U</div>
+        <div class="profile-avatar-editor-copy">
+          <strong id="profile-avatar-title">Foto de perfil</strong>
+          <p>Sua foto ficará visível para outras pessoas nos perfis, buscas e Notas. JPEG, PNG ou WebP · até 8 MB.</p>
+          <div class="profile-avatar-editor-actions">
+            <input id="profile-avatar-input" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+            <button id="profile-avatar-choose" type="button">Escolher foto</button>
+            <button id="profile-avatar-remove" type="button" hidden>Remover foto</button>
+          </div>
+          <span id="profile-avatar-msg" class="profile-avatar-msg" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+      <div class="profile-section-heading">
+        <div class="profile-section-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg></div>
+        <div>
+          <span class="profile-eyebrow">PERSONALIZAÇÃO</span>
+          <h2 id="profile-editor-title">Informações do perfil</h2>
+          <p>Escolha como seu nome e sua apresentação aparecem na plataforma.</p>
+        </div>
+      </div>
+      <section class="profile-quick-stats-setting" aria-labelledby="profile-quick-stats-setting-title">
+        <div>
+          <strong id="profile-quick-stats-setting-title">Estatísticas do perfil</strong>
+          <p>Escolha se o resumo de nível, XP, prata e ranking aparece no topo do seu perfil.</p>
+        </div>
+        <div class="profile-quick-stats-controls">
+          <button id="toggle-profile-quick-stats" class="profile-quick-stats-toggle"
+            type="button" aria-controls="profile-quick-stats" aria-expanded="true">
+            <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="/assets/icons/tico.svg#eye-off"></use>
+            </svg>
+            <span data-toggle-label>Ocultar estatísticas</span>
           </button>
-          <button id="btn-apagar-conta" type="button" class="btn-acao btn-apagar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-            Apagar conta
-          </button>
         </div>
-        <div class="perfil-stats-topo">
-          <div class="stat-pill" style="align-items:flex-start;">
-            <span class="stat-label">Nível</span>
-            <span class="stat-val" id="stat-level" style="display:flex;flex-direction:column;"></span>
+      </section>
+      <div class="profile-edit-grid">
+        <div class="profile-field profile-field-username">
+          <label for="username-input">Nome de usu&aacute;rio <span>Exclusivo &middot; 3 a 30 caracteres</span></label>
+          <div class="profile-field-action">
+            <input id="username-input" type="text" maxlength="30" minlength="3" pattern="[a-zA-Z0-9_]{3,30}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="seu_usuario" />
+            <button id="save-username" type="button" class="btn-profile-primary">Salvar usu&aacute;rio</button>
           </div>
-          <div class="stat-pill">
-            <span class="stat-label">XP Total</span>
-            <span class="stat-val neon-roxo" id="stat-xp">—</span>
+          <small class="profile-field-hint">Identificador exclusivo usado para entrar na sua conta.</small>
+          <span id="username-msg" class="profile-feedback" role="status" aria-live="polite"></span>
+        </div>
+        <div class="profile-field">
+          <label for="display-name-input">Nome de exibição</label>
+          <div class="profile-field-action">
+            <input id="display-name-input" type="text" maxlength="40" autocomplete="nickname" placeholder="Como deseja ser chamado?" />
+            <button id="save-display-name" type="button" class="btn-profile-primary">Salvar nome</button>
           </div>
-          <div class="stat-pill">
-            <span class="stat-label">Prata</span>
-            <span class="stat-val neon-gold" id="stat-gold">—</span>
+          <span id="display-name-msg" class="profile-feedback" role="status" aria-live="polite"></span>
+        </div>
+        <div class="profile-field profile-field-bio">
+          <label for="bio-input">Sobre você <span>Opcional · até 150 caracteres</span></label>
+          <textarea id="bio-input" maxlength="150" rows="3" placeholder="Escreva uma breve apresentação."></textarea>
+          <div class="profile-field-footer">
+            <span id="bio-char-count">0 / 150</span>
+            <button id="save-bio" type="button" class="btn-profile-primary">Salvar apresentação</button>
           </div>
-          <div class="stat-pill">
-            <span class="stat-label">Ranking</span>
-            <span class="stat-val" id="stat-rank">—</span>
-          </div>
+          <span id="bio-msg" class="profile-feedback" role="status" aria-live="polite"></span>
         </div>
       </div>
-    </section>
+      <div class="privacy-phone-setting profile-privacy">
+        <div class="profile-privacy-copy">
+          <strong>Privacidade do telefone</strong>
+          <p>Controle se seu número pode aparecer no ranking e no perfil público. Sua própria área pessoal continuará exibindo o número.</p>
+        </div>
+        <label class="profile-switch" for="mostrar-telefone-publico">
+          <input id="mostrar-telefone-publico" type="checkbox" checked />
+          <span class="profile-switch-track" aria-hidden="true"></span>
+          <span>Exibir publicamente</span>
+        </label>
+        <div class="privacy-phone-actions">
+          <button id="save-privacy-phone" type="button" class="btn-profile-secondary">Salvar privacidade</button>
+          <span id="privacy-phone-msg" class="profile-feedback" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <section class="profile-view-history-setting" aria-labelledby="profile-view-history-title">
+        <div class="profile-view-history-copy">
+          <strong id="profile-view-history-title">Histórico de visualizações de perfil</strong>
+          <p>O histórico fica ativo por padrão. Consulte quem visitou seu perfil nos últimos 7 dias. Uma visita só aparece quando as duas contas mantêm o recurso ativo. Você pode desativar quando quiser; ao desativar, os registros associados à sua conta são apagados.</p>
+        </div>
+        <label class="profile-switch" for="profile-view-history-toggle">
+          <input id="profile-view-history-toggle" type="checkbox" />
+          <span class="profile-switch-track" aria-hidden="true"></span>
+          <span>Ativar histórico</span>
+        </label>
+        <span id="profile-view-history-msg" class="profile-feedback" role="status" aria-live="polite"></span>
+      </section>
+      <div class="social-manager-privacy profile-modal-privacy">
+            <div>
+              <strong>Conta privada</strong>
+              <p>Somente seguidores aprovados poder&atilde;o ver suas informa&ccedil;&otilde;es ampliadas. Novos seguidores precisar&atilde;o da sua aprova&ccedil;&atilde;o.</p>
+            </div>
+            <label class="profile-switch" for="profile-private-toggle">
+              <input id="profile-private-toggle" type="checkbox" />
+              <span class="profile-switch-track" aria-hidden="true"></span>
+              <span>Privada</span>
+            </label>
+          </div>
+          <span id="profile-private-msg" class="profile-feedback" role="status" aria-live="polite"></span>
+          <div class="profile-account-danger">
+            <div>
+              <strong>Conta</strong>
+              <p>Encerre sua sess&atilde;o ou apague sua conta.</p>
+            </div>
+            <div class="profile-account-actions">
+              <button id="btn-sair-conta" type="button" class="btn-acao btn-sair"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#log-out"></use></svg>Sair</button>
+              <button id="btn-apagar-conta" type="button" class="btn-acao btn-apagar"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#trash-2"></use></svg>Apagar conta</button>
+            </div>
+          </div>
+        </section>
+        <footer class="profile-edit-dialog-footer">
+          <button id="close-edit-profile-done" class="profile-edit-done" type="button">Conclu&iacute;do</button>
+        </footer>
+      </section>
+    </div>
+    <div class="profile-dashboard-grid">
+      <section class="profile-card secao profile-progress-card" aria-labelledby="progress-title">
+        <div class="profile-section-heading">
+          <div class="profile-section-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#zap"></use></svg></div>
+          <div>
+            <span class="profile-eyebrow">EVOLUÇÃO</span>
+            <h2 id="progress-title">Progresso de XP</h2>
+            <p>Seu avanço em direção ao próximo nível.</p>
+          </div>
+        </div>
+        <div class="progresso-wrap">
+          <div class="progresso-info">
+            <span id="xp-atual-txt">0 XP</span>
+            <span id="xp-prox-txt">Próximo nível: 0 XP</span>
+          </div>
+          <div class="barra-outer" role="progressbar" aria-label="Progresso para o próximo nível" aria-valuemin="0" aria-valuemax="100">
+            <div class="barra-inner" id="barra-xp"></div>
+          </div>
+        </div>
+        <div class="chart-box">
+          <div class="profile-chart-heading"><strong>Histórico de XP</strong><span>Últimos 30 dias</span></div>
+          <canvas id="chart-xp" aria-label="Gráfico de XP dos últimos 30 dias"></canvas>
+        </div>
+      </section>
 
-    <!-- XP & PROGRESSO -->
-    <section class="secao">
-      <h2 class="secao-titulo">⚡ XP &amp; Progresso</h2>
-      <div class="progresso-wrap">
-        <div class="progresso-info">
-          <span id="xp-atual-txt">0 XP</span>
-          <span id="xp-prox-txt">Próx. nível: 0 XP</span>
+      <section class="profile-card secao profile-activity-card" aria-labelledby="activity-title">
+        <div class="profile-section-heading">
+          <div class="profile-section-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-column"></use></svg></div>
+          <div>
+            <span class="profile-eyebrow">PARTICIPAÇÃO</span>
+            <h2 id="activity-title">Atividade semanal</h2>
+            <p>Resumo da sua participação nos grupos.</p>
+          </div>
         </div>
-        <div class="barra-outer">
-          <div class="barra-inner" id="barra-xp" style="width:0%"></div>
+        <div class="chart-box chart-box--sm">
+          <canvas id="chart-atividade" aria-label="Gráfico de mensagens por dia da semana"></canvas>
         </div>
-      </div>
-      <div class="chart-box">
-        <canvas id="chart-xp"></canvas>
-      </div>
-    </section>
+        <div class="cards-atividade">
+          <div class="act-card">
+            <span class="act-label"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#message-square"></use></svg> Mensagens</span>
+            <span class="act-val" id="act-mensagens">—</span>
+          </div>
+          <div class="act-card">
+            <span class="act-label"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#brain"></use></svg> Quiz Points</span>
+            <span class="act-val" id="act-quiz">—</span>
+          </div>
+          <div class="act-card">
+            <span class="act-label"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#paw-print"></use></svg> Pet</span>
+            <span class="act-val" id="act-pet">—</span>
+          </div>
+        </div>
+      </section>
+    </div>
 
-    <!-- ATIVIDADE SEMANAL -->
-    <section class="secao">
-      <h2 class="secao-titulo">📊 Atividade Semanal</h2>
-      <div class="chart-box chart-box--sm">
-        <canvas id="chart-atividade"></canvas>
-      </div>
-      <div class="cards-atividade">
-        <div class="act-card">
-          <span class="act-label">💬 Mensagens</span>
-          <span class="act-val" id="act-mensagens">—</span>
-        </div>
-        <div class="act-card">
-          <span class="act-label">🧠 Quiz Points</span>
-          <span class="act-val neon-roxo" id="act-quiz">—</span>
-        </div>
-        <div class="act-card">
-          <span class="act-label">🐾 Pet</span>
-          <span class="act-val neon-mint" id="act-pet">—</span>
+    <section class="profile-card secao profile-groups-card" id="secao-grupos" aria-labelledby="groups-title">
+      <div class="profile-section-heading">
+        <div class="profile-section-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#users-round"></use></svg></div>
+        <div>
+          <span class="profile-eyebrow">COMUNIDADE</span>
+          <h2 id="groups-title">Meus grupos</h2>
+          <p>Seus dados de participação e progresso em cada grupo.</p>
         </div>
       </div>
-    </section>
-
-    <!-- GRUPOS -->
-    <section class="secao" id="secao-grupos">
-      <h2 class="secao-titulo">🏘️ Meus Grupos</h2>
       <div id="grupos-grid" class="grupos-grid"></div>
       <div id="grupos-vazio" class="inventario-vazio hidden">
-        <p>😶 Você ainda não participa de nenhum grupo registrado.</p>
+        <p>Você ainda não possui atividade em grupos registrados.</p>
       </div>
     </section>
 
-    <!-- RELACIONAMENTO -->
-    <section class="secao" id="secao-relacionamento">
-      <h2 class="secao-titulo">💑 Relacionamento</h2>
-      <div id="rel-conteudo"></div>
-    </section>
+    <div class="profile-social-grid">
+      <section class="profile-card secao" id="secao-relacionamento" aria-labelledby="relationship-title">
+        <div class="profile-section-heading">
+          <div class="profile-section-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#heart"></use></svg></div>
+          <div>
+            <span class="profile-eyebrow">VIDA SOCIAL</span>
+            <h2 id="relationship-title">Relacionamento</h2>
+            <p>Informações do seu vínculo no Tico Bot.</p>
+          </div>
+        </div>
+        <div id="rel-conteudo"></div>
+      </section>
 
-    <!-- PET -->
-<section class="secao">
-  <h2 class="secao-titulo">🐾 Meu Pet</h2>
-  <div id="pet-card"></div>
-  <div id="pet-vazio" class="inventario-vazio hidden">
-    <p>🥚 Você ainda não tem um pet.<br/>Use <strong>!capturar</strong> no grupo para conseguir um!</p>
-  </div>
-</section>
+      <section class="profile-card secao profile-pet-section" aria-labelledby="pet-title">
+        <div class="profile-section-heading">
+          <div class="profile-section-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#paw-print"></use></svg></div>
+          <div>
+            <span class="profile-eyebrow">COMPANHEIRO</span>
+            <h2 id="pet-title">Meu pet</h2>
+            <p>Veja o nível e os atributos do seu companheiro.</p>
+          </div>
+        </div>
+        <div id="pet-card"></div>
+        <div id="pet-vazio" class="inventario-vazio hidden">
+          <p>Você ainda não tem um pet.</p>
+          <span>Use <strong>!capturar</strong> em um grupo para conseguir um.</span>
+        </div>
+      </section>
+    </div>
 
+    <footer class="profile-footer">
+      <span>Tico Bot</span>
+      <span>Área pessoal · Seus dados, sua evolução</span>
+    </footer>
   </main>
 
-  <footer class="footer">
-    Tico Bot &copy; 2025 &mdash; feito com 🔥
-  </footer>
+  <div id="profile-views-overlay" class="connections-overlay" hidden>
+    <section class="connections-dialog profile-views-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-views-title">
+      <header>
+        <div><span class="profile-eyebrow">SUA PRIVACIDADE</span><h2 id="profile-views-title">Visualizações de perfil</h2></div>
+        <button id="profile-views-close" class="connections-close" type="button" aria-label="Fechar">×</button>
+      </header>
+      <p class="profile-views-description">Pessoas que visitaram seu perfil nos últimos 7 dias.</p>
+      <div id="profile-views-list" class="connections-list"><p>Carregando visualizações...</p></div>
+    </section>
+  </div>
+
+  <div id="own-connections-overlay" class="connections-overlay" hidden>
+    <section class="connections-dialog" role="dialog" aria-modal="true" aria-labelledby="own-connections-title">
+      <header>
+        <div><span class="profile-eyebrow">SUA COMUNIDADE</span><h2 id="own-connections-title">Conexões</h2></div>
+        <button id="own-connections-close" class="connections-close" type="button" aria-label="Fechar">×</button>
+      </header>
+      <div id="own-connections-list" class="connections-list"><p>Carregando...</p></div>
+    </section>
+  </div>
 
   <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/core/profile-avatar.js" defer></script>
+  <script src="assets/js/core/auth-guard.js" defer></script>
+  <script src="assets/js/core/floating-nav.js" defer></script>
   <script src="./assets/js/pages/profile.js" defer></script>
+  <script src="assets/js/pages/profile-social.js" defer></script>
+  <script src="assets/js/pages/profile-edit-modal.js" defer></script>
+  <script src="assets/js/pages/profile-avatar-editor.js" defer></script>
 </body>
 </html>

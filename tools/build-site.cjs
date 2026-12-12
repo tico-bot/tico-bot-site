@@ -8,11 +8,11 @@ const WEBSITE = path.join(ROOT, 'apps', 'website');
 const DIST = path.join(ROOT, 'dist');
 
 const ROOT_PAGES = [
-  'index.html', 'perfil.html', 'admin.html',
+  'index.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html',
   'login.html', 'cadastro.html', 'recuperar.html',
   'cassino.html', 'corrida.html',
 ];
-const GAME_PAGES = ['Jogos/cassino.html', 'Jogos/corrida.html'];
+const GAME_PAGES = ['Jogos/cassino.html', 'Jogos/slots.html', 'Jogos/corrida.html', 'Jogos/minas.html', 'Jogos/cara-ou-coroa.html'];
 const ADMIN_PARTS = [
   'assets/js/admin/page/01-panel-part.js',
   'assets/js/admin/page/02-panel-part.js',
@@ -20,6 +20,8 @@ const ADMIN_PARTS = [
   'assets/js/admin/page/04-panel-part.js',
   'assets/js/admin/page/05-panel-part.js',
   'assets/js/admin/page/06-panel-part.js',
+  'assets/js/admin/page/06a-ppp-moderation-part.js',
+  'assets/js/admin/page/07-panel-part.js',
 ];
 
 function copyRequiredFile(relativePath) {
@@ -46,22 +48,22 @@ function buildAdminBundle() {
   fs.rmSync(path.join(DIST, 'assets/js/admin/page'), { recursive: true, force: true });
 }
 
-function publishPagesRoot() {
-  // O Pages ainda pode estar configurado para publicar main:/.
-  // Mantém na raiz apenas uma cópia estática do dist; o Jekyll exclui
-  // as pastas de fonte e do backend através de _config.yml.
-  const publicPaths = [
-    ...ROOT_PAGES,
-    'Jogos',
-    'assets',
-    'favicon.ico',
-  ];
+function addGlobalSelectUI() {
+  const newline = String.fromCharCode(10);
+  for (const relativePath of [...ROOT_PAGES, ...GAME_PAGES]) {
+    const file = path.join(DIST, relativePath);
+    let html = fs.readFileSync(file, 'utf8');
+    const prefix = relativePath.startsWith('Jogos/') ? '../assets' : 'assets';
 
-  for (const relativePath of publicPaths) {
-    const source = path.join(DIST, relativePath);
-    const destination = path.join(ROOT, relativePath);
-    fs.rmSync(destination, { recursive: true, force: true });
-    fs.cpSync(source, destination, { recursive: true });
+    if (!html.includes('custom-selects.css')) {
+      html = html.replace('</head>', '  <link rel="stylesheet" href="' + prefix
+        + '/css/shared/custom-selects.css" />' + newline + '</head>');
+    }
+    if (!html.includes('custom-selects.js')) {
+      html = html.replace('</head>', '  <script src="' + prefix
+        + '/js/core/custom-selects.js" defer></script>' + newline + '</head>');
+    }
+    fs.writeFileSync(file, html, 'utf8');
   }
 }
 
@@ -76,7 +78,7 @@ function build() {
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
 
-  for (const page of [...ROOT_PAGES, ...GAME_PAGES, 'favicon.ico']) copyRequiredFile(page);
+  for (const page of [...ROOT_PAGES, ...GAME_PAGES, 'favicon.ico', 'favicon.png']) copyRequiredFile(page);
 
   const partialsPath = path.join('assets', 'js', 'admin', 'page');
   fs.cpSync(path.join(WEBSITE, 'assets'), path.join(DIST, 'assets'), {
@@ -87,8 +89,8 @@ function build() {
   });
 
   buildAdminBundle();
+  addGlobalSelectUI();
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
-  publishPagesRoot();
 
   const assetFiles = countFiles(path.join(DIST, 'assets'));
   console.log('Build concluído: ' + (ROOT_PAGES.length + GAME_PAGES.length)

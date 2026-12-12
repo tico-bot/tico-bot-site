@@ -863,12 +863,28 @@ textarea {
 /* ===== MODAL ===== */
 .modal-overlay {
   position: fixed; inset: 0;
-  background: rgba(0,0,0,.7);
   z-index: 500;
   display: flex; align-items: center; justify-content: center;
   padding: 1.25rem;
+  overflow-y: auto;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  isolation: isolate;
+}
+.modal-overlay::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: rgba(0,0,0,.7);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
-  animation: fadeOverlay .2s ease;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+.modal-overlay:not(.hidden)::before {
+  animation: fadeOverlay .2s ease forwards;
 }
 .modal-overlay.hidden { display: none; }
 
@@ -878,6 +894,8 @@ textarea {
 }
 
 .modal-box {
+  position: relative;
+  z-index: 1;
   background: var(--surface);
   border: 1px solid rgba(255,255,255,0.1);
   border-radius: var(--radius);
@@ -888,8 +906,8 @@ textarea {
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: scale(.96) translateY(10px); }
-  to   { opacity: 1; transform: scale(1) translateY(0); }
+  from { transform: scale(.96) translateY(10px); }
+  to   { transform: scale(1) translateY(0); }
 }
 
 .modal-box h3 {

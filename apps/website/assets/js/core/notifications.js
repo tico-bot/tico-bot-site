@@ -1,0 +1,580 @@
+'use strict';
+
+(() => {
+  if (window.__ticoNotificationsInitialized) return;
+  window.__ticoNotificationsInitialized = true;
+
+  const scriptUrl = document.currentScript?.src || new URL('assets/js/core/notifications.js', location.href).href;
+  const styleUrl = new URL('../../css/shared/notifications.css', scriptUrl).href;
+  if (!document.querySelector('link[data-tico-notifications-style]')) {
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = styleUrl;
+    stylesheet.dataset.ticoNotificationsStyle = 'true';
+    document.head.append(stylesheet);
+  }
+
+  const host = document.createElement('div');
+  host.className = 'profile-notification-anchor tico-notifications-anchor';
+  host.hidden = true;
+  host.innerHTML = [
+    '<button id="toggle-notifications" class="profile-notification-toggle" type="button" aria-controls="notifications-panel" aria-expanded="false" aria-label="Notificações">',
+    '  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>',
+    '  <span>Notificações</span><span id="notifications-unread-badge" class="profile-notification-badge" hidden>0</span>',
+    '</button>',
+    '<a id="tico-notification-account" class="tico-notification-account" href="perfil.html" aria-label="Abrir meu perfil" hidden>',
+    '  <span id="tico-notification-account-avatar" class="tico-notification-account-avatar"><span class="tico-notification-account-fallback">U</span></span>',
+    '  <span class="tico-notification-account-copy"><strong id="tico-notification-account-name">Minha conta</strong><small id="tico-notification-account-username">Perfil</small></span>',
+    '</a>',
+    '<section id="notifications-panel" class="profile-notifications-panel" aria-label="Central de notificações" aria-hidden="true" hidden>',
+    '  <header class="profile-notifications-head"><div><span class="profile-eyebrow">CENTRAL</span><h2>Notificações</h2></div>',
+    '    <div class="profile-notifications-head-actions"><button id="notifications-mark-read" class="notifications-mark-read" type="button" disabled>Marcar todas como lidas</button><button id="close-notifications" class="notifications-close" type="button" aria-label="Fechar notificações">&times;</button></div>',
+    '  </header>',
+    '  <div id="notifications-list" class="profile-notifications-list" role="status" aria-live="polite" aria-busy="true"><p class="notification-empty">Carregando notificações...</p></div>',
+    '  <section class="notification-follow-requests" aria-labelledby="social-requests-title">',
+    '    <div class="notification-section-heading"><span class="profile-eyebrow">SUA REDE</span><h3 id="social-requests-title">Solicitações de acompanhamento</h3><p>Veja quem deseja acompanhar seu perfil e aprove os pedidos recebidos.</p></div>',
+    '    <div class="social-requests-heading"><strong>Pedidos recebidos</strong><span id="follow-request-total">Carregando...</span></div>',
+    '    <p id="social-requests-status" class="social-requests-status" role="status" aria-live="polite"></p>',
+    '    <div id="follow-request-list" class="follow-request-list"><p class="social-requests-empty">Carregando solicitações...</p></div>',
+    '  </section>',
+    '</section>',
+  ].join('');
+
+  const topbar = document.querySelector('.profile-topbar-actions') || document.querySelector('.top-nav .nav-inner');
+  if (topbar) {
+    host.classList.add('tico-notifications-anchor--topbar');
+    topbar.append(host);
+  } else {
+    host.classList.add('tico-notifications-anchor--floating');
+    document.body.append(host);
+  }
+
+  const toggle = host.querySelector('#toggle-notifications');
+  const panel = host.querySelector('#notifications-panel');
+  const closeButton = host.querySelector('#close-notifications');
+  const markReadButton = host.querySelector('#notifications-mark-read');
+  const list = host.querySelector('#notifications-list');
+  const badge = host.querySelector('#notifications-unread-badge');
+  const accountLink = host.querySelector('#tico-notification-account');
+  const accountAvatar = host.querySelector('#tico-notification-account-avatar');
+  const accountName = host.querySelector('#tico-notification-account-name');
+  const accountUsername = host.querySelector('#tico-notification-account-username');
+  const requestList = host.querySelector('#follow-request-list');
+  const requestTotal = host.querySelector('#follow-request-total');
+  const requestsStatus = host.querySelector('#social-requests-status');
+
+  let memberAuthenticated = false;
+  let refreshSequence = 0;
+  let accountRequestSequence = 0;
+  let accountToken = null;
+  let currentAccount = null;
+  let closeTimer = null;
+
+  function readToken() {
+    try {
+      const legacy = window.localStorage.getItem('jwt');
+      if (legacy && !window.sessionStorage.getItem('piro_jwt')) {
+        window.sessionStorage.setItem('piro_jwt', legacy);
+      }
+      if (legacy) window.localStorage.removeItem('jwt');
+      return window.sessionStorage.getItem('piro_jwt');
+    } catch {
+      return null;
+    }
+  }
+
+  function hasAccountSession() {
+    const token = readToken();
+    if (!token) return false;
+    try {
+      const payloadPart = token.split('.')[1];
+      if (!payloadPart) return false;
+      const normalized = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+      const payload = JSON.parse(window.atob(padded));
+      return payload?.tokenType !== 'profile';
+    } catch {
+      return false;
+    }
+  }
+
+  function apiBase() {
+    if (window.TICO_API_MODE === 'local') return 'http://127.0.0.1:3000/api';
+    return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+  }
+
+  async function request(path, options = {}) {
+    const token = readToken();
+    const response = await window.fetch(apiBase() + path, {
+      ...options,
+      headers: {
+        Accept: 'application/json',
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      },
+      credentials: 'omit',
+      cache: 'no-store',
+      ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(data.error || 'Não foi possível carregar os recursos sociais.');
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  }
+
+  function mediaApiBase() {
+    return String(window.TICO_MEDIA_API_BASE || '').replace(/\/+$/, '');
+  }
+
+  function accountAvatarUrl(profileId, version) {
+    const id = String(profileId || '').toLowerCase();
+    const base = mediaApiBase();
+    if (!/^[a-f0-9]{24}$/.test(id) || !base) return null;
+    return base + '/user/avatar/' + encodeURIComponent(id)
+      + '?v=' + encodeURIComponent(String(version || Date.now()));
+  }
+
+  function renderAccountAvatar(profile = {}, version, removed = false) {
+    const name = String(profile.displayName || profile.name || profile.nome || profile.username || 'U');
+    const fallback = document.createElement('span');
+    fallback.className = 'tico-notification-account-fallback';
+    fallback.textContent = name.trim().split(/\s+/).filter(Boolean)
+      .slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'U';
+    accountAvatar.replaceChildren(fallback);
+
+    const source = removed ? null : accountAvatarUrl(profile.profileId, version);
+    if (!source) return;
+    const image = document.createElement('img');
+    image.className = 'tico-notification-account-image';
+    image.alt = '';
+    image.setAttribute('aria-hidden', 'true');
+    image.decoding = 'async';
+    image.loading = 'eager';
+    image.addEventListener('load', () => { fallback.hidden = true; }, { once: true });
+    image.addEventListener('error', () => image.remove(), { once: true });
+    image.src = source;
+    accountAvatar.append(image);
+  }
+
+  function renderAccount(profile = {}, version) {
+    currentAccount = { ...(currentAccount || {}), ...profile };
+    const name = String(currentAccount.displayName || currentAccount.nome
+      || currentAccount.username || 'Minha conta').trim();
+    const username = String(currentAccount.username || '').trim();
+    const prefix = window.location.pathname.toLowerCase().includes('/jogos/') ? '../' : '';
+    accountName.textContent = name || 'Minha conta';
+    accountUsername.textContent = username ? '@' + username : 'Conta Tico Bot';
+    accountLink.href = prefix + 'perfil.html';
+    accountLink.setAttribute('aria-label', 'Abrir o perfil de ' + (name || 'Minha conta'));
+    accountLink.hidden = false;
+    renderAccountAvatar(currentAccount, version || currentAccount.avatarVersion);
+  }
+
+  function clearAccount() {
+    currentAccount = null;
+    accountToken = null;
+    accountLink.hidden = true;
+    accountAvatar.replaceChildren();
+    accountRequestSequence += 1;
+  }
+
+  async function loadAccount() {
+    const token = readToken();
+    if (!memberAuthenticated || !token) return;
+    const sequence = ++accountRequestSequence;
+    try {
+      const profile = await request('/user/me');
+      if (sequence !== accountRequestSequence || !memberAuthenticated || token !== readToken()) return;
+      accountToken = token;
+      renderAccount(profile, profile.avatarVersion);
+    } catch {
+      if (sequence === accountRequestSequence) accountLink.hidden = true;
+    }
+  }
+
+  function setBadge(count) {
+    const unread = Math.max(0, Number(count) || 0);
+    badge.textContent = unread > 99 ? '99+' : String(unread);
+    badge.hidden = unread === 0;
+    toggle.setAttribute('aria-label', unread
+      ? 'Notificações, ' + unread + ' não lidas'
+      : 'Notificações');
+    markReadButton.disabled = unread === 0;
+  }
+
+  function profileUrl(actor) {
+    if (!actor) return '';
+    const prefix = /\/Jogos\//i.test(window.location.pathname) ? '../' : '';
+    if (actor.username) return prefix + 'usuario.html?u=' + encodeURIComponent(actor.username);
+    if (actor.profileId) return prefix + 'usuario.html?id=' + encodeURIComponent(actor.profileId);
+    return '';
+  }
+
+  function formatDate(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
+    }).format(date);
+  }
+
+  function showMessage(container, message, unavailable = false) {
+    container.replaceChildren();
+    const item = document.createElement('p');
+    item.className = unavailable ? 'notification-empty is-unavailable' : 'notification-empty';
+    item.textContent = message;
+    container.append(item);
+  }
+
+  function initialsForActor(name) {
+    if (window.TicoProfileAvatar?.initials) return window.TicoProfileAvatar.initials(name);
+    const parts = String(name || 'U').trim().split(/\s+/).filter(Boolean);
+    return (parts.length > 1
+      ? parts[0][0] + parts[parts.length - 1][0]
+      : (parts[0] || 'U').slice(0, 2)).toUpperCase();
+  }
+
+  function notificationAvatar(actor) {
+    if (!actor) return null;
+    const avatar = document.createElement('span');
+    avatar.className = 'notification-item-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+
+    const fallback = document.createElement('span');
+    fallback.className = 'notification-item-avatar-fallback';
+    fallback.textContent = initialsForActor(actor.name);
+    avatar.append(fallback);
+
+    const profileId = String(actor.profileId || '').toLowerCase();
+    const source = window.TicoProfileAvatar?.url?.(profileId)
+      || (/^[a-f0-9]{24}$/.test(profileId) && mediaApiBase()
+        ? mediaApiBase() + '/user/avatar/' + encodeURIComponent(profileId)
+        : null);
+    if (!source) return avatar;
+
+    const image = document.createElement('img');
+    image.className = 'notification-item-avatar-image';
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.addEventListener('load', () => { fallback.hidden = true; }, { once: true });
+    image.addEventListener('error', () => image.remove(), { once: true });
+    image.src = source;
+    avatar.append(image);
+    return avatar;
+  }
+
+  function renderNotifications(items) {
+    list.replaceChildren();
+    const notifications = Array.isArray(items) ? items : [];
+    if (!notifications.length) {
+      showMessage(list, 'Nenhuma notificação por enquanto.');
+      return;
+    }
+
+    for (const item of notifications) {
+      const card = document.createElement('article');
+      card.className = 'notification-item' + (item.read ? '' : ' is-unread')
+        + (item.type === 'ppp_match' ? ' is-ppp-match'
+          : item.type === 'ppp_interest' ? ' is-ppp-interest' : '');
+      card.style.setProperty('--notification-order', String(list.childElementCount));
+
+      const marker = document.createElement('span');
+      marker.className = 'notification-item-marker';
+      marker.setAttribute('aria-hidden', 'true');
+      marker.textContent = item.type === 'ppp_match' ? '✦'
+        : item.type === 'ppp_interest' ? '♡'
+          : item.type === 'follow_accepted' ? '✓'
+            : item.type === 'follow_rejected' ? '–'
+              : item.type === 'follow_request' ? '↗'
+                : item.type === 'note_mention' ? '@' : '+';
+
+      const body = document.createElement('div');
+      body.className = 'notification-item-content';
+      const title = document.createElement('strong');
+      title.textContent = item.title || 'Atualização social';
+      const message = document.createElement('p');
+      message.textContent = item.message || '';
+      const date = document.createElement('time');
+      date.className = 'notification-item-date';
+      date.textContent = formatDate(item.createdAt);
+      body.append(title, message, date);
+
+      const action = document.createElement('div');
+      action.className = 'notification-item-action';
+      const url = profileUrl(item.actor);
+      if (item.action === 'notes') {
+        const link = document.createElement('a');
+        const prefix = window.location.pathname.toLowerCase().includes('/jogos/') ? '../' : '';
+        link.href = prefix + 'buscar.html?notes=replies';
+        link.textContent = 'Ver resposta';
+        action.append(link);
+      } else if (item.action === 'note_mention' && /^[a-f0-9]{24}$/i.test(String(item.resourceId || ''))) {
+        const link = document.createElement('a');
+        const prefix = window.location.pathname.toLowerCase().includes('/jogos/') ? '../' : '';
+        link.href = prefix + 'buscar.html?notes=tagged&note=' + encodeURIComponent(item.resourceId);
+        link.textContent = 'Ver Nota';
+        action.append(link);
+      } else if (url) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.textContent = 'Ver perfil';
+        action.append(link);
+      }
+      card.append(notificationAvatar(item.actor) || marker, body);
+      if (action.childElementCount) card.append(action);
+      list.append(card);
+    }
+  }
+
+  function getIdentifier(person) {
+    return person.username || person.profileId || '';
+  }
+
+  function renderRequests(items) {
+    requestList.replaceChildren();
+    const requests = Array.isArray(items) ? items : [];
+    requestTotal.textContent = requests.length + (requests.length === 1 ? ' pendente' : ' pendentes');
+    requestsStatus.textContent = requests.length
+      ? 'Confira os pedidos antes de aprovar novos seguidores.'
+      : 'Você não possui solicitações pendentes.';
+
+    if (!requests.length) {
+      showMessage(requestList, 'Nenhuma solicitação pendente.');
+      return;
+    }
+
+    for (const person of requests) {
+      const identifier = getIdentifier(person);
+      if (!identifier) continue;
+      const row = document.createElement('div');
+      row.className = 'follow-request-row';
+      row.style.setProperty('--notification-order', String(requestList.childElementCount));
+      const identity = document.createElement('div');
+      identity.className = 'follow-request-identity';
+      const name = document.createElement('strong');
+      name.textContent = person.name || person.username || 'Participante';
+      const username = document.createElement('span');
+      username.textContent = person.username ? '@' + person.username : 'Participante da comunidade';
+      identity.append(name, username);
+
+      const actions = document.createElement('div');
+      actions.className = 'follow-request-actions';
+      for (const actionName of ['accept', 'reject']) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.action = actionName;
+        button.dataset.identifier = identifier;
+        button.textContent = actionName === 'accept' ? 'Aceitar' : 'Recusar';
+        button.className = actionName === 'accept' ? 'follow-request-accept' : 'follow-request-reject';
+        actions.append(button);
+      }
+      row.append(identity, actions);
+      requestList.append(row);
+    }
+  }
+
+  function socialApiUnavailable(error) {
+    if (error.status === 404) {
+      return 'A API conectada ainda não reconhece os recursos sociais. Reinicie o Tico local para carregar as rotas atualizadas e ativar seguidores, privacidade e solicitações.';
+    }
+    if (error.status === 401 || error.status === 403) {
+      return 'Sua sessão precisa ser renovada. Entre novamente para consultar as notificações.';
+    }
+    return error.message || 'Não foi possível carregar os recursos sociais.';
+  }
+
+  async function refresh() {
+    if (!memberAuthenticated || !readToken()) return;
+    const sequence = ++refreshSequence;
+    list.setAttribute('aria-busy', 'true');
+    requestList.setAttribute('aria-busy', 'true');
+    try {
+      const data = await request('/user/notifications');
+      if (sequence !== refreshSequence || !memberAuthenticated) return;
+      setBadge(data.unreadCount);
+      renderNotifications(data.notifications);
+    } catch (error) {
+      if (sequence !== refreshSequence) return;
+      setBadge(0);
+      showMessage(list, socialApiUnavailable(error), true);
+    } finally {
+      if (sequence === refreshSequence) list.setAttribute('aria-busy', 'false');
+    }
+
+    try {
+      const data = await request('/user/follow-requests');
+      if (sequence !== refreshSequence || !memberAuthenticated) return;
+      renderRequests(data.requests);
+    } catch (error) {
+      if (sequence !== refreshSequence) return;
+      requestTotal.textContent = 'Indisponível';
+      requestsStatus.textContent = socialApiUnavailable(error);
+      showMessage(requestList, 'As solicitações aparecerão quando a API social estiver ativa.', true);
+    } finally {
+      if (sequence === refreshSequence) requestList.setAttribute('aria-busy', 'false');
+    }
+  }
+
+  function finishPanelClose() {
+    if (!panel.classList.contains('is-closing')) return;
+    panel.hidden = true;
+    panel.inert = true;
+    panel.classList.remove('is-closing');
+    panel.setAttribute('aria-hidden', 'true');
+    closeTimer = null;
+  }
+
+  function openPanel() {
+    if (closeTimer) {
+      window.clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    panel.hidden = false;
+    panel.inert = false;
+    panel.setAttribute('aria-hidden', 'false');
+    panel.classList.remove('is-closing', 'is-visible');
+    toggle.setAttribute('aria-expanded', 'true');
+    refresh();
+    window.requestAnimationFrame(() => {
+      panel.classList.add('is-visible');
+      closeButton.focus();
+    });
+  }
+
+  function closePanel(restoreFocus = true, immediate = false) {
+    if (panel.hidden) return;
+    toggle.setAttribute('aria-expanded', 'false');
+    panel.classList.remove('is-visible');
+    panel.setAttribute('aria-hidden', 'true');
+
+    if (closeTimer) {
+      window.clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+
+    if (immediate) {
+      panel.hidden = true;
+      panel.inert = true;
+      panel.classList.remove('is-closing');
+    } else {
+      panel.classList.add('is-closing');
+      panel.inert = true;
+      closeTimer = window.setTimeout(finishPanelClose, 300);
+    }
+
+    if (restoreFocus) toggle.focus();
+  }
+
+  panel.addEventListener('transitionend', event => {
+    if (event.target === panel && event.propertyName === 'transform') finishPanelClose();
+  });
+
+  async function handleRequestAction(button) {
+    const identifier = button.dataset.identifier;
+    const action = button.dataset.action;
+    if (!identifier || !['accept', 'reject'].includes(action)) return;
+    button.disabled = true;
+    try {
+      await request('/user/follow-requests/' + encodeURIComponent(identifier), {
+        method: 'PATCH',
+        body: JSON.stringify({ action }),
+      });
+      window.dispatchEvent(new Event('tico-social-refresh'));
+      await refresh();
+    } catch (error) {
+      requestsStatus.textContent = error.message || 'Não foi possível atualizar a solicitação.';
+      button.disabled = false;
+    }
+  }
+
+  function applyAuthState(state) {
+    const authenticated = state?.member === true && hasAccountSession();
+    memberAuthenticated = authenticated;
+    host.hidden = !authenticated;
+    if (!authenticated) {
+      refreshSequence += 1;
+      closePanel(false, true);
+      clearAccount();
+      setBadge(0);
+      return;
+    }
+    const token = readToken();
+    if (token && token !== accountToken) loadAccount();
+    refresh();
+  }
+
+  window.addEventListener('tico-profile-loaded', event => {
+    const detail = event.detail || {};
+    if (!currentAccount || (detail.profileId && detail.profileId !== currentAccount.profileId)) return;
+    renderAccount({
+      ...currentAccount,
+      profileId: detail.profileId || currentAccount.profileId,
+      displayName: detail.name || detail.displayName || currentAccount.displayName,
+      avatarVersion: detail.version || currentAccount.avatarVersion,
+    }, detail.version);
+  });
+  window.addEventListener('tico-avatar-updated', event => {
+    const detail = event.detail || {};
+    if (!currentAccount || detail.profileId !== currentAccount.profileId) return;
+    renderAccount(currentAccount, detail.version || Date.now());
+    if (detail.removed) renderAccountAvatar(currentAccount, null, true);
+  });
+  window.addEventListener('tico-profile-username-updated', event => {
+    if (!currentAccount || typeof event.detail?.username !== 'string') return;
+    renderAccount({ ...currentAccount, username: event.detail.username });
+  });
+
+  toggle.addEventListener('click', () => {
+    if (panel.hidden) openPanel();
+    else closePanel();
+  });
+  closeButton.addEventListener('click', () => closePanel());
+  document.addEventListener('click', event => {
+    if (!panel.hidden && !host.contains(event.target)) closePanel(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (!panel.hidden && event.key === 'Escape') {
+      event.preventDefault();
+      closePanel();
+    }
+  });
+  markReadButton.addEventListener('click', async () => {
+    markReadButton.disabled = true;
+    try {
+      await request('/user/notifications/read', { method: 'PATCH' });
+      setBadge(0);
+      await refresh();
+    } catch (error) {
+      showMessage(list, error.message || 'Não foi possível marcar as notificações.', true);
+    }
+  });
+  requestList.addEventListener('click', event => {
+    const button = event.target.closest('button[data-action]');
+    if (button) handleRequestAction(button);
+  });
+
+  window.addEventListener('tico-auth-state-change', event => applyAuthState(event.detail));
+  document.addEventListener('tico-auth-guard-verified', event => applyAuthState(event.detail));
+  window.addEventListener('tico-auth-session-changed', () => {
+    applyAuthState(window.TICO_AUTH_STATE);
+  });
+  window.addEventListener('tico-notifications-refresh', refresh);
+  window.addEventListener('tico-social-refresh', refresh);
+  window.addEventListener('pageshow', () => {
+    if (memberAuthenticated) refresh();
+  });
+  window.addEventListener('focus', () => {
+    if (memberAuthenticated) refresh();
+  });
+  // Mantém o contador do sino atualizado mesmo quando a janela de Notificações está fechada.
+  window.setInterval(() => {
+    if (memberAuthenticated && document.visibilityState !== 'hidden') refresh();
+  }, 30000);
+
+  if (window.TICO_AUTH_STATE) applyAuthState(window.TICO_AUTH_STATE);
+})();

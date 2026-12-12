@@ -1,6 +1,11 @@
-    const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+    // No modo local, o Perfil usa as rotas do servidor principal do Tico (porta 3000).
+    // O modo Render e os links mágicos continuam usando a origem selecionada em api-config.js.
+    const API = window.TICO_API_MODE === 'local'
+      ? 'http://127.0.0.1:3000/api'
+      : (window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api');
 
     const $    = id => document.getElementById(id);
+    let ownProfilePublicUrl = '';
     const show = id => $(id).classList.remove('hidden');
     const hide = id => $(id).classList.add('hidden');
 
@@ -14,18 +19,13 @@
         : limpo.slice(0, 2).toUpperCase();
     }
 
-    function corAvatar(nome) {
-      const paleta = [
-        { bg: 'rgba(184,85,255,0.12)',  border: '#b855ff', text: '#b855ff', glow: 'rgba(184,85,255,0.35)' },
-        { bg: 'rgba(0,255,176,0.10)',   border: '#00ffb0', text: '#00ffb0', glow: 'rgba(0,255,176,0.30)'  },
-        { bg: 'rgba(255,208,96,0.10)',  border: '#ffd060', text: '#ffd060', glow: 'rgba(255,208,96,0.30)' },
-        { bg: 'rgba(96,165,255,0.12)',  border: '#60a5ff', text: '#60a5ff', glow: 'rgba(96,165,255,0.30)' },
-        { bg: 'rgba(255,100,130,0.11)', border: '#ff6482', text: '#ff6482', glow: 'rgba(255,100,130,0.30)'},
-        { bg: 'rgba(80,220,160,0.10)',  border: '#50dca0', text: '#50dca0', glow: 'rgba(80,220,160,0.30)' },
-      ];
-      const str = nome || '?';
-      const idx = [...str].reduce((acc, c) => acc + c.charCodeAt(0), 0) % paleta.length;
-      return paleta[idx];
+    function corAvatar() {
+      return {
+        bg: 'rgba(255,255,255,.08)',
+        border: '#555555',
+        text: '#ffffff',
+        glow: 'rgba(255,255,255,.12)',
+      };
     }
 
     function fmtNum(n) {
@@ -66,10 +66,11 @@
 
     let chartXP        = null;
     let chartAtividade = null;
+    let currentProfileAvatar = { profileId: '', name: 'U', version: null };
 
     const CHART_FONT = { family: "'Inter', sans-serif", size: 11 };
-    const CHART_GRID = '#1a1b2e';
-    const CHART_TICK = '#5a5f72';
+    const CHART_GRID = '#303030';
+    const CHART_TICK = '#a3a3a3';
 
     function renderChartXP(xpHistory) {
       if (chartXP) { chartXP.destroy(); chartXP = null; }
@@ -99,15 +100,15 @@
           datasets: [{
             label: 'XP ganho',
             data: dados,
-            borderColor: '#b855ff',
+            borderColor: '#f5f5f5',
             backgroundColor: ctx => {
               const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 220);
-              g.addColorStop(0, 'rgba(184,85,255,0.22)');
-              g.addColorStop(1, 'rgba(184,85,255,0)');
+              g.addColorStop(0, 'rgba(255,255,255,0.16)');
+              g.addColorStop(1, 'rgba(255,255,255,0)');
               return g;
             },
-            pointBackgroundColor: '#b855ff',
-            pointBorderColor: '#07080d',
+            pointBackgroundColor: '#f5f5f5',
+            pointBorderColor: '#111111',
             pointBorderWidth: 2,
             pointRadius: 3.5,
             pointHoverRadius: 6,
@@ -122,11 +123,11 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#13141f',
-              borderColor: '#b855ff',
+              backgroundColor: '#171717',
+              borderColor: '#f5f5f5',
               borderWidth: 1,
               titleColor: '#e8eaf0',
-              bodyColor: '#b855ff',
+              bodyColor: '#f5f5f5',
               padding: 10,
               callbacks: { label: ctx => ` ${fmtNum(ctx.raw)} XP` },
             },
@@ -158,11 +159,11 @@
             data: dados,
             backgroundColor: ctx => {
               const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 160);
-              g.addColorStop(0, 'rgba(0,255,176,0.35)');
-              g.addColorStop(1, 'rgba(0,255,176,0.05)');
+              g.addColorStop(0, 'rgba(255,255,255,0.14)');
+              g.addColorStop(1, 'rgba(255,255,255,0.025)');
               return g;
             },
-            borderColor: '#00ffb0',
+            borderColor: '#d4d4d4',
             borderWidth: 2,
             borderRadius: 8,
             borderSkipped: false,
@@ -174,11 +175,11 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#13141f',
-              borderColor: '#00ffb0',
+              backgroundColor: '#171717',
+              borderColor: '#d4d4d4',
               borderWidth: 1,
               titleColor: '#e8eaf0',
-              bodyColor: '#00ffb0',
+              bodyColor: '#d4d4d4',
               padding: 10,
               callbacks: { label: ctx => ` ${fmtNum(ctx.raw)} msgs` },
             },
@@ -278,13 +279,7 @@
           </div>`;
       };
 
-      const rarityColor = {
-        comum:    '#a0a3b4',
-        incomum:  '#00ffb0',
-        raro:     '#60a5ff',
-        epico:    '#b855ff',
-        lendario: '#ffd060',
-      };
+      const rarityColor = { comum: '#d4d4d4', incomum: '#d4d4d4', raro: '#e5e5e5', epico: '#ffffff', lendario: '#ffffff' };
       const cor = rarityColor[raridade.toLowerCase()] || '#a0a3b4';
 
       card.innerHTML = `
@@ -305,7 +300,7 @@
             <div class="pet-barras">
               ${barraHtml('❤️ Vida', pet.energy ?? 100, 100, '#ff6482')}
               ${barraHtml('🍖 Fome', pet.fullness ?? 100, 100, '#ffd060')}
-              ${barraHtml('😊 Humor', pet.happiness ?? 100, 100, '#00ffb0')}
+              ${barraHtml('😊 Humor', pet.happiness ?? 100, 100, '#d4d4d4')}
             </div>
           </div>
         </div>`;
@@ -395,10 +390,17 @@
         document.getElementById('perfil-nome').textContent = nomeSalvo;
         const avatar = document.getElementById('avatar-iniciais');
         const cor = corAvatar(nomeSalvo);
-        avatar.textContent = iniciais(nomeSalvo);
-        avatar.style.background = cor.bg;
-        avatar.style.color = cor.text;
-        avatar.style.boxShadow = `0 0 0 2px ${cor.border}, 0 0 22px ${cor.glow}`;
+        currentProfileAvatar.name = nomeSalvo;
+        if (window.TicoProfileAvatar) {
+          window.TicoProfileAvatar.render(avatar, nomeSalvo, currentProfileAvatar.profileId, currentProfileAvatar.version);
+          window.TicoProfileAvatar.render(document.getElementById('profile-avatar-preview'), nomeSalvo, currentProfileAvatar.profileId, currentProfileAvatar.version);
+          if (typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent('tico-profile-loaded', { detail: currentProfileAvatar }));
+        } else {
+          avatar.textContent = iniciais(nomeSalvo);
+          avatar.style.background = cor.bg;
+          avatar.style.color = cor.text;
+          avatar.style.boxShadow = `0 0 0 2px ${cor.border}, 0 0 22px ${cor.glow}`;
+        }
         input.value = nomeSalvo;
         msg.textContent = 'Nome atualizado!';
       } catch (err) {
@@ -408,6 +410,90 @@
       }
     });
 
+    document.getElementById('save-username')?.addEventListener('click', async () => {
+      const input = document.getElementById('username-input');
+      const msg = document.getElementById('username-msg');
+      const button = document.getElementById('save-username');
+      const username = input.value.trim().toLowerCase();
+      const token = sessionStorage.getItem('piro_jwt') || localStorage.getItem('jwt');
+
+      if (!/^[a-z0-9_]{3,30}$/.test(username)) {
+        msg.textContent = 'Use de 3 a 30 caracteres: letras, n\u00FAmeros ou _.';
+        return;
+      }
+      if (!token) {
+        msg.textContent = 'Sua sess\u00E3o expirou. Entre novamente.';
+        return;
+      }
+
+      button.disabled = true;
+      msg.textContent = 'Salvando nome de usu\u00E1rio...';
+      try {
+        const response = await fetch(`${API}/user/username`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ username }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Nao foi possivel salvar o nome de usuario.');
+
+        const salvo = typeof data.username === 'string' ? data.username : username;
+        input.value = salvo;
+        const usernameLabel = document.getElementById('perfil-username');
+        if (usernameLabel) usernameLabel.textContent = '@' + salvo;
+        window.dispatchEvent(new CustomEvent('tico-profile-username-updated', { detail: { username: salvo } }));
+        ownProfilePublicUrl = 'usuario.html?u=' + encodeURIComponent(salvo);
+        const shareOwnProfile = document.getElementById('share-own-profile');
+        if (shareOwnProfile) shareOwnProfile.hidden = false;
+        msg.textContent = 'Nome de usu\u00E1rio atualizado. Use-o no pr\u00F3ximo login.';
+      } catch (error) {
+        msg.textContent = error.message || 'Erro ao salvar nome de usu\u00E1rio.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+    const bioInput = document.getElementById('bio-input');
+    bioInput?.addEventListener('input', () => {
+      document.getElementById('bio-char-count').textContent = bioInput.value.length + ' / 150';
+    });
+
+    document.getElementById('save-bio')?.addEventListener('click', async () => {
+      const input = document.getElementById('bio-input');
+      const msg = document.getElementById('bio-msg');
+      const button = document.getElementById('save-bio');
+      const token = sessionStorage.getItem('piro_jwt') || localStorage.getItem('jwt');
+      const bio = input.value.trim();
+      if (bio.length > 150) {
+        msg.textContent = 'A apresentação deve ter no máximo 150 caracteres.';
+        return;
+      }
+      if (!token) {
+        msg.textContent = 'Sua sessão expirou. Entre novamente.';
+        return;
+      }
+      button.disabled = true;
+      msg.textContent = 'Salvando apresentação…';
+      try {
+        const response = await fetch(API + '/user/bio', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ bio }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Não foi possível salvar a apresentação.');
+        const bioSalva = typeof data.bio === 'string' ? data.bio : '';
+        input.value = bioSalva;
+        document.getElementById('bio-char-count').textContent = bioSalva.length + ' / 150';
+        const bioVisivel = document.getElementById('perfil-bio');
+        bioVisivel.textContent = bioSalva;
+        bioVisivel.classList.toggle('hidden', !bioSalva);
+        msg.textContent = bioSalva ? 'Apresentação atualizada.' : 'Apresentação removida.';
+      } catch (error) {
+        msg.textContent = error.message || 'Erro ao salvar a apresentação.';
+      } finally {
+        button.disabled = false;
+      }
+    });
     document.getElementById('save-privacy-phone').addEventListener('click', async () => {
       const checkbox = document.getElementById('mostrar-telefone-publico');
       const button = document.getElementById('save-privacy-phone');
@@ -444,12 +530,29 @@
       const ini = iniciais(nomePerfil);
       const cor = corAvatar(nomePerfil);
       const el  = $('avatar-iniciais');
-      el.textContent = ini;
-      el.style.background  = cor.bg;
-      el.style.color       = cor.text;
-      el.style.boxShadow   = `0 0 0 2px ${cor.border}, 0 0 22px ${cor.glow}`;
+      currentProfileAvatar = { profileId: String(u.profileId || ''), name: nomePerfil || 'U', version: u.avatarVersion || null };
+      if (window.TicoProfileAvatar) {
+        window.TicoProfileAvatar.render(el, currentProfileAvatar.name, currentProfileAvatar.profileId, currentProfileAvatar.version);
+      } else {
+        el.textContent = ini;
+        el.style.background  = cor.bg;
+        el.style.color       = cor.text;
+        el.style.boxShadow   = `0 0 0 2px ${cor.border}, 0 0 22px ${cor.glow}`;
+      }
       $('perfil-nome').textContent   = nomePerfil || 'Sem nome';
+      $('perfil-username').textContent = u.username ? '@' + u.username : '';
+      ownProfilePublicUrl = u.username
+        ? 'usuario.html?u=' + encodeURIComponent(u.username)
+        : u.profileId ? 'usuario.html?id=' + encodeURIComponent(u.profileId) : '';
+      const shareOwnProfile = $('share-own-profile');
+      if (shareOwnProfile) shareOwnProfile.hidden = !ownProfilePublicUrl;
+      $('username-input').value = u.username || '';
+      $('username-msg').textContent = '';
       $('display-name-input').value = u.displayName || '';
+      $('bio-input').value = u.bio || '';
+      $('bio-char-count').textContent = (u.bio || '').length + ' / 150';
+      const dataCadastro = fmtData(u.criadoEm);
+      $('profile-created-at').textContent = dataCadastro ? 'Membro desde ' + dataCadastro : 'Conta Tico Bot';
       $('mostrar-telefone-publico').checked = u.mostrarTelefonePublico !== false;
       $('privacy-phone-msg').textContent = '';
       const telefone = String(u.telefone ?? '').trim();
@@ -507,6 +610,7 @@
       renderGrupos(u.grupos);
       renderRelacionamento(u);
       renderPet(u.pet);
+      if (typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent('tico-profile-loaded', { detail: currentProfileAvatar }));
     }
 
     /* ════════════════════════════════════════
@@ -552,6 +656,7 @@
           // Links mágicos são temporários; não persistir essa sessão no localStorage.
           localStorage.removeItem('jwt');
           sessionStorage.setItem('piro_jwt', jwtSalvo);
+          window.dispatchEvent?.(new Event('tico-auth-session-changed'));
         }
 
         // ── Busca dados do usuário
@@ -564,6 +669,9 @@
           if (meRes.status === 401) {
             // Limpa ambos os storages e redireciona pro login
             sessionStorage.removeItem('piro_jwt');
+            sessionStorage.removeItem('piro_admin_token');
+            window.dispatchEvent(new Event('tico-auth-session-changed'));
+            window.dispatchEvent(new Event('tico-admin-session-changed'));
             localStorage.removeItem('jwt');
             window.location.replace('login.html');
             return;
@@ -596,6 +704,9 @@
     function sairConta() {
       localStorage.removeItem('jwt');
       sessionStorage.removeItem('piro_jwt');
+      sessionStorage.removeItem('piro_admin_token');
+      window.dispatchEvent(new Event('tico-auth-session-changed'));
+      window.dispatchEvent(new Event('tico-admin-session-changed'));
       window.location.replace('login.html');
     }
 
@@ -619,6 +730,8 @@
         if (!res.ok) throw new Error(data.error || 'Não foi possível apagar a conta.');
         localStorage.removeItem('jwt');
         sessionStorage.removeItem('piro_jwt');
+        sessionStorage.removeItem('piro_admin_token');
+        window.dispatchEvent(new Event('tico-admin-session-changed'));
         alert('✅ Conta apagada com sucesso!');
         window.location.replace('login.html');
       } catch (err) {
@@ -626,7 +739,89 @@
       }
     }
 
+    async function compartilharPerfilProprio() {
+      const button = $('share-own-profile');
+      const status = $('share-own-profile-status');
+      const url = ownProfilePublicUrl;
+      if (!url || button.disabled) return;
+
+      button.disabled = true;
+      status.textContent = 'Copiando link…';
+      try {
+        const fullUrl = new URL(url, window.location.href).toString();
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(fullUrl);
+          } catch {
+            const temporary = document.createElement('textarea');
+            temporary.value = fullUrl;
+            temporary.setAttribute('readonly', '');
+            temporary.style.position = 'fixed';
+            temporary.style.opacity = '0';
+            document.body.append(temporary);
+            temporary.select();
+            const copied = document.execCommand('copy');
+            temporary.remove();
+            if (!copied) throw new Error('O navegador não permitiu copiar o link.');
+          }
+        } else {
+          const temporary = document.createElement('textarea');
+          temporary.value = fullUrl;
+          temporary.setAttribute('readonly', '');
+          temporary.style.position = 'fixed';
+          temporary.style.opacity = '0';
+          document.body.append(temporary);
+          temporary.select();
+          const copied = document.execCommand('copy');
+          temporary.remove();
+          if (!copied) throw new Error('O navegador não permitiu copiar o link.');
+        }
+        status.textContent = 'Link do seu perfil copiado.';
+      } catch (error) {
+        status.textContent = error.message || 'Não foi possível copiar o link.';
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function configurarVisibilidadeEstatisticas() {
+      const button = $('toggle-profile-quick-stats');
+      const stats = $('profile-quick-stats');
+      if (!button || !stats) return;
+
+      const storageKey = 'tico-profile-quick-stats-hidden';
+      const label = button.querySelector?.('[data-toggle-label]');
+      const icon = button.querySelector?.('use');
+
+      const aplicarVisibilidade = ocultar => {
+        stats.hidden = ocultar;
+        button.setAttribute?.('aria-expanded', String(!ocultar));
+        if (label) label.textContent = ocultar ? 'Mostrar estatísticas' : 'Ocultar estatísticas';
+        if (icon) icon.setAttribute('href', `/assets/icons/tico.svg#${ocultar ? 'eye' : 'eye-off'}`);
+      };
+
+      let ocultarInicialmente = false;
+      try {
+        ocultarInicialmente = localStorage.getItem(storageKey) === 'true';
+      } catch {
+        // A página continua utilizável mesmo quando o navegador bloqueia o armazenamento.
+      }
+      aplicarVisibilidade(ocultarInicialmente);
+
+      button.addEventListener('click', () => {
+        const ocultar = !stats.hidden;
+        aplicarVisibilidade(ocultar);
+        try {
+          localStorage.setItem(storageKey, String(ocultar));
+        } catch {
+          // A preferência vale até a navegação atual quando o armazenamento está indisponível.
+        }
+      });
+    }
+
+    document.getElementById('share-own-profile')?.addEventListener('click', compartilharPerfilProprio);
     document.getElementById('btn-sair-conta')?.addEventListener('click', sairConta);
     document.getElementById('btn-apagar-conta')?.addEventListener('click', apagarConta);
 
+    configurarVisibilidadeEstatisticas();
     init();

@@ -1,0 +1,295 @@
+:root {
+  --ppp-bg: #0b0b0b;
+  --ppp-panel: #161616;
+  --ppp-panel-raised: #1d1d1d;
+  --ppp-panel-soft: #232323;
+  --ppp-border: rgba(255, 255, 255, .12);
+  --ppp-border-strong: rgba(255, 255, 255, .22);
+  --ppp-text: #fff;
+  --ppp-muted: #c2c2c2;
+  --ppp-subtle: #8f8f8f;
+  --ppp-radius: 20px;
+}
+
+.ppp-body {
+  min-height: 100vh;
+  background: #0b0b0b !important;
+  color: var(--ppp-text);
+}
+
+.ppp-topbar .nav-inner {
+  width: min(1240px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.ppp-topbar-label {
+  color: #bcbcbc;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.ppp-shell {
+  width: min(1160px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 54px 0 36px;
+}
+
+.ppp-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 18px 0 34px;
+}
+
+.ppp-hero-copy { max-width: 720px; }
+
+.ppp-eyebrow,
+.ppp-section-kicker {
+  display: inline-block;
+  color: #a7a7a7;
+  font: 650 10px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.ppp-hero h1 {
+  margin: 11px 0 10px;
+  color: #fff;
+  font: 700 clamp(42px, 7vw, 66px)/.98 "Space Grotesk", Inter, sans-serif;
+  letter-spacing: -.065em;
+}
+
+.ppp-hero h1 span { color: #a8a8a8; }
+
+.ppp-hero-copy > p {
+  max-width: 610px;
+  margin: 0;
+  color: #bdbdbd;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.ppp-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 23px;
+}
+
+.ppp-status,
+.ppp-session,
+.ppp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 29px;
+  padding: 6px 11px;
+  border: 1px solid var(--ppp-border);
+  border-radius: 999px;
+  background: #191919;
+  color: #d7d7d7;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .045em;
+}
+
+.ppp-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #bcbcbc;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.065);
+}
+
+.ppp-session { color: #9f9f9f; }
+
+.ppp-hero-mark {
+  display: grid;
+  flex: 0 0 164px;
+  width: 164px;
+  height: 164px;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 34px;
+  background: #151515;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 24px 50px rgba(0,0,0,.24);
+}
+
+.ppp-hero-mark .tico-icon { width: 55px; height: 55px; stroke-width: 1.35; }
+.ppp-hero-mark span {
+  color: #8d8d8d;
+  font: 600 10px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .22em;
+}
+
+.ppp-security-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 17px;
+  background: #151515;
+}
+
+.ppp-banner-icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 13px;
+  background: #202020;
+  color: #fff;
+}
+
+.ppp-banner-icon .tico-icon { width: 20px; height: 20px; }
+.ppp-security-banner h2 {
+  margin: 0 0 3px;
+  color: #fff;
+  font: 650 14px/1.35 "Space Grotesk", Inter, sans-serif;
+}
+
+.ppp-security-banner p {
+  max-width: 820px;
+  margin: 0;
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ppp-banner-state {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 6px 9px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px;
+  color: #bcbcbc;
+  font: 600 9px/1.2 "IBM Plex Mono", monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.ppp-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.ppp-metric-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  align-items: center;
+  column-gap: 11px;
+  min-height: 106px;
+  padding: 17px;
+  border: 1px solid var(--ppp-border);
+  border-radius: 16px;
+  background: #151515;
+}
+
+.ppp-metric-icon {
+  display: grid;
+  grid-row: span 3;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 12px;
+  background: #202020;
+  color: #eee;
+}
+.ppp-metric-icon .tico-icon { width: 18px; height: 18px; }
+.ppp-metric-label { color: #a9a9a9; font-size: 11px; font-weight: 600; }
+.ppp-metric-card strong {
+  color: #f8f8f8;
+  font: 650 25px/1 "Space Grotesk", sans-serif;
+  letter-spacing: -.04em;
+}
+.ppp-metric-card small { color: #777; font-size: 9px; }
+
+.ppp-tabs {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  margin: 34px 0 16px;
+  padding: 6px;
+  border: 1px solid var(--ppp-border);
+  border-radius: 15px;
+  background: #121212;
+  scrollbar-width: thin;
+}
+
+.ppp-tab {
+  flex: 1 0 auto;
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #969696;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.ppp-tab:hover { color: #fff; background: #202020; }
+.ppp-tab.is-active {
+  border-color: #454545;
+  background: #292929;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+.ppp-tab:focus-visible,
+.ppp-feature-card:focus-visible,
+.ppp-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.ppp-view[hidden] { display: none !important; }
+
+.ppp-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, .85fr);
+  gap: 14px;
+}
+
+.ppp-card {
+  min-width: 0;
+  border: 1px solid var(--ppp-border);
+  border-radius: var(--ppp-radius);
+  background: #151515;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 15px 35px rgba(0,0,0,.18);
+}
+
+.ppp-profile-preview,
+.ppp-group-card { padding: 23px; }
+
+.ppp-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ppp-card-heading h2,
+.ppp-safety-note h2 {
+  margin: 6px 0 0;
+  color: #fff;
+  font: 650 21px/1.2 "Space Grotesk", Inter, sans-serif;
+  letter-spacing: -.035em;
+}
+
+.ppp-chip { min-height: 25px; padding: 5px 9px; color: #aaa; font-size: 9px; white-space: nowrap; }
+.ppp-chip-locked { border-color: rgba(255,255,255,.19); background: #222; color: #ddd; }

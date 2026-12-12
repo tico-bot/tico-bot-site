@@ -1,0 +1,34 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
+
+test('os três modos de comunicado estão alinhados entre interface, API e modelo', () => {
+  const html = read('apps/website/admin.html');
+  const frontend = read('apps/website/assets/js/admin/page/07-panel-part.js');
+  const api = read('apps/api/src/routes/api.js');
+  const model = read('apps/api/src/models/MessageBroadcast.js');
+
+  const expected = [
+    ['seguro', 5, 5000],
+    ['equilibrado', 2.5, 2500],
+    ['rapido', 1, 1000],
+  ];
+
+  for (const [mode, seconds, milliseconds] of expected) {
+    assert.match(html, new RegExp('data-send-mode="' + mode + '"'));
+    assert.match(frontend, new RegExp(mode + ": \\{ label:"));
+    assert.ok(frontend.includes('seconds: ' + seconds));
+    assert.ok(api.includes(mode + ': ' + milliseconds));
+    assert.ok(model.includes("'" + mode + "'"));
+  }
+
+  assert.match(frontend, /sendingMode: broadcastSendingMode/);
+  assert.match(api, /if \(!Object\.hasOwn\(BROADCAST_INTERVALS_MS, sendingMode\)\)/);
+  assert.match(api, /sendingMode: job\.sendingMode \|\| 'seguro'/);
+});

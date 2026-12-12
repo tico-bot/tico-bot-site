@@ -20,9 +20,11 @@ test('cadastro envia OTP e exige código no pedido de cadastro', () => {
   assert.match(page, /id="codigo"[^>]*pattern="\[0-9\]\{6\}"/);
   assert.ok(script.includes('/auth/otp/enviar'));
   assert.ok(script.includes('/auth/cadastrar'));
-  assert.match(script, /codigo,/);
-  assert.match(script, /password\.length < 10/);
-  assert.match(page, /maxlength="72"/);
+  assert.match(script, /codigo:\s*code/);
+  assert.match(script, /UI\.passwordIssue\(password\)/);
+  assert.match(read('assets/js/auth/auth-ui.js'), /Buffer\.byteLength|TextEncoder/);
+  assert.match(page, /maxlength="128"/);
+  assert.match(page, /assets\/js\/auth\/auth-ui\.js/);
   assert.match(script, /sessionStorage\.setItem\('piro_jwt'/);
   assert.match(api, /router\.post\('\/auth\/otp\/enviar'/);
 });
@@ -36,7 +38,7 @@ test('login envia identifier no contrato esperado e mantém JWT apenas na sessã
   assert.match(script, /localStorage\.removeItem\('jwt'\)/);
   assert.doesNotMatch(script, /localStorage\.setItem\('jwt'/);
   assert.match(page, /assets\/js\/core\/api-config\.js/);
-  assert.match(api, /const \{ identifier, username, password \} = req\.body \|\| \{\}/);
+  assert.match(api, /authInput\.validateLoginPayload\(req\.body\)/);
   assert.match(api, /rateLimitLogin/);
   assert.match(api, /DUMMY_PASSWORD_HASH/);
 });
@@ -57,28 +59,35 @@ test('perfil controla privacidade do telefone e consome bio fornecida pela API',
 
 test('ranking aplica privacidade e fornece dados seguros para a interface', () => {
   const page = read('index.html');
-  const script = read('assets/js/pages/ranking.js');
-  const api = readApi('routes/api.js');
-  assert.match(api, /telefone:\s+publico\.telefone/);
-  assert.match(api, /telefoneOculto:\s+publico\.telefoneOculto/);
-  assert.match(api, /bio:\s+publico\.bio/);
-  assert.match(script, /escapeHtml\(u\.bio\)/);
-  assert.match(page, /modal-bio/);
-  assert.match(script, /user\.telefoneOculto \?/);
-  const rankingStart = api.indexOf("router.get('/user/ranking'");
-  const rankingEnd = api.indexOf('// GET /api/user/ranking/grupo', rankingStart);
-  assert.notEqual(rankingStart, -1);
-  assert.notEqual(rankingEnd, -1);
-  assert.doesNotMatch(api.slice(rankingStart, rankingEnd), /idWhatsApp:\s+a\._id/);
-});
+  const view = read('assets/js/ranking/ranking-view.js');
+  const route = readApi('routes/ranking.js');
+  const service = readApi('services/ranking-service.js');
+  const publicUser = readApi('utils/public-user.js');
 
-test('admin usa sessão JWT curta e exige token adicional para operações de contas', () => {
+  assert.match(publicUser, /\btelefone,/);
+  assert.match(publicUser, /telefoneOculto:\s+ocultarTelefone/);
+  assert.match(publicUser, /usuarioBio\.bio/);
+  assert.match(view, /F\.escapeHtml\(user\.bio\)/);
+  assert.match(page, /modal-bio/);
+  assert.match(view, /user\.telefoneOculto \?/);
+  assert.match(route, /router\.get\('\/user\/ranking'/);
+  assert.match(service, /dadosPublicosUsuario/);
+  assert.doesNotMatch(service.slice(service.indexOf('const ranking ='), service.indexOf('const totalCarteiras')), /idWhatsApp:/);
+});
+test('admin usa login individual, role persistida e sessão JWT curta', () => {
   const page = read('admin.html');
   const script = readDist('assets/js/pages/admin.js');
   const api = readApi('routes/api.js');
+  const model = readApi('models/Usuario.js');
   assert.ok(script.includes('/admin/login'));
+  assert.match(page, /id="admin-email"/);
+  assert.match(script, /JSON\.stringify\(\{ email, password \}\)/);
   assert.match(script, /sessionStorage\.setItem\('piro_admin_token', data\.token\)/);
-  assert.doesNotMatch(script, /sessionStorage\.setItem\('piro_admin_key'/);
+  assert.doesNotMatch(script, /JSON\.stringify\(\{ key:/);
+  assert.match(api, /payload\.tokenType !== 'admin-session'/);
+  assert.match(api, /conta\.role !== 'admin'/);
+  assert.match(api, /ADMIN_BOOTSTRAP_EMAIL/);
+  assert.match(model, /role:\s*\{ type: String, enum: \['user', 'admin'\], default: 'user'/);
   assert.match(script, /x-contas-key/);
   assert.match(script, /x-contas-token/);
   assert.ok(api.includes("router.post('/admin/login'"));
@@ -95,7 +104,7 @@ test('recuperação usa OTP por mensagem privada através da ponte assinada', ()
   const bridge = readApi('services/bot-bridge.js');
   assert.match(page, /conversa privada do WhatsApp/);
   assert.match(script, /novaSenha\.length < 10 \|\| novaSenha\.length > 128/);
-  assert.match(api, /novaSenha\.length < 10 \|\| novaSenha\.length > 128/);
+  assert.match(api, /authInput\.validateRecoveryPayload\(req\.body, parseNumeroWhatsApp, OTP_ERRO_GENERICO\)/);
   assert.match(api, /await botBridge\.assertAvailable\(\)/);
   assert.match(api, /botBridge\.sendMessage\(\{ jid: jidDestino/);
   assert.match(bridge, /X-Tico-Signature/);
@@ -108,5 +117,6 @@ test('o frontend não contém segredos ou caminhos internos do backend', () => {
   const config = read('assets/js/core/api-config.js');
   assert.match(config, /https:\/\/tico-bot-mt64\.onrender\.com\/api/);
   assert.match(config, /http:\/\/127\.0\.0\.1:3000\/api/);
+  assert.match(config, /http:\/\/127\.0\.0\.1:3000\//);
   assert.doesNotMatch(config, /BOT_BRIDGE_SECRET|JWT_SECRET|MONGO_URI|ADMIN_KEY/);
 });

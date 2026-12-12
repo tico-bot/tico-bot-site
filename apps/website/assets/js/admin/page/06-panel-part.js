@@ -10,6 +10,10 @@
       }
       container.innerHTML = lista.map((m, i) => {
         const posClass = i === 0 ? 'p1' : i === 1 ? 'p2' : i === 2 ? 'p3' : '';
+        const valor = valorFn(m);
+        const valorHtml = tipo === 'gold'
+          ? `<span class="eco-currency-icon" aria-hidden="true">${TicoIcons.svg("coins")}</span>${escapeHtml(valor)}`
+          : escapeHtml(valor);
         return `
         <div class="eco-rank-item">
           <span class="eco-rank-pos ${posClass}">${i+1}</span>
@@ -17,7 +21,7 @@
             <div class="eco-rank-nome">${escapeHtml(m.nome || m.idWhatsApp?.split('@')[0] || '—')}</div>
             ${m.nomeGrupo ? `<div class="eco-rank-grupo">${escapeHtml(m.nomeGrupo)}</div>` : ''}
           </div>
-          <span class="eco-rank-val ${tipo}">${valorFn(m)}</span>
+          <span class="eco-rank-val ${tipo}">${valorHtml}</span>
         </div>`;
       }).join('');
     }
@@ -32,6 +36,7 @@
     let logsPagina     = 1;
     const LOGS_POR_PAG = 50;
     let logsLiveTimer  = null;
+    let logsBuscaTimer = null;
 
     async function carregarLogs(pagina = 1) {
       logsPagina = pagina;
@@ -106,7 +111,10 @@
     $('btn-refresh-logs').addEventListener('click',  () => carregarLogs(1));
     $('btn-retry-logs').addEventListener('click',    () => carregarLogs(1));
     $('logs-tipo-filtro').addEventListener('change', () => carregarLogs(1));
-    $('logs-busca').addEventListener('input',        () => { clearTimeout(logsLiveTimer); setTimeout(() => carregarLogs(1), 400); });
+    $('logs-busca').addEventListener('input', () => {
+      clearTimeout(logsBuscaTimer);
+      logsBuscaTimer = setTimeout(() => carregarLogs(1), 350);
+    });
     $('logs-prev').addEventListener('click', () => carregarLogs(logsPagina - 1));
     $('logs-next').addEventListener('click', () => carregarLogs(logsPagina + 1));
 
@@ -162,8 +170,10 @@
       contasCache = [];
       const painel = document.getElementById('contas-painel');
       const lock = document.getElementById('contas-lock');
+      const refresh = document.getElementById('btn-refresh-contas');
       if (painel) painel.classList.add('hidden');
       if (lock) lock.style.display = '';
+      if (refresh) refresh.classList.add('hidden');
       const tbody = document.getElementById('contas-tbody');
       if (tbody) tbody.textContent = '';
       const busca = document.getElementById('contas-busca');
@@ -174,23 +184,48 @@
 
     document.getElementById('btn-contas-eye')?.addEventListener('click', () => {
       const inp = document.getElementById('contas-senha-input');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
+      const botao = document.getElementById('btn-contas-eye');
+      const mostrar = inp.type === 'password';
+      inp.type = mostrar ? 'text' : 'password';
+      botao.setAttribute('aria-pressed', String(mostrar));
+      botao.setAttribute('aria-label', mostrar ? 'Ocultar chave' : 'Mostrar chave');
+      const use = botao.querySelector('use');
+      if (use) use.setAttribute('href', mostrar ? '/assets/icons/tico.svg#eye-off' : '/assets/icons/tico.svg#eye');
+    });
+
+    document.getElementById('contas-senha-input')?.addEventListener('input', () => {
+      document.getElementById('contas-lock-erro')?.classList.add('hidden');
     });
 
     document.getElementById('btn-contas-unlock')?.addEventListener('click', async () => {
-      const senha  = document.getElementById('contas-senha-input').value;
+      const input  = document.getElementById('contas-senha-input');
+      const senha  = input.value;
       const erroEl = document.getElementById('contas-lock-erro');
-      if (!senha || senha.length > 512) return;
-      const botao = document.getElementById('btn-contas-unlock');
+      const botao  = document.getElementById('btn-contas-unlock');
+      const label  = botao.querySelector('.contas-lock-submit-label');
+
+      if (!senha || senha.length > 512) {
+        erroEl.textContent = 'Informe a chave de acesso para continuar.';
+        erroEl.classList.remove('hidden');
+        input.focus();
+        return;
+      }
+
+      erroEl.classList.add('hidden');
       botao.disabled = true;
+      botao.setAttribute('aria-busy', 'true');
+      botao.classList.add('is-loading');
+      if (label) label.textContent = 'Verificando autorização...';
+
       try {
         const res = await fetch(`${API}/admin/verify-contas`, {
           headers: { ...adminHeaders(), 'x-contas-key': senha },
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || typeof data.token !== 'string' || !data.token) {
-          erroEl.textContent = data.error || 'Chave inválida ou autorização indisponível.';
+          erroEl.textContent = data.error || 'Chave inválida ou autorização indisponível. Confira e tente novamente.';
           erroEl.classList.remove('hidden');
+          input.focus();
           return;
         }
         bloquearContas();
@@ -198,15 +233,19 @@
         contasDesbloqueadas = true;
         contasExpiryTimer = setTimeout(bloquearContas, Math.max(1, Number(data.expiresIn) || 900) * 1000);
         erroEl.classList.add('hidden');
-        document.getElementById('contas-senha-input').value = '';
+        input.value = '';
         document.getElementById('contas-lock').style.display = 'none';
         document.getElementById('contas-painel').classList.remove('hidden');
+        document.getElementById('btn-refresh-contas')?.classList.remove('hidden');
         carregarContas();
       } catch {
-        erroEl.textContent = 'Não foi possível conectar ao servidor.';
+        erroEl.textContent = 'Não foi possível conectar ao servidor. Verifique a conexão e tente novamente.';
         erroEl.classList.remove('hidden');
       } finally {
         botao.disabled = false;
+        botao.removeAttribute('aria-busy');
+        botao.classList.remove('is-loading');
+        if (label) label.textContent = 'Verificar e acessar';
       }
     });
 
@@ -300,6 +339,7 @@
         iniciarPainel();
       } catch {
         sessionStorage.removeItem('piro_admin_token');
+        notificarNavegacaoAdmin();
         bloquearContas();
         show('tela-login');
         hide('painel');

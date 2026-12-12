@@ -3,34 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080b12" />
+  <meta name="theme-color" content="#0b0b0b" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="description" content="Painel de administracao e gestao do Tico Bot." />
   <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="icon" href="favicon.png" type="image/png" />
   <title>Admin — Tico Bot</title>
   <link rel="stylesheet" href="assets/css/pages/admin.css" />
   <link rel="stylesheet" href="./assets/css/pages/admin-extensions.css" />
+  <link rel="stylesheet" href="assets/css/pages/admin-ppp.css" />
   <link rel="stylesheet" href="assets/css/shared/design-system.css" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
 </head>
 <body>
+
+<nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+  <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
+  <a class="tico-floating-nav__item" href="perfil.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
+  <a class="tico-floating-nav__item" href="ppp.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart"></use></svg></span><span class="tico-floating-nav__label">PPP</span></a>
+    <a class="tico-floating-nav__item" href="buscar.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg></span><span class="tico-floating-nav__label">Buscar</span></a>
+  <span class="tico-floating-nav__divider" aria-hidden="true"></span>
+  <a class="tico-floating-nav__item" href="Jogos/cassino.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
+  <a class="tico-floating-nav__item is-active" href="admin.html" aria-current="page" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
+</nav>
+
 
   <!-- ===== TELA DE LOGIN ===== -->
   <div id="tela-login">
     <div class="login-card">
-      <div class="login-logo">🔥</div>
+      <div class="login-logo"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#bot"></use></svg></div>
       <h1>Painel Admin</h1>
       <p class="login-sub">Tico Bot</p>
       <div class="field">
-        <label for="admin-key">Chave de Admin</label>
+        <label for="admin-email">Email</label>
+        <input type="email" id="admin-email" placeholder="Seu email administrativo" autocomplete="username" maxlength="254" />
+      </div>
+      <div class="field">
+        <label for="admin-key">Senha</label>
         <div class="field-password-wrap">
-          <input type="password" id="admin-key" placeholder="Chave de administração" autocomplete="off" maxlength="512" />
-          <button type="button" class="btn-eye" id="btn-toggle-senha" title="Mostrar/ocultar senha" aria-label="Mostrar ou ocultar senha">👁</button>
+          <input type="password" id="admin-key" placeholder="Sua senha" autocomplete="current-password" maxlength="128" />
+          <button type="button" class="btn-eye" id="btn-toggle-senha" title="Mostrar/ocultar senha" aria-label="Mostrar ou ocultar senha"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#eye"></use></svg></button>
         </div>
       </div>
       <p id="login-erro" class="login-erro hidden">Chave inválida. Tente novamente.</p>
       <button id="btn-login" class="btn-primary">Entrar</button>
-      <p class="login-hint">A sessão expira após 1 hora e fica limitada a esta aba.</p>
+      <p class="login-hint">Entre com o email e a senha da sua conta administradora. A sessão expira após 1 hora.</p>
     </div>
   </div>
 
@@ -40,18 +59,27 @@
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <span class="sidebar-logo">🔥 Admin</span>
-        <button class="sidebar-close" id="btn-fechar-sidebar" aria-label="Fechar menu">✕</button>
+        <a class="sidebar-brand" href="index.html" aria-label="Voltar ao site Tico Bot">
+          <span class="sidebar-brand-mark"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#bot"></use></svg></span>
+          <span class="sidebar-brand-copy"><strong>TICO BOT</strong><small>Central administrativa</small></span>
+        </a>
+        <button class="sidebar-close" id="btn-fechar-sidebar" aria-label="Fechar menu"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#x"></use></svg></button>
       </div>
-      <nav class="sidebar-nav">
-        <a href="#dashboard" class="nav-item active" data-aba="dashboard"><span class="nav-icon">📊</span> Dashboard</a>
-        <a href="#grupos"    class="nav-item" data-aba="grupos">   <span class="nav-icon">👥</span> Grupos</a>
-        <a href="#mensagens" class="nav-item" data-aba="mensagens"><span class="nav-icon">✉️</span> Mensagens</a>
-        <a href="#warns"     class="nav-item" data-aba="warns">    <span class="nav-icon">⚠️</span> Warns / Bans</a>
-        <a href="#usuarios"  class="nav-item" data-aba="usuarios"> <span class="nav-icon">👤</span> Usuários</a>
-        <a href="#economia"  class="nav-item" data-aba="economia"> <span class="nav-icon">💰</span> Economia</a>
-        <a href="#logs"           class="nav-item" data-aba="logs">                 <span class="nav-icon">📋</span> Logs</a>
-        <a href="#contas"         class="nav-item" data-aba="contas">               <span class="nav-icon">🔐</span> Contas</a>
+      <nav class="sidebar-nav" aria-label="Áreas administrativas">
+        <span class="sidebar-section-label">VISÃO GERAL</span>
+        <a href="#dashboard" class="nav-item active" data-aba="dashboard"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span>Dashboard</span></a>
+
+        <span class="sidebar-section-label">GESTÃO</span>
+        <a href="#grupos" class="nav-item" data-aba="grupos"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#users-round"></use></svg></span><span>Grupos</span></a>
+        <a href="#mensagens" class="nav-item" data-aba="mensagens"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg></span><span>Mensagens</span></a>
+        <a href="#usuarios" class="nav-item" data-aba="usuarios"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span>Usuários</span></a>
+        <a href="#economia" class="nav-item" data-aba="economia"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#wallet"></use></svg></span><span>Economia</span></a>
+
+        <span class="sidebar-section-label">MODERAÇÃO E SISTEMA</span>
+        <a href="#warns" class="nav-item" data-aba="warns"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-alert"></use></svg></span><span>Warns e bans</span></a>
+        <a href="#ppp" class="nav-item" data-aba="ppp"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart-handshake"></use></svg></span><span>Moderação PPP</span></a>
+        <a href="#logs" class="nav-item" data-aba="logs"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#clipboard-list"></use></svg></span><span>Logs do sistema</span></a>
+        <a href="#contas" class="nav-item" data-aba="contas"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#key-round"></use></svg></span><span>Contas</span></a>
       </nav>
       <div class="sidebar-footer">
         <span class="sidebar-status" id="sidebar-status">
@@ -73,61 +101,99 @@
 
       <!-- TOPBAR -->
       <header class="topbar">
-        <button class="btn-menu" id="btn-abrir-sidebar" aria-label="Abrir menu">☰</button>
+        <button class="btn-menu" id="btn-abrir-sidebar" aria-label="Abrir menu"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#menu"></use></svg></button>
         <span class="topbar-titulo" id="topbar-titulo">Dashboard</span>
         <span class="topbar-badge">Admin</span>
       </header>
 
       <!-- ABAS MOBILE -->
       <div class="abas-mobile">
-        <button class="aba active" data-aba="dashboard">📊 Painel</button>
-        <button class="aba" data-aba="grupos">👥 Grupos</button>
-        <button class="aba" data-aba="mensagens">✉️ Msgs</button>
-        <button class="aba" data-aba="warns">⚠️ Warns</button>
-        <button class="aba" data-aba="usuarios">👤 Users</button>
-        <button class="aba" data-aba="economia">💰 Eco</button>
-        <button class="aba" data-aba="logs">📋 Logs</button>
-        <button class="aba" data-aba="contas">🔐 Contas</button>
+        <button class="aba active" data-aba="dashboard"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg> Painel</button>
+        <button class="aba" data-aba="grupos"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#users-round"></use></svg> Grupos</button>
+        <button class="aba" data-aba="mensagens"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg> Msgs</button>
+        <button class="aba" data-aba="warns"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-alert"></use></svg> Warns</button>
+        <button class="aba" data-aba="ppp"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart-handshake"></use></svg> PPP</button>
+        <button class="aba" data-aba="usuarios"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg> Users</button>
+        <button class="aba" data-aba="economia"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#wallet"></use></svg> Eco</button>
+        <button class="aba" data-aba="logs"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#clipboard-list"></use></svg> Logs</button>
+        <button class="aba" data-aba="contas"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#key-round"></use></svg> Contas</button>
       </div>
 
       <!-- ===== ABA: DASHBOARD ===== -->
-      <section id="aba-dashboard" class="aba-conteudo">
-        <div class="secao-header">
-          <h2>Visão Geral</h2>
-          <button class="btn-icon" id="btn-refresh-dashboard" title="Recarregar">↺</button>
+      <section id="aba-dashboard" class="aba-conteudo dashboard-page">
+        <header class="dashboard-heading">
+          <div class="dashboard-heading-copy">
+            <span class="dashboard-kicker">TICO BOT <span aria-hidden="true">/</span> ADMINISTRAÇÃO</span>
+            <h1>Central de controle</h1>
+            <p>Acompanhe a operação, gerencie comunidades e consulte os principais indicadores em um só lugar.</p>
+          </div>
+          <div class="dashboard-heading-actions">
+            <span class="dashboard-session-pill"><span class="status-dot"></span> Sessão administrativa</span>
+            <button class="dashboard-refresh" id="btn-refresh-dashboard" type="button" title="Atualizar indicadores">
+              <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg>
+              <span>Atualizar</span>
+            </button>
+          </div>
+        </header>
+
+        <div id="dash-loading" class="estado-loading dashboard-loading">
+          <div class="spinner"></div> Carregando indicadores do sistema...
         </div>
-        <div id="dash-loading" class="estado-loading">
-          <div class="spinner"></div> Carregando dados...
-        </div>
+
         <div id="dash-conteudo" class="hidden">
+          <div class="dashboard-section-heading">
+            <div><span class="dashboard-section-kicker">RESUMO OPERACIONAL</span><h2>Indicadores principais</h2></div>
+            <span class="dashboard-data-note">Dados consultados na API</span>
+          </div>
+
           <div class="dash-grid">
             <div class="dash-card accent">
-              <span class="dash-card-valor" id="dash-total-grupos">0</span>
-              <span class="dash-card-label">Grupos</span>
+              <span class="dash-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#users-round"></use></svg></span>
+              <div class="dash-card-copy"><span class="dash-card-valor" id="dash-total-grupos">0</span><span class="dash-card-label">Grupos</span></div>
             </div>
             <div class="dash-card">
-              <span class="dash-card-valor" id="dash-total-membros">0</span>
-              <span class="dash-card-label">Membros ativos</span>
+              <span class="dash-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span>
+              <div class="dash-card-copy"><span class="dash-card-valor" id="dash-total-membros">0</span><span class="dash-card-label">Membros ativos</span></div>
             </div>
             <div class="dash-card mint">
-              <span class="dash-card-valor" id="dash-total-xp">0</span>
-              <span class="dash-card-label">XP acumulado</span>
+              <span class="dash-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#play"></use></svg></span>
+              <div class="dash-card-copy"><span class="dash-card-valor" id="dash-total-xp">0</span><span class="dash-card-label">XP acumulado</span></div>
             </div>
             <div class="dash-card warn">
-              <span class="dash-card-valor" id="dash-total-warns">0</span>
-              <span class="dash-card-label">Usuários com warn</span>
+              <span class="dash-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-alert"></use></svg></span>
+              <div class="dash-card-copy"><span class="dash-card-valor" id="dash-total-warns">0</span><span class="dash-card-label">Usuários com warn</span></div>
             </div>
             <div class="dash-card danger">
-              <span class="dash-card-valor" id="dash-total-banidos">0</span>
-              <span class="dash-card-label">Banidos</span>
+              <span class="dash-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span>
+              <div class="dash-card-copy"><span class="dash-card-valor" id="dash-total-banidos">0</span><span class="dash-card-label">Banidos</span></div>
             </div>
             <div class="dash-card">
-              <span class="dash-card-valor" id="dash-grupos-xp-ativo">0</span>
-              <span class="dash-card-label">Grupos c/ XP ativo</span>
+              <span class="dash-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span>
+              <div class="dash-card-copy"><span class="dash-card-valor" id="dash-grupos-xp-ativo">0</span><span class="dash-card-label">Grupos com XP ativo</span></div>
             </div>
           </div>
-          <div class="dash-sub-titulo">🏆 Top 5 grupos por XP</div>
-          <div id="dash-top-grupos"></div>
+
+          <div class="dashboard-panels">
+            <section class="dashboard-panel dashboard-panel-ranking">
+              <div class="dashboard-panel-heading">
+                <div><span class="dashboard-section-kicker">DESEMPENHO</span><h2>Grupos em destaque</h2><p>As cinco comunidades com maior XP acumulado.</p></div>
+                <span class="dashboard-panel-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#trophy"></use></svg></span>
+              </div>
+              <div id="dash-top-grupos" class="dash-top-grupos"></div>
+            </section>
+
+            <section class="dashboard-panel dashboard-panel-shortcuts">
+              <div class="dashboard-panel-heading">
+                <div><span class="dashboard-section-kicker">NAVEGAÇÃO</span><h2>Acesso rápido</h2><p>Vá diretamente às ferramentas administrativas.</p></div>
+              </div>
+              <div class="dashboard-shortcuts">
+                <a href="#grupos" class="dashboard-shortcut nav-item" data-aba="grupos"><span class="shortcut-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#users-round"></use></svg></span><span><strong>Gerenciar grupos</strong><small>Configurações e controles</small></span><svg class="shortcut-arrow tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chevron-right"></use></svg></a>
+                <a href="#usuarios" class="dashboard-shortcut nav-item" data-aba="usuarios"><span class="shortcut-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span><strong>Consultar usuários</strong><small>Perfis, XP e inventário</small></span><svg class="shortcut-arrow tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chevron-right"></use></svg></a>
+                <a href="#mensagens" class="dashboard-shortcut nav-item" data-aba="mensagens"><span class="shortcut-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg></span><span><strong>Enviar comunicados</strong><small>Mensagens para os grupos</small></span><svg class="shortcut-arrow tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chevron-right"></use></svg></a>
+                <a href="#logs" class="dashboard-shortcut nav-item" data-aba="logs"><span class="shortcut-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#clipboard-list"></use></svg></span><span><strong>Consultar logs</strong><small>Eventos e atividade do sistema</small></span><svg class="shortcut-arrow tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chevron-right"></use></svg></a>
+              </div>
+            </section>
+          </div>
         </div>
       </section>
 
@@ -136,14 +202,14 @@
         <div class="secao-header">
           <h2>Gerenciador de Grupos <span class="contagem-badge" id="grupos-contagem"></span></h2>
           <div style="display:flex;gap:0.5rem;align-items:center;">
-            <button class="btn-primary" id="btn-sync-grupos" title="Sincronizar e limpar grupos antigos" style="padding:0.4rem 0.8rem;font-size:0.8rem;">🧹 Sincronizar Grupos</button>
-            <button class="btn-icon" id="btn-refresh-grupos" title="Recarregar">↺</button>
+            <button class="btn-primary" id="btn-sync-grupos" title="Sincronizar e limpar grupos antigos" style="padding:0.4rem 0.8rem;font-size:0.8rem;"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg> Sincronizar Grupos</button>
+            <button class="btn-icon" id="btn-refresh-grupos" title="Recarregar"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg></button>
           </div>
         </div>
 
         <p class="secao-hint">
-          Use o ícone <span class="hint-icon">✎</span> para renomear um grupo. Clique em
-          <strong>🪙 Ver Prata</strong> para consultar o ranking e ajustar saldos. Em
+          Use o ícone <span class="hint-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#pencil"></use></svg></span> para renomear um grupo. Clique em
+          <strong><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#coins"></use></svg> Ver Prata</strong> para consultar o ranking e ajustar saldos. Em
           <strong>Modo de interface</strong>, escolha separadamente para cada grupo:
           <strong>Tradicional</strong> mantém as mensagens em texto; <strong>Interativo</strong>
           ativa botões e listas nos recursos compatíveis — /play, PPP, Quiz, lojas, pedidos de
@@ -161,17 +227,96 @@
           </select>
         </div>
 
-        <div class="bulk-bar">
-          <span class="bulk-bar-label">Ações em massa:</span>
-          <button class="bulk-btn" data-bulk="botAtivo:true">🟢 Ligar Bot em todos</button>
-          <button class="bulk-btn" data-bulk="botAtivo:false">🔴 Desligar Bot em todos</button>
-          <button class="bulk-btn" data-bulk="xpAtivo:true">Ativar XP em todos</button>
-          <button class="bulk-btn" data-bulk="xpAtivo:false">Desativar XP em todos</button>
-          <button class="bulk-btn" data-bulk="antiLink:true">Ativar Anti-Link em todos</button>
-          <button class="bulk-btn" data-bulk="antiLink:false">Desativar Anti-Link em todos</button>
-          <button class="bulk-btn" data-bulk="boasVindas:true">Ativar Boas-Vindas em todos</button>
-          <button class="bulk-btn" data-bulk="boasVindas:false">Desativar Boas-Vindas em todos</button>
-        </div>
+        <section class="bulk-bar" aria-labelledby="bulk-title">
+          <header class="bulk-header">
+            <div class="bulk-header-icon" aria-hidden="true">
+              <svg class="tico-icon" viewBox="0 0 24 24" focusable="false"><use href="/assets/icons/tico.svg#sliders-horizontal"></use></svg>
+            </div>
+            <div class="bulk-header-copy">
+              <span class="bulk-kicker">CONTROLE GLOBAL</span>
+              <h3 id="bulk-title">Ações em massa</h3>
+              <p>Altere uma configuração de todos os grupos de uma só vez. Cada ação pede confirmação antes de ser aplicada.</p>
+            </div>
+          </header>
+
+          <div class="bulk-grid">
+            <article class="bulk-card">
+              <div class="bulk-card-heading">
+                <span class="bulk-card-icon">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#bot"></use></svg>
+                </span>
+                <div><h4>Bot</h4><p>Ativa ou desativa o Tico nos grupos.</p></div>
+              </div>
+              <div class="bulk-actions">
+                <button type="button" class="bulk-btn is-enable" data-bulk="botAtivo:true" data-bulk-state="on">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#power"></use></svg>
+                  Ligar Bot em todos
+                </button>
+                <button type="button" class="bulk-btn is-disable" data-bulk="botAtivo:false" data-bulk-state="off">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#power"></use></svg>
+                  Desligar Bot em todos
+                </button>
+              </div>
+            </article>
+
+            <article class="bulk-card">
+              <div class="bulk-card-heading">
+                <span class="bulk-card-icon">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg>
+                </span>
+                <div><h4>Sistema de XP</h4><p>Controla a pontuação e a progressão dos membros.</p></div>
+              </div>
+              <div class="bulk-actions">
+                <button type="button" class="bulk-btn is-enable" data-bulk="xpAtivo:true" data-bulk-state="on">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#check"></use></svg>
+                  Ativar XP em todos
+                </button>
+                <button type="button" class="bulk-btn is-disable" data-bulk="xpAtivo:false" data-bulk-state="off">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#x"></use></svg>
+                  Desativar XP em todos
+                </button>
+              </div>
+            </article>
+
+            <article class="bulk-card">
+              <div class="bulk-card-heading">
+                <span class="bulk-card-icon">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg>
+                </span>
+                <div><h4>Anti-Link</h4><p>Gerencia a proteção contra links nos grupos.</p></div>
+              </div>
+              <div class="bulk-actions">
+                <button type="button" class="bulk-btn is-enable" data-bulk="antiLink:true" data-bulk-state="on">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#check"></use></svg>
+                  Ativar Anti-Link em todos
+                </button>
+                <button type="button" class="bulk-btn is-disable" data-bulk="antiLink:false" data-bulk-state="off">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#x"></use></svg>
+                  Desativar Anti-Link em todos
+                </button>
+              </div>
+            </article>
+
+            <article class="bulk-card">
+              <div class="bulk-card-heading">
+                <span class="bulk-card-icon">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg>
+                </span>
+                <div><h4>Boas-Vindas</h4><p>Controla as mensagens automáticas de entrada.</p></div>
+              </div>
+              <div class="bulk-actions">
+                <button type="button" class="bulk-btn is-enable" data-bulk="boasVindas:true" data-bulk-state="on">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#check"></use></svg>
+                  Ativar Boas-Vindas em todos
+                </button>
+                <button type="button" class="bulk-btn is-disable" data-bulk="boasVindas:false" data-bulk-state="off">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#x"></use></svg>
+                  Desativar Boas-Vindas em todos
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
 
         <div id="grupos-loading" class="estado-loading"><div class="spinner"></div> Carregando grupos...</div>
         <div id="grupos-erro"    class="estado-erro hidden">Erro ao carregar grupos. <button class="link-btn" id="btn-retry-grupos">Tentar novamente</button></div>
@@ -181,39 +326,190 @@
 
       <!-- ===== ABA: MENSAGENS ===== -->
       <section id="aba-mensagens" class="aba-conteudo hidden">
-        <div class="secao-header">
-          <h2>Editor de Mensagens</h2>
+        <div class="secao-header mensagens-section-header">
+          <div>
+            <h2>Central de mensagens</h2>
+            <p class="mensagens-section-desc">Envie comunicados para todos os grupos ou escolha os destinatários individualmente.</p>
+          </div>
         </div>
         <div id="msgs-loading" class="estado-loading"><div class="spinner"></div> Carregando grupos...</div>
         <div id="msgs-vazio"   class="estado-vazio hidden">Nenhum grupo encontrado.</div>
         <div id="msgs-editor"  class="msgs-editor hidden">
-          <div class="field-group">
-            <label>Grupo selecionado</label>
-            <select id="msgs-select-grupo" class="select-grupo"></select>
-          </div>
-          <div class="field-group">
-            <label for="msg-boas-vindas">Mensagem de Boas-Vindas</label>
-            <p class="field-hint">Use <code>{nome}</code> para o nome do usuário e <code>{grupo}</code> para o nome do grupo.</p>
-            <textarea id="msg-boas-vindas" rows="5" maxlength="5000" placeholder="Bem-vindo(a) ao {grupo}, {nome}! 🎉"></textarea>
-            <span class="char-counter" id="contador-boas-vindas">0 / 5000</span>
-          </div>
-          <div class="field-group">
-            <label for="msg-regras">Regras do Grupo</label>
-            <textarea id="msg-regras" rows="7" maxlength="5000" placeholder="1. Respeite todos os membros&#10;2. Sem spam&#10;3. ..."></textarea>
-            <span class="char-counter" id="contador-regras">0 / 5000</span>
-          </div>
-          <div class="msgs-actions">
-            <span id="msgs-feedback" class="msgs-feedback hidden"></span>
-            <button class="btn-ghost" id="btn-preview-msgs">Pré-visualizar</button>
-            <button class="btn-primary" id="btn-salvar-msgs" style="width:auto;">Salvar Mensagens</button>
-          </div>
-          <div id="msgs-preview" class="msgs-preview hidden">
-            <div class="preview-titulo">Pré-visualização — Boas-Vindas</div>
-            <div class="preview-bolha" id="preview-boas-vindas"></div>
-            <div class="preview-titulo">Pré-visualização — Regras</div>
-            <div class="preview-bolha" id="preview-regras"></div>
-          </div>
+          <section class="broadcast-panel" aria-labelledby="broadcast-title">
+            <div class="broadcast-panel-heading">
+              <div class="broadcast-heading-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#message-square"></use></svg></div>
+              <div>
+                <span class="broadcast-kicker">COMUNICADO</span>
+                <h3 id="broadcast-title">Enviar mensagem aos grupos</h3>
+                <p>Avise todos os grupos de uma só vez ou escolha os destinatários individualmente.</p>
+              </div>
+            </div>
+
+            <div class="broadcast-mode-row" role="group" aria-label="Destinatários do comunicado">
+              <button type="button" class="broadcast-mode-btn active" data-broadcast-mode="all" aria-pressed="true">
+                <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#users-round"></use></svg>
+                <span><strong>Todos os grupos</strong><small>Enviar para toda a comunidade</small></span>
+              </button>
+              <button type="button" class="broadcast-mode-btn" data-broadcast-mode="selected" aria-pressed="false">
+                <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#clipboard-list"></use></svg>
+                <span><strong>Escolher grupos</strong><small>Selecionar destinatários específicos</small></span>
+              </button>
+            </div>
+
+            <div class="broadcast-send-mode" aria-labelledby="broadcast-send-mode-title">
+              <div class="broadcast-send-mode-heading">
+                <div><span class="broadcast-kicker">RITMO DE ENTREGA</span><h4 id="broadcast-send-mode-title">Modo de envio</h4></div>
+                <span class="broadcast-mode-note">O modo define a pausa entre grupos.</span>
+              </div>
+              <div class="broadcast-speed-options" role="group" aria-label="Modo de velocidade do envio">
+                <button type="button" class="broadcast-speed-option active" data-send-mode="seguro" aria-pressed="true">
+                  <span class="broadcast-speed-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span>
+                  <span class="broadcast-speed-copy"><strong>Seguro</strong><small>5 segundos entre grupos</small><em>Ritmo mais conservador</em></span>
+                  <span class="broadcast-speed-selected" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="broadcast-speed-option" data-send-mode="equilibrado" aria-pressed="false">
+                  <span class="broadcast-speed-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-column"></use></svg></span>
+                  <span class="broadcast-speed-copy"><strong>Equilibrado</strong><small>2,5 segundos entre grupos</small><em>Velocidade intermediária</em></span>
+                  <span class="broadcast-speed-selected" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="broadcast-speed-option" data-send-mode="rapido" aria-pressed="false">
+                  <span class="broadcast-speed-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#play"></use></svg></span>
+                  <span class="broadcast-speed-copy"><strong>Rápido</strong><small>1 segundo entre grupos</small><em>Para comunicados menores</em></span>
+                  <span class="broadcast-speed-selected" aria-hidden="true"></span>
+                </button>
+              </div>
+              <p class="broadcast-speed-disclaimer">A pausa reduz o ritmo de envio, mas não elimina limites ou restrições da plataforma WhatsApp.</p>
+            </div>
+
+            <div id="broadcast-select-area" class="broadcast-select-area hidden">
+              <div class="broadcast-select-toolbar">
+                <label class="broadcast-group-search">
+                  <input type="search" id="broadcast-group-search" placeholder="Localizar grupo..." autocomplete="off" />
+                </label>
+                <div class="broadcast-select-actions">
+                  <button type="button" id="broadcast-select-all">Selecionar todos</button>
+                  <button type="button" id="broadcast-clear-selection">Limpar</button>
+                </div>
+              </div>
+              <div id="broadcast-groups-list" class="broadcast-groups-list"></div>
+              <div class="broadcast-selection-count" id="broadcast-selection-count">0 grupos selecionados</div>
+            </div>
+
+            <div class="broadcast-message-field">
+              <div class="broadcast-message-label">
+                <label for="msg-comunicado">Mensagem do comunicado</label>
+                <span id="broadcast-char-count">0 / 4000</span>
+              </div>
+              <textarea id="msg-comunicado" rows="7" maxlength="4000" placeholder="Escreva aqui o comunicado que será enviado aos grupos..."></textarea>
+              <p class="broadcast-message-hint">O comunicado será enviado como mensagem do Tico. O envio é feito em sequência para evitar disparos simultâneos.</p>
+            </div>
+
+            <div class="broadcast-actions">
+              <span id="broadcast-feedback" class="broadcast-feedback hidden" aria-live="polite"></span>
+              <button type="button" class="btn-ghost" id="btn-preview-broadcast">Pré-visualizar</button>
+              <button type="button" class="btn-primary" id="btn-send-broadcast">
+                <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#play"></use></svg>
+                Enviar comunicado
+              </button>
+            </div>
+            <div id="broadcast-preview" class="broadcast-preview hidden">
+              <span>PRÉ-VISUALIZAÇÃO DA MENSAGEM</span>
+              <div id="broadcast-preview-text"></div>
+            </div>
+
+            <div id="broadcast-progress" class="broadcast-progress hidden" aria-live="polite">
+              <div class="broadcast-progress-top">
+                <div><span class="broadcast-kicker">ACOMPANHAMENTO</span><h4 id="broadcast-progress-title">Preparando envio...</h4></div>
+                <span id="broadcast-progress-status" class="broadcast-status-pill">Na fila</span>
+              </div>
+              <div class="broadcast-progress-stats">
+                <div><strong id="broadcast-progress-sent">0</strong><span>Enviadas</span></div>
+                <div><strong id="broadcast-progress-failed">0</strong><span>Falhas</span></div>
+                <div><strong id="broadcast-progress-total">0</strong><span>Destinatários</span></div>
+              </div>
+              <div class="broadcast-progress-track"><span id="broadcast-progress-bar"></span></div>
+              <div id="broadcast-progress-detail" class="broadcast-progress-detail">O envio acontecerá em sequência.</div>
+              <details class="broadcast-result-details">
+                <summary>Ver resultado por grupo</summary>
+                <div id="broadcast-result-list"></div>
+              </details>
+            </div>
+          </section>
+
+
         </div>
+      </section>
+
+      <!-- ===== ABA: MODERAÇÃO E AVERIGUAÇÃO PPP ===== -->
+      <section id="aba-ppp" class="aba-conteudo hidden">
+        <header class="ppp-admin-heading">
+          <div>
+            <span class="ppp-admin-eyebrow">CENTRAL DE MODERAÇÃO</span>
+            <h2>Averiguação PPP</h2>
+            <p>Consulte os perfis da Rede PPP, examine denúncias recebidas e registe decisões de moderação.</p>
+          </div>
+          <span class="ppp-admin-mark" aria-hidden="true">PPP</span>
+        </header>
+
+        <div class="ppp-admin-summary" aria-label="Resumo da Rede PPP">
+          <article class="ppp-admin-stat"><span>Perfis cadastrados</span><strong id="ppp-admin-stat-total">—</strong></article>
+          <article class="ppp-admin-stat"><span>Perfis ativos</span><strong id="ppp-admin-stat-active">—</strong></article>
+          <article class="ppp-admin-stat"><span>Perfis bloqueados</span><strong id="ppp-admin-stat-blocked">—</strong></article>
+          <article class="ppp-admin-stat ppp-admin-stat--pending"><span>Denúncias pendentes</span><strong id="ppp-admin-stat-pending">—</strong></article>
+        </div>
+
+        <section class="ppp-admin-workspace">
+          <div class="ppp-admin-toolbar">
+            <div class="ppp-admin-tabs" role="tablist" aria-label="Área de averiguação PPP">
+              <button type="button" class="ppp-admin-tab is-active" data-ppp-view="reports" role="tab" aria-selected="true">Denúncias</button>
+              <button type="button" class="ppp-admin-tab" data-ppp-view="profiles" role="tab" aria-selected="false">Perfis PPP</button>
+            </div>
+            <div class="ppp-admin-filters">
+              <label class="ppp-admin-filter" id="ppp-admin-report-filter-wrap">
+                <span>Estado da denúncia</span>
+                <select id="ppp-admin-report-filter">
+                  <option value="pendente">Pendentes</option>
+                  <option value="todas">Todas</option>
+                  <option value="analisada">Analisadas</option>
+                  <option value="descartada">Descartadas</option>
+                </select>
+              </label>
+              <label class="ppp-admin-filter hidden" id="ppp-admin-profile-filter-wrap">
+                <span>Estado do perfil</span>
+                <select id="ppp-admin-profile-filter">
+                  <option value="ativos">Ativos</option>
+                  <option value="bloqueados">Bloqueados</option>
+                  <option value="todos">Todos</option>
+                </select>
+              </label>
+              <label class="ppp-admin-search">
+                <span class="sr-only">Pesquisar código ou nome PPP</span>
+                <input id="ppp-admin-search" type="search" maxlength="60" placeholder="Pesquisar código ou nome…" />
+              </label>
+              <button type="button" id="ppp-admin-refresh" class="btn-icon" title="Atualizar dados" aria-label="Atualizar dados">↻</button>
+            </div>
+          </div>
+
+          <div class="ppp-admin-layout">
+            <section class="ppp-admin-list-panel" aria-label="Registros PPP">
+              <div class="ppp-admin-list-heading">
+                <h3 id="ppp-admin-list-title">Denúncias recebidas</h3>
+                <span id="ppp-admin-list-count">—</span>
+              </div>
+              <p id="ppp-admin-list-state" class="ppp-admin-list-state" role="status" aria-live="polite">Carregando registros…</p>
+              <div id="ppp-admin-list" class="ppp-admin-list"></div>
+            </section>
+
+            <aside id="ppp-admin-detail" class="ppp-admin-detail" aria-label="Detalhes do registro">
+              <div class="ppp-admin-detail-empty">
+                <span class="ppp-admin-detail-mark">PPP</span>
+                <h3>Selecione um registro</h3>
+                <p>Os detalhes do perfil e o histórico de denúncias aparecerão aqui para análise.</p>
+              </div>
+            </aside>
+          </div>
+          <p class="ppp-admin-note">Bloquear um perfil desativa somente o cadastro PPP e encerra os Matches associados. A conta do WhatsApp não recebe banimento.</p>
+        </section>
       </section>
 
       <!-- ===== ABA: WARNS ===== -->
@@ -227,7 +523,7 @@
           <button class="btn-csv" id="btn-export-csv">⬇ Exportar CSV</button>
         </div>
         <div id="warns-loading" class="estado-loading"><div class="spinner"></div> Carregando usuários...</div>
-        <div id="warns-vazio"   class="estado-vazio hidden">✅ Nenhum usuário com warns ou banido no momento.</div>
+        <div id="warns-vazio" class="estado-vazio hidden"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#check-circle"></use></svg> Nenhum usuário com warns ou banido no momento.</div>
         <div id="warns-erro"    class="estado-erro hidden">Erro ao carregar. <button class="link-btn" id="btn-retry-warns">Tentar novamente</button></div>
         <div id="warns-tabela-wrap" class="tabela-wrap hidden">
           <table class="tabela-warns">
@@ -265,7 +561,7 @@
           <div class="usr-card">
             <!-- Header do usuário -->
             <div class="usr-header">
-              <div class="usr-avatar">👤</div>
+              <div class="usr-avatar"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></div>
               <div class="usr-info">
                 <div class="usr-nome-display" id="usr-nome"></div>
                 <div class="usr-jid-display">
@@ -317,12 +613,12 @@
       </div>
       <button class="btn-gold-dar" id="btn-dar-gold">+ Dar</button>
       <button class="btn-gold-rem" id="btn-remover-gold">− Remover</button>
-      <button class="btn-gold-reset" id="btn-resetar-gold-usuario">🗑 Zerar tudo</button>
+      <button class="btn-gold-reset" id="btn-resetar-gold-usuario"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#trash-2"></use></svg> Zerar tudo</button>
     </div>
 
     <!-- Transferência -->
     <div class="usr-acao-row">
-      <div class="usr-acao-title">🔄 Transferir Prata para outro usuário</div>
+      <div class="usr-acao-title"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#arrow-left-right"></use></svg> Transferir Prata para outro usuário</div>
       <div class="usr-transferencia" style="width:100%;">
         <div class="transfer-row">
           <div class="field">
@@ -380,8 +676,8 @@
           <label>Novo XP</label>
           <input type="number" id="usr-xp-novo" min="0" placeholder="Ex: 1200" />
         </div>
-        <button class="btn-ghost" id="btn-calc-xp-level" style="min-height:36px;padding:.4rem .9rem;font-size:.82rem;" title="Calcula o XP mínimo para o level digitado">⚡ Calc XP</button>
-        <button class="btn-gold-dar" id="btn-set-level">✔ Aplicar</button>
+        <button class="btn-ghost" id="btn-calc-xp-level" style="min-height:36px;padding:.4rem .9rem;font-size:.82rem;" title="Calcula o XP mínimo para o level digitado"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#play"></use></svg> Calc XP</button>
+        <button class="btn-gold-dar" id="btn-set-level"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#check"></use></svg> Aplicar</button>
       </div>
 
       <p style="font-size:0.72rem;color:var(--muted);margin:0;">
@@ -476,7 +772,7 @@
             </div>
           </div>
 
-          <div class="dash-sub-titulo">🪙 Top 10 — Maior saldo global em Prata</div>
+          <div class="dash-sub-titulo eco-section-title"><span class="eco-currency-icon" aria-hidden="true"><svg class="tico-icon" viewBox="0 0 24 24"><use href="/assets/icons/tico.svg#coins"></use></svg></span> Top 10 — Maior saldo global em Prata</div>
           <div id="eco-rank-gold" style="display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.75rem;"></div>
 
           <div class="dash-sub-titulo">⚡ Top 10 — Maior XP Global</div>
@@ -489,54 +785,104 @@
 
       <!-- ===== ABA: LOGS ===== -->
       <section id="aba-logs" class="aba-conteudo hidden">
-        <div class="secao-header">
-          <h2>Logs do Bot <span class="contagem-badge" id="logs-contagem"></span></h2>
-          <button class="btn-icon" id="btn-refresh-logs" title="Recarregar">↺</button>
+        <div class="secao-header logs-section-header">
+          <div>
+            <h2>Logs do Bot <span class="contagem-badge" id="logs-contagem"></span></h2>
+            <p class="logs-section-desc">Acompanhe eventos, comandos e ocorrências operacionais do Tico.</p>
+          </div>
+          <button class="btn-icon" id="btn-refresh-logs" type="button" title="Atualizar logs" aria-label="Atualizar logs">
+            <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg>
+          </button>
         </div>
 
-        <div class="logs-toolbar">
-          <input type="text" id="logs-busca" class="busca-input" placeholder="Buscar por comando, usuário, grupo..." style="margin-bottom:0;" />
-          <select id="logs-tipo-filtro" class="log-filtro-select">
-            <option value="">Todos os tipos</option>
-            <option value="cmd">Comandos</option>
-            <option value="erro">Erros</option>
-            <option value="warn">Warnings</option>
-            <option value="info">Info</option>
-          </select>
+        <div class="logs-toolbar logs-toolbar-pro">
+          <label class="logs-search">
+            <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg>
+            <input type="search" id="logs-busca" placeholder="Buscar por mensagem, comando ou grupo..." autocomplete="off" />
+          </label>
+          <label class="logs-filter">
+            <span>TIPO DE EVENTO</span>
+            <select id="logs-tipo-filtro" class="log-filtro-select">
+              <option value="">Todos os tipos</option>
+              <option value="cmd">Comandos</option>
+              <option value="erro">Erros</option>
+              <option value="warn">Warnings</option>
+              <option value="info">Informações</option>
+            </select>
+          </label>
           <label class="logs-auto">
-            <input type="checkbox" id="chk-logs-live" /> Live (atualiza a cada 10s)
+            <input type="checkbox" id="chk-logs-live" />
+            <span class="logs-live-indicator"></span>
+            <span>Tempo real <small>Atualiza a cada 10 segundos</small></span>
           </label>
         </div>
 
-        <div id="logs-loading" class="estado-loading hidden"><div class="spinner"></div> Carregando logs...</div>
-        <div id="logs-vazio"   class="estado-vazio hidden">Nenhum log encontrado.</div>
-        <div id="logs-erro"    class="estado-erro hidden">Erro ao carregar logs. <button class="link-btn" id="btn-retry-logs">Tentar novamente</button></div>
-
+        <div class="logs-status-line"><span class="logs-status-dot"></span><span>Registros mais recentes primeiro</span><span class="logs-status-separator">·</span><span>Retenção de 30 dias</span></div>
+        <div id="logs-loading" class="estado-loading hidden"><div class="spinner"></div> Carregando registros...</div>
+        <div id="logs-vazio" class="estado-vazio hidden"><span class="logs-empty-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#file-search"></use></svg></span><strong>Nenhum registro encontrado</strong><span>Experimente alterar o tipo de evento ou os termos da busca.</span></div>
+        <div id="logs-erro" class="estado-erro hidden" role="alert">Não foi possível carregar os logs. <button class="link-btn" id="btn-retry-logs">Tentar novamente</button></div>
         <div id="logs-lista" class="logs-lista hidden"></div>
-
         <div id="logs-paginacao" class="logs-paginacao hidden">
-          <button id="logs-prev" disabled>← Anterior</button>
-          <span id="logs-pagina-info">Pág 1</span>
-          <button id="logs-next">Próxima →</button>
+          <button id="logs-prev" type="button" disabled>← Anterior</button>
+          <span id="logs-pagina-info">Página 1</span>
+          <button id="logs-next" type="button">Próxima →</button>
         </div>
       </section>
 
     <!-- ── CONTAS ── -->
       <section id="aba-contas" class="aba-conteudo hidden">
-        <div class="secao-header">
-          <h2>Contas Cadastradas <span class="contagem-badge" id="contas-contagem"></span></h2>
-          <button class="btn-icon" id="btn-refresh-contas" title="Recarregar">↺</button>
+        <div class="secao-header contas-section-header">
+          <div>
+            <h2>Contas cadastradas <span class="contagem-badge" id="contas-contagem"></span></h2>
+            <p class="contas-section-desc">Consulte e gerencie os registros de acesso dos usuários.</p>
+          </div>
+          <button class="btn-icon hidden" id="btn-refresh-contas" type="button" title="Atualizar contas" aria-label="Atualizar contas">
+            <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg>
+          </button>
         </div>
 
-        <!-- Senha de acesso -->
-        <div id="contas-lock" style="display:flex;flex-direction:column;gap:.75rem;max-width:360px;">
-          <p style="font-size:.85rem;color:var(--muted);">Digite a chave admin para visualizar os dados das contas.</p>
-          <div class="field-password-wrap">
-            <input type="password" id="contas-senha-input" maxlength="512" placeholder="Chave admin" autocomplete="off" />
-            <button type="button" class="btn-eye" id="btn-contas-eye">👁</button>
+        <!-- Verificação adicional: dados pessoais -->
+        <div id="contas-lock" class="contas-lock">
+          <div class="contas-lock-card">
+            <div class="contas-lock-heading">
+              <span class="contas-lock-icon" aria-hidden="true">
+                <svg class="tico-icon" viewBox="0 0 24 24" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg>
+              </span>
+              <span class="contas-lock-badge"><span class="status-dot"></span> ACESSO RESTRITO</span>
+            </div>
+            <div class="contas-lock-copy">
+              <span class="contas-lock-kicker">VERIFICAÇÃO DE SEGURANÇA</span>
+              <h3>Confirme sua autorização</h3>
+              <p>Esta área contém dados pessoais das contas, como emails e telefones. Por segurança, é necessária uma confirmação adicional antes de exibir essas informações.</p>
+            </div>
+            <div class="contas-lock-form">
+              <label for="contas-senha-input">Chave de acesso adicional</label>
+              <div class="contas-password-field">
+                <input
+                  type="password"
+                  id="contas-senha-input"
+                  maxlength="512"
+                  placeholder="Digite sua chave de acesso"
+                  autocomplete="current-password"
+                  aria-describedby="contas-lock-help contas-lock-erro"
+                  required
+                />
+                <button type="button" class="btn-eye" id="btn-contas-eye" aria-label="Mostrar chave" aria-pressed="false">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#eye"></use></svg>
+                </button>
+              </div>
+              <p class="contas-lock-help" id="contas-lock-help">A chave é usada somente para validar esta sessão protegida. Ela não será exibida nem armazenada no navegador.</p>
+              <button class="btn-primary contas-lock-submit" id="btn-contas-unlock" type="button">
+                <svg class="tico-icon contas-lock-submit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#key-round"></use></svg>
+                <span class="contas-lock-submit-label">Verificar e acessar</span>
+              </button>
+              <p id="contas-lock-erro" class="contas-lock-error hidden" role="alert" aria-live="assertive"></p>
+            </div>
+            <div class="contas-lock-footer">
+              <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg>
+              <span>O acesso é temporário e será bloqueado automaticamente após a expiração da autorização.</span>
+            </div>
           </div>
-          <button class="btn-primary" id="btn-contas-unlock" style="width:auto;">Desbloquear</button>
-          <p id="contas-lock-erro" class="hidden" style="color:var(--vermelho);font-size:.8rem;">Chave incorreta.</p>
         </div>
 
         <div id="contas-painel" class="hidden">
@@ -596,7 +942,9 @@
 
   <div id="toast" class="toast hidden"></div>
 
+  <script src="assets/js/core/icons.js" defer></script>
   <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/core/floating-nav.js" defer></script>
   <script src="assets/js/admin/inventory-catalog.js" defer></script>
   <script src="./assets/js/pages/admin.js" defer></script>
 </body>

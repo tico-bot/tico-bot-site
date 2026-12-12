@@ -907,7 +907,7 @@
       },
       {
         "key": "moeda_prateada",
-        "nome": "🪙 Moeda Prateada"
+        "nome": "Moeda Prateada"
       },
       {
         "key": "mapa_fragmentado",

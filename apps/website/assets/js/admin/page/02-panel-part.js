@@ -10,7 +10,7 @@
                   </div>
                 </div>
                 <div class="toggle-wrap ${!!g.config?.antiLink ? 'is-active' : ''}">
-                  <div class="toggle-heading"><span class="toggle-icon" aria-hidden="true">🔗</span><span class="toggle-label">Anti-Link</span></div>
+                  <div class="toggle-heading"><span class="toggle-icon" aria-hidden="true">${TicoIcons.svg("link-2")}</span><span class="toggle-label">Anti-Link</span></div>
                   <div class="toggle-control">
                     <button type="button" class="toggle ${g.config?.antiLink ? 'on' : ''}"
                       data-jid="${jidEsc}" data-campo="antiLink" data-label="Anti-Link"
@@ -19,7 +19,7 @@
                   </div>
                 </div>
                 <div class="toggle-wrap ${g.config?.boasVindas !== false ? 'is-active' : ''}">
-                  <div class="toggle-heading"><span class="toggle-icon" aria-hidden="true">👋</span><span class="toggle-label">Boas-Vindas</span></div>
+                  <div class="toggle-heading"><span class="toggle-icon" aria-hidden="true">${TicoIcons.svg("hand")}</span><span class="toggle-label">Boas-Vindas</span></div>
                   <div class="toggle-control">
                     <button type="button" class="toggle ${g.config?.boasVindas !== false ? 'on' : ''}"
                       data-jid="${jidEsc}" data-campo="boasVindas" data-label="Boas-Vindas"
@@ -28,7 +28,7 @@
                   </div>
                 </div>
                 <div class="modo-interface-config">
-                  <label for="modo-interface-${jidEsc.replace(/[^a-z0-9]/gi,'_')}">🎛️ Modo de interface</label>
+                  <label for="modo-interface-${jidEsc.replace(/[^a-z0-9]/gi,'_')}">${TicoIcons.svg("sliders-horizontal")} Modo de interface</label>
                   <select
                     id="modo-interface-${jidEsc.replace(/[^a-z0-9]/gi,'_')}"
                     class="modo-interface-select"
@@ -42,7 +42,7 @@
             </div>
             <!-- Painel de Prata (oculto por padrão) -->
             <div class="gold-painel hidden" id="gold-painel-${jidEsc.replace(/[^a-z0-9]/gi,'_')}">
-              <div class="gold-painel-titulo">🪙 Ranking de saldo em Prata do grupo</div>
+              <div class="gold-painel-titulo">${TicoIcons.svg("coins")} Ranking de saldo em Prata do grupo</div>
               <div class="gold-loading" id="gold-loading-${jidEsc.replace(/[^a-z0-9]/gi,'_')}">
                 <div class="spinner"></div> Carregando...
               </div>
@@ -60,8 +60,8 @@
                 </div>
                 <button class="btn-gold-dar"   data-jid="${jidEsc}" data-op="dar">+ Dar</button>
 <button class="btn-gold-rem"   data-jid="${jidEsc}" data-op="remover">− Remover</button>
-<button class="btn-gold-reset" data-jid="${jidEsc}" data-op="reset-membro" style="background:var(--verm-dim);border-color:rgba(255,59,110,.3);color:var(--vermelho);">🗑 Zerar membro</button>
-<button class="btn-gold-reset" data-jid="${jidEsc}" data-op="reset-grupo">🗑 Zerar grupo</button>
+<button class="btn-gold-reset" data-jid="${jidEsc}" data-op="reset-membro" style="background:var(--verm-dim);border-color:rgba(255,59,110,.3);color:var(--vermelho);">${TicoIcons.svg("trash-2")} Zerar membro</button>
+<button class="btn-gold-reset" data-jid="${jidEsc}" data-op="reset-grupo">${TicoIcons.svg("trash-2")} Zerar grupo</button>
               </div>
             </div>
           </div>

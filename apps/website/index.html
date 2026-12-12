@@ -5,253 +5,254 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#080b12" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta name="description" content="Acompanhe o ranking do Tico Bot e consulte estatisticas de XP e participacao." />
-  <link rel="icon" href="favicon.ico" type="image/x-icon" />
-  <title>Ranking — Tico Bot</title>
+  <meta name="description" content="Consulte a classificação global da comunidade Tico Bot por experiência, Prata e participação." />
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <title>Ranking da comunidade — Tico Bot</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/pages/ranking.css" />
   <link rel="stylesheet" href="assets/css/shared/design-system.css" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+
+  <script src="assets/js/core/auth-pending.js"></script>
+  <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
 </head>
 <body>
-
-<!-- ══════════ NAV ══════════ -->
-<nav class="top-nav">
-  <div class="nav-inner">
-    <a href="index.html" class="nav-brand">
-      <div class="nav-brand-mark">T</div>
-      <span class="nav-brand-name">Tico Bot</span>
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+    <a class="tico-floating-nav__item is-active" href="index.html" aria-current="page">
+      <span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span>
+      <span class="tico-floating-nav__label">Ranking</span>
     </a>
-    <ul class="nav-links">
-      <li>
-        <a href="index.html" class="active">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          <span>Ranking</span>
+    <a class="tico-floating-nav__item" href="perfil.html">
+      <span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span>
+      <span class="tico-floating-nav__label">Perfil</span>
+    </a>
+    <a class="tico-floating-nav__item" href="ppp.html">
+      <span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart"></use></svg></span>
+      <span class="tico-floating-nav__label">PPP</span>
+    </a>
+    <a class="tico-floating-nav__item" href="buscar.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg></span><span class="tico-floating-nav__label">Buscar</span></a>
+    <span class="tico-floating-nav__divider" aria-hidden="true"></span>
+    <a class="tico-floating-nav__item" href="Jogos/cassino.html">
+      <span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span>
+      <span class="tico-floating-nav__label">Cassino</span>
+    </a>
+    <a class="tico-floating-nav__item" href="admin.html" hidden>
+      <span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span>
+      <span class="tico-floating-nav__label">Admin</span>
+    </a>
+  </nav>
+
+  <header class="top-nav">
+    <div class="nav-inner">
+      <div class="tico-brand-group">
+        <a href="index.html" class="nav-brand" aria-label="Tico Bot — página inicial">
+          <span class="nav-brand-name">Tico Bot</span>
         </a>
-      </li>
-      <li>
-        <a href="perfil.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span>Meu Perfil</span>
-        </a>
-      </li>
-      <li>
-        <a href="Jogos/cassino.html" id="nav-cassino" style="display:none">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-          <span>Cassino</span>
-        </a>
-      </li>
-      <li>
-        <a href="Jogos/corrida.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6l9 6-9 6"/></svg>
-          <span>Corrida</span>
-        </a>
-      </li>
-      <li>
-        <a href="admin.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l2.09 6.26H21l-5.47 3.97 2.09 6.26L12 14.52l-5.62 3.97 2.09-6.26L3 8.26h6.91z"/></svg>
-          <span>Admin</span>
-        </a>
-      </li>
-
-    </ul>
-  </div>
-</nav>
-
-<!-- barra fina que enche durante o ciclo de atualização automática (modo "ao vivo") -->
-<div class="live-progress-track" aria-hidden="true"><div class="live-progress" id="live-progress"></div></div>
-
-<!-- ══════════ HERO ══════════ -->
-<section class="hero">
-  <p class="hero-eyebrow">Tico Bot · Temporada Atual</p>
-  <h1 class="hero-title">Hall da Fama</h1>
-  <p class="hero-sub">Os guerreiros mais ativos do grupo — atualizado em tempo real.</p>
-
-  <!-- traço de pulso: assinatura visual da página, reforça a ideia de "vivo" -->
-  <div class="pulse-line" aria-hidden="true">
-    <svg viewBox="0 0 600 60" preserveAspectRatio="none">
-      <path d="M0,30 L140,30 L155,8 L170,52 L185,30 L600,30" />
-    </svg>
-  </div>
-
-  <div class="hero-stats">
-    <div class="stat-pill"><strong id="stat-total">—</strong><span>jogadores</span></div>
-    <div class="stat-pill"><strong id="stat-groups">—</strong><span>grupos</span></div>
-    <div class="stat-pill"><strong id="stat-msgs">—</strong><span>mensagens</span></div>
-    <div class="stat-pill"><strong id="stat-updated">—</strong><span>atualizado</span></div>
-  </div>
-
-  <a href="Jogos/cassino.html" class="cassino-card" id="cassino-card" style="display:none">
-    <span class="cassino-card-icon">🎰</span>
-    <div class="cassino-card-text">
-      <strong>Cassino</strong>
-      <span>Aposte sua Prata nos slots</span>
-    </div>
-    <span class="cassino-card-arrow">›</span>
-  </a>
-
-  <button class="live-badge" id="live-badge" type="button" title="Ativar atualização automática a cada 30s">
-    <span class="live-dot"></span>
-    <span id="live-label">Ativar ao vivo</span>
-  </button>
-</section>
-
-<!-- ══════════ TABS ══════════ -->
-<div class="tabs-wrap">
-  <div class="tabs-row">
-    <button class="tab-btn active" data-tab="global">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-      Ranking Global
-      <span class="tab-count" id="tab-count-global"></span>
-    </button>
-    <button class="tab-btn" data-tab="grupo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      Ranking por Grupo
-      <span class="tab-count" id="tab-count-grupo"></span>
-    </button>
-  </div>
-</div>
-
-<!-- ══════════ MAIN ══════════ -->
-<main>
-
-  <!-- ── GLOBAL ── -->
-  <div class="tab-panel active" id="tab-global">
-
-    <div class="controls-bar">
-      <div class="search-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="search-global" placeholder="Buscar jogador…" autocomplete="off" />
-        <kbd>/</kbd>
-      </div>
-      <div class="sort-group" role="group" aria-label="Ordenar por">
-        <button class="sort-chip active" data-tab="global" data-sort="xp">XP</button>
-        <button class="sort-chip" data-tab="global" data-sort="gold">Prata</button>
-        <button class="sort-chip" data-tab="global" data-sort="mensagens">Msgs</button>
+        <span class="tico-brand-context">COMUNIDADE</span>
       </div>
     </div>
+  </header>
 
-    <div class="podium" id="podium-global"></div>
-    <div class="ranking-meta">
-      <p class="ranking-meta-label" id="meta-label-global">Top <strong id="global-count">—</strong> jogadores globais</p>
-      <button class="refresh-btn" id="refresh-global">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.59"/></svg>
-        Atualizar
+  <header class="ranking-hero">
+    <div class="hero-content">
+      <div class="hero-kicker"><span class="hero-kicker-dot"></span> CLASSIFICAÇÃO GLOBAL</div>
+      <h1 class="hero-title">Ranking da comunidade</h1>
+      <p class="hero-subtitle">Acompanhe o desempenho dos participantes em toda a comunidade.</p>
+    </div>
+
+    <section class="hero-stats" aria-label="Resumo da comunidade">
+      <article class="stat-card">
+        <span class="stat-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#users-round"></use></svg></span>
+        <div class="stat-copy"><span class="stat-label">Participantes</span><strong class="stat-value" id="stat-total">—</strong></div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon stat-icon--mint"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#message-square"></use></svg></span>
+        <div class="stat-copy"><span class="stat-label">Mensagens registradas</span><strong class="stat-value" id="stat-msgs">—</strong></div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon stat-icon--blue"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#clock-3"></use></svg></span>
+        <div class="stat-copy"><span class="stat-label">Última atualização</span><strong class="stat-value stat-value--small" id="stat-updated">Aguardando dados</strong></div>
+      </article>
+    </section>
+
+    <a href="Jogos/cassino.html" class="cassino-card" id="cassino-card" hidden>
+      <span class="cassino-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span>
+      <span class="cassino-card-text"><strong>Área de jogos</strong><span>Explore os jogos da comunidade</span></span>
+      <svg class="tico-icon cassino-card-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#arrow-up-right"></use></svg>
+    </a>
+  </header>
+
+  <main class="page-main">
+    <section class="ranking-panel" id="ranking-global" aria-labelledby="ranking-heading">
+      <div class="panel-heading">
+        <div>
+          <p class="section-eyebrow">DESEMPENHO DOS PARTICIPANTES</p>
+          <h2 id="ranking-heading">Classificação</h2>
+          <p class="panel-description">Compare os resultados e consulte os detalhes de cada perfil.</p>
+        </div>
+        <button class="refresh-btn" id="refresh-global" type="button">
+          <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg>
+          <span>Atualizar dados</span>
+        </button>
+      </div>
+
+      <div class="ranking-controls">
+        <label class="search-wrap" for="search-global">
+          <svg class="tico-icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg>
+          <input type="search" id="search-global" placeholder="Pesquisar participante" autocomplete="off" aria-label="Pesquisar participante no ranking" />
+          <kbd aria-hidden="true">/</kbd>
+          <button class="search-clear" id="clear-search" type="button" aria-label="Limpar pesquisa" hidden>
+            <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#x"></use></svg>
+          </button>
+        </label>
+
+        <div class="sort-control" role="group" aria-label="Ordenar classificação por">
+          <button class="sort-chip is-active" type="button" data-sort="xp" aria-pressed="true">
+            <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#zap"></use></svg>
+            Experiência
+          </button>
+          <button class="sort-chip" type="button" data-sort="gold" aria-pressed="false">
+            <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#coins"></use></svg>
+            Prata
+          </button>
+          <button class="sort-chip" type="button" data-sort="mensagens" aria-pressed="false">
+            <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#message-square"></use></svg>
+            Mensagens
+          </button>
+        </div>
+      </div>
+
+      <div class="ranking-overview">
+        <div>
+          <h3 id="meta-label-global">Melhores participantes</h3>
+          <p id="ranking-context">Classificação global por experiência</p>
+        </div>
+        <span class="ranking-cap" id="ranking-cap">Até 200 posições</span>
+      </div>
+
+      <section class="podium-section" aria-label="Destaques do ranking">
+        <div class="podium-heading"><span>TOP 3</span><span>DESTAQUES</span></div>
+        <div class="podium" id="podium-global" aria-live="polite"></div>
+      </section>
+
+      <section class="leaderboard-section" aria-label="Lista de classificação">
+        <div class="leaderboard-header">
+          <span>POSIÇÃO</span>
+          <span>PARTICIPANTE</span>
+          <span class="leaderboard-header-metric" id="leaderboard-metric-label">EXPERIÊNCIA</span>
+          <span class="leaderboard-header-level">NÍVEL</span>
+        </div>
+        <div class="ranking-list" id="list-global" aria-live="polite" aria-busy="true">
+          <div class="loading-state">
+            <span class="loading-spinner" aria-hidden="true"></span>
+            <span>Carregando classificação...</span>
+          </div>
+        </div>
+        <div class="list-footer" id="list-footer" hidden>
+          <span id="list-count-label">Mostrando participantes</span>
+          <button class="load-more-btn" id="load-more-global" type="button">Carregar mais</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-name" aria-hidden="true">
+    <section class="modal-card" id="modal-card" tabindex="-1">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Fechar detalhes">
+        <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#x"></use></svg>
       </button>
-    </div>
-    <div class="ranking-list" id="list-global">
-      <div class="skeleton-row"><div class="skeleton" style="width:28px;height:18px"></div><div class="skeleton" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="skeleton" style="width:60%;height:14px;margin-bottom:5px"></div><div class="skeleton" style="width:40%;height:11px"></div></div><div class="skeleton" style="width:60px;height:18px"></div></div>
-      <div class="skeleton-row"><div class="skeleton" style="width:28px;height:18px"></div><div class="skeleton" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="skeleton" style="width:50%;height:14px;margin-bottom:5px"></div><div class="skeleton" style="width:35%;height:11px"></div></div><div class="skeleton" style="width:60px;height:18px"></div></div>
-      <div class="skeleton-row"><div class="skeleton" style="width:28px;height:18px"></div><div class="skeleton" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="skeleton" style="width:55%;height:14px;margin-bottom:5px"></div><div class="skeleton" style="width:30%;height:11px"></div></div><div class="skeleton" style="width:60px;height:18px"></div></div>
-      <div class="skeleton-row"><div class="skeleton" style="width:28px;height:18px"></div><div class="skeleton" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="skeleton" style="width:45%;height:14px;margin-bottom:5px"></div><div class="skeleton" style="width:38%;height:11px"></div></div><div class="skeleton" style="width:60px;height:18px"></div></div>
-      <div class="skeleton-row"><div class="skeleton" style="width:28px;height:18px"></div><div class="skeleton" style="width:40px;height:40px;border-radius:50%"></div><div style="flex:1"><div class="skeleton" style="width:65%;height:14px;margin-bottom:5px"></div><div class="skeleton" style="width:42%;height:11px"></div></div><div class="skeleton" style="width:60px;height:18px"></div></div>
-    </div>
-  </div>
 
-  <!-- ── POR GRUPO ── -->
-  <div class="tab-panel" id="tab-grupo">
-    <div class="group-filter">
-      <label for="grupo-select">Grupo:</label>
-      <div class="group-select-wrap">
-        <select id="grupo-select">
-          <option value="">Carregando grupos…</option>
-        </select>
+      <div class="participant-profile-head">
+        <div class="participant-identity">
+          <div class="modal-avatar ranking-avatar" id="modal-avatar" aria-hidden="true"></div>
+          <div class="modal-user-info">
+            <span class="modal-eyebrow">PERFIL DO PARTICIPANTE</span>
+            <h2 class="modal-name" id="modal-name">—</h2>
+            <span class="participant-community-label">Comunidade Tico</span>
+          </div>
+        </div>
+        <div class="participant-rank">
+          <span class="participant-rank-label">POSIÇÃO</span>
+          <strong id="modal-rank-badge">—</strong>
+          <span class="participant-rank-caption">no ranking</span>
+        </div>
       </div>
-    </div>
 
-    <div class="group-meta" id="group-meta"></div>
-
-    <div class="controls-bar">
-      <div class="search-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="search-grupo" placeholder="Buscar jogador…" autocomplete="off" />
-        <kbd>/</kbd>
+      <div class="participant-contact">
+        <span class="participant-contact-label">TELEFONE</span>
+        <p class="modal-telefone" id="modal-telefone"></p>
       </div>
-      <div class="sort-group" role="group" aria-label="Ordenar por">
-        <button class="sort-chip active" data-tab="grupo" data-sort="xp">XP</button>
-        <button class="sort-chip" data-tab="grupo" data-sort="gold">Prata</button>
-        <button class="sort-chip" data-tab="grupo" data-sort="mensagens">Msgs</button>
+
+      <p class="modal-bio" id="modal-bio" hidden></p>
+
+      <section class="participant-performance" aria-label="Desempenho do participante">
+        <div class="participant-section-heading">
+          <span>DESEMPENHO</span>
+          <span>ESTATÍSTICAS GERAIS</span>
+        </div>
+        <div class="modal-stats">
+          <article class="modal-stat modal-stat--level">
+            <span class="modal-stat-label">Nível atual</span>
+            <strong class="modal-stat-val" id="modal-level">—</strong>
+            <span class="modal-stat-note">Progressão do perfil</span>
+          </article>
+          <article class="modal-stat modal-stat--xp">
+            <span class="modal-stat-label">Experiência</span>
+            <strong class="modal-stat-val modal-stat-val--purple" id="modal-xp">—</strong>
+            <span class="modal-stat-note">XP acumulado</span>
+          </article>
+          <article class="modal-stat modal-stat--gold">
+            <span class="modal-stat-label">Saldo em Prata</span>
+            <strong class="modal-stat-val modal-stat-val--gold" id="modal-gold">—</strong>
+            <span class="modal-stat-note">Carteira do participante</span>
+          </article>
+          <article class="modal-stat modal-stat--messages">
+            <span class="modal-stat-label">Mensagens</span>
+            <strong class="modal-stat-val" id="modal-msgs">—</strong>
+            <span class="modal-stat-note">Participação registrada</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="participant-xp-panel" aria-label="Progresso de experiência">
+        <div class="participant-xp-top">
+          <div>
+            <span class="participant-xp-kicker">PROGRESSÃO</span>
+            <h3>Próximo nível</h3>
+          </div>
+          <strong class="participant-xp-percent" id="modal-xp-pct">0%</strong>
+        </div>
+        <div class="xp-progress-track" role="progressbar" aria-label="Progresso para o próximo nível"
+          aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="modal-xp-progress">
+          <span class="xp-progress-value" id="modal-xp-bar"></span>
+        </div>
+        <div class="participant-xp-footer">
+          <span id="modal-xp-next">—</span>
+          <span>Até o próximo nível</span>
+        </div>
+      </section>
+
+      <div class="modal-actions modal-actions-social">
+        <a class="modal-btn modal-open-profile" id="modal-open-profile" href="usuario.html" hidden>Ver perfil completo</a>
+        <button class="modal-btn" id="modal-close-btn" type="button">Fechar perfil</button>
       </div>
-    </div>
-
-    <div class="podium" id="podium-grupo"></div>
-    <div class="ranking-meta">
-      <p class="ranking-meta-label" id="meta-label-grupo">Top <strong id="grupo-count">—</strong> do grupo</p>
-      <button class="refresh-btn" id="refresh-grupo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.59"/></svg>
-        Atualizar
-      </button>
-    </div>
-    <div class="ranking-list" id="list-grupo">
-      <div class="state-box">
-        <span class="glyph">$ select group --filter ranking</span>
-        <h4>Selecione um grupo acima</h4>
-        <p>O ranking do grupo vai aparecer aqui.</p>
-      </div>
-    </div>
+    </section>
   </div>
 
-</main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <footer class="site-footer">Tico Bot <span>·</span> Classificação global da comunidade</footer>
 
-<!-- ══════════ MODAL DO USUÁRIO ══════════ -->
-<div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true">
-  <div class="modal-card" id="modal-card">
-    <button class="modal-close" id="modal-close" title="Fechar">✕</button>
-
-    <div class="modal-header">
-      <div class="modal-avatar" id="modal-avatar"></div>
-      <div class="modal-user-info">
-  <div class="modal-name" id="modal-name">—</div>
-  <div class="modal-rank-badge" id="modal-rank-badge">— 🏆</div>
-  <div class="modal-telefone" id="modal-telefone"></div>
-  <p class="modal-bio" id="modal-bio"></p>
-</div>
-    </div>
-
-    <div class="modal-stats">
-  <div class="modal-stat">
-    <span class="modal-stat-label">Nível</span>
-    <span class="modal-stat-val" id="modal-level">—</span>
-  </div>
-  <div class="modal-stat">
-    <span class="modal-stat-label">XP Total</span>
-    <span class="modal-stat-val purple" id="modal-xp">—</span>
-  </div>
-  <div class="modal-stat">
-    <span class="modal-stat-label">Mensagens</span>
-    <span class="modal-stat-val" id="modal-msgs">—</span>
-  </div>
-  <div class="modal-stat">
-    <span class="modal-stat-label">Prata</span>
-    <span class="modal-stat-val gold" id="modal-gold">—</span>
-  </div>
-  <div class="modal-stat">
-    <span class="modal-stat-label">Ranking</span>
-    <span class="modal-stat-val mint" id="modal-pos">—</span>
-  </div>
-</div>
-    <div class="modal-xp-label">
-      <span id="modal-xp-pct">XP para o próximo nível</span>
-      <span id="modal-xp-next"></span>
-    </div>
-    <div class="modal-xp-bar-outer">
-      <div class="modal-xp-bar-inner" id="modal-xp-bar" style="width:0%"></div>
-    </div>
-
-
-    <div class="modal-actions">
-      <button class="modal-btn modal-btn-secondary" id="modal-close-btn">Fechar</button>
-    </div>
-  </div>
-</div>
-
-<div id="toast"></div>
-
-<footer>Tico-bot</footer>
-
-<!-- ══════════ JS ══════════ -->
-<script src="assets/js/core/api-config.js" defer></script>
-<script src="./assets/js/pages/ranking.js" defer></script>
+  <script src="assets/js/core/icons.js" defer></script>
+  <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/core/auth-guard.js" defer></script>
+  <script src="assets/js/core/floating-nav.js" defer></script>
+  <script src="assets/js/core/profile-avatar.js" defer></script>
+  <script src="assets/js/ranking/ranking-format.js" defer></script>
+  <script src="assets/js/ranking/ranking-view.js" defer></script>
+  <script src="assets/js/pages/ranking.js" defer></script>
 </body>
 </html>

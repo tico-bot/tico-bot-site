@@ -7,15 +7,35 @@ const router        = express.Router();
 const botBridge = require('../services/bot-bridge');
 const AuthToken     = require('../models/AuthToken');
 const Usuario       = require('../models/Usuario');
+const Follow       = require('../models/Follow');
+const UserBlock     = require('../models/UserBlock');
+const SocialReport  = require('../models/SocialReport');
+const Notification = require('../models/Notification');
+const Note = require('../models/Note');
+const NoteReply = require('../models/NoteReply');
+const NoteLike = require('../models/NoteLike');
 const CarteiraGrupo = require('../models/CarteiraGrupo');
 const JogoRequest   = require('../models/JogoRequest');
 const { normalizarJid, normalizarJidUsuario, extrairNumero, resolveIdentityAliases, resolveIdentityMappings, gerarVariantesTelefone, gerarJidsTelefone: gerarJidsTelefoneCentral, resolvePhoneAndJid } = require('../utils/identity');
 const { resolveDisplayName, validarNomeExibicao } = require('../utils/identity');
+const { normalizeProfileBio, getProfileMetadata } = require('../services/profile-service');
 const { getCarteira, alterarGold, transferirGold, formatarSaldo } = require('../utils/carteira');
 const { mapParaObjeto, somarMap } = require('../utils/mapas');
+const authInput = require('../utils/auth-input');
 const { resolverDestinoInventarioAdmin, listarInventarioAdmin } = require('../utils/adminInventory');
 const { calcularTotalMensagens, calcularTotalAcumulado } = require('../utils/message-count');
+const { nomeExibicaoSeguro, telefoneExibicaoSeguro, dadosPublicosUsuario } = require('../utils/public-user');
 const rateLimit      = require('express-rate-limit');
+const sharp = require('sharp');
+const profileAvatarStore = require('../services/profile-avatar-store');
+const { PROFILE_VIEW_RETENTION_DAYS } = require('../config/profile-views');
+const {
+  PROFILE_VIEW_LIMIT,
+  recordProfileView,
+  listProfileViews,
+  clearProfileViews,
+  validProfileId,
+} = require('../services/profile-view-service');
 
 const { ipKeyGenerator } = require('express-rate-limit');
 
@@ -35,52 +55,6 @@ function nomeGrupo(grupo = {}, jid = '') {
 function nomeGrupoFallback(jid = '') {
   const fallback = String(jid || '').split('@')[0].trim();
   return fallback || 'Grupo sem nome';
-}
-
-function nomeExibicaoSeguro(usuario = {}, jid = '') {
-  const ids = [jid, usuario.idWhatsApp].filter(Boolean);
-  return [usuario.displayName, usuario.nome, usuario.username, usuario.name]
-    .map(valor => validarNomeExibicao(valor, ids))
-    .find(Boolean) || 'Participante';
-}
-
-function telefoneExibicaoSeguro(usuario = {}, jid = '') {
-  const id = normalizarJid(jid || usuario.idWhatsApp) || '';
-  // Um PN validado é a fonte primária; num perfil LID, só se mostra um
-  // telefone explícito guardado se não for apenas a sequência de dígitos do LID.
-  if (id.endsWith('@s.whatsapp.net')) return extrairNumero(id) || '—';
-  if (id.endsWith('@lid')) {
-    const telefoneBanco = String(usuario.telefone || '').replace(/\D/g, '');
-    const numeroLid = extrairNumero(id);
-    if (telefoneBanco.length >= 8 && telefoneBanco.length <= 15 && telefoneBanco !== numeroLid) {
-      return telefoneBanco;
-    }
-  }
-  return '—';
-}
-
-function dadosPublicosUsuario(candidatos = [], fallbackJid = '') {
-  const usuarios = candidatos.filter(Boolean);
-  const ocultarTelefone = usuarios.some(usuario => usuario.mostrarTelefonePublico === false);
-  const usuarioBio = usuarios.find(usuario => typeof usuario.bio === 'string' && usuario.bio.trim()) || {};
-  const nome = usuarios
-    .map(usuario => [usuario.displayName, usuario.nome, usuario.username]
-      .map(valor => validarNomeExibicao(valor, [fallbackJid, usuario.idWhatsApp]))
-      .find(Boolean))
-    .find(Boolean) || null;
-  const telefoneCandidato = usuarios
-    .map(usuario => telefoneExibicaoSeguro(usuario, usuario.idWhatsApp))
-    .find(valor => valor && valor !== '—');
-  const telefoneFallback = telefoneExibicaoSeguro({}, fallbackJid);
-  const telefone = !ocultarTelefone
-    ? (telefoneCandidato || (telefoneFallback !== '—' ? telefoneFallback : null))
-    : null;
-  return {
-    nome,
-    bio: usuarioBio.bio ? usuarioBio.bio.trim().slice(0, 150) : null,
-    telefone,
-    telefoneOculto: ocultarTelefone,
-  };
 }
 
 // Retorna variantes de números brasileiros com e sem o nono dígito.
@@ -129,10 +103,9 @@ const getJwtSecret = () => {
   return secret;
 };
 
-const ADMIN_KEY       = process.env.ADMIN_KEY;
-const CONTAS_KEY      = process.env.CONTAS_KEY || ADMIN_KEY;
-if (!ADMIN_KEY) console.warn('⚠️  ADMIN_KEY não definida — login administrativo será recusado.');
-if (!process.env.CONTAS_KEY) console.warn('⚠️  CONTAS_KEY não definida — a seção Contas exige repetir a chave ADMIN_KEY. Configure uma chave separada para maior isolamento.');
+const CONTAS_KEY = process.env.CONTAS_KEY || process.env.ADMIN_KEY;
+const ADMIN_BOOTSTRAP_EMAIL = String(process.env.ADMIN_BOOTSTRAP_EMAIL || '').trim().toLowerCase();
+const ADMIN_BOOTSTRAP_PHONE = String(process.env.ADMIN_BOOTSTRAP_PHONE || '').replace(/\D/g, '');
 
 // ─── MIDDLEWARE: JWT de sessão ────────────────────────────────────────────────
 async function auth(req, res, next) {
@@ -180,19 +153,136 @@ function compararChaveSegura(recebida, configurada) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-function adminAuth(req, res, next) {
+// Sessão opcional para leitura de perfis públicos. Sessões mágicas do WhatsApp não contam como login social.
+async function optionalAuth(req, res, next) {
+  req.viewer = null;
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) return next();
+  let payload;
+  try {
+    payload = jwt.verify(token, getJwtSecret());
+  } catch {
+    return next();
+  }
+  if (!payload.idWhatsApp || payload.tokenType === 'profile') return next();
+  try {
+    const conta = await Usuario.findOne({ idWhatsApp: payload.idWhatsApp })
+      .select('idWhatsApp username passwordHash tokenVersion').lean();
+    if (conta && Number(payload.tokenVersion || 0) === Number(conta.tokenVersion || 0)
+        && conta.username && conta.passwordHash) {
+      req.viewer = { idWhatsApp: conta.idWhatsApp };
+    }
+    return next();
+  } catch (error) {
+    console.error('[API optionalAuth] Falha ao validar sessão:', error?.message || error);
+    return res.status(503).json({ error: 'Autenticação temporariamente indisponível.' });
+  }
+}
+
+function accountAuth(req, res, next) {
+  if (req.user?.tokenType === 'profile') {
+    return res.status(403).json({ error: 'Entre com sua conta para usar os recursos sociais.' });
+  }
+  return next();
+}
+
+async function findSocialProfile(identifier, fields) {
+  const value = String(identifier || '').trim();
+  if (/^[a-z0-9_]{3,30}$/i.test(value)) {
+    const byUsername = await Usuario.findOne({ username: value.toLowerCase() }).select(fields).lean();
+    if (byUsername) return byUsername;
+  }
+  if (/^[a-f0-9]{24}$/i.test(value)) {
+    return Usuario.findOne({ uid: value }).select(fields).lean();
+  }
+  return null;
+}
+async function deduplicarPerfisSocial(perfis = []) {
+  const idsWhatsApp = [...new Set(perfis.map(perfil => perfil?.idWhatsApp).filter(Boolean))];
+  let mapeamentos = [];
+  try {
+    mapeamentos = await resolveIdentityMappings(idsWhatsApp);
+  } catch (error) {
+    console.warn('[API user search] Não foi possível resolver aliases PN/LID:', error?.message || error);
+  }
+
+  const identidadePorJid = new Map();
+  for (const mapping of mapeamentos) {
+    const chave = 'whatsapp:' + mapping.lid;
+    identidadePorJid.set(mapping.lid, chave);
+    identidadePorJid.set(mapping.pn, chave);
+  }
+
+  const pontuar = perfil => (
+    (perfil.username ? 1000 : 0)
+    + (perfil.displayName ? 100 : 0)
+    + (perfil.bio ? 20 : 0)
+    + (perfil.nome ? 10 : 0)
+    + (perfil.uid ? 1 : 0)
+  );
+  const unicos = new Map();
+
+  for (const perfil of perfis) {
+    const chave = identidadePorJid.get(perfil.idWhatsApp)
+      || (perfil.username ? 'username:' + perfil.username.toLowerCase() : null)
+      || (perfil.uid ? 'profile:' + perfil.uid : 'jid:' + perfil.idWhatsApp);
+    const atual = unicos.get(chave);
+    if (!atual) {
+      unicos.set(chave, perfil);
+      continue;
+    }
+
+    const preferido = pontuar(perfil) > pontuar(atual)
+      || (pontuar(perfil) === pontuar(atual)
+        && String(perfil.idWhatsApp || '').endsWith('@lid')
+        && !String(atual.idWhatsApp || '').endsWith('@lid'))
+      ? perfil
+      : atual;
+    unicos.set(chave, {
+      ...preferido,
+      // Um alias privado nunca pode tornar a mesma identidade pública por engano.
+      profilePrivate: atual.profilePrivate === true || perfil.profilePrivate === true,
+    });
+  }
+
+  return [...unicos.values()];
+}
+// Persist only social events; notification failures must not undo a follow action.
+async function registrarNotificacao(recipientId, actorId, type) {
+  try {
+    await Notification.create({ recipientId, actorId, type });
+  } catch (error) {
+    console.error('[API notifications] NÃ£o foi possÃ­vel registrar evento social:', error?.message || error);
+  }
+}
+async function adminAuth(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) return res.status(401).json({ error: 'Sessão administrativa ausente.' });
+
+  let payload;
   try {
-    const payload = jwt.verify(token, getJwtSecret());
-    if (payload.tokenType !== 'admin-session' || payload.role !== 'admin' || !payload.sessionId) {
-      return res.status(401).json({ error: 'Sessão administrativa inválida.' });
-    }
-    req.admin = payload;
-    return next();
+    payload = jwt.verify(token, getJwtSecret());
   } catch {
     return res.status(401).json({ error: 'Sessão administrativa inválida ou expirada.' });
+  }
+  if (payload.tokenType !== 'admin-session' || !payload.idWhatsApp || !payload.sessionId) {
+    return res.status(401).json({ error: 'Sessão administrativa inválida.' });
+  }
+
+  try {
+    const conta = await Usuario.findOne({ idWhatsApp: payload.idWhatsApp })
+      .select('idWhatsApp role tokenVersion banido').lean();
+    if (!conta || conta.role !== 'admin' || conta.banido
+        || Number(payload.tokenVersion || 0) !== Number(conta.tokenVersion || 0)) {
+      return res.status(401).json({ error: 'Esta conta não possui permissão administrativa.' });
+    }
+    req.admin = { ...payload, role: 'admin' };
+    return next();
+  } catch (error) {
+    console.error('[API adminAuth] Falha ao validar permissão administrativa:', error?.stack || error?.message || error);
+    return res.status(503).json({ error: 'Autorização temporariamente indisponível. Tente novamente.' });
   }
 }
 
@@ -215,6 +305,7 @@ function contasAuth(req, res, next) {
 
 // ─── CORS ────────────────────────────────────────────────────────────────────
 router.use(require('../utils/cors').corsMiddleware);
+router.use(require('./ranking'));
 
 // ─── RATE LIMIT de login admin ────────────────────────────────────────────────
 const LOGIN_MAX       = 30;
@@ -226,10 +317,26 @@ const rateLimitAdmin = rateLimit({
   keyGenerator: req => ipKeyGenerator(req.ip || '0.0.0.0'),
   standardHeaders: true,
   legacyHeaders: false,
-  // Apenas falhas contam; as chamadas legítimas do painel não esgotam o limite.
   skipSuccessfulRequests: true,
   handler: (req, res) => res.status(429).json({
     error: 'Muitas tentativas de autenticação administrativa. Aguarde 15 minutos.'
+  }),
+});
+
+const rateLimitAdminLoginIdentificador = rateLimit({
+  windowMs: LOGIN_JANELA_MS,
+  max: 10,
+  keyGenerator: req => {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    return email
+      ? `admin-login:${crypto.createHash('sha256').update(email).digest('hex')}`
+      : ipKeyGenerator(req.ip || '0.0.0.0');
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  handler: (req, res) => res.status(429).json({
+    error: 'Muitas tentativas para esta conta. Aguarde 15 minutos.'
   }),
 });
 
@@ -239,6 +346,54 @@ router.use('/admin', rateLimitAdmin);
 // ══════════════════════════════════════════════════════════════════════════════
 // ROTAS PÚBLICAS
 // ══════════════════════════════════════════════════════════════════════════════
+
+// GET /api/q/:code — resolve um atalho temporário para o link de acesso do perfil.
+router.get('/q/:code', async (req, res) => {
+  res.set({
+    'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+    'Referrer-Policy': 'no-referrer',
+    'X-Robots-Tag': 'noindex, nofollow, noarchive',
+  });
+
+  try {
+    const code = String(req.params.code || '').trim();
+    if (!/^[A-Za-z0-9_-]{12}$/.test(code)) {
+      return res.status(410).json({ error: 'Este link é inválido ou expirou.' });
+    }
+
+    const shortCodeHash = crypto.createHash('sha256').update(code).digest('hex');
+    const registro = await AuthToken.findOne({
+      shortCodeHash,
+      usado: false,
+      expiresAt: { $gt: new Date() },
+    }).select('token apiUrl').lean();
+
+    if (!registro || typeof registro.token !== 'string' || typeof registro.apiUrl !== 'string') {
+      return res.status(410).json({ error: 'Este link é inválido, expirou ou já foi utilizado.' });
+    }
+
+    let apiUrl;
+    try {
+      const parsedApi = new URL(registro.apiUrl);
+      if (parsedApi.protocol !== 'https:' || parsedApi.username || parsedApi.password
+          || parsedApi.search || parsedApi.hash
+          || (parsedApi.pathname !== '/api' && parsedApi.pathname !== '/api/')) {
+        throw new Error('API URL inválida');
+      }
+      apiUrl = parsedApi.origin + '/api';
+    } catch {
+      return res.status(410).json({ error: 'Este link não está mais disponível.' });
+    }
+
+    const destino = new URL('https://tico-bot.github.io/tico-bot-site/perfil.html');
+    destino.searchParams.set('token', registro.token);
+    destino.searchParams.set('api', apiUrl);
+    return res.redirect(302, destino.toString());
+  } catch (err) {
+    console.error('[API] GET /q/:code:', err);
+    return res.status(500).json({ error: 'Não foi possível abrir este link.' });
+  }
+});
 
 // POST /api/auth/token
 router.post('/auth/token', async (req, res) => {
@@ -325,115 +480,6 @@ router.get('/grupos', async (req, res) => {
     return res.json({ grupos: resultado });
   } catch (err) {
     console.error('[API] GET /grupos:', err);
-    return res.status(500).json({ error: 'Erro interno.' });
-  }
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /api/user/ranking
-// Ranking global — soma xp/gold/mensagens de cada usuário em todos os grupos.
-//
-// Query params: limit (padrão 100, máx 200)
-// ─────────────────────────────────────────────────────────────────────────────
-router.get('/user/ranking', async (req, res) => {
-  try {
-    const limit = Math.min(parseInt(req.query.limit, 10) || 100, 200);
-
-    const matchGrupo = { $match: { idGrupo: { $regex: /@g\.us$/ } } };
-
-    const [agregados, totaisGlobais, totaisMensagensUsuario] = await Promise.all([
-      CarteiraGrupo.aggregate([
-        matchGrupo,
-        {
-          $group: {
-            _id:       '$idWhatsApp',
-            xp:        { $sum: '$xp' },
-            gold:      { $sum: '$gold' },
-            mensagens: { $sum: '$mensagens' },
-          },
-        },
-        { $sort: { xp: -1 } },
-        { $limit: limit },
-      ]),
-      CarteiraGrupo.aggregate([
-        matchGrupo,
-        {
-          $group: {
-            _id:            null,
-            totalMensagens: { $sum: '$mensagens' },
-            totalUsuarios:  { $addToSet: '$idWhatsApp' },
-          },
-        },
-      ]),
-      // O contador global é atualizado por addUserXp(). Carteiras antigas podem
-      // ter XP acumulado sem o campo mensagens preenchido; usa-se esse total como
-      // fonte principal e o contador por grupo como compatibilidade histórica.
-      Usuario.aggregate([
-        {
-          $group: {
-            _id: null,
-            totalMensagens: { $sum: { $ifNull: ['$mensagens', 0] } },
-          },
-        },
-      ]),
-    ]);
-
-    const jids = agregados.map(a => a._id);
-    // Resolve aliases em ambos os sentidos exclusivamente pelo módulo central.
-    const lidMaps = await resolveIdentityMappings(jids);
-    const lidParaPn = Object.fromEntries(lidMaps.map(({ lid, pn }) => [lid, pn]));
-    const pnParaLid = Object.fromEntries(lidMaps.map(({ pn, lid }) => [pn, lid]));
-
-    const todosJidsBusca = [...new Set([...jids, ...Object.values(lidParaPn), ...Object.values(pnParaLid)])];
-    const usuarios = todosJidsBusca.length
-      ? await Usuario.find({ idWhatsApp: { $in: todosJidsBusca } }).select('idWhatsApp nome displayName username mensagens telefone bio mostrarTelefonePublico').lean()
-      : [];
-    const usuariosMap = Object.fromEntries(usuarios.map(u => [u.idWhatsApp, u]));
-
-    const carteirasNome = jids.length
-      ? await CarteiraGrupo.find({ idWhatsApp: { $in: jids }, nome: { $exists: true, $ne: null } }).select('idWhatsApp nome').lean()
-      : [];
-    const pushNamesMap = Object.fromEntries(carteirasNome.map(c => [c.idWhatsApp, c.nome]));
-
-    const ranking = agregados.map((a, i) => {
-      const pn = a._id?.endsWith('@lid') ? lidParaPn[a._id] : (a._id?.endsWith('@s.whatsapp.net') ? a._id : null);
-      const lid = a._id?.endsWith('@lid') ? a._id : (pn ? pnParaLid[pn] : null);
-      const candidatos = [usuariosMap[a._id], pn ? usuariosMap[pn] : null, lid ? usuariosMap[lid] : null].filter(Boolean);
-      const u = candidatos.find(usuario => usuario.displayName)
-        || candidatos.find(usuario => usuario.nome)
-        || candidatos.find(usuario => usuario.username)
-        || candidatos[0] || {};
-      const publico = dadosPublicosUsuario(candidatos, pn || a._id);
-      const nomeFinal = publico.nome || validarNomeExibicao(pushNamesMap[a._id], [a._id]) || 'Anônimo';
-
-      return {
-        nome:       nomeFinal,
-        telefone:   publico.telefone,
-        telefoneOculto: publico.telefoneOculto,
-        bio:        publico.bio,
-        xp:         a.xp        ?? 0,
-        gold:       a.gold      ?? 0,
-        // Usa o contador global se a carteira antiga ainda não tiver mensagens.
-        mensagens:  Math.max(Number(a.mensagens) || 0, Number(u.mensagens) || 0),
-        level:      calcularLevel(a.xp),
-        posicao:    i + 1,
-      };
-    });
-
-    const t = totaisGlobais[0] || {};
-    const totalMensagens = Math.max(
-      Number(totaisMensagensUsuario[0]?.totalMensagens) || 0,
-      Number(t.totalMensagens) || 0,
-    );
-
-    return res.json({
-      ranking,
-      total:          t.totalUsuarios?.length || ranking.length,
-      totalMensagens,
-      atualizadoEm:   new Date(),
-    });
-  } catch (err) {
-    console.error('[API] GET /user/ranking:', err);
     return res.status(500).json({ error: 'Erro interno.' });
   }
 });
@@ -534,17 +580,17 @@ router.get('/user/me', auth, async (req, res) => {
   try {
     const idWhatsApp = req.user.idWhatsApp;
 
-    let carteiras = await CarteiraGrupo.find({ idWhatsApp }).sort({ xp: -1 }).lean();
+    let carteiras = await CarteiraGrupo.find({ idWhatsApp }).sort({ xp: -1 }).select('idWhatsApp idGrupo xp gold mensagens empregoAtual varaEquipada statsPesca pet xpHistory nomeCustom nomeGrupo').lean();
 
 if (!carteiras.length) {
   const identidades = await resolverIdentidadesUsuario(idWhatsApp);
   const outrasIdentidades = identidades.filter(id => id !== idWhatsApp);
   if (outrasIdentidades.length) {
-    carteiras = await CarteiraGrupo.find({ idWhatsApp: { $in: outrasIdentidades } }).sort({ xp: -1 }).lean();
+    carteiras = await CarteiraGrupo.find({ idWhatsApp: { $in: outrasIdentidades } }).sort({ xp: -1 }).select('idWhatsApp idGrupo xp gold mensagens empregoAtual varaEquipada statsPesca pet xpHistory nomeCustom nomeGrupo').lean();
   }
 }
 
-    const usuario = await Usuario.findOne({ idWhatsApp }).lean();
+    const usuario = await Usuario.findOne({ idWhatsApp }).select('idWhatsApp uid displayName nome username telefone mostrarTelefonePublico bio profileViewHistoryEnabled xp level gold mensagens quizPoints xpHistory atividadeSemanal inventory goldHistory pet casadoCom casadoTipo casadoDesde casadoGrupo createdAt updatedAt').lean();
 
     if (!usuario) return res.status(404).json({ error: 'Usuário não encontrado.' });
 
@@ -759,10 +805,14 @@ if (!carteiras.length) {
 
     return res.json({
       nome:        nomeResolvido,
+      username:    usuario.username || null,
+      profileId:    usuario.uid || null,
       displayName: usuario.displayName || null,
       telefone:    telefoneResolvido,
       mostrarTelefonePublico: usuario.mostrarTelefonePublico !== false,
-      bio:         usuario.bio,
+      profileViewHistoryEnabled: usuario.profileViewHistoryEnabled !== false,
+      bio:         usuario.bio ?? null,
+      ...getProfileMetadata(usuario),
 
       xp:         xpTotal,
       level:      levelGlobal,
@@ -793,6 +843,128 @@ if (!carteiras.length) {
   } catch (err) {
     console.error('[API] GET /user/me:', err);
     return res.status(500).json({ error: 'Erro interno.' });
+  }
+});
+
+// Limita tentativas de envio para evitar abuso do armazenamento de imagens.
+const profileAvatarUploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Muitas tentativas de envio. Tente novamente mais tarde.' },
+});
+
+// Avatar público: a imagem fica isolada no banco Social-Tico, identificada pelo UID público.
+router.put('/user/avatar', profileAvatarUploadLimiter, auth, express.raw({
+  type: ['image/jpeg', 'image/png', 'image/webp'],
+  limit: '8mb',
+}), async (req, res) => {
+  const contentType = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType)) {
+    return res.status(415).json({ error: 'Envie uma imagem JPEG, PNG ou WebP.' });
+  }
+  if (!Buffer.isBuffer(req.body) || !req.body.length) {
+    return res.status(400).json({ error: 'Selecione uma imagem antes de enviar.' });
+  }
+
+  try {
+    const usuario = await Usuario.findOne({ idWhatsApp: req.user.idWhatsApp })
+      .select('uid').lean();
+    if (!usuario?.uid) return res.status(404).json({ error: 'Perfil não encontrado.' });
+    const profileId = String(usuario.uid).toLowerCase();
+    if (!/^[a-f0-9]{24}$/.test(profileId)) {
+      return res.status(409).json({ error: 'Este perfil ainda não possui um identificador público válido.' });
+    }
+
+    let optimized;
+    try {
+      optimized = await sharp(req.body, {
+        limitInputPixels: 20000000,
+        failOn: 'error',
+      })
+        .rotate()
+        .resize(512, 512, { fit: 'cover', withoutEnlargement: true })
+        .webp({ quality: 86, effort: 4 })
+        .toBuffer();
+    } catch {
+      return res.status(400).json({ error: 'O arquivo enviado não é uma imagem válida.' });
+    }
+    if (optimized.length > 1024 * 1024) {
+      return res.status(413).json({ error: 'A imagem otimizada excedeu o limite permitido.' });
+    }
+
+    await profileAvatarStore.save(profileId, optimized, 'image/webp');
+    const version = Date.now();
+    await Usuario.findOneAndUpdate(
+      { idWhatsApp: req.user.idWhatsApp },
+      { $set: { avatarUpdatedAt: new Date(version) } },
+    );
+    return res.json({
+      ok: true,
+      profileId,
+      version,
+    });
+  } catch (error) {
+    console.error('[API] PUT /user/avatar:', error?.message || error);
+    const unavailable = error?.code === 'PROFILE_AVATAR_STORE_UNAVAILABLE';
+    return res.status(unavailable ? 503 : 502).json({
+      error: unavailable
+        ? 'O armazenamento Social-Tico não está configurado.'
+        : 'Não foi possível salvar sua foto no Social-Tico.',
+    });
+  }
+});
+
+router.delete('/user/avatar', auth, async (req, res) => {
+  try {
+    const usuario = await Usuario.findOne({ idWhatsApp: req.user.idWhatsApp })
+      .select('uid').lean();
+    if (!usuario?.uid) return res.status(404).json({ error: 'Perfil não encontrado.' });
+    const profileId = String(usuario.uid).toLowerCase();
+    if (!/^[a-f0-9]{24}$/.test(profileId)) {
+      return res.status(409).json({ error: 'Este perfil ainda não possui um identificador público válido.' });
+    }
+    await profileAvatarStore.remove(profileId);
+    await Usuario.findOneAndUpdate(
+      { idWhatsApp: req.user.idWhatsApp },
+      { $set: { avatarUpdatedAt: new Date() } },
+    );
+    return res.json({ ok: true, profileId });
+  } catch (error) {
+    console.error('[API] DELETE /user/avatar:', error?.message || error);
+    const unavailable = error?.code === 'PROFILE_AVATAR_STORE_UNAVAILABLE';
+    return res.status(unavailable ? 503 : 502).json({
+      error: unavailable
+        ? 'O armazenamento Social-Tico não está configurado.'
+        : 'Não foi possível remover sua foto.',
+    });
+  }
+});
+
+// Leitura pública por UID, sem expor telefone ou identificadores do WhatsApp.
+router.get('/user/avatar/:profileId', async (req, res) => {
+  // Não manter 404 em cache: a pessoa pode ter acabado de enviar uma foto.
+  res.setHeader('Cache-Control', 'no-store');
+  const profileId = String(req.params.profileId || '').toLowerCase();
+  if (!/^[a-f0-9]{24}$/.test(profileId)) {
+    return res.status(400).json({ error: 'Identificador de perfil inválido.' });
+  }
+  try {
+    const usuario = await Usuario.findOne({ uid: profileId }).select('_id').lean();
+    if (!usuario) return res.status(404).end();
+    const avatar = await profileAvatarStore.get(profileId);
+    if (!avatar?.data?.length) return res.status(404).end();
+
+    res.setHeader('Content-Type', avatar.contentType || 'image/webp');
+    res.setHeader('Content-Length', String(avatar.data.length));
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (avatar.updatedAt) res.setHeader('Last-Modified', new Date(avatar.updatedAt).toUTCString());
+    return res.status(200).send(avatar.data);
+  } catch (error) {
+    console.error('[API] GET /user/avatar/:profileId:', error?.message || error);
+    return res.status(503).json({ error: 'As fotos de perfil estão temporariamente indisponíveis.' });
   }
 });
 
@@ -858,6 +1030,1018 @@ router.patch('/user/display-name', auth, async (req, res) => {
   }
 });
 
+// PATCH /api/user/username - changes the login identifier; MongoDB enforces uniqueness.
+router.patch('/user/username', auth, async (req, res) => {
+  const validacao = authInput.validateUsername(req.body?.username);
+  if (!validacao.ok) return res.status(400).json({ error: validacao.error });
+
+  try {
+    const idWhatsApp = String(req.user.idWhatsApp || '').trim().toLowerCase();
+    const atualizado = await Usuario.findOneAndUpdate(
+      { idWhatsApp },
+      { $set: { username: validacao.value } },
+      { new: true, runValidators: true },
+    ).select('username').lean();
+
+    if (!atualizado) return res.status(404).json({ error: 'Usuario nao encontrado.' });
+    return res.json({ username: atualizado.username });
+  } catch (err) {
+    const conflitoUsername = err?.code === 11000
+      && (err?.keyPattern?.username || err?.keyValue?.username || /username/i.test(err?.message || ''));
+    if (conflitoUsername) {
+      return res.status(409).json({ error: 'Este nome de usu\u00E1rio j\u00E1 est\u00E1 em uso. Escolha outro.' });
+    }
+    console.error('[API] PATCH /user/username:', err);
+    return res.status(500).json({ error: 'Nao foi possivel atualizar seu nome de usuario.' });
+  }
+});
+// PATCH /api/user/bio — updates the authenticated user's public profile presentation.
+router.patch('/user/bio', auth, async (req, res) => {
+  try {
+    const resultado = normalizeProfileBio(req.body?.bio);
+    if (!resultado.ok) return res.status(400).json({ error: resultado.error });
+
+    const atualizado = await Usuario.findOneAndUpdate(
+      { idWhatsApp: req.user.idWhatsApp },
+      { $set: { bio: resultado.value } },
+      { new: true, runValidators: true },
+    ).select('bio').lean();
+
+    if (!atualizado) return res.status(404).json({ error: 'Usuário não encontrado.' });
+    return res.json({ bio: atualizado.bio || null });
+  } catch (err) {
+    console.error('[API] PATCH /user/bio:', err);
+    return res.status(500).json({ error: 'Não foi possível atualizar sua apresentação.' });
+  }
+});
+
+// GET /api/user/search — searches only accounts with a public profile identifier.
+router.get('/user/search', optionalAuth, async (req, res) => {
+  try {
+    const rawQuery = String(req.query.q || '').normalize('NFC').trim().replace(/^@/, '').slice(0, 48);
+    if (rawQuery.length < 2) return res.json({ profiles: [], total: 0 });
+
+    const expression = new RegExp(rawQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    const matches = await Usuario.find({
+      $or: [
+        { username: expression },
+        { displayName: expression },
+        { nome: expression },
+      ],
+    })
+      .select('idWhatsApp uid username displayName nome bio profilePrivate')
+      .limit(80)
+      .lean();
+
+    const perfisUnicos = await deduplicarPerfisSocial(
+      matches.filter(user => user?.username || user?.uid)
+    );
+    const profiles = perfisUnicos.slice(0, 20).map(user => ({
+      username: user.username || null,
+      profileId: user.uid || null,
+      name: nomeExibicaoSeguro(user, user.idWhatsApp),
+      profilePrivate: user.profilePrivate === true,
+    }));
+
+    return res.json({ profiles, total: profiles.length });
+  } catch (err) {
+    console.error('[API] GET /user/search:', err);
+    return res.status(500).json({ error: 'Não foi possível pesquisar perfis.' });
+  }
+});
+
+// GET /api/user/profile/:username — profile social with server-side privacy enforcement.
+router.get('/user/profile/:username', optionalAuth, async (req, res) => {
+  try {
+    const username = String(req.params.username || '').trim().toLowerCase();
+    if (!/^(?:[a-z0-9_]{3,30}|[a-f0-9]{24})$/i.test(username)) {
+      return res.status(400).json({ error: 'Nome de usuário inválido.' });
+    }
+    const usuario = await findSocialProfile(username, 'idWhatsApp uid username displayName nome bio profilePrivate xp level mensagens avatarUpdatedAt');
+    if (!usuario) return res.status(404).json({ error: 'Perfil não encontrado.' });
+
+    const viewerId = req.viewer?.idWhatsApp || null;
+    const isOwner = viewerId === usuario.idWhatsApp;
+    const [blockByViewer, blockByProfile] = viewerId && !isOwner
+      ? await Promise.all([
+        UserBlock.findOne({ blockerId: viewerId, blockedId: usuario.idWhatsApp }).select('_id').lean(),
+        UserBlock.findOne({ blockerId: usuario.idWhatsApp, blockedId: viewerId }).select('_id').lean(),
+      ])
+      : [null, null];
+    const blockStatus = blockByViewer ? 'blocked_by_you' : blockByProfile ? 'blocked_you' : 'none';
+    const [followersCount, followingCount, relacao] = await Promise.all([
+      Follow.countDocuments({ followingId: usuario.idWhatsApp, status: 'accepted' }),
+      Follow.countDocuments({ followerId: usuario.idWhatsApp, status: 'accepted' }),
+      viewerId && !isOwner
+        ? Follow.findOne({ followerId: viewerId, followingId: usuario.idWhatsApp }).select('status').lean()
+        : null,
+    ]);
+    const profilePrivate = usuario.profilePrivate === true;
+    const isFollowing = isOwner || relacao?.status === 'accepted';
+    const locked = blockStatus !== 'none' || (profilePrivate && !isFollowing);
+    return res.json({
+      profile: {
+        username: usuario.username || null,
+        profileId: usuario.uid || null,
+        avatarVersion: usuario.avatarUpdatedAt ? new Date(usuario.avatarUpdatedAt).getTime() : null,
+        name: nomeExibicaoSeguro(usuario, usuario.idWhatsApp),
+        bio: usuario.bio || null,
+        profilePrivate,
+        locked,
+        isOwner,
+        followStatus: isOwner ? 'self' : (blockStatus !== 'none' ? 'none' : (relacao?.status || 'none')),
+        blockStatus,
+        followersCount,
+        followingCount,
+        stats: locked ? null : {
+          level: Math.max(1, Number(usuario.level) || 1),
+          xp: Math.max(0, Number(usuario.xp) || 0),
+          messages: Math.max(0, Number(usuario.mensagens) || 0),
+        },
+      },
+    });
+  } catch (err) {
+    console.error('[API] GET /user/profile/:username:', err);
+    return res.status(500).json({ error: 'Não foi possível carregar este perfil.' });
+  }
+});
+
+// POST /api/user/profile/:username/view — records a visit only with mutual opt-in.
+router.post('/user/profile/:username/view', auth, accountAuth, async (req, res) => {
+  try {
+    const target = await findSocialProfile(req.params.username, 'idWhatsApp uid profilePrivate profileViewHistoryEnabled');
+    if (!target?.uid || !validProfileId(String(target.uid))) {
+      return res.status(404).json({ error: 'Perfil não encontrado.' });
+    }
+
+    const viewer = await Usuario.findOne({ idWhatsApp: req.user.idWhatsApp })
+      .select('idWhatsApp uid profileViewHistoryEnabled').lean();
+    if (!viewer?.uid || !validProfileId(String(viewer.uid))) {
+      return res.status(404).json({ error: 'Seu perfil não está disponível para registrar visitas.' });
+    }
+    if (String(viewer.uid).toLowerCase() === String(target.uid).toLowerCase()) {
+      return res.json({ recorded: false });
+    }
+
+    // O visitante e o proprietário precisam aderir ao recurso separadamente.
+    if (viewer.profileViewHistoryEnabled === false || target.profileViewHistoryEnabled === false) {
+      return res.json({ recorded: false });
+    }
+
+    const [blockByViewer, blockByTarget] = await Promise.all([
+      UserBlock.findOne({ blockerId: viewer.idWhatsApp, blockedId: target.idWhatsApp }).select('_id').lean(),
+      UserBlock.findOne({ blockerId: target.idWhatsApp, blockedId: viewer.idWhatsApp }).select('_id').lean(),
+    ]);
+    if (blockByViewer || blockByTarget) return res.json({ recorded: false });
+
+    if (target.profilePrivate === true) {
+      const accepted = await Follow.findOne({
+        followerId: viewer.idWhatsApp,
+        followingId: target.idWhatsApp,
+        status: 'accepted',
+      }).select('_id').lean();
+      if (!accepted) return res.json({ recorded: false });
+    }
+
+    const result = await recordProfileView({
+      profileId: String(target.uid),
+      viewerProfileId: String(viewer.uid),
+    });
+    return res.json(result);
+  } catch (err) {
+    console.error('[API] POST /user/profile/:username/view:', err);
+    return res.status(500).json({ error: 'Não foi possível registrar esta visualização.' });
+  }
+});
+
+// GET /api/user/profile/:username/connections — only public names, never phone numbers.
+router.get('/user/profile/:username/connections', optionalAuth, async (req, res) => {
+  try {
+    const username = String(req.params.username || '').trim().toLowerCase();
+    const type = String(req.query.type || '').toLowerCase();
+    if (!['followers', 'following'].includes(type)) {
+      return res.status(400).json({ error: 'Tipo de conexão inválido.' });
+    }
+    const usuario = await findSocialProfile(username, 'idWhatsApp uid username profilePrivate');
+    if (!usuario) return res.status(404).json({ error: 'Perfil não encontrado.' });
+    const viewerId = req.viewer?.idWhatsApp || null;
+    const isOwner = viewerId === usuario.idWhatsApp;
+    if (usuario.profilePrivate === true && !isOwner) {
+      const accepted = viewerId && await Follow.findOne({
+        followerId: viewerId, followingId: usuario.idWhatsApp, status: 'accepted',
+      }).select('_id').lean();
+      if (!accepted) return res.status(403).json({ error: 'A lista fica disponível apenas para seguidores aprovados.' });
+    }
+    if (viewerId && !isOwner) {
+      const [blockByViewer, blockByProfile] = await Promise.all([
+        UserBlock.findOne({ blockerId: viewerId, blockedId: usuario.idWhatsApp }).select('_id').lean(),
+        UserBlock.findOne({ blockerId: usuario.idWhatsApp, blockedId: viewerId }).select('_id').lean(),
+      ]);
+      if (blockByViewer || blockByProfile) {
+        return res.status(403).json({ error: 'As conexões deste perfil não estão disponíveis.' });
+      }
+    }
+    const filtro = type === 'followers'
+      ? { followingId: usuario.idWhatsApp, status: 'accepted' }
+      : { followerId: usuario.idWhatsApp, status: 'accepted' };
+    const rows = await Follow.find(filtro).sort({ createdAt: -1 }).limit(100).lean();
+    const ids = rows.map(row => type === 'followers' ? row.followerId : row.followingId);
+    const pessoas = ids.length
+      ? await Usuario.find({ idWhatsApp: { $in: ids } }).select('idWhatsApp uid username displayName nome').lean()
+      : [];
+    const pessoasMap = new Map(pessoas.map(pessoa => [pessoa.idWhatsApp, pessoa]));
+    const connections = ids.map(id => {
+      const pessoa = pessoasMap.get(id);
+      return (pessoa?.username || pessoa?.uid) ? {
+        username: pessoa.username || null,
+        profileId: pessoa.uid || null,
+        name: nomeExibicaoSeguro(pessoa, pessoa.idWhatsApp),
+      } : null;
+    }).filter(Boolean);
+    return res.json({ connections, total: connections.length });
+  } catch (err) {
+    console.error('[API] GET /user/profile/:username/connections:', err);
+    return res.status(500).json({ error: 'Não foi possível carregar as conexões.' });
+  }
+});
+
+// GET /api/user/social/me — own social counters and privacy.
+router.get('/user/social/me', auth, accountAuth, async (req, res) => {
+  try {
+    const idWhatsApp = req.user.idWhatsApp;
+    const usuario = await Usuario.findOne({ idWhatsApp }).select('profilePrivate profileViewHistoryEnabled').lean();
+    if (!usuario) return res.status(404).json({ error: 'Usuário não encontrado.' });
+    const [followersCount, followingCount, pendingCount] = await Promise.all([
+      Follow.countDocuments({ followingId: idWhatsApp, status: 'accepted' }),
+      Follow.countDocuments({ followerId: idWhatsApp, status: 'accepted' }),
+      Follow.countDocuments({ followingId: idWhatsApp, status: 'pending' }),
+    ]);
+    return res.json({
+      profilePrivate: usuario.profilePrivate === true,
+      profileViewHistoryEnabled: usuario.profileViewHistoryEnabled !== false,
+      followersCount, followingCount, pendingCount,
+    });
+  } catch (err) {
+    console.error('[API] GET /user/social/me:', err);
+    return res.status(500).json({ error: 'Não foi possível carregar suas informações sociais.' });
+  }
+});
+
+// GET /api/user/social/me/connections — connection lists for the authenticated owner.
+router.get('/user/social/me/connections', auth, accountAuth, async (req, res) => {
+  try {
+    const type = String(req.query.type || '').toLowerCase();
+    if (!['followers', 'following'].includes(type)) {
+      return res.status(400).json({ error: 'Tipo de conexão inválido.' });
+    }
+    const idWhatsApp = req.user.idWhatsApp;
+    const filtro = type === 'followers'
+      ? { followingId: idWhatsApp, status: 'accepted' }
+      : { followerId: idWhatsApp, status: 'accepted' };
+    const rows = await Follow.find(filtro).sort({ createdAt: -1 }).limit(100).lean();
+    const ids = rows.map(row => type === 'followers' ? row.followerId : row.followingId);
+    const pessoas = ids.length
+      ? await Usuario.find({ idWhatsApp: { $in: ids } }).select('idWhatsApp uid username displayName nome').lean()
+      : [];
+    const pessoasMap = new Map(pessoas.map(pessoa => [pessoa.idWhatsApp, pessoa]));
+    const connections = ids.map(id => {
+      const pessoa = pessoasMap.get(id);
+      return (pessoa?.username || pessoa?.uid) ? {
+        username: pessoa.username || null,
+        profileId: pessoa.uid || null,
+        name: nomeExibicaoSeguro(pessoa, pessoa.idWhatsApp),
+      } : null;
+    }).filter(Boolean);
+    return res.json({ connections, total: connections.length });
+  } catch (err) {
+    console.error('[API] GET /user/social/me/connections:', err);
+    return res.status(500).json({ error: 'Não foi possível carregar suas conexões.' });
+  }
+});
+
+// PATCH /api/user/profile-privacy — switch between public and private.
+router.patch('/user/profile-privacy', auth, accountAuth, async (req, res) => {
+  if (typeof req.body?.profilePrivate !== 'boolean') {
+    return res.status(400).json({ error: 'profilePrivate deve ser true ou false.' });
+  }
+  try {
+    const atualizado = await Usuario.findOneAndUpdate(
+      { idWhatsApp: req.user.idWhatsApp },
+      { $set: { profilePrivate: req.body.profilePrivate } },
+      { new: true, runValidators: true },
+    ).select('profilePrivate').lean();
+    if (!atualizado) return res.status(404).json({ error: 'Usuário não encontrado.' });
+    return res.json({ profilePrivate: atualizado.profilePrivate === true });
+  } catch (err) {
+    console.error('[API] PATCH /user/profile-privacy:', err);
+    return res.status(500).json({ error: 'Não foi possível salvar a privacidade do perfil.' });
+  }
+});
+
+// GET /api/user/profile-views — only the account owner can inspect their visitor history.
+router.get('/user/profile-views', auth, accountAuth, async (req, res) => {
+  try {
+    const owner = await Usuario.findOne({ idWhatsApp: req.user.idWhatsApp })
+      .select('idWhatsApp uid profileViewHistoryEnabled').lean();
+    if (!owner?.uid) return res.status(404).json({ error: 'Perfil não encontrado.' });
+    if (owner.profileViewHistoryEnabled === false) {
+      return res.json({ enabled: false, visitors: [], total: 0, retentionDays: PROFILE_VIEW_RETENTION_DAYS });
+    }
+
+    const requestedOffset = Number.parseInt(req.query.offset || '0', 10);
+    const offset = Number.isSafeInteger(requestedOffset) && requestedOffset > 0
+      ? Math.min(100000, requestedOffset)
+      : 0;
+    const records = await listProfileViews({
+      profileId: String(owner.uid),
+      offset,
+      limit: PROFILE_VIEW_LIMIT + 1,
+    });
+    const hasMore = records.length > PROFILE_VIEW_LIMIT;
+    const pageRecords = hasMore ? records.slice(0, PROFILE_VIEW_LIMIT) : records;
+    const profileIds = [...new Set(pageRecords.map(item => String(item.viewerProfileId || '')).filter(validProfileId))];
+    const people = profileIds.length
+      ? await Usuario.find({
+        uid: { $in: profileIds },
+        profileViewHistoryEnabled: { $ne: false },
+      }).select('uid idWhatsApp username displayName nome profilePrivate avatarUpdatedAt').lean()
+      : [];
+
+    const peopleByUid = new Map(people.map(person => [String(person.uid).toLowerCase(), person]));
+    const whatsappIds = people.map(person => person.idWhatsApp).filter(Boolean);
+    const blocks = whatsappIds.length
+      ? await UserBlock.find({
+        $or: [
+          { blockerId: { $in: whatsappIds }, blockedId: owner.idWhatsApp },
+          { blockerId: owner.idWhatsApp, blockedId: { $in: whatsappIds } },
+        ],
+      }).select('blockerId blockedId').lean()
+      : [];
+    const blockedIds = new Set();
+    for (const block of blocks) {
+      if (block.blockerId !== owner.idWhatsApp) blockedIds.add(block.blockerId);
+      if (block.blockedId !== owner.idWhatsApp) blockedIds.add(block.blockedId);
+    }
+
+    const visitors = pageRecords.map(record => {
+      const person = peopleByUid.get(String(record.viewerProfileId || '').toLowerCase());
+      if (!person || blockedIds.has(person.idWhatsApp)) return null;
+      return {
+        profileId: String(person.uid),
+        username: person.username || null,
+        name: nomeExibicaoSeguro(person, person.idWhatsApp),
+        avatarVersion: person.avatarUpdatedAt ? new Date(person.avatarUpdatedAt).getTime() : null,
+        viewedAt: record.viewedAt,
+      };
+    }).filter(Boolean);
+
+    return res.json({
+      enabled: true,
+      visitors,
+      total: visitors.length,
+      retentionDays: PROFILE_VIEW_RETENTION_DAYS,
+      hasMore,
+      nextOffset: hasMore ? offset + PROFILE_VIEW_LIMIT : null,
+    });
+  } catch (err) {
+    console.error('[API] GET /user/profile-views:', err);
+    return res.status(500).json({ error: 'Não foi possível carregar o histórico de visualizações.' });
+  }
+});
+
+// PATCH /api/user/profile-views/privacy — mutual opt-in; disabling withdraws past visits.
+router.patch('/user/profile-views/privacy', auth, accountAuth, async (req, res) => {
+  const enabled = req.body?.profileViewHistoryEnabled;
+  if (typeof enabled !== 'boolean') {
+    return res.status(400).json({ error: 'profileViewHistoryEnabled deve ser true ou false.' });
+  }
+  try {
+    const idWhatsApp = String(req.user.idWhatsApp || '').trim().toLowerCase();
+    const aliases = await resolveIdentityAliases([idWhatsApp], { includeBrazilianVariants: true });
+    const ids = [...new Set([idWhatsApp, ...aliases])];
+    const users = await Usuario.find({ idWhatsApp: { $in: ids } }).select('uid').lean();
+    const profileIds = users.map(user => String(user.uid || '')).filter(validProfileId);
+
+    const result = await Usuario.updateMany(
+      { idWhatsApp: { $in: ids } },
+      { $set: { profileViewHistoryEnabled: enabled } },
+    );
+    if (!result.matchedCount && !result.n) {
+      return res.status(404).json({ error: 'Usuário não encontrado.' });
+    }
+
+    let deletedCount = 0;
+    if (!enabled && profileIds.length) {
+      const deleted = await clearProfileViews(profileIds);
+      deletedCount = deleted.deletedCount ?? deleted.n ?? 0;
+    }
+    return res.json({
+      profileViewHistoryEnabled: enabled,
+      clearedHistory: !enabled,
+      deletedCount,
+    });
+  } catch (err) {
+    console.error('[API] PATCH /user/profile-views/privacy:', err);
+    return res.status(500).json({ error: 'Não foi possível atualizar a privacidade do histórico.' });
+  }
+});
+
+// POST /api/user/follow/:username — follow public accounts or request private access.
+router.post('/user/follow/:username', auth, accountAuth, async (req, res) => {
+  try {
+    const username = String(req.params.username || '').trim().toLowerCase();
+    const target = await findSocialProfile(username, 'idWhatsApp uid profilePrivate username');
+    if (!target) return res.status(404).json({ error: 'Perfil não encontrado.' });
+    if (target.idWhatsApp === req.user.idWhatsApp) {
+      return res.status(400).json({ error: 'Você não pode seguir sua própria conta.' });
+    }
+    const [blockByViewer, blockByTarget] = await Promise.all([
+      UserBlock.findOne({ blockerId: req.user.idWhatsApp, blockedId: target.idWhatsApp }).select('_id').lean(),
+      UserBlock.findOne({ blockerId: target.idWhatsApp, blockedId: req.user.idWhatsApp }).select('_id').lean(),
+    ]);
+    if (blockByViewer || blockByTarget) {
+      return res.status(403).json({ error: 'Não é possível seguir este perfil.' });
+    }
+    const filtro = { followerId: req.user.idWhatsApp, followingId: target.idWhatsApp };
+    const existing = await Follow.findOne(filtro).select('status').lean();
+    if (existing?.status === 'accepted') return res.json({ status: 'following' });
+    const previousStatus = existing?.status || null;
+    const status = target.profilePrivate === true ? 'pending' : 'accepted';
+    try {
+      await Follow.findOneAndUpdate(
+        filtro,
+        { $set: { status }, $setOnInsert: filtro },
+        { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
+      );
+    } catch (error) {
+      if (error?.code !== 11000) throw error;
+      const current = await Follow.findOne(filtro).select('status').lean();
+      if (current?.status !== 'accepted' && status === 'accepted') {
+        await Follow.updateOne(filtro, { $set: { status: 'accepted' } });
+      }
+    }
+    if (previousStatus !== status) {
+      await registrarNotificacao(target.idWhatsApp, req.user.idWhatsApp, status === 'pending' ? 'follow_request' : 'new_follower');
+    }
+    return res.json({ status: status === 'pending' ? 'pending' : 'following' });
+  } catch (err) {
+    console.error('[API] POST /user/follow/:username:', err);
+    return res.status(500).json({ error: 'Não foi possível concluir esta ação.' });
+  }
+});
+
+// DELETE /api/user/follow/:username — unfollow or cancel a pending request.
+router.delete('/user/follow/:username', auth, accountAuth, async (req, res) => {
+  try {
+    const target = await findSocialProfile(req.params.username, 'idWhatsApp uid');
+    if (!target) return res.status(404).json({ error: 'Perfil não encontrado.' });
+    await Follow.deleteOne({ followerId: req.user.idWhatsApp, followingId: target.idWhatsApp });
+    return res.json({ status: 'none' });
+  } catch (err) {
+    console.error('[API] DELETE /user/follow/:username:', err);
+    return res.status(500).json({ error: 'Não foi possível remover esta conexão.' });
+  }
+});
+
+// POST /api/user/block/:username — block an account and remove the follow relationship in both directions.
+router.post('/user/block/:username', auth, accountAuth, async (req, res) => {
+  try {
+    const target = await findSocialProfile(req.params.username, 'idWhatsApp uid');
+    if (!target) return res.status(404).json({ error: 'Perfil não encontrado.' });
+    const blockerId = req.user.idWhatsApp;
+    if (target.idWhatsApp === blockerId) {
+      return res.status(400).json({ error: 'Você não pode bloquear sua própria conta.' });
+    }
+    const filter = { blockerId, blockedId: target.idWhatsApp };
+    await UserBlock.findOneAndUpdate(
+      filter,
+      { $setOnInsert: filter },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+    await Promise.all([
+      Follow.deleteOne({ followerId: blockerId, followingId: target.idWhatsApp }),
+      Follow.deleteOne({ followerId: target.idWhatsApp, followingId: blockerId }),
+    ]);
+    return res.json({ status: 'blocked' });
+  } catch (err) {
+    console.error('[API] POST /user/block/:username:', err);
+    return res.status(500).json({ error: 'Não foi possível bloquear este perfil.' });
+  }
+});
+
+// DELETE /api/user/block/:username — remove a block created by the authenticated account.
+router.delete('/user/block/:username', auth, accountAuth, async (req, res) => {
+  try {
+    const target = await findSocialProfile(req.params.username, 'idWhatsApp uid');
+    if (!target) return res.status(404).json({ error: 'Perfil não encontrado.' });
+    const result = await UserBlock.deleteOne({
+      blockerId: req.user.idWhatsApp,
+      blockedId: target.idWhatsApp,
+    });
+    return res.json({ status: result.deletedCount ? 'unblocked' : 'none' });
+  } catch (err) {
+    console.error('[API] DELETE /user/block/:username:', err);
+    return res.status(500).json({ error: 'Não foi possível desbloquear este perfil.' });
+  }
+});
+
+// POST /api/user/report/:username — persist a moderation report without revealing reporter identity.
+router.post('/user/report/:username', auth, accountAuth, async (req, res) => {
+  try {
+    const target = await findSocialProfile(req.params.username, 'idWhatsApp uid');
+    if (!target) return res.status(404).json({ error: 'Perfil não encontrado.' });
+    if (target.idWhatsApp === req.user.idWhatsApp) {
+      return res.status(400).json({ error: 'Você não pode denunciar sua própria conta.' });
+    }
+    const reason = String(req.body?.reason || '').trim().toLowerCase();
+    const allowedReasons = ['spam', 'harassment', 'impersonation', 'inappropriate', 'scam', 'other'];
+    if (!allowedReasons.includes(reason)) {
+      return res.status(400).json({ error: 'Selecione um motivo válido para a denúncia.' });
+    }
+    const details = typeof req.body?.details === 'string' ? req.body.details.trim() : '';
+    if (details.length > 1000) {
+      return res.status(400).json({ error: 'A descrição deve ter no máximo 1000 caracteres.' });
+    }
+    await SocialReport.create({
+      reporterId: req.user.idWhatsApp,
+      reportedId: target.idWhatsApp,
+      reason,
+      details,
+      status: 'pending',
+    });
+    return res.status(201).json({ status: 'received' });
+  } catch (err) {
+    console.error('[API] POST /user/report/:username:', err);
+    return res.status(500).json({ error: 'Não foi possível enviar a denúncia.' });
+  }
+});
+
+// GET /api/user/notes/feed — active Notes from accounts followed by the signed-in user.
+router.get('/user/notes/feed', auth, accountAuth, async (req, res) => {
+  try {
+    const viewerId = req.user.idWhatsApp;
+    const now = new Date();
+    const following = await Follow.find({ followerId: viewerId, status: 'accepted' })
+      .select('followingId').limit(150).lean();
+    const followingIds = [...new Set(following.map(row => row.followingId).filter(Boolean))];
+    const candidateIds = [viewerId, ...followingIds];
+    const [followedRows, mentionedRows] = await Promise.all([
+      Note.find({ ownerId: { $in: candidateIds }, expiresAt: { $gt: now } })
+        .sort({ createdAt: -1 }).limit(100).lean(),
+      Note.find({ mentionedUserIds: viewerId, expiresAt: { $gt: now } })
+        .sort({ createdAt: -1 }).limit(100).lean(),
+    ]);
+    const rowsById = new Map();
+    for (const note of [...followedRows, ...mentionedRows]) rowsById.set(String(note._id), note);
+    const rows = [...rowsById.values()];
+
+    const visible = [];
+    for (const note of rows) {
+      const isMine = note.ownerId === viewerId;
+      const isMentioned = Array.isArray(note.mentionedUserIds)
+        && note.mentionedUserIds.includes(viewerId);
+      if (!isMine && !followingIds.includes(note.ownerId) && !isMentioned) continue;
+      if (!isMine) {
+        const [blockedByViewer, blockedByOwner] = await Promise.all([
+          UserBlock.findOne({ blockerId: viewerId, blockedId: note.ownerId }).select('_id').lean(),
+          UserBlock.findOne({ blockerId: note.ownerId, blockedId: viewerId }).select('_id').lean(),
+        ]);
+        if (blockedByViewer || blockedByOwner) continue;
+      }
+      visible.push(note);
+    }
+
+    const ownerIds = [...new Set(visible.map(note => note.ownerId))];
+    const mentionedIds = [...new Set(visible.flatMap(note => Array.isArray(note.mentionedUserIds) ? note.mentionedUserIds : []))];
+    // Inclui sempre a conta autenticada: o cartão "Sua nota" precisa da foto
+    // mesmo antes da primeira publicação de Nota.
+    const peopleIds = [...new Set([viewerId, ...ownerIds, ...mentionedIds])];
+    const people = peopleIds.length
+      ? await Usuario.find({ idWhatsApp: { $in: peopleIds } })
+        .select('idWhatsApp uid username displayName nome avatarUpdatedAt updatedAt').lean()
+      : [];
+    const peopleById = new Map(people.map(person => [person.idWhatsApp, person]));
+    const noteIds = visible.map(note => String(note._id));
+    const likesRows = noteIds.length
+      ? await NoteLike.find({ noteId: { $in: noteIds }, expiresAt: { $gt: now } }).sort({ createdAt: 1 }).lean()
+      : [];
+    const likerIds = [...new Set(likesRows.map(like => like.userId).filter(Boolean))];
+    const likers = likerIds.length
+      ? await Usuario.find({ idWhatsApp: { $in: likerIds } }).select('idWhatsApp uid username displayName nome').lean()
+      : [];
+    const likersById = new Map(likers.map(person => [person.idWhatsApp, person]));
+    const likesByNote = new Map();
+    for (const like of likesRows) {
+      if (!likesByNote.has(like.noteId)) likesByNote.set(like.noteId, []);
+      const person = likersById.get(like.userId);
+      if (person) likesByNote.get(like.noteId).push({
+        username: person.username || null,
+        profileId: person.uid || null,
+        name: nomeExibicaoSeguro(person, person.idWhatsApp),
+      });
+    }
+    const notes = visible.map(note => {
+      const owner = peopleById.get(note.ownerId);
+      return {
+        id: String(note._id),
+        text: note.text,
+        visibility: 'followers',
+        mentioned: (Array.isArray(note.mentionedUserIds) ? note.mentionedUserIds : [])
+          .map(id => peopleById.get(id))
+          .filter(person => person?.uid && person?.username)
+          .map(person => ({ profileId: person.uid, username: person.username, name: nomeExibicaoSeguro(person, person.idWhatsApp) })),
+        createdAt: note.createdAt || null,
+        expiresAt: note.expiresAt,
+        isMine: note.ownerId === viewerId,
+        username: owner?.username || null,
+        profileId: owner?.uid || null,
+        avatarVersion: owner?.avatarUpdatedAt
+          ? new Date(owner.avatarUpdatedAt).getTime()
+          : (owner?.updatedAt ? new Date(owner.updatedAt).getTime() : null),
+        name: owner ? nomeExibicaoSeguro(owner, owner.idWhatsApp) : 'Participante',
+        likes: likesByNote.get(String(note._id)) || [],
+        likesCount: (likesByNote.get(String(note._id)) || []).length,
+        likedByMe: (likesRows.some(like => like.noteId === String(note._id) && like.userId === viewerId)),
+      };
+    }).sort((a, b) => Number(b.isMine) - Number(a.isMine) || new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    const viewer = peopleById.get(viewerId);
+    const viewerVersion = viewer?.avatarUpdatedAt
+      ? new Date(viewer.avatarUpdatedAt).getTime()
+      : (viewer?.updatedAt ? new Date(viewer.updatedAt).getTime() : null);
+    return res.json({
+      notes,
+      viewer: {
+        profileId: viewer?.uid || null,
+        avatarVersion: viewerVersion,
+      },
+    });
+  } catch (err) {
+    console.error('[API] GET /user/notes/feed:', err);
+    return res.status(500).json({ error: 'Não foi possível carregar as Notas.' });
+  }
+});
+
+// POST /api/user/notes — create or replace the authenticated account's 24-hour Note.
+router.post('/user/notes', auth, accountAuth, async (req, res) => {
+  try {
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+    const requestedMentions = req.body?.mentions === undefined ? [] : req.body.mentions;
+    if (!text || Array.from(text).length > 60 || /[\r\n\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)) {
+      return res.status(400).json({ error: 'A Nota deve ter de 1 a 60 caracteres em uma única linha.' });
+    }
+    if (!Array.isArray(requestedMentions) || requestedMentions.length > 5
+        || requestedMentions.some(id => typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id))) {
+      return res.status(400).json({ error: 'Marque até cinco perfis válidos na Nota.' });
+    }
+
+    const ownerId = req.user.idWhatsApp;
+    const profileIds = [...new Set(requestedMentions.map(id => id.toLowerCase()))];
+    const mentionedPeople = await Promise.all(profileIds.map(profileId => Usuario.findOne({ uid: profileId })
+      .select('idWhatsApp uid username displayName nome').lean()));
+    if (mentionedPeople.some(person => !person?.idWhatsApp || !person?.uid || !person?.username)) {
+      return res.status(400).json({ error: 'Um dos perfis marcados não está mais disponível.' });
+    }
+    const mentionsMissingFromText = mentionedPeople.some(person => (
+      !new RegExp('(^|\\s)@' + person.username + '(?=$|[\\s.,!?;:])', 'i').test(text)
+    ));
+    if (mentionsMissingFromText) {
+      return res.status(400).json({ error: 'Inclua o @nome de usuário de cada perfil marcado no texto da Nota.' });
+    }
+    if (mentionedPeople.some(person => person.idWhatsApp === ownerId)) {
+      return res.status(400).json({ error: 'Você não precisa marcar seu próprio perfil na Nota.' });
+    }
+    const blockedPairs = await Promise.all(mentionedPeople.map(person => Promise.all([
+      UserBlock.findOne({ blockerId: ownerId, blockedId: person.idWhatsApp }).select('_id').lean(),
+      UserBlock.findOne({ blockerId: person.idWhatsApp, blockedId: ownerId }).select('_id').lean(),
+    ])));
+    if (blockedPairs.some(([byOwner, byMentioned]) => byOwner || byMentioned)) {
+      return res.status(403).json({ error: 'Remova marcações de perfis bloqueados para publicar a Nota.' });
+    }
+
+    const previous = await Note.findOne({ ownerId }).select('mentionedUserIds').lean();
+    const previousMentions = new Set(previous?.mentionedUserIds || []);
+    const mentionedUserIds = mentionedPeople.map(person => person.idWhatsApp);
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const note = await Note.findOneAndUpdate(
+      { ownerId },
+      { $set: { text, visibility: 'followers', mentionedUserIds, expiresAt }, $setOnInsert: { ownerId } },
+      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
+    );
+
+    const newlyMentioned = mentionedPeople.filter(person => !previousMentions.has(person.idWhatsApp));
+    await Promise.all(newlyMentioned.map(async person => {
+      try {
+        await Notification.create({
+          recipientId: person.idWhatsApp,
+          actorId: ownerId,
+          type: 'note_mention',
+          resourceId: String(note._id),
+          dedupeKey: 'note_mention:' + String(note._id) + ':' + person.uid + ':' + new Date(note.updatedAt || Date.now()).getTime(),
+        });
+      } catch (error) {
+        if (error?.code !== 11000) console.error('[API] Falha ao notificar marcação em Nota:', error?.message || error);
+      }
+    }));
+
+    return res.status(201).json({
+      note: { id: String(note._id), text: note.text, visibility: 'followers', expiresAt: note.expiresAt },
+      mentions: newlyMentioned.length,
+    });
+  } catch (err) {
+    console.error('[API] POST /user/notes:', err);
+    return res.status(500).json({ error: 'Não foi possível publicar sua Nota.' });
+  }
+});
+
+// DELETE /api/user/notes/me — remove the Note owned by the authenticated account.
+router.delete('/user/notes/me', auth, accountAuth, async (req, res) => {
+  try {
+    await Note.deleteOne({ ownerId: req.user.idWhatsApp });
+    return res.json({ status: 'deleted' });
+  } catch (err) {
+    console.error('[API] DELETE /user/notes/me:', err);
+    return res.status(500).json({ error: 'Não foi possível apagar sua Nota.' });
+  }
+});
+
+// POST /api/user/notes/:noteId/likes — toggle a like on a Note the account can see.
+router.post('/user/notes/:noteId/likes', auth, accountAuth, async (req, res) => {
+  try {
+    const noteId = String(req.params.noteId || '');
+    if (!/^[a-f0-9]{24}$/i.test(noteId)) return res.status(400).json({ error: 'Nota inválida.' });
+    const note = await Note.findOne({ _id: noteId, expiresAt: { $gt: new Date() } }).lean();
+    if (!note) return res.status(404).json({ error: 'Esta Nota não está mais disponível.' });
+
+    const userId = req.user.idWhatsApp;
+    if (note.ownerId === userId) {
+      return res.status(400).json({ error: 'Você não pode curtir sua própria Nota.' });
+    }
+    const [followsOwner, blockedByUser, blockedByOwner] = await Promise.all([
+      Follow.findOne({ followerId: userId, followingId: note.ownerId, status: 'accepted' }).select('_id').lean(),
+      UserBlock.findOne({ blockerId: userId, blockedId: note.ownerId }).select('_id').lean(),
+      UserBlock.findOne({ blockerId: note.ownerId, blockedId: userId }).select('_id').lean(),
+    ]);
+    const isMentioned = Array.isArray(note.mentionedUserIds) && note.mentionedUserIds.includes(userId);
+    if ((!followsOwner && !isMentioned) || blockedByUser || blockedByOwner) {
+      return res.status(403).json({ error: 'Você não pode curtir esta Nota.' });
+    }
+
+    const filter = { noteId, userId };
+    const existing = await NoteLike.findOne(filter).select('_id').lean();
+    let liked;
+    if (existing) {
+      await NoteLike.deleteOne(filter);
+      liked = false;
+    } else {
+      try {
+        await NoteLike.create({
+          noteId,
+          noteOwnerId: note.ownerId,
+          userId,
+          expiresAt: note.expiresAt,
+        });
+        liked = true;
+      } catch (error) {
+        if (error?.code !== 11000) throw error;
+        liked = true;
+      }
+    }
+    const likesCount = await NoteLike.countDocuments({
+      noteId,
+      expiresAt: { $gt: new Date() },
+    });
+    return res.json({ liked, likesCount });
+  } catch (err) {
+    console.error('[API] POST /user/notes/:noteId/likes:', err);
+    return res.status(500).json({ error: 'Não foi possível atualizar a curtida.' });
+  }
+});
+
+// POST /api/user/notes/:noteId/replies — send a private reply to a visible, active Note.
+router.post('/user/notes/:noteId/replies', auth, accountAuth, async (req, res) => {
+  try {
+    const noteId = String(req.params.noteId || '');
+    if (!/^[a-f0-9]{24}$/i.test(noteId)) return res.status(400).json({ error: 'Nota inválida.' });
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+    if (!text || Array.from(text).length > 250 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)) {
+      return res.status(400).json({ error: 'A resposta deve ter de 1 a 250 caracteres.' });
+    }
+    const note = await Note.findOne({ _id: noteId, expiresAt: { $gt: new Date() } }).lean();
+    if (!note) return res.status(404).json({ error: 'Esta Nota não está mais disponível.' });
+    const senderId = req.user.idWhatsApp;
+    if (note.ownerId === senderId) return res.status(400).json({ error: 'Você não pode responder à sua própria Nota.' });
+
+    const [followsOwner, blockedBySender, blockedByOwner] = await Promise.all([
+      Follow.findOne({ followerId: senderId, followingId: note.ownerId, status: 'accepted' }).select('_id').lean(),
+      UserBlock.findOne({ blockerId: senderId, blockedId: note.ownerId }).select('_id').lean(),
+      UserBlock.findOne({ blockerId: note.ownerId, blockedId: senderId }).select('_id').lean(),
+    ]);
+    const isMentioned = Array.isArray(note.mentionedUserIds) && note.mentionedUserIds.includes(senderId);
+    if ((!followsOwner && !isMentioned) || blockedBySender || blockedByOwner) {
+      return res.status(403).json({ error: 'Você não pode responder a esta Nota.' });
+    }
+    const reply = await NoteReply.create({
+      noteId,
+      noteOwnerId: note.ownerId,
+      senderId,
+      text,
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    });
+    await Notification.create({ recipientId: note.ownerId, actorId: senderId, type: 'note_reply' });
+    return res.status(201).json({ status: 'sent', replyId: String(reply._id) });
+  } catch (err) {
+    console.error('[API] POST /user/notes/:noteId/replies:', err);
+    return res.status(500).json({ error: 'Não foi possível enviar sua resposta.' });
+  }
+});
+
+// GET /api/user/notes/replies — private replies received by the signed-in account.
+router.get('/user/notes/replies', auth, accountAuth, async (req, res) => {
+  try {
+    const rows = await NoteReply.find({
+      noteOwnerId: req.user.idWhatsApp,
+      expiresAt: { $gt: new Date() },
+    }).sort({ createdAt: -1 }).limit(50).lean();
+    const senderIds = [...new Set(rows.map(row => row.senderId).filter(Boolean))];
+    const people = senderIds.length
+      ? await Usuario.find({ idWhatsApp: { $in: senderIds } }).select('idWhatsApp uid username displayName nome').lean()
+      : [];
+    const peopleById = new Map(people.map(person => [person.idWhatsApp, person]));
+    const replies = rows.map(row => {
+      const sender = peopleById.get(row.senderId);
+      return {
+        id: String(row._id),
+        text: row.text,
+        createdAt: row.createdAt || null,
+        username: sender?.username || null,
+        profileId: sender?.uid || null,
+        name: sender ? nomeExibicaoSeguro(sender, sender.idWhatsApp) : 'Participante',
+      };
+    });
+    return res.json({ replies, total: replies.length });
+  } catch (err) {
+    console.error('[API] GET /user/notes/replies:', err);
+    return res.status(500).json({ error: 'Não foi possível carregar as respostas às suas Notas.' });
+  }
+});
+
+// GET /api/user/follow-requests — pending requests received by the authenticated owner.
+router.get('/user/follow-requests', auth, accountAuth, async (req, res) => {
+  try {
+    const rows = await Follow.find({ followingId: req.user.idWhatsApp, status: 'pending' })
+      .sort({ createdAt: -1 }).limit(100).lean();
+    const ids = rows.map(row => row.followerId);
+    const pessoas = ids.length
+      ? await Usuario.find({ idWhatsApp: { $in: ids } }).select('idWhatsApp uid username displayName nome').lean()
+      : [];
+    const pessoasMap = new Map(pessoas.map(pessoa => [pessoa.idWhatsApp, pessoa]));
+    const requests = ids.map(id => {
+      const pessoa = pessoasMap.get(id);
+      return (pessoa?.username || pessoa?.uid) ? {
+        username: pessoa.username || null,
+        profileId: pessoa.uid || null,
+        name: nomeExibicaoSeguro(pessoa, pessoa.idWhatsApp),
+      } : null;
+    }).filter(Boolean);
+    return res.json({ requests });
+  } catch (err) {
+    console.error('[API] GET /user/follow-requests:', err);
+    return res.status(500).json({ error: 'Não foi possível carregar as solicitações.' });
+  }
+});
+
+// PATCH /api/user/follow-requests/:username — accept or reject a pending request.
+router.patch('/user/follow-requests/:username', auth, accountAuth, async (req, res) => {
+  const action = String(req.body?.action || '').toLowerCase();
+  if (!['accept', 'reject'].includes(action)) {
+    return res.status(400).json({ error: 'Ação inválida.' });
+  }
+  try {
+    const pessoa = await findSocialProfile(req.params.username, 'idWhatsApp uid');
+    if (!pessoa) return res.status(404).json({ error: 'Solicitação não encontrada.' });
+    const filtro = {
+      followerId: pessoa.idWhatsApp,
+      followingId: req.user.idWhatsApp,
+      status: 'pending',
+    };
+    if (action === 'accept') {
+      const atualizado = await Follow.findOneAndUpdate(
+        filtro, { $set: { status: 'accepted' } }, { new: true },
+      ).lean();
+      if (!atualizado) return res.status(404).json({ error: 'Solicitação não encontrada.' });
+      await registrarNotificacao(req.user.idWhatsApp, pessoa.idWhatsApp, 'new_follower');
+      await registrarNotificacao(pessoa.idWhatsApp, req.user.idWhatsApp, 'follow_accepted');
+    } else {
+      const removido = await Follow.deleteOne(filtro);
+      if (!removido.deletedCount) return res.status(404).json({ error: 'Solicitação não encontrada.' });
+      await registrarNotificacao(pessoa.idWhatsApp, req.user.idWhatsApp, 'follow_rejected');
+    }
+    return res.json({ status: action === 'accept' ? 'accepted' : 'rejected' });
+  } catch (err) {
+    console.error('[API] PATCH /user/follow-requests/:username:', err);
+    return res.status(500).json({ error: 'Não foi possível atualizar a solicitação.' });
+  }
+});
+
+// GET /api/user/notifications â€” private notification inbox for the signed-in account.
+router.get('/user/notifications', auth, accountAuth, async (req, res) => {
+  try {
+    const recipientId = req.user.idWhatsApp;
+    const [rows, unreadCount] = await Promise.all([
+      Notification.find({ recipientId }).sort({ createdAt: -1 }).limit(60).lean(),
+      Notification.countDocuments({ recipientId, readAt: null }),
+    ]);
+    const actorIds = [...new Set(rows.map(row => row.actorId).filter(Boolean))];
+    const actors = actorIds.length
+      ? await Usuario.find({ idWhatsApp: { $in: actorIds } })
+        .select('idWhatsApp uid username displayName nome').lean()
+      : [];
+    const actorsById = new Map(actors.map(actor => [actor.idWhatsApp, actor]));
+    const definitions = {
+      follow_request: {
+        title: 'Novo pedido para seguir voc\u00ea',
+        message: name => name + ' quer acompanhar seu perfil.',
+        action: 'requests',
+      },
+      new_follower: {
+        title: 'Novo seguidor',
+        message: name => name + ' come\u00e7ou a seguir voc\u00ea.',
+        action: 'profile',
+      },
+      follow_accepted: {
+        title: 'Pedido aceito',
+        message: name => name + ' aceitou sua solicita\u00e7\u00e3o. Agora voc\u00ea pode acompanhar o perfil.',
+        action: 'profile',
+      },
+      follow_rejected: {
+        title: 'Solicita\u00e7\u00e3o n\u00e3o aprovada',
+        message: name => name + ' n\u00e3o aprovou sua solicita\u00e7\u00e3o para seguir o perfil.',
+        action: 'profile',
+      },
+      ppp_match: {
+        title: 'Novo Match no PPP',
+        message: name => name + ' correspondeu ao seu interesse. VocÃªs tÃªm um novo Match na rede PPP.',
+        action: 'profile',
+      },
+      note_reply: {
+        title: 'Nova resposta à sua Nota',
+        message: name => name + ' respondeu à sua Nota.',
+        action: 'notes',
+      },
+      note_mention: {
+        title: 'Você foi marcado em uma Nota',
+        message: name => name + ' marcou você em uma Nota.',
+        action: 'note_mention',
+      },
+      ppp_interest: {
+        title: 'Novo interesse no PPP',
+        message: () => 'AlguÃ©m demonstrou interesse no seu perfil. A identidade sÃ³ Ã© revelada quando o interesse Ã© recÃ­proco e vira Match.',
+        action: 'none',
+      },    };
+    const notifications = rows.map(row => {
+      const actor = actorsById.get(row.actorId);
+      const definition = definitions[row.type] || {
+        title: 'Atualiza\u00e7\u00e3o social',
+        message: name => 'Voc\u00ea recebeu uma atualiza\u00e7\u00e3o de ' + name + '.',
+        action: 'profile',
+      };
+      const actorName = actor ? nomeExibicaoSeguro(actor, actor.idWhatsApp) : 'Algu\u00e9m';
+      return {
+        id: String(row._id || row.id || ''),
+        type: row.type,
+        title: definition.title,
+        message: definition.message(actorName),
+        action: definition.action,
+        resourceId: row.resourceId || null,
+        actor: actor ? {
+          name: actorName,
+          username: actor.username || null,
+          profileId: actor.uid || null,
+        } : null,
+        read: Boolean(row.readAt),
+        createdAt: row.createdAt || null,
+      };
+    });
+    return res.json({ notifications, unreadCount });
+  } catch (err) {
+    console.error('[API] GET /user/notifications:', err);
+    return res.status(500).json({ error: 'Nao foi possivel carregar suas notificacoes.' });
+  }
+});
+
+// PATCH /api/user/notifications/read â€” mark all notifications as read.
+router.patch('/user/notifications/read', auth, accountAuth, async (req, res) => {
+  try {
+    const result = await Notification.updateMany(
+      { recipientId: req.user.idWhatsApp, readAt: null },
+      { $set: { readAt: new Date() } },
+    );
+    return res.json({ updated: Number(result.modifiedCount || 0), unreadCount: 0 });
+  } catch (err) {
+    console.error('[API] PATCH /user/notifications/read:', err);
+    return res.status(500).json({ error: 'Nao foi possivel atualizar suas notificacoes.' });
+  }
+});
 // GET /api/user/grupos
 router.get('/user/grupos', auth, async (req, res) => {
   try {
@@ -916,18 +2100,52 @@ router.get('/user/grupos', auth, async (req, res) => {
 });
 
 // ══════════════════════════════════════════════════════════════════════════════
-// ROTAS ADMIN — a chave mestra só é aceita no login; o painel usa JWT curto.
+// ROTAS ADMIN — login individual por email/senha e permissão persistida no usuário.
 // ══════════════════════════════════════════════════════════════════════════════
 
-router.post('/admin/login', (req, res) => {
-  const chave = req.body?.key;
-  if (!compararChaveSegura(chave, ADMIN_KEY)) {
-    return res.status(401).json({ error: 'Chave administrativa inválida.' });
-  }
+router.post('/admin/login', rateLimitAdminLoginIdentificador, async (req, res) => {
   try {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = req.body?.password;
+    if (!email || email.length > 254 || typeof password !== 'string' || !password || password.length > 128) {
+      return res.status(400).json({ error: 'Email e senha são obrigatórios.' });
+    }
+
+    const conta = await Usuario.findOne({ email }).lean();
+    const hash = conta?.passwordHash || DUMMY_PASSWORD_HASH;
+    const senhaCorreta = await bcrypt.compare(password, hash);
+    if (!conta || !conta.passwordHash || !senhaCorreta || conta.banido) {
+      return res.status(401).json({ error: 'Email ou senha incorretos, ou conta sem permissão administrativa.' });
+    }
+
+    let tokenVersion = Number(conta.tokenVersion || 0);
+    let role = conta.role || 'user';
+
+    // Bootstrap restrito a um único par de email + telefone, após autenticação
+    // válida da conta. Nunca promove uma conta apenas por conhecer o email.
+    const telefoneConta = String(conta.telefone || conta.idWhatsApp || '').replace(/\D/g, '');
+    const bootstrapCorresponde = ADMIN_BOOTSTRAP_EMAIL
+      && ADMIN_BOOTSTRAP_PHONE
+      && email === ADMIN_BOOTSTRAP_EMAIL
+      && telefoneConta === ADMIN_BOOTSTRAP_PHONE;
+    if (role !== 'admin' && bootstrapCorresponde) {
+      const promovida = await Usuario.findOneAndUpdate(
+        { idWhatsApp: conta.idWhatsApp, role: { $ne: 'admin' }, tokenVersion: tokenVersion },
+        { $set: { role: 'admin' }, $inc: { tokenVersion: 1 } },
+        { new: true, runValidators: true },
+      ).select('idWhatsApp role tokenVersion').lean();
+      if (!promovida) return res.status(409).json({ error: 'Não foi possível ativar o primeiro administrador. Tente novamente.' });
+      role = 'admin';
+      tokenVersion = Number(promovida.tokenVersion || tokenVersion + 1);
+    }
+
+    if (role !== 'admin') {
+      return res.status(403).json({ error: 'Esta conta não possui permissão administrativa.' });
+    }
+
     const sessionId = crypto.randomUUID();
     const token = jwt.sign(
-      { tokenType: 'admin-session', role: 'admin', sessionId },
+      { idWhatsApp: conta.idWhatsApp, tokenVersion, tokenType: 'admin-session', role: 'admin', sessionId },
       getJwtSecret(),
       { expiresIn: '1h' },
     );
@@ -1397,6 +2615,226 @@ router.put('/admin/grupo/:jid/mensagens', adminAuth, async (req, res) => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// DISPARO DE COMUNICADOS PARA GRUPOS
+// Um job persistido permite acompanhar o progresso sem manter a requisição HTTP
+// aberta durante todo o envio.
+// ─────────────────────────────────────────────────────────────────────────────
+const MessageBroadcast = require('../models/MessageBroadcast');
+const broadcastAtivos = new Set();
+const broadcastRateLimit = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 4,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Limite de disparos atingido. Tente novamente mais tarde.' },
+});
+
+const aguardarBroadcast = ms => new Promise(resolve => setTimeout(resolve, ms));
+const BROADCAST_INTERVALS_MS = Object.freeze({ seguro: 5000, equilibrado: 2500, rapido: 1000 });
+const ehJidGrupoBroadcast = jid => {
+  if (typeof jid !== 'string' || jid.length > 100) return false;
+  const partes = jid.toLowerCase().split('@');
+  if (partes.length !== 2 || partes[1] !== 'g.us') return false;
+  const identificadores = partes[0].split(':');
+  const somenteDigitos = (valor, minimo, maximo) =>
+    valor.length >= minimo && valor.length <= maximo &&
+    [...valor].every(caractere => caractere >= '0' && caractere <= '9');
+  return identificadores.length <= 2 &&
+    somenteDigitos(identificadores[0], 5, 30) &&
+    (identificadores.length === 1 || somenteDigitos(identificadores[1], 1, 5));
+};
+
+async function processarBroadcast(id) {
+  const jobId = String(id);
+  if (broadcastAtivos.has(jobId)) return;
+  broadcastAtivos.add(jobId);
+
+  try {
+    const job = await MessageBroadcast.findById(id);
+    if (!job || ['completed', 'completed_with_errors', 'failed'].includes(job.status)) return;
+
+    // Um alvo em "sending" após uma queda tem resultado incerto. Não reenviamos
+    // automaticamente para evitar duplicar um comunicado que talvez já tenha saído.
+    for (const target of job.targets) {
+      if (target.status === 'sending') {
+        target.status = 'failed';
+        target.error = 'Envio interrompido; resultado incerto. Não reenviado.';
+        job.failedCount += 1;
+      }
+    }
+    job.status = 'sending';
+    job.startedAt ||= new Date();
+    await job.save();
+
+    for (const target of job.targets) {
+      if (target.status !== 'pending') continue;
+
+      target.status = 'sending';
+      await job.save();
+
+      try {
+        await botBridge.sendMessage({ jid: target.jid, text: job.message });
+        target.status = 'sent';
+        target.sentAt = new Date();
+        target.error = null;
+        job.sentCount += 1;
+      } catch (error) {
+        target.status = 'failed';
+        target.error = error?.code === 'BOT_BRIDGE_OFFLINE'
+          ? 'Bot desconectado do WhatsApp.'
+          : error?.code === 'BOT_BRIDGE_NOT_CONFIGURED'
+            ? 'Integração interna não configurada.'
+            : 'Não foi possível entregar a mensagem neste grupo.';
+        job.failedCount += 1;
+      }
+      await job.save();
+
+      if (job.targets.some(item => item.status === 'pending')) {
+        const intervalo = BROADCAST_INTERVALS_MS[job.sendingMode] || BROADCAST_INTERVALS_MS.seguro;
+        await aguardarBroadcast(intervalo);
+      }
+    }
+
+    job.status = job.failedCount > 0 ? 'completed_with_errors' : 'completed';
+    job.completedAt = new Date();
+    await job.save();
+  } catch (error) {
+    console.error('[Admin] Falha no disparo de comunicado:', error);
+    await MessageBroadcast.findByIdAndUpdate(id, {
+      $set: { status: 'failed', completedAt: new Date() },
+    }).catch(() => {});
+  } finally {
+    broadcastAtivos.delete(jobId);
+  }
+}
+
+router.post('/admin/messages/broadcasts', adminAuth, broadcastRateLimit, async (req, res) => {
+  try {
+    const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+    const sendingMode = typeof req.body?.sendingMode === 'string' ? req.body.sendingMode : 'seguro';
+    const allGroups = req.body?.allGroups === true;
+    const requestedGroups = req.body?.groupJids;
+
+    if (!message || message.length > 4000) {
+      return res.status(400).json({ error: 'A mensagem deve conter entre 1 e 4000 caracteres.' });
+    }
+    if (!Object.hasOwn(BROADCAST_INTERVALS_MS, sendingMode)) {
+      return res.status(400).json({ error: 'Modo de envio inválido.' });
+    }
+
+    const pendingJob = await MessageBroadcast.findOne({
+      status: { $in: ['queued', 'sending'] },
+    }).select('_id status').lean();
+    if (pendingJob) {
+      return res.status(409).json({ error: 'Já existe um disparo em andamento. Aguarde sua conclusão.', broadcastId: String(pendingJob._id) });
+    }
+
+    let targets = [];
+    if (allGroups) {
+      const grupos = await CarteiraGrupo.aggregate([
+        { $group: {
+          _id: '$idGrupo',
+          nomeCustom: { $max: '$nomeCustom' },
+          nomeGrupo: { $max: '$nomeGrupo' },
+        } },
+      ]);
+      targets = grupos.filter(group => ehJidGrupoBroadcast(group._id)).map(group => ({
+        jid: group._id,
+        nome: nomeGrupo(group, group._id),
+        status: 'pending',
+      }));
+    } else {
+      if (!Array.isArray(requestedGroups) || requestedGroups.length === 0 || requestedGroups.length > 200) {
+        return res.status(400).json({ error: 'Selecione entre 1 e 200 grupos.' });
+      }
+      const uniqueJids = [...new Set(requestedGroups)];
+      if (uniqueJids.some(jid => !ehJidGrupoBroadcast(jid))) {
+        return res.status(400).json({ error: 'A seleção contém um identificador de grupo inválido.' });
+      }
+      const conhecidos = await CarteiraGrupo.distinct('idGrupo', { idGrupo: { $in: uniqueJids } });
+      const knownSet = new Set(conhecidos.filter(ehJidGrupoBroadcast));
+      if (uniqueJids.some(jid => !knownSet.has(jid))) {
+        return res.status(400).json({ error: 'Um ou mais grupos selecionados não estão cadastrados.' });
+      }
+      const nomes = await CarteiraGrupo.aggregate([
+        { $match: { idGrupo: { $in: uniqueJids } } },
+        { $group: {
+          _id: '$idGrupo',
+          nomeCustom: { $max: '$nomeCustom' },
+          nomeGrupo: { $max: '$nomeGrupo' },
+        } },
+      ]);
+      const nomeMap = new Map(nomes.map(group => [group._id, nomeGrupo(group, group._id)]));
+      targets = uniqueJids.map(jid => ({ jid, nome: nomeMap.get(jid) || nomeGrupoFallback(jid), status: 'pending' }));
+    }
+
+    if (!targets.length) return res.status(409).json({ error: 'Nenhum grupo disponível para receber o comunicado.' });
+    if (targets.length > 200) return res.status(400).json({ error: 'O disparo está limitado a 200 grupos por operação.' });
+
+    await botBridge.assertAvailable();
+    const job = await MessageBroadcast.create({
+      message,
+      sendingMode,
+      createdBy: req.admin?.email || req.admin?.sub || 'admin',
+      status: 'queued',
+      targets,
+      sentCount: 0,
+      failedCount: 0,
+    });
+
+    setImmediate(() => { void processarBroadcast(job._id); });
+    return res.status(202).json({
+      ok: true,
+      broadcastId: String(job._id),
+      total: targets.length,
+      status: job.status,
+    });
+  } catch (error) {
+    console.error('[API] POST /admin/messages/broadcasts:', error);
+    return res.status(error.statusCode || 500).json({
+      error: error.statusCode === 503 ? error.message : 'Não foi possível iniciar o disparo.',
+    });
+  }
+});
+
+router.get('/admin/messages/broadcasts/:id', adminAuth, async (req, res) => {
+  try {
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id || '')) {
+      return res.status(400).json({ error: 'Identificador de disparo inválido.' });
+    }
+    const job = await MessageBroadcast.findById(req.params.id).lean();
+    if (!job) return res.status(404).json({ error: 'Disparo não encontrado.' });
+
+    if (['queued', 'sending'].includes(job.status)) {
+      void processarBroadcast(job._id);
+    }
+
+    return res.json({
+      broadcast: {
+        id: String(job._id),
+        status: job.status,
+        sendingMode: job.sendingMode || 'seguro',
+        total: job.targets.length,
+        sentCount: job.sentCount,
+        failedCount: job.failedCount,
+        targets: job.targets.map(target => ({
+          jid: target.jid,
+          nome: target.nome,
+          status: target.status,
+          error: target.error,
+          sentAt: target.sentAt,
+        })),
+        createdAt: job.createdAt,
+        completedAt: job.completedAt,
+      },
+    });
+  } catch (error) {
+    console.error('[API] GET /admin/messages/broadcasts/:id:', error);
+    return res.status(500).json({ error: 'Não foi possível consultar o disparo.' });
+  }
+});
+
 // GET /api/admin/grupo/:jid/gold-ranking
 // Retorna o ranking de gold dos membros de um grupo específico (top 20).
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1893,6 +3331,51 @@ router.post('/cassino/slots', auth, cassinoRateLimit, async (req, res) => {
   }
 });
 // ─────────────────────────────────────────────────────────────────────────────
+// PATCH /api/user/username - changes the login identifier; MongoDB enforces uniqueness.
+router.patch('/user/username', auth, async (req, res) => {
+  const validacao = authInput.validateUsername(req.body?.username);
+  if (!validacao.ok) return res.status(400).json({ error: validacao.error });
+
+  try {
+    const idWhatsApp = String(req.user.idWhatsApp || '').trim().toLowerCase();
+    const atualizado = await Usuario.findOneAndUpdate(
+      { idWhatsApp },
+      { $set: { username: validacao.value } },
+      { new: true, runValidators: true },
+    ).select('username').lean();
+
+    if (!atualizado) return res.status(404).json({ error: 'Usuario nao encontrado.' });
+    return res.json({ username: atualizado.username });
+  } catch (err) {
+    const conflitoUsername = err?.code === 11000
+      && (err?.keyPattern?.username || err?.keyValue?.username || /username/i.test(err?.message || ''));
+    if (conflitoUsername) {
+      return res.status(409).json({ error: 'Este nome de usu\u00E1rio j\u00E1 est\u00E1 em uso. Escolha outro.' });
+    }
+    console.error('[API] PATCH /user/username:', err);
+    return res.status(500).json({ error: 'Nao foi possivel atualizar seu nome de usuario.' });
+  }
+});
+// PATCH /api/user/bio — updates the authenticated user's public profile presentation.
+router.patch('/user/bio', auth, async (req, res) => {
+  try {
+    const resultado = normalizeProfileBio(req.body?.bio);
+    if (!resultado.ok) return res.status(400).json({ error: resultado.error });
+
+    const atualizado = await Usuario.findOneAndUpdate(
+      { idWhatsApp: req.user.idWhatsApp },
+      { $set: { bio: resultado.value } },
+      { new: true, runValidators: true },
+    ).select('bio').lean();
+
+    if (!atualizado) return res.status(404).json({ error: 'Usuário não encontrado.' });
+    return res.json({ bio: atualizado.bio || null });
+  } catch (err) {
+    console.error('[API] PATCH /user/bio:', err);
+    return res.status(500).json({ error: 'Não foi possível atualizar sua apresentação.' });
+  }
+});
+
 // GET /api/user/grupos/:idWhatsApp
 // Retorna os grupos de um usuário com nome e gold (requer JWT).
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2421,7 +3904,7 @@ const rateLimitLoginIdentificador = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
   keyGenerator: req => {
-    const identificador = String(req.body?.identifier ?? req.body?.username ?? '').trim().toLowerCase();
+    const identificador = String(req.body?.identifier ?? req.body?.username ?? req.body?.email ?? '').trim().toLowerCase();
     return identificador
       ? `login:${crypto.createHash('sha256').update(identificador).digest('hex')}`
       : ipKeyGenerator(req.ip || '0.0.0.0');
@@ -2586,35 +4069,23 @@ router.post('/auth/otp/enviar', rateLimitOtp, async (req, res) => {
 router.post('/auth/cadastrar', rateLimitCadastro, async (req, res) => {
   let otpCadastroClaimId = null;
   try {
-    const { idWhatsApp, username, password, codigo, email } = req.body || {};
-    if (typeof idWhatsApp !== 'string' || typeof username !== 'string'
-        || typeof password !== 'string' || typeof codigo !== 'string'
-        || typeof email !== 'string') {
-      return res.status(400).json({ error: 'WhatsApp, usuário, senha, email e código de verificação são obrigatórios.' });
-    }
+    const validation = authInput.validateSignupPayload(req.body, parseNumeroWhatsApp, OTP_ERRO_GENERICO);
+    if (!validation.ok) return res.status(400).json({ error: validation.error });
 
-    const digitosBase = parseNumeroWhatsApp(idWhatsApp);
-    const usernameLimpo = username.trim().toLowerCase();
-    const passwordLimpa = password;
-    const emailLimpo = email.trim().toLowerCase();
-    if (!digitosBase) return res.status(400).json({ error: 'Número de WhatsApp inválido.' });
-    if (usernameLimpo.length < 3 || usernameLimpo.length > 30)
-      return res.status(400).json({ error: 'Usuário deve ter entre 3 e 30 caracteres.' });
-    if (!/^[a-z0-9_]+$/.test(usernameLimpo))
-      return res.status(400).json({ error: 'Usuário só pode conter letras, números e _.' });
-    if (passwordLimpa.length < 10 || passwordLimpa.length > 128 || Buffer.byteLength(passwordLimpa, 'utf8') > 72)
-      return res.status(400).json({ error: 'A senha deve ter pelo menos 10 caracteres e no máximo 72 bytes em UTF-8.' });
-    if (emailLimpo.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailLimpo))
-      return res.status(400).json({ error: 'Digite um email válido.' });
-    if (!/^\d{6}$/.test(codigo.trim()))
-      return res.status(400).json({ error: OTP_ERRO_GENERICO });
+    const {
+      phoneDigits: digitosBase,
+      username: usernameLimpo,
+      password: passwordLimpa,
+      email: emailLimpo,
+      code: codigoLimpo,
+    } = validation.value;
 
     const { usuario, lidMap, variantesPn } = await encontrarUsuarioPorNumero(digitosBase);
     if (!usuario) return res.status(400).json({ error: OTP_ERRO_GENERICO });
 
     // O OTP só é verificado/consumido depois de validar os campos de entrada; nunca
     // se consulta disponibilidade de conta, username ou email sem prova de posse do WhatsApp.
-    const otpCadastro = await consumeOtp(OtpCadastro, usuario.idWhatsApp, codigo.trim(), 'cadastro');
+    const otpCadastro = await consumeOtp(OtpCadastro, usuario.idWhatsApp, codigoLimpo, 'cadastro');
     if (!otpCadastro) return res.status(400).json({ error: OTP_ERRO_GENERICO });
     otpCadastroClaimId = otpCadastro._id;
 
@@ -2638,6 +4109,14 @@ router.post('/auth/cadastrar', rateLimitCadastro, async (req, res) => {
     }
 
     const passwordHash = await bcrypt.hash(passwordLimpa, 12);
+    const emailInicialAdmin = String(process.env.ADMIN_BOOTSTRAP_EMAIL || '').trim().toLowerCase();
+    const telefoneInicialAdmin = String(process.env.ADMIN_BOOTSTRAP_PHONE || '').replace(/\D/g, '');
+    const telefoneInformado = String(digitosBase).replace(/\D/g, '');
+    const roleInicial = emailLimpo === emailInicialAdmin
+      && telefoneInicialAdmin
+      && telefoneInformado === telefoneInicialAdmin
+      ? 'admin'
+      : 'user';
     const atualizada = await Usuario.findOneAndUpdate(
       {
         idWhatsApp: usuario.idWhatsApp,
@@ -2646,7 +4125,7 @@ router.post('/auth/cadastrar', rateLimitCadastro, async (req, res) => {
           { $or: [{ passwordHash: { $exists: false } }, { passwordHash: null }] },
         ],
       },
-      { $set: { username: usernameLimpo, passwordHash, telefone: digitosBase, email: emailLimpo } },
+      { $set: { username: usernameLimpo, passwordHash, telefone: digitosBase, email: emailLimpo, role: roleInicial } },
       { new: true, runValidators: true },
     ).select('idWhatsApp').lean();
 
@@ -2674,21 +4153,16 @@ router.post('/auth/cadastrar', rateLimitCadastro, async (req, res) => {
 const DUMMY_PASSWORD_HASH = '$2b$12$/4C5HRX7b/TVqpPzstGPw.wUkn2e0b9OV6Mq3PK2.7M6cch4DWKw.';
 router.post('/auth/login', rateLimitLogin, rateLimitLoginIdentificador, async (req, res) => {
   try {
-    const { identifier, username, password } = req.body || {};
-    const identifierRaw = typeof identifier === 'string' ? identifier : username;
-    if (typeof identifierRaw !== 'string' || !identifierRaw.trim()
-        || typeof password !== 'string' || !password) {
-      return res.status(400).json({ error: 'Email, telefone ou nome de usuário e senha são obrigatórios.' });
-    }
-    if (identifierRaw.length > 254 || password.length > 128) {
-      return res.status(400).json({ error: 'Credenciais inválidas.' });
-    }
+    const validation = authInput.validateLoginPayload(req.body);
+    if (!validation.ok) return res.status(400).json({ error: validation.error });
 
-    const identificador = identifierRaw.trim().toLowerCase();
+    const {
+      identifier: identificador,
+      password,
+      digits: digitos,
+      looksLikePhone: pareceTelefone,
+    } = validation.value;
     const candidatos = [{ username: identificador }, { email: identificador }];
-    const digitos = identificador.replace(/\D/g, '');
-    const pareceTelefone = /^[+\d\s().-]+$/.test(identifierRaw.trim())
-      && digitos.length >= 8 && digitos.length <= 15;
     if (pareceTelefone) {
       const variantes = gerarVariantesNumero(digitos);
       const variantesPn = variantes.map(numero => `${numero}@s.whatsapp.net`);
@@ -2704,12 +4178,21 @@ router.post('/auth/login', rateLimitLogin, rateLimitLoginIdentificador, async (r
       return res.status(401).json({ error: 'Email, telefone, nome de usuário ou senha incorretos.' });
     }
 
+    const tokenVersion = Number(usuario.tokenVersion || 0);
     const sessionJwt = jwt.sign(
-      { idWhatsApp: usuario.idWhatsApp, telefone: usuario.telefone, tokenVersion: Number(usuario.tokenVersion || 0) },
+      { idWhatsApp: usuario.idWhatsApp, telefone: usuario.telefone, tokenVersion },
       getJwtSecret(),
       { expiresIn: '24h' },
     );
-    return res.json({ jwt: sessionJwt });
+    const response = { jwt: sessionJwt };
+    if (usuario.role === 'admin') {
+      response.adminToken = jwt.sign(
+        { idWhatsApp: usuario.idWhatsApp, tokenVersion, tokenType: 'admin-session', role: 'admin', sessionId: crypto.randomUUID() },
+        getJwtSecret(),
+        { expiresIn: '1h' },
+      );
+    }
+    return res.json(response);
   } catch (err) {
     console.error('[API] POST /auth/login:', err);
     return res.status(500).json({ error: 'Erro interno.' });
@@ -2720,18 +4203,19 @@ router.post('/auth/login', rateLimitLogin, rateLimitLoginIdentificador, async (r
 router.post('/auth/recuperar', rateLimitRecuperacao, async (req, res) => {
   let otpClaimId = null;
   try {
-    const { idWhatsApp, codigo, novaSenha } = req.body || {};
-    const digitosBase = parseNumeroWhatsApp(typeof idWhatsApp === 'string' ? idWhatsApp : '');
-    if (!digitosBase || typeof codigo !== 'string' || !/^\d{6}$/.test(codigo.trim())
-        || typeof novaSenha !== 'string' || novaSenha.length < 10 || novaSenha.length > 128
-        || Buffer.byteLength(novaSenha, 'utf8') > 72) {
-      return res.status(400).json({ error: OTP_ERRO_GENERICO });
-    }
+    const validation = authInput.validateRecoveryPayload(req.body, parseNumeroWhatsApp, OTP_ERRO_GENERICO);
+    if (!validation.ok) return res.status(400).json({ error: validation.error });
+
+    const {
+      phoneDigits: digitosBase,
+      code: codigoLimpo,
+      password: novaSenha,
+    } = validation.value;
 
     const { usuario } = await encontrarUsuarioPorNumero(digitosBase);
     if (!usuario) return res.status(400).json({ error: OTP_ERRO_GENERICO });
 
-    const otpValido = await consumeOtp(OtpCadastro, usuario.idWhatsApp, codigo.trim(), 'recuperacao');
+    const otpValido = await consumeOtp(OtpCadastro, usuario.idWhatsApp, codigoLimpo, 'recuperacao');
     if (!otpValido) return res.status(400).json({ error: OTP_ERRO_GENERICO });
     otpClaimId = otpValido._id;
 
@@ -2764,10 +4248,12 @@ router.post('/auth/resetsenha', auth, rateLimitResetPassword, async (req, res) =
 
     if (typeof senhaAtual !== 'string' || !senhaAtual || typeof novaSenha !== 'string')
       return res.status(400).json({ error: 'senhaAtual e novaSenha são obrigatórios.' });
-    if (novaSenha.length < 10 || novaSenha.length > 128 || Buffer.byteLength(novaSenha, 'utf8') > 72)
+    const passwordValidation = authInput.validatePassword(novaSenha);
+    if (!passwordValidation.ok) {
       return res.status(400).json({ error: 'A nova senha deve ter pelo menos 10 caracteres e no máximo 72 bytes em UTF-8.' });
+    }
 
-    const usuario = await Usuario.findOne({ idWhatsApp }).lean();
+    const usuario = await Usuario.findOne({ idWhatsApp }).select('idWhatsApp uid displayName nome username telefone mostrarTelefonePublico bio xp level gold mensagens quizPoints xpHistory atividadeSemanal inventory goldHistory pet casadoCom casadoTipo casadoDesde casadoGrupo createdAt updatedAt').lean();
     if (!usuario || !usuario.passwordHash)
       return res.status(404).json({ error: 'Conta não encontrada.' });
 
@@ -3217,13 +4703,18 @@ router.delete('/auth/conta', auth, async (req, res) => {
   if (req.user.tokenType === 'profile') return res.status(403).json({ error: 'Entre com usuário/email e senha para apagar a conta.' });
   try {
     const idWhatsApp = req.user.idWhatsApp;
+    const idsOtp = await resolverIdentidadesUsuario(idWhatsApp);
+    const accountUsers = await Usuario.find({ idWhatsApp: { $in: idsOtp } })
+      .select('uid').lean();
+    const profileIds = accountUsers.map(user => String(user.uid || '')).filter(validProfileId);
 
     await Usuario.findOneAndUpdate(
       { idWhatsApp },
-      { $unset: { username: '', passwordHash: '', email: '' }, $inc: { tokenVersion: 1 } }
+      { $unset: { username: '', passwordHash: '', email: '', profileViewHistoryEnabled: '' }, $inc: { tokenVersion: 1 } }
     );
 
-    const idsOtp = await resolverIdentidadesUsuario(idWhatsApp);
+    // A exclusão da conta também remove visitas em que ela era visitante ou destino.
+    if (profileIds.length) await clearProfileViews(profileIds);
     await OtpCadastro.deleteMany({ idWhatsApp: { $in: idsOtp } });
 
     return res.json({ ok: true });

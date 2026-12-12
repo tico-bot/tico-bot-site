@@ -86,8 +86,8 @@
           <div class="usr-grupo-item">
             <span class="usr-grupo-nome">${escapeHtml(g.nomeGrupo || g.idGrupo)}</span>
             <div class="usr-grupo-tags">
-              <span class="usr-tag gold">🪙 ${formatNum(g.gold || 0)}</span>
-              <span class="usr-tag xp">⚡ ${formatNum(g.xp || 0)} XP</span>
+              <span class="usr-tag gold">${TicoIcons.svg("coins")} ${formatNum(g.gold || 0)}</span>
+              <span class="usr-tag xp">${TicoIcons.svg("zap")} ${formatNum(g.xp || 0)} XP</span>
               <span class="usr-tag lv">Lv ${level}</span>
               ${g.empregoAtual ? `<span class="usr-tag">${escapeHtml(g.empregoAtual)}</span>` : ''}
             </div>

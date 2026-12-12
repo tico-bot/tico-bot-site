@@ -56,85 +56,20 @@
     /* ===== MENSAGENS ===== */
     function popularSelectMensagens(grupos) {
       hide('msgs-loading');
-      const sel = $('msgs-select-grupo');
-      const valorAnterior = sel.value;
 
-      if (!grupos.length) { hide('msgs-editor'); show('msgs-vazio'); return; }
-      hide('msgs-vazio');
-
-      sel.innerHTML = grupos.map(g =>
-        `<option value="${escapeHtml(g.idGrupo)}">${escapeHtml(nomeExibicao(g))}</option>`
-      ).join('');
-
-      const aindaExiste = grupos.some(g => g.idGrupo === valorAnterior);
-      sel.value = aindaExiste ? valorAnterior : grupos[0].idGrupo;
-
-      show('msgs-editor');
-      preencherMensagens(sel.value);
-    }
-
-    function preencherMensagens(jid) {
-      const grupo = gruposCache.find(g => g.idGrupo === jid);
-      $('msg-boas-vindas').value = grupo?.mensagens?.boasVindas || '';
-      $('msg-regras').value      = grupo?.mensagens?.regras     || '';
-      atualizarContadores();
-      hide('msgs-preview');
-    }
-
-    function atualizarContadores() {
-      $('contador-boas-vindas').textContent = `${$('msg-boas-vindas').value.length} / 5000`;
-      $('contador-regras').textContent      = `${$('msg-regras').value.length} / 5000`;
-    }
-
-    $('msg-boas-vindas').addEventListener('input', atualizarContadores);
-    $('msg-regras').addEventListener('input', atualizarContadores);
-    $('msgs-select-grupo').addEventListener('change', e => preencherMensagens(e.target.value));
-
-    $('btn-preview-msgs').addEventListener('click', () => {
-      const jid       = $('msgs-select-grupo').value;
-      const grupo     = gruposCache.find(g => g.idGrupo === jid);
-      const nomeGrupo = grupo ? nomeExibicao(grupo) : 'Grupo';
-
-      const boasVindas = $('msg-boas-vindas').value.replace(/\{nome\}/gi, 'João').replace(/\{grupo\}/gi, nomeGrupo);
-      const regras     = $('msg-regras').value.replace(/\{nome\}/gi, 'João').replace(/\{grupo\}/gi, nomeGrupo);
-
-      $('preview-boas-vindas').textContent = boasVindas || '(mensagem vazia)';
-      $('preview-regras').textContent      = regras     || '(mensagem vazia)';
-      show('msgs-preview');
-    });
-
-    $('btn-salvar-msgs').addEventListener('click', async () => {
-      const jid        = $('msgs-select-grupo').value;
-      const boasVindas = $('msg-boas-vindas').value.trim();
-      const regras     = $('msg-regras').value.trim();
-      const feedback   = $('msgs-feedback');
-
-      $('btn-salvar-msgs').disabled = true;
-      hide('msgs-feedback');
-
-      try {
-        const res = await fetch(`${API}/admin/grupo/${encodeURIComponent(jid)}/mensagens`, {
-          method: 'PUT',
-          headers: adminHeaders(),
-          body: JSON.stringify({ boasVindas, regras })
-        });
-        if (!res.ok) throw new Error();
-        const grupo = gruposCache.find(g => g.idGrupo === jid);
-        if (grupo) grupo.mensagens = { boasVindas, regras };
-        feedback.textContent = '✅ Salvo com sucesso!';
-        feedback.className   = 'msgs-feedback ok';
-        show('msgs-feedback');
-        toast('Mensagens salvas com sucesso!');
-      } catch {
-        feedback.textContent = '❌ Erro ao salvar. Tente novamente.';
-        feedback.className   = 'msgs-feedback erro';
-        show('msgs-feedback');
-        toast('Erro ao salvar mensagens.', 'erro');
-      } finally {
-        $('btn-salvar-msgs').disabled = false;
-        setTimeout(() => hide('msgs-feedback'), 3500);
+      if (!grupos.length) {
+        hide('msgs-editor');
+        show('msgs-vazio');
+        return;
       }
-    });
+
+      hide('msgs-vazio');
+      renderBroadcastGroups(grupos);
+      show('msgs-editor');
+
+      const ultimoBroadcast = sessionStorage.getItem('tico_admin_broadcast_id');
+      if (ultimoBroadcast) acompanharBroadcast(ultimoBroadcast);
+    }
 
     /* ===== WARNS / BANS ===== */
     let warnsCache = [];

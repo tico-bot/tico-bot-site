@@ -1,0 +1,519 @@
+/* Criador de Notas compacto, alinhado ao cartão de leitura. */
+.notes-overlay.is-note-composing {
+  padding: 16px;
+}
+
+.notes-overlay.is-note-composing .notes-dialog {
+  position: relative;
+  width: min(100%, 424px);
+  max-height: min(86vh, 680px);
+  overflow: auto;
+  border: 1px solid #393939;
+  border-radius: 27px;
+  background: #262626;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .68);
+  scrollbar-width: thin;
+  scrollbar-color: #4a4a4a transparent;
+  animation: note-composer-card-enter .28s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.notes-overlay.is-note-composing .notes-dialog-head {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 18px 14px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, .075);
+  background: #262626;
+}
+
+.notes-overlay.is-note-composing .notes-dialog-head h2 {
+  margin: 0;
+  color: #f5f5f5;
+  font-size: .9rem;
+  font-weight: 800;
+  letter-spacing: -.015em;
+}
+
+.notes-overlay.is-note-composing .notes-close {
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 50%;
+  background: rgba(10, 10, 10, .25);
+  color: #d0d0d0;
+  font-size: 1.16rem;
+  line-height: 1;
+  transition: color .18s, background .18s, transform .18s;
+}
+
+.notes-overlay.is-note-composing .notes-close:hover {
+  transform: rotate(90deg);
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+}
+
+.notes-overlay.is-note-composing .notes-dialog-feedback {
+  min-height: 0;
+  margin: 0;
+  padding: 9px 20px 0;
+  color: #c9c9c9;
+  font-size: .67rem;
+  text-align: center;
+}
+
+.notes-overlay.is-note-composing .notes-dialog-feedback:empty {
+  display: none;
+}
+
+.notes-overlay.is-note-composing .notes-dialog-feedback.is-error {
+  color: #f0a4a4;
+}
+
+.notes-overlay.is-note-composing .notes-compose-form {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px 20px;
+}
+
+.notes-overlay.is-note-composing .notes-compose-stack {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+
+.notes-overlay.is-note-composing .notes-compose-field {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.notes-compose-field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 1px 9px;
+}
+
+.notes-overlay.is-note-composing .notes-compose-form .notes-field-label {
+  margin: 0;
+  color: #ededed;
+  font-size: .76rem;
+  font-weight: 750;
+}
+
+.notes-compose-kicker {
+  color: #858585;
+  font-size: .57rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.notes-overlay.is-note-composing .notes-compose-form .notes-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 122px;
+  max-height: 210px;
+  padding: 15px 16px;
+  border: 1px solid #3a3b40;
+  border-radius: 17px;
+  outline: 0;
+  background: #1d1d21;
+  color: #f5f5f5;
+  font: 500 .88rem/1.55 Inter, sans-serif;
+  resize: vertical;
+  transition: border-color .18s, box-shadow .18s, background .18s;
+}
+
+.notes-overlay.is-note-composing .notes-compose-form .notes-field:focus {
+  border-color: #70747c;
+  background: #202024;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .045);
+}
+
+.notes-overlay.is-note-composing .notes-compose-form .notes-field::placeholder {
+  color: #777b82;
+  opacity: 1;
+}
+
+.notes-overlay.is-note-composing .notes-field-meta {
+  display: flex;
+  min-height: 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 2px 0;
+  color: #858585;
+  font-size: .61rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.notes-overlay.is-note-composing #note-char-count {
+  transition: color .18s;
+}
+
+.notes-overlay.is-note-composing #note-char-count.is-near-limit {
+  color: #d7bd83;
+}
+
+.notes-overlay.is-note-composing #note-char-count.is-at-limit {
+  color: #efaaaa;
+}
+
+.notes-compose-expiry {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.notes-compose-expiry svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.notes-overlay.is-note-composing .note-mentions {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #393a3f;
+  border-radius: 17px;
+  background: #202024;
+}
+
+.notes-overlay.is-note-composing .note-mentions-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.note-mentions-copy {
+  min-width: 0;
+}
+
+.notes-overlay.is-note-composing .note-mentions-heading .notes-field-label {
+  margin: 0;
+  color: #ededed;
+  font-size: .73rem;
+  font-weight: 750;
+}
+
+.notes-overlay.is-note-composing .note-mentions-hint {
+  margin: 4px 0 0;
+  color: #898989;
+  font-size: .63rem;
+  line-height: 1.45;
+}
+
+.notes-overlay.is-note-composing .note-mentions-limit {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid #414147;
+  border-radius: 999px;
+  color: #b0b0b0;
+  background: #29292e;
+  font-size: .59rem;
+  white-space: nowrap;
+}
+
+.notes-overlay.is-note-composing .note-mention-suggestions {
+  max-height: 164px;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid #393a40;
+  border-radius: 12px;
+  background: #19191d;
+}
+
+.notes-overlay.is-note-composing .note-mentions-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.notes-overlay.is-note-composing .note-mention-status {
+  display: block;
+  min-height: 0;
+  color: #858585;
+  font-size: .61rem;
+  line-height: 1.4;
+}
+
+.notes-overlay.is-note-composing .notes-audience-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(255, 255, 255, .055);
+  border-radius: 13px;
+  background: #1d1d21;
+  color: #aaa;
+}
+
+.notes-audience-icon {
+  display: grid;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  place-items: center;
+  color: #c4c4c4;
+}
+
+.notes-audience-icon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.notes-overlay.is-note-composing .notes-audience-note p {
+  margin: 0;
+  color: #a5a5a5;
+  font-size: .63rem;
+  line-height: 1.5;
+}
+
+.notes-overlay.is-note-composing .notes-form-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+  margin: 0;
+}
+
+.notes-overlay.is-note-composing .notes-form-actions button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 13px;
+  font: 750 .7rem Inter, sans-serif;
+  transition: transform .18s, background .18s, border-color .18s, color .18s;
+}
+
+.notes-overlay.is-note-composing .notes-primary {
+  flex: 1 1 auto;
+  border-color: #f1f1f1;
+  background: #f1f1f1;
+  color: #111;
+}
+
+.notes-overlay.is-note-composing .notes-primary:hover {
+  transform: translateY(-1px);
+  border-color: #fff;
+  background: #fff;
+}
+
+.notes-overlay.is-note-composing .notes-primary svg,
+.notes-overlay.is-note-composing .notes-danger svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.notes-overlay.is-note-composing .notes-primary svg {
+  transition: transform .18s;
+}
+
+.notes-overlay.is-note-composing .notes-primary:hover svg {
+  transform: translateX(2px);
+}
+
+.notes-overlay.is-note-composing .notes-danger {
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border-color: #613c3c;
+  background: #2b1e20;
+  color: #e8bcbc;
+}
+
+.notes-overlay.is-note-composing .notes-danger:hover {
+  border-color: #86565d;
+  background: #352326;
+}
+
+.notes-overlay.is-note-composing .notes-form-actions button:disabled {
+  cursor: wait;
+  opacity: .55;
+  transform: none;
+}
+
+.notes-overlay.is-note-composing .notes-form-actions button:focus-visible,
+.notes-overlay.is-note-composing .notes-close:focus-visible {
+  outline: 2px solid #f2f2f2;
+  outline-offset: 3px;
+}
+
+@keyframes note-composer-card-enter {
+  from { opacity: 0; transform: translateY(12px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 600px) {
+  .notes-overlay.is-note-composing {
+    padding: 14px;
+  }
+
+  .notes-overlay.is-note-composing .notes-dialog {
+    width: min(100%, 390px);
+    max-height: min(86vh, 660px);
+    border-radius: 24px;
+  }
+
+  .notes-overlay.is-note-composing .notes-dialog-head {
+    min-height: 54px;
+    padding: 13px 15px 12px 17px;
+  }
+
+  .notes-overlay.is-note-composing .notes-compose-form {
+    gap: 14px;
+    padding: 15px 15px 16px;
+  }
+
+  .notes-overlay.is-note-composing .notes-compose-stack {
+    gap: 13px;
+  }
+
+  .notes-overlay.is-note-composing .notes-compose-form .notes-field {
+    min-height: 112px;
+    padding: 13px 14px;
+  }
+
+  .notes-overlay.is-note-composing .note-mentions {
+    padding: 12px;
+  }
+
+  .notes-overlay.is-note-composing .notes-form-actions {
+    gap: 8px;
+  }
+
+  .notes-overlay.is-note-composing .notes-form-actions button {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 360px) {
+  .notes-overlay.is-note-composing .notes-compose-form {
+    padding-inline: 12px;
+  }
+
+  .notes-overlay.is-note-composing .note-mentions-heading {
+    gap: 8px;
+  }
+
+  .notes-overlay.is-note-composing .note-mentions-limit {
+    padding-inline: 6px;
+    font-size: .55rem;
+  }
+
+  .notes-overlay.is-note-composing .notes-danger {
+    padding-inline: 9px;
+    font-size: .64rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-overlay.is-note-composing .notes-dialog {
+    animation: none;
+  }
+
+  .notes-overlay.is-note-composing .notes-close,
+  .notes-overlay.is-note-composing .notes-field,
+  .notes-overlay.is-note-composing .notes-form-actions button,
+  .notes-overlay.is-note-composing .notes-primary svg,
+  .notes-overlay.is-note-composing #note-char-count {
+    transition: none;
+  }
+}
+
+
+/* Identidade visual do autor no cartão de criação: mesmo avatar do leitor de Nota. */
+.notes-overlay.is-note-composing .notes-compose-author {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 1px;
+  text-align: center;
+}
+
+.notes-overlay.is-note-composing .notes-compose-avatar {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  width: 132px;
+  height: 132px;
+  flex: 0 0 132px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 50%;
+  outline: 4px solid rgba(255, 255, 255, .035);
+  background: linear-gradient(145deg, #414141, #171717);
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 800;
+  box-shadow: 0 13px 30px rgba(0, 0, 0, .3);
+}
+
+.notes-overlay.is-note-composing .notes-compose-avatar .tico-profile-avatar-fallback,
+.notes-overlay.is-note-composing .notes-compose-avatar .tico-profile-avatar-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.notes-overlay.is-note-composing .notes-compose-avatar .tico-profile-avatar-fallback {
+  display: grid;
+  place-items: center;
+}
+
+.notes-overlay.is-note-composing .notes-compose-avatar .tico-profile-avatar-image {
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.notes-overlay.is-note-composing .notes-compose-identity {
+  display: grid;
+  gap: 3px;
+}
+
+.notes-overlay.is-note-composing .notes-compose-identity strong {
+  color: #f5f5f5;
+  font-size: .88rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.notes-overlay.is-note-composing .notes-compose-identity small {
+  color: #999;
+  font-size: .65rem;
+}
+
+@media (max-width: 600px) {
+  .notes-overlay.is-note-composing .notes-compose-avatar {
+    width: 122px;
+    height: 122px;
+    flex-basis: 122px;
+  }
+}

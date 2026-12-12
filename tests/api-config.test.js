@@ -35,6 +35,7 @@ function runConfig(options = {}) {
       hostname,
       reload() { window.reloaded = true; },
     },
+    TICO_MEDIA_API_PRODUCTION: options.mediaApiProduction,
     sessionStorage,
     localStorage,
     fetch: options.fetch || (async () => ({
@@ -47,21 +48,86 @@ function runConfig(options = {}) {
     window,
     URL,
     URLSearchParams,
-    document: undefined,
+    document: options.document,
   });
   return { window, sessionValues, localValues };
 }
 
-test('usa a API atual do Render por padrão no site público', () => {
+function criarDocumentoDeTeste() {
+  const added = [];
+  const elements = {
+    '.tico-api-connection__mode': { textContent: '' },
+    '.tico-api-connection__button': {
+      textContent: '',
+      disabled: false,
+      attributes: {},
+      listeners: {},
+      setAttribute(name, value) { this.attributes[name] = value; },
+      addEventListener(name, callback) { this.listeners[name] = callback; },
+    },
+    '.tico-api-connection__status': { textContent: '', hidden: true },
+  };
+  const container = {
+    dataset: {},
+    querySelector(selector) { return elements[selector]; },
+  };
+  return {
+    added,
+    elements,
+    readyState: 'complete',
+    body: { appendChild(node) { added.push(node); } },
+    getElementById() { return null; },
+    createElement() { return container; },
+  };
+}
+
+test('o controlo de ambiente aparece exclusivamente no Painel ADM', () => {
+  const publicPaths = [
+    '/index.html', '/perfil.html', '/ppp.html', '/login.html',
+    '/Jogos/cassino.html', '/Jogos/slots.html', '/Jogos/corrida.html',
+  ];
+
+  for (const pathname of publicPaths) {
+    const document = criarDocumentoDeTeste();
+    runConfig({ pathname, document, hostname: 'localhost', mode: 'local' });
+    assert.equal(document.added.length, 0, pathname + ' não deve exibir o controlo da API');
+  }
+
+  const document = criarDocumentoDeTeste();
+  const result = runConfig({ pathname: '/admin.html', document, hostname: 'localhost', mode: 'local' });
+  assert.equal(document.added.length, 1, 'o Painel ADM deve exibir o controlo da API');
+  assert.equal(document.added[0].id, 'tico-api-connection');
+  assert.equal(document.elements['.tico-api-connection__mode'].textContent, 'API: Local');
+  assert.equal(document.elements['.tico-api-connection__button'].textContent, 'Voltar ao Render');
+  assert.equal(result.window.TICO_API_MODE, 'local', 'o modo continua disponível ao restante site');
+});
+
+test('usa a API atual do Render para recursos gerais e fotos no site público', () => {
   const result = runConfig({ pathname: '/tico-bot-site/index.html' });
   assert.equal(result.window.TICO_API_BASE, PROD);
+  assert.equal(result.window.TICO_MEDIA_API_BASE, PROD);
   assert.equal(result.window.TICO_API_MODE, 'render');
 });
 
-test('usa a API local do bot na porta 3000 quando o site também está local', () => {
+test('permite configurar um host exclusivo de mídia sem exigir outro serviço', () => {
+  const media = 'https://media-tico.example/api';
+  const result = runConfig({ mediaApiProduction: media });
+  assert.equal(result.window.TICO_API_BASE, PROD);
+  assert.equal(result.window.TICO_MEDIA_API_BASE, media);
+});
+
+test('usa a API principal do Tico na porta 3000 quando o ambiente é local', () => {
   const result = runConfig({ pathname: '/perfil.html', hostname: 'localhost' });
   assert.equal(result.window.TICO_API_BASE, LOCAL);
   assert.equal(result.window.TICO_API_MODE, 'local');
+  assert.equal(result.window.TICO_MEDIA_API_BASE, 'http://127.0.0.1:3101/api');
+});
+
+test('a prévia local mantém a API de fotos na porta 3101 mesmo com a API principal em modo Render', () => {
+  const result = runConfig({ pathname: '/index.html', hostname: '127.0.0.1', mode: 'render' });
+  assert.equal(result.window.TICO_API_BASE, PROD);
+  assert.equal(result.window.TICO_API_MODE, 'render');
+  assert.equal(result.window.TICO_MEDIA_API_BASE, 'http://127.0.0.1:3101/api');
 });
 
 test('permite guardar a preferência pela instância local no domínio público', () => {
@@ -144,7 +210,7 @@ test('todas as páginas que consomem a API carregam a configuração central', (
     ['cadastro.html', 'assets/js/core/api-config.js', 'assets/js/auth/register.js'],
     ['recuperar.html', 'assets/js/core/api-config.js', 'assets/js/auth/recovery.js'],
     ['admin.html', 'assets/js/core/api-config.js', 'assets/js/pages/admin.js'],
-    ['Jogos/cassino.html', '../assets/js/core/api-config.js', '../assets/js/games/casino.js'],
+    ['Jogos/slots.html', '../assets/js/core/api-config.js', '../assets/js/games/casino.js'],
     ['Jogos/corrida.html', '../assets/js/core/api-config.js', '../assets/js/games/racing.js'],
   ];
 
@@ -160,6 +226,12 @@ test('todas as páginas que consomem a API carregam a configuração central', (
       html.includes('src="' + pagePath + '"') || html.includes('src="./' + normalizedPagePath + '"'),
       page + ' deve carregar o script próprio',
     );
-    assert.match(pageSource, /const API = window\.TICO_API_BASE/);
+    if (page === 'perfil.html' || page === 'admin.html') {
+      assert.match(pageSource, /const API = window\.TICO_API_MODE === 'local'/);
+      assert.match(pageSource, /http:\/\/127\.0\.0\.1:3000\/api/);
+      assert.match(pageSource, /window\.TICO_API_BASE/);
+    } else {
+      assert.match(pageSource, /const API = window\.TICO_API_BASE/);
+    }
   }
 });

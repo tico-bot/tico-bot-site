@@ -1,0 +1,193 @@
+/* Histórico de visualizações: separado do cabeçalho geral do perfil. */
+body.profile-body:not(.social-profile-body) .profile-social-metrics > button {
+  cursor: pointer;
+  transition: color .18s ease, opacity .18s ease;
+}
+body.profile-body:not(.social-profile-body) .profile-social-metrics > button:hover {
+  color: #fff;
+  opacity: .82;
+}
+body.profile-body:not(.social-profile-body) .profile-social-metrics > button:focus-visible {
+  outline: 2px solid #d8d8d8;
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+
+body.profile-body:not(.social-profile-body) .profile-view-history-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0 0 18px;
+  padding: 15px 16px;
+  border: 1px solid #303030;
+  border-radius: 14px;
+  background: #101010;
+}
+body.profile-body:not(.social-profile-body) .profile-view-history-copy {
+  min-width: 0;
+}
+body.profile-body:not(.social-profile-body) .profile-view-history-copy strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #eee;
+  font-size: .8rem;
+  font-weight: 750;
+}
+body.profile-body:not(.social-profile-body) .profile-view-history-copy p {
+  max-width: 520px;
+  margin: 0;
+  color: #888;
+  font-size: .72rem;
+  line-height: 1.55;
+}
+body.profile-body:not(.social-profile-body) .profile-view-history-setting .profile-feedback {
+  grid-column: 1 / -1;
+  min-height: 16px;
+  margin: 0;
+  color: #929292;
+  font-size: .69rem;
+  line-height: 1.45;
+}
+body.profile-body:not(.social-profile-body) .profile-view-history-setting .profile-switch {
+  white-space: nowrap;
+}
+
+.profile-views-description {
+  margin: 0;
+  padding: 12px 18px 5px;
+  color: #8e8e8e;
+  font-size: .72rem;
+  line-height: 1.5;
+}
+.profile-view-visitor {
+  gap: 12px;
+}
+.profile-view-visitor-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.profile-view-visitor time {
+  flex: 0 0 auto;
+  color: #858585;
+  font-size: .68rem;
+  white-space: nowrap;
+}
+.profile-views-dialog .connections-list {
+  max-height: min(55vh, 520px);
+}
+.profile-view-visitor:hover {
+  background: rgba(255,255,255,.035);
+  border-radius: 10px;
+}
+.profile-view-visitor:focus-visible {
+  outline: 2px solid #d8d8d8;
+  outline-offset: -2px;
+}
+
+@media (max-width: 600px) {
+  body.profile-body:not(.social-profile-body) .profile-view-history-setting {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 13px;
+  }
+  body.profile-body:not(.social-profile-body) .profile-view-history-setting .profile-feedback {
+    grid-column: auto;
+  }
+  .profile-view-visitor time {
+    max-width: 75px;
+    white-space: normal;
+    text-align: right;
+  }
+}
+
+.profile-views-load-more {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 0 2px;
+  padding: 9px 14px;
+  border: 1px solid #3a3a3a;
+  border-radius: 11px;
+  color: #f2f2f2;
+  background: #202020;
+  cursor: pointer;
+  font: 650 .73rem Inter, sans-serif;
+  transition: background .18s ease, border-color .18s ease;
+}
+.profile-views-load-more:hover {
+  border-color: #626262;
+  background: #292929;
+}
+.profile-views-load-more:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+.profile-views-load-more:focus-visible {
+  outline: 2px solid #d8d8d8;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-views-load-more { transition: none; }
+}
+
+/* Editor de perfil: alinhar os três seletores de privacidade na mesma coluna. */
+body.profile-body:not(.social-profile-body) .profile-edit-dialog .privacy-phone-setting,
+body.profile-body:not(.social-profile-body) .profile-edit-dialog .profile-view-history-setting,
+body.profile-body:not(.social-profile-body) .profile-edit-dialog .social-manager-privacy {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 20px;
+  row-gap: 12px;
+}
+
+body.profile-body:not(.social-profile-body) .profile-edit-dialog .privacy-phone-setting .profile-privacy-copy,
+body.profile-body:not(.social-profile-body) .profile-edit-dialog .profile-view-history-copy,
+body.profile-body:not(.social-profile-body) .profile-edit-dialog .social-manager-privacy > div:first-child {
+  grid-column: 1;
+  min-width: 0;
+}
+
+body.profile-body:not(.social-profile-body) .profile-edit-dialog .privacy-phone-setting > .profile-switch,
+body.profile-body:not(.social-profile-body) .profile-edit-dialog .profile-view-history-setting > .profile-switch,
+body.profile-body:not(.social-profile-body) .profile-edit-dialog .social-manager-privacy > .profile-switch {
+  grid-column: 2;
+  justify-self: end;
+  align-self: start;
+  margin: 1px 0 0;
+}
+
+body.profile-body:not(.social-profile-body) .profile-edit-dialog .privacy-phone-setting .privacy-phone-actions,
+body.profile-body:not(.social-profile-body) .profile-edit-dialog .profile-view-history-setting > .profile-feedback,
+body.profile-body:not(.social-profile-body) .profile-edit-dialog #profile-private-msg {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  body.profile-body:not(.social-profile-body) .profile-edit-dialog .privacy-phone-setting,
+  body.profile-body:not(.social-profile-body) .profile-edit-dialog .profile-view-history-setting,
+  body.profile-body:not(.social-profile-body) .profile-edit-dialog .social-manager-privacy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-edit-dialog .privacy-phone-setting > .profile-switch,
+  body.profile-body:not(.social-profile-body) .profile-edit-dialog .profile-view-history-setting > .profile-switch,
+  body.profile-body:not(.social-profile-body) .profile-edit-dialog .social-manager-privacy > .profile-switch {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-edit-dialog .privacy-phone-setting .privacy-phone-actions,
+  body.profile-body:not(.social-profile-body) .profile-edit-dialog .profile-view-history-setting > .profile-feedback,
+  body.profile-body:not(.social-profile-body) .profile-edit-dialog #profile-private-msg {
+    grid-column: 1;
+  }
+}

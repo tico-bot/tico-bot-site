@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node src/server.js",
-    "check": "node --check src/server.js && node --check src/app.js && node --check src/config/env.js && node --check src/routes/api.js && node --check src/services/bot-bridge.js",
+    "check": "node --check src/server.js && node --check src/app.js && node --check src/config/env.js && node --check src/routes/api.js && node --check src/routes/ranking.js && node --check src/services/ranking-service.js && node --check src/services/profile-avatar-store.js && node --check src/services/profile-view-service.js && node --check src/services/profile-view-startup.js && node --check src/config/profile-views.js && node --check src/models/ProfileView.js && node --check src/utils/public-user.js && node --check src/utils/auth-input.js && node --check src/services/bot-bridge.js",
     "test": "node --test src/*.test.js src/routes/*.test.js src/services/*.test.js src/utils/*.test.js",
     "audit": "npm audit --omit=dev"
   },
@@ -19,6 +19,7 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.2.1",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^9.13.3"
+    "mongoose": "^9.13.3",
+    "sharp": "^0.35.6"
   }
 }

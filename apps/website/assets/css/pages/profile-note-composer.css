@@ -1,0 +1,303 @@
+/* Balões dimensionados pelo texto: curtos ficam compactos e longos quebram em até duas linhas. */
+.profile-note-item {
+  width: max-content;
+  min-width: 54px;
+  max-width: 116px;
+  flex: 0 0 auto;
+}
+.profile-note-bubble {
+  display: -webkit-box;
+  width: fit-content;
+  min-width: 34px;
+  max-width: 110px;
+  min-height: 0;
+  max-height: 2.7em;
+  padding: 6px 9px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.profile-note-name,
+.profile-note-like-preview { max-width: 110px; }
+
+/* Editor de Notas: grupos visuais claros, sem seletor de audiência ou espaços reservados vazios. */
+.notes-dialog-feedback:empty { display: none; }
+.notes-dialog-feedback:not(:empty) { padding: 12px 20px 0; }
+.notes-compose-form {
+  display: grid;
+  gap: 18px;
+  padding: 21px 20px 20px;
+}
+.notes-compose-stack { display: grid; gap: 17px; min-width: 0; }
+.notes-compose-field { display: grid; gap: 0; min-width: 0; }
+.notes-compose-form .notes-field-label { margin: 0 0 8px; }
+.notes-compose-form .notes-field {
+  min-height: 94px;
+  max-height: 180px;
+  resize: vertical;
+}
+.notes-compose-form .notes-field-meta { margin: 8px 2px 0; }
+.note-mentions {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #343434;
+  border-radius: 13px;
+  background: #121212;
+}
+.note-mentions-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.note-mentions-heading .notes-field-label { margin: 0; }
+.note-mentions-heading > span {
+  color: #8a8a8a;
+  font-size: .63rem;
+  white-space: nowrap;
+}
+.note-mentions-hint {
+  margin: 0;
+  color: #888;
+  font-size: .66rem;
+  line-height: 1.45;
+}
+.note-mention-suggestions {
+  display: grid;
+  max-height: 170px;
+  gap: 5px;
+  overflow: auto;
+  padding: 5px;
+  border: 1px solid #343434;
+  border-radius: 11px;
+  background: #191919;
+}
+.note-mention-suggestions[hidden],
+.note-mentions-selected[hidden] { display: none !important; }
+.note-mention-option {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #eee;
+  background: #202020;
+  cursor: pointer;
+  text-align: left;
+  transition: background .16s, border-color .16s;
+}
+.note-mention-option:hover,
+.note-mention-option:focus-visible {
+  border-color: #555;
+  background: #292929;
+  outline: none;
+}
+.note-mention-option strong {
+  overflow: hidden;
+  font-size: .7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-mention-option small {
+  flex: 0 0 auto;
+  color: #999;
+  font-size: .64rem;
+}
+.note-mention-empty {
+  margin: 0;
+  padding: 10px;
+  color: #999;
+  font-size: .67rem;
+  line-height: 1.45;
+}
+.note-mention-empty.is-error { color: #d5a0a0; }
+.note-mentions-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.note-mention-chip {
+  display: inline-flex;
+  min-height: 29px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 7px 0 10px;
+  border: 1px solid #474747;
+  border-radius: 999px;
+  color: #eee;
+  background: #242424;
+  font-size: .66rem;
+}
+.note-mention-chip button {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #ddd;
+  background: #3a3a3a;
+  cursor: pointer;
+  font: 500 .9rem/1 Inter,sans-serif;
+}
+.note-mention-chip button:hover { color: #111; background: #eee; }
+.note-mention-status {
+  min-height: 0;
+  color: #777;
+  font-size: .61rem;
+}
+.notes-audience-note {
+  margin: 0;
+  padding: 11px 12px;
+  border-left: 2px solid #696969;
+  border-radius: 0 8px 8px 0;
+  color: #999;
+  background: #1b1b1b;
+  font-size: .66rem;
+  line-height: 1.5;
+}
+.notes-compose-form .notes-form-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 11px;
+  margin: 0;
+}
+.notes-compose-form .notes-form-actions button {
+  min-width: 0;
+  min-height: 43px;
+}
+.notes-compose-form .notes-primary { flex: 1 1 auto; }
+.notes-compose-form .notes-danger { flex: 0 0 auto; }
+@media (max-width: 600px) {
+  .notes-compose-form { gap: 15px; padding: 17px 15px 16px; }
+  .notes-compose-stack { gap: 14px; }
+  .note-mentions { padding: 11px; }
+  .notes-compose-form .notes-form-actions { gap: 9px; }
+  .notes-compose-form .notes-form-actions button { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-mention-option { transition: none; }
+}
+
+/* Faixa de Notas: balões legíveis, centralizados e sem corte prematuro. */
+.profile-note-item {
+  box-sizing: border-box;
+  max-width: 146px;
+  gap: 7px;
+  padding: 3px 4px 4px;
+}
+.profile-note-bubble {
+  box-sizing: border-box;
+  display: -webkit-box;
+  width: fit-content;
+  min-width: 42px;
+  max-width: min(136px, calc(100vw - 56px));
+  min-height: 34px;
+  max-height: 64px;
+  overflow: hidden;
+  padding: 7px 10px;
+  border-radius: 13px;
+  font-size: .65rem;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.profile-note-name,
+.profile-note-like-preview {
+  max-width: 136px;
+}
+.profile-note-avatar-wrap {
+  flex: 0 0 54px;
+  margin-top: 1px;
+}
+.profile-note-plus {
+  right: -2px;
+  bottom: -1px;
+  width: 23px;
+  height: 23px;
+}
+@media (max-width: 600px) {
+  .profile-note-item { max-width: 140px; }
+  .profile-note-bubble { max-width: min(130px, calc(100vw - 48px)); }
+  .profile-note-name,
+  .profile-note-like-preview { max-width: 130px; }
+}
+@media (max-width: 360px) {
+  .profile-note-bubble { max-width: min(122px, calc(100vw - 40px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-note-item,
+  .profile-note-plus { transition: none; }
+}
+
+/* Geometria fixa do cartão: publicar/apagar uma Nota não desloca o avatar. */
+.profile-note-item {
+  width: 116px;
+  min-width: 116px;
+  max-width: 116px;
+  flex: 0 0 116px;
+  align-items: center;
+}
+.profile-note-bubble {
+  width: fit-content;
+  max-width: 100%;
+  flex: 0 1 auto;
+  align-self: center;
+}
+.profile-note-avatar-wrap {
+  width: 88px;
+  min-width: 88px;
+  max-width: 88px;
+  height: 88px;
+  flex: 0 0 88px;
+  align-self: center;
+}
+.profile-note-name,
+.profile-note-like-preview {
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .profile-note-avatar-wrap {
+    width: 84px;
+    min-width: 84px;
+    max-width: 84px;
+    height: 84px;
+    flex-basis: 84px;
+  }
+  .profile-note-item {
+    width: 112px;
+    min-width: 112px;
+    max-width: 112px;
+    flex-basis: 112px;
+  }
+}
+@media (max-width: 360px) {
+  .profile-note-item {
+    width: 108px;
+    min-width: 108px;
+    max-width: 108px;
+    flex-basis: 108px;
+  }
+}
+
+/* Mantém a linha do avatar na mesma altura, mesmo quando a Nota recebe curtidas. */
+.profile-note-bubble {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 60px;
+  min-height: 60px;
+  max-height: 60px;
+  overflow: hidden;
+  white-space: normal;
+}

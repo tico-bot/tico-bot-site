@@ -1,8 +1,15 @@
 /dist/
-/node_modules/
+**/node_modules/
+**/coverage/
+**/.cache/
+
 .env
 .env.*
 !.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
 .DS_Store
 Thumbs.db
 desktop.ini
@@ -10,11 +17,3 @@ desktop.ini
 .idea/
 *.log
 npm-debug.log*
-
-# API do website
-/apps/api/.env
-/apps/api/.env.*
-!/apps/api/.env.example
-/apps/api/node_modules/
-/apps/api/coverage/
-/apps/api/.cache/

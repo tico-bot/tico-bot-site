@@ -1,0 +1,385 @@
+/* Central de jogos do Cassino */
+
+/* Cabeçalho no mesmo padrão editorial do PPP: copy à esquerda e marca à direita. */
+.casino-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  width: min(1160px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 72px 0 34px;
+}
+
+.casino-hero-copy { max-width: 720px; }
+
+.casino-eyebrow {
+  display: inline-block;
+  color: #a7a7a7;
+  font: 650 10px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.casino-hero-copy h1 {
+  margin: 11px 0 10px;
+  color: #fff;
+  font: 700 clamp(42px, 7vw, 66px)/.98 "Space Grotesk", Inter, sans-serif;
+  letter-spacing: -.065em;
+}
+
+.casino-hero-copy > p {
+  max-width: 610px;
+  margin: 0;
+  color: #bdbdbd;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.casino-hero-mark {
+  display: grid;
+  flex: 0 0 164px;
+  width: 164px;
+  height: 164px;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 34px;
+  background: #151515;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 24px 50px rgba(0,0,0,.24);
+}
+
+.casino-hero-mark .tico-icon { width: 55px; height: 55px; stroke-width: 1.35; }
+.casino-hero-mark span {
+  color: #8d8d8d;
+  font: 600 10px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .22em;
+}
+
+.game-lobby-wrap {
+  width: min(1160px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 8px 0 96px;
+}
+
+.lobby-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 0 22px;
+  padding: 0 0 20px;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.lobby-heading-copy { min-width: 0; }
+
+.lobby-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #a8a8a8;
+  font: 650 10px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.lobby-kicker::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.07);
+  content: "";
+}
+
+.lobby-heading h2 {
+  margin: 9px 0 6px;
+  color: #fff;
+  font: 700 clamp(24px, 3.2vw, 32px)/1.12 "Space Grotesk", Inter, sans-serif;
+  letter-spacing: -.045em;
+}
+
+.lobby-heading p {
+  margin: 0;
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.lobby-count {
+  display: grid;
+  flex: 0 0 112px;
+  min-height: 64px;
+  place-content: center;
+  gap: 5px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 16px;
+  color: #fff;
+  background: #151515;
+  font: 700 17px/1 "Space Grotesk", sans-serif;
+  letter-spacing: -.02em;
+  text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045);
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(360px, 1fr);
+  align-items: stretch;
+  gap: 18px;
+}
+
+.game-card {
+  --game-accent: #d8d8d8;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 124px 1fr auto;
+  min-width: 0;
+  min-height: 360px;
+  height: 100%;
+  overflow: hidden;
+  padding: 22px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 88% 16%, rgba(255,255,255,.055), transparent 42%),
+    linear-gradient(155deg, #191919, #111);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 14px 34px rgba(0,0,0,.2);
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+.game-card--racing { --game-accent: var(--mint); }
+.game-card--minas { --game-accent: #d2b66f; }
+.game-card--coinflip { --game-accent: #d7bd7d; }
+
+.game-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--game-accent), transparent 82%);
+  content: "";
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--game-accent) 70%, var(--border));
+  box-shadow: 0 18px 42px #0005;
+}
+
+.game-card:focus-visible {
+  outline: 2px solid var(--game-accent);
+  outline-offset: 4px;
+}
+
+.game-card-top,
+.game-card-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.game-card-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--game-accent) 38%, var(--border));
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--game-accent) 12%, var(--bg-elevated));
+  color: var(--game-accent);
+}
+
+.game-card-icon .tico-icon { width: 21px; height: 21px; }
+
+.game-card-tag {
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #0b0b0b99;
+  color: var(--text-secondary);
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.game-card-preview {
+  display: flex;
+  min-width: 0;
+  height: 124px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.2vw, 22px);
+  margin: 0 0 15px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.075);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(0,0,0,.2));
+}
+
+.game-card-preview span {
+  display: grid;
+  flex: 0 0 auto;
+  width: 62px;
+  height: 66px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 14px;
+  background: rgba(8,8,8,.72);
+  box-shadow: 0 8px 18px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.035);
+  font-size: 32px;
+  line-height: 1;
+}
+
+.game-card-preview--slots span:nth-child(2) { transform: translateY(-5px); }
+.game-card-preview--racing span:nth-child(2) { transform: translateY(7px); }
+.game-card-preview--minas { gap: 12px; }
+.game-card-preview--minas span {
+  width: 48px;
+  height: 48px;
+  border-color: rgba(210,182,111,.22);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #28251c, #111);
+  color: #d2b66f;
+  font-size: 23px;
+}
+.game-card-preview--minas span:nth-child(3) { color: #de7777; }
+.game-card-preview--coinflip { gap: 20px; }
+.game-card-preview--coinflip .coin-preview-face {
+  width: clamp(62px, 8vw, 76px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 4px double #a98648;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #fff0c9, #c4a15b 64%, #765827);
+  color: #493518;
+  font: 800 34px/1 var(--font-display);
+  box-shadow: inset 0 0 0 3px #f0dca8, 0 9px 18px #0008;
+}
+.game-card-preview--coinflip .coin-preview-face:nth-child(2) {
+  transform: translateY(-4px) rotate(10deg);
+}
+
+.game-card-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  align-self: stretch;
+}
+
+.game-card-content h3 {
+  margin: 0;
+  color: #f6f6f6;
+  font: 700 20px/1.2 "Space Grotesk", Inter, sans-serif;
+  letter-spacing: -.025em;
+}
+
+.game-card-content p {
+  max-width: 48ch;
+  min-height: 62px;
+  margin: 0;
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.game-card-action {
+  min-height: 45px;
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255,255,255,.11);
+  color: #e6e6e6;
+  font: 700 11px/1.2 "Space Grotesk", Inter, sans-serif;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+
+.game-card-action span:last-child {
+  color: #a8a8a8;
+  font-size: 19px;
+  transition: transform .2s ease, color .2s ease;
+}
+
+.game-card:hover .game-card-action span:last-child { color: #fff; transform: translate(3px, -3px); }
+
+.lobby-note {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 20px;
+  padding: 16px 18px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+  background: #141414;
+  color: #b5b5b5;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+
+.lobby-note-icon {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 12px;
+  background: #202020;
+  color: #eee;
+}
+
+.lobby-note-icon .tico-icon { width: 18px; height: 18px; }
+
+.lobby-note p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .casino-hero {
+    width: min(100% - 28px, 520px);
+    gap: 14px;
+    padding: 38px 0 28px;
+  }
+  .casino-hero-copy { min-width: 0; }
+  .casino-eyebrow { font-size: 8px; letter-spacing: .12em; }
+  .casino-hero-copy h1 { font-size: clamp(35px, 9vw, 48px); }
+  .casino-hero-copy > p { font-size: 13px; line-height: 1.55; }
+  .casino-hero-mark {
+    flex-basis: 96px;
+    width: 96px;
+    height: 96px;
+    border-radius: 24px;
+  }
+  .casino-hero-mark .tico-icon { width: 34px; height: 34px; }
+  .casino-hero-mark span { font-size: 8px; }
+  .game-lobby-wrap { width: min(100% - 28px, 520px); padding-top: 0; }
+  .lobby-heading { align-items: flex-start; gap: 12px; margin-bottom: 16px; padding-bottom: 17px; }
+  .lobby-heading h2 { font-size: clamp(22px, 6vw, 27px); }
+  .lobby-heading p { max-width: 32ch; font-size: 12px; }
+  .lobby-count { flex-basis: 84px; min-height: 56px; border-radius: 13px; font-size: 14px; }
+  .game-grid { grid-template-columns: 1fr; grid-auto-rows: minmax(340px, auto); gap: 13px; }
+  .game-card { grid-template-rows: auto 108px 1fr auto; min-height: 340px; padding: 18px; }
+  .game-card-preview { height: 108px; margin-bottom: 13px; }
+  .game-card-preview span { width: 56px; height: 60px; font-size: 29px; }
+  .game-card-preview--minas span { width: 44px; height: 44px; font-size: 21px; }
+  .game-card-preview--coinflip .coin-preview-face { width: 62px; height: auto; }
+  .game-card-content p { min-height: 0; }
+  .lobby-note { align-items: flex-start; margin-top: 15px; padding: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card,
+  .game-card-action span:last-child { transition: none; }
+  .game-card:hover { transform: none; }
+}

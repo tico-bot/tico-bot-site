@@ -1,0 +1,186 @@
+@media (max-width: 760px) {
+  .social-profile-body .social-profile-page {
+    width: calc(100% - 36px);
+    margin-top: 28px;
+  }
+
+  .social-profile-body .social-profile-topline {
+    margin-bottom: 19px;
+  }
+
+  .social-profile-body .social-profile-head {
+    gap: 19px;
+  }
+
+  .social-profile-body .social-avatar {
+    width: 112px;
+    height: 112px;
+    flex-basis: 112px;
+    font-size: 1.7rem;
+  }
+
+  .social-profile-body .social-profile-identity {
+    min-height: 112px;
+    padding-top: 0;
+  }
+
+  .social-profile-body .social-profile-identity h1 {
+    font-size: clamp(1.25rem, 5vw, 1.65rem);
+  }
+
+  .social-profile-body .social-counts {
+    gap: 8px 15px;
+    margin-top: 13px;
+  }
+
+  .social-profile-body .social-counts button,
+  .social-profile-body .social-count-static {
+    gap: 4px;
+  }
+
+  .social-profile-body .social-counts strong,
+  .social-profile-body .social-count-static strong {
+    font-size: .89rem;
+  }
+
+  .social-profile-body .social-counts span,
+  .social-profile-body .social-count-static span {
+    font-size: .66rem;
+  }
+
+  .social-profile-body .social-profile-actions {
+    gap: 8px;
+    margin-top: 15px;
+  }
+
+  .social-profile-body .social-primary-button {
+    min-width: 130px;
+  }
+
+  .social-profile-body .social-primary-button,
+  .social-profile-body .social-secondary-button {
+    min-height: 41px;
+    padding-inline: 16px;
+    font-size: .73rem;
+  }
+
+  .social-profile-body .social-share-icon-button,
+  .social-profile-body .social-more-icon-button {
+    width: 41px;
+    height: 41px;
+    flex-basis: 41px;
+  }
+
+  .social-profile-body .social-bio {
+    margin-top: 14px !important;
+    font-size: .78rem !important;
+  }
+
+  .social-profile-body .social-profile-content {
+    margin-top: 36px;
+  }
+
+  .social-profile-body .social-profile-tabs {
+    min-height: 52px;
+    gap: 30px;
+  }
+
+  .social-profile-body .social-profile-tabs button {
+    font-size: .76rem;
+  }
+
+  .social-profile-body .social-posts-panel {
+    min-height: 310px;
+  }
+
+  .social-profile-body .social-empty-icon {
+    width: 76px;
+    height: 76px;
+  }
+
+  .social-profile-body .social-empty-state p {
+    max-width: 330px;
+    font-size: .74rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .social-profile-body .social-profile-page {
+    width: calc(100% - 28px);
+    margin-top: 22px;
+  }
+
+  .social-profile-body .social-profile-head {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .social-profile-body .social-avatar {
+    width: 88px;
+    height: 88px;
+    flex-basis: 88px;
+    font-size: 1.3rem;
+  }
+
+  .social-profile-body .social-profile-identity {
+    min-height: 88px;
+  }
+
+  .social-profile-body .social-profile-identity h1 {
+    font-size: 1.14rem;
+  }
+
+  .social-profile-body .social-profile-identity #social-username {
+    margin-top: 4px;
+    font-size: .72rem;
+  }
+
+  .social-profile-body .social-counts {
+    gap: 8px 11px;
+    margin-top: 10px;
+  }
+
+  .social-profile-body .social-counts button,
+  .social-profile-body .social-count-static {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .social-profile-body .social-counts strong,
+  .social-profile-body .social-count-static strong {
+    font-size: .83rem;
+  }
+
+  .social-profile-body .social-counts span,
+  .social-profile-body .social-count-static span {
+    font-size: .61rem;
+  }
+
+  .social-profile-body .social-profile-actions {
+    gap: 7px;
+  }
+
+  .social-profile-body .social-primary-button {
+    min-width: 112px;
+    min-height: 38px;
+    padding-inline: 12px;
+    font-size: .68rem;
+  }
+
+  .social-profile-body .social-share-icon-button,
+  .social-profile-body .social-more-icon-button {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+
+  .social-profile-body .social-bio {
+    font-size: .74rem !important;
+  }
+
+  .social-profile-body .social-profile-tabs {
+    gap: 23px;
+  }
+}
+

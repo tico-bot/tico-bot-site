@@ -6,8 +6,15 @@
   'use strict';
 
   const API_PRODUCAO = 'https://tico-bot-mt64.onrender.com/api';
+  // No modo local, autenticação e recursos do site usam a API principal do Tico,
+  // montada em /api pelo processo do bot na porta 3000.
   const API_LOCAL = 'http://127.0.0.1:3000/api';
   const API_LOCAL_ROOT = 'http://127.0.0.1:3000/';
+  const API_MEDIA_LOCAL = 'http://127.0.0.1:3101/api';
+  // A API pública já serve também as rotas de avatar e liga ao banco Social-Tico.
+  // Só usa um host diferente quando TICO_MEDIA_API_PRODUCTION for explicitamente definido.
+  const API_MEDIA_PRODUCAO_CONFIGURADA = String(window.TICO_MEDIA_API_PRODUCTION || '').trim();
+  const API_MEDIA_PRODUCAO = API_MEDIA_PRODUCAO_CONFIGURADA || API_PRODUCAO;
   const CHAVE_API = 'tico_api_base';
   const CHAVE_MODO = 'tico_api_mode';
 
@@ -47,6 +54,7 @@
 
   const params = new URLSearchParams(window.location.search);
   const estaNaPaginaPerfil = /(?:^|\/)perfil\.html$/i.test(window.location.pathname);
+  const estaNaPaginaAdmin = window.location.pathname.toLowerCase().endsWith('/admin.html');
   const estaNoLinkMagicoDoPerfil = estaNaPaginaPerfil && params.has('token');
   const apiRecebida = estaNoLinkMagicoDoPerfil
     ? validarApiTemporaria(params.get('api'))
@@ -76,6 +84,11 @@
   window.TICO_API_MODE = apiTemporariaPerfil ? 'temporary' : modoInicial;
   window.TICO_API_BASE = apiTemporariaPerfil
     || (modoInicial === 'local' ? API_LOCAL : API_PRODUCAO);
+  // Avatares usam esta API HTTP, com armazenamento isolado no banco Social-Tico.
+  window.TICO_MEDIA_API_BASE = window.TICO_MEDIA_API_BASE
+    || (modoInicial === 'local' || (estaNoLocal && !API_MEDIA_PRODUCAO_CONFIGURADA)
+      ? API_MEDIA_LOCAL
+      : API_MEDIA_PRODUCAO);
 
   window.confirmarApiLocalTico = () => {
     if (!estaNoLinkMagicoDoPerfil || !apiRecebida) return false;
@@ -127,11 +140,16 @@
 
     window.TICO_API_MODE = modo;
     window.TICO_API_BASE = modo === 'local' ? API_LOCAL : API_PRODUCAO;
+    window.TICO_MEDIA_API_BASE = modo === 'local'
+      ? API_MEDIA_LOCAL
+      : (estaNoLocal && !API_MEDIA_PRODUCAO_CONFIGURADA
+        ? API_MEDIA_LOCAL
+        : API_MEDIA_PRODUCAO);
     return { ok: true, mode: modo, api: window.TICO_API_BASE };
   };
 
   function montarSeletorDeApi() {
-    if (typeof document === 'undefined' || !document.body || apiTemporariaPerfil) return;
+    if (typeof document === 'undefined' || !document.body || !estaNaPaginaAdmin || apiTemporariaPerfil) return;
     if (document.getElementById('tico-api-connection')) return;
 
     const container = document.createElement('div');

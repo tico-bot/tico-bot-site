@@ -113,6 +113,7 @@ function main() {
   for (const file of jsFiles) validateJavaScript(file);
 
   if (!fs.existsSync(path.join(DIST, 'favicon.ico'))) failures.push('favicon.ico ausente.');
+  if (!fs.existsSync(path.join(DIST, 'favicon.png'))) failures.push('favicon.png ausente.');
   if (fs.existsSync(path.join(DIST, 'tests')) || fs.existsSync(path.join(DIST, 'tools'))) {
     failures.push('Testes ou ferramentas internas foram incluídos no build público.');
   }

@@ -1,117 +1,153 @@
-    const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+'use strict';
 
-    const legacyJwt = localStorage.getItem('jwt');
-    if (legacyJwt && !sessionStorage.getItem('piro_jwt')) {
-      sessionStorage.setItem('piro_jwt', legacyJwt);
-    }
-    localStorage.removeItem('jwt');
-    if (sessionStorage.getItem('piro_jwt')) window.location.replace('perfil.html');
+(async () => {
+  const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+  const UI = window.TicoAuthUI;
+  if (!UI) throw new Error('A interface de autenticação não foi carregada.');
 
-    const form     = document.getElementById('loginForm');
-    const btnLogin = document.getElementById('btnLogin');
-    const errBox   = document.getElementById('loginError');
-    const infoBox  = document.getElementById('loginInfo');
-    const pwInput  = document.getElementById('password');
-    const togglePw = document.querySelector('.toggle-pw');
+  const legacyJwt = localStorage.getItem('jwt');
+  if (legacyJwt && !sessionStorage.getItem('piro_jwt')) {
+    sessionStorage.setItem('piro_jwt', legacyJwt);
+  }
+  localStorage.removeItem('jwt');
 
-    togglePw.addEventListener('click', () => {
-      const show = pwInput.type === 'password';
-      pwInput.type = show ? 'text' : 'password';
-      togglePw.textContent = show ? '🙈' : '👁️';
-      togglePw.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
-    });
-
-    let cooldownAt = 0;
-
-    function setLoading(on) {
-      btnLogin.disabled = on;
-      btnLogin.querySelector('.btn-label').classList.toggle('hidden', on);
-      btnLogin.querySelector('.btn-spinner').classList.toggle('hidden', !on);
-    }
-
-    function showError(msg) {
-      errBox.textContent = msg;
-      errBox.classList.remove('hidden');
-      infoBox.classList.add('hidden');
-    }
-
-    function showInfo(msg) {
-      infoBox.textContent = msg;
-      infoBox.classList.remove('hidden');
-      errBox.classList.add('hidden');
-    }
-
-    function clearMsgs() {
-      errBox.classList.add('hidden');
-      infoBox.classList.add('hidden');
-    }
-
-    function msgPorStatus(status) {
-      if (status === 401) return 'Email, telefone, nome de usuário ou senha incorretos.';
-      if (status === 429) return 'Muitas tentativas. Aguarde alguns minutos.';
-      if (status >= 500) return 'Servidor indisponível. Tente novamente mais tarde.';
-      return 'Erro ao fazer login.';
-    }
-
-    // Fetch com retry automático e aviso de "servidor acordando"
-    async function fetchComRetry(url, opts, tentativas = 2) {
-      for (let i = 0; i < tentativas; i++) {
-        try {
-          if (i === 1) showInfo('⏳ Servidor acordando, aguarde...');
-          const res = await fetch(url, opts);
-          return res;
-        } catch (e) {
-          if (i === tentativas - 1) throw e;
-          await new Promise(r => setTimeout(r, 4000));
-        }
-      }
-    }
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearMsgs();
-
-      if (Date.now() < cooldownAt) {
-        const seg = Math.ceil((cooldownAt - Date.now()) / 1000);
-        showError(`Aguarde ${seg}s antes de tentar novamente.`);
-        return;
-      }
-
-      const identifier = document.getElementById('identifier').value.trim();
-      const password = document.getElementById('password').value;
-
-      if (!identifier || !password) {
-        showError('Preencha email, telefone ou nome de usuário e senha.');
-        return;
-      }
-
-      setLoading(true);
-      try {
-        const res = await fetchComRetry(`${API}/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ identifier, password }),
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          cooldownAt = Date.now() + (res.status === 429 ? 10_000 : 3_000);
-          showError(msgPorStatus(res.status));
-          return;
-        }
-
-        if (typeof data.jwt !== 'string' || !data.jwt) {
-          showError('O servidor não retornou uma sessão válida. Tente novamente.');
-          return;
-        }
-
-        sessionStorage.setItem('piro_jwt', data.jwt);
-        localStorage.removeItem('jwt');
+  let sessionCheckFailed = false;
+  const existingToken = sessionStorage.getItem('piro_jwt');
+  if (existingToken) {
+    try {
+      const response = await window.fetch(API + '/user/me', {
+        headers: { Authorization: 'Bearer ' + existingToken, Accept: 'application/json' },
+        cache: 'no-store',
+        credentials: 'omit',
+        signal: typeof window.AbortSignal?.timeout === 'function' ? window.AbortSignal.timeout(6000) : undefined,
+        ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
+      });
+      if (response.ok) {
         window.location.replace('perfil.html');
-      } catch {
-        showError('Não foi possível conectar ao servidor. Tente novamente em instantes.');
-      } finally {
-        setLoading(false);
+        return;
       }
-    });
+      if (response.status === 401 || response.status === 403) {
+        sessionStorage.removeItem('piro_jwt');
+        sessionStorage.removeItem('piro_admin_token');
+      } else {
+        sessionCheckFailed = true;
+      }
+    } catch {
+      sessionCheckFailed = true;
+    }
+  }
+
+  const form = document.getElementById('loginForm');
+  const button = document.getElementById('btnLogin');
+  const errorBox = document.getElementById('loginError');
+  const infoBox = document.getElementById('loginInfo');
+  const identifierInput = document.getElementById('identifier');
+  const passwordInput = document.getElementById('password');
+
+  if (sessionCheckFailed) {
+    UI.setMessage(infoBox, 'Não foi possível confirmar sua sessão anterior. Entre novamente para continuar.', 'info');
+  }
+
+  UI.bindPasswordToggle(document.querySelector('.toggle-pw'), passwordInput);
+  UI.bindValidationReset(form);
+
+  let cooldownAt = 0;
+
+  function clearMessages() {
+    UI.clearMessage(errorBox);
+    UI.clearMessage(infoBox);
+  }
+
+  function showError(message) {
+    UI.setMessage(errorBox, message, 'error');
+    UI.clearMessage(infoBox);
+  }
+
+  function showInfo(message) {
+    UI.setMessage(infoBox, message, 'info');
+    UI.clearMessage(errorBox);
+  }
+
+  function errorForStatus(status) {
+    if (status === 401) return 'Email, telefone, nome de usuário ou senha incorretos.';
+    if (status === 429) return 'Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.';
+    if (status === 400) return 'Informe seu email, telefone ou nome de usuário e a senha.';
+    if (status >= 500) return 'O serviço está temporariamente indisponível. Tente novamente mais tarde.';
+    return 'Não foi possível entrar. Confira os dados e tente novamente.';
+  }
+
+  async function fetchWithRetry(url, options, attempts = 2) {
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      try {
+        if (attempt > 0) showInfo('A conexão está demorando. Tentando novamente…');
+        return await fetch(url, options);
+      } catch (error) {
+        if (attempt === attempts - 1) throw error;
+        await new Promise(resolve => setTimeout(resolve, 1200));
+      }
+    }
+    throw new Error('A conexão não foi concluída.');
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    clearMessages();
+    UI.clearInvalid(form);
+
+    if (Date.now() < cooldownAt) {
+      showError(`Aguarde ${Math.ceil((cooldownAt - Date.now()) / 1000)} segundos antes de tentar novamente.`);
+      return;
+    }
+
+    const identifier = identifierInput.value.trim();
+    const password = passwordInput.value;
+    if (!identifier || identifier.length > 254) {
+      UI.setInvalid(identifierInput, true);
+      showError('Informe um email, telefone ou nome de usuário válido.');
+      identifierInput.focus();
+      return;
+    }
+    if (!password || password.length > 128) {
+      UI.setInvalid(passwordInput, true);
+      showError('Informe sua senha.');
+      passwordInput.focus();
+      return;
+    }
+
+    UI.setBusy(button, true);
+    try {
+      const response = await fetchWithRetry(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password }),
+      });
+      const data = await UI.readJson(response);
+
+      if (!response.ok) {
+        cooldownAt = Date.now() + (response.status === 429 ? 10000 : 2500);
+        showError(errorForStatus(response.status));
+        return;
+      }
+
+      if (typeof data.jwt !== 'string' || !data.jwt) {
+        showError('O servidor não confirmou uma sessão válida. Tente novamente.');
+        return;
+      }
+
+      sessionStorage.setItem('piro_jwt', data.jwt);
+      if (typeof data.adminToken === 'string' && data.adminToken) {
+        sessionStorage.setItem('piro_admin_token', data.adminToken);
+      } else {
+        sessionStorage.removeItem('piro_admin_token');
+      }
+      window.dispatchEvent(new Event('tico-auth-session-changed'));
+      window.dispatchEvent(new Event('tico-admin-session-changed'));
+      localStorage.removeItem('jwt');
+      window.location.replace('perfil.html');
+    } catch {
+      showError('Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.');
+    } finally {
+      UI.setBusy(button, false);
+    }
+  });
+})();

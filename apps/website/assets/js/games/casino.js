@@ -147,9 +147,9 @@ function setPaytableVisibility(visible) {
 
   paytable.style.display = visible ? 'block' : 'none';
   toggle.setAttribute('aria-expanded', String(visible));
-  toggle.textContent = visible
-    ? 'Ocultar tabela de prêmios ▲'
-    : '🏆 Mostrar tabela de prêmios ▼';
+  toggle.innerHTML = visible
+    ? 'Ocultar tabela de prêmios ' + TicoIcons.svg('chevron-down')
+    : TicoIcons.svg('trophy') + ' Mostrar tabela de prêmios ' + TicoIcons.svg('chevron-down');
 }
 
 function buildPaytable() {
@@ -206,7 +206,7 @@ function atualizarSessao(lucroLiq, aposta) {
   if (btnRepeat) {
     btnRepeat.style.display = 'inline-flex';
     btnRepeat.dataset.val   = 'repeat';
-    btnRepeat.textContent   = `🔁 ${fmtNum(aposta)}`;
+    btnRepeat.innerHTML = TicoIcons.svg('repeat') + ' ' + fmtNum(aposta);
   }
 }
 
@@ -584,7 +584,7 @@ async function girar() {
       if (res.status === 500) {
         await animPromise;
         spinning = false;
-        btnSpin.textContent = '🎰 Girar';
+        btnSpin.innerHTML = TicoIcons.svg('play') + ' Girar';
         showToast(apiData?.error || 'O servidor encontrou um erro. Vou conferir o saldo antes de liberar outra rodada.', 'lose');
         await liberarRodadaAposErro('slots', requestId);
         validarAposta();
@@ -594,6 +594,8 @@ async function girar() {
       await animPromise;
       if (res.status === 401) {
         sessionStorage.removeItem('piro_jwt');
+        sessionStorage.removeItem('piro_admin_token');
+        window.dispatchEvent(new Event('tico-admin-session-changed'));
         localStorage.removeItem('jwt');
         showToast('Sessão expirada. Faça login novamente.', 'lose');
         setTimeout(() => { window.location.href = '../perfil.html'; }, 2000);
@@ -603,7 +605,7 @@ async function girar() {
         showToast(apiData?.error || 'Erro ao girar!', 'lose');
       }
       spinning = false;
-      btnSpin.textContent = '🎰 Girar';
+      btnSpin.innerHTML = TicoIcons.svg('play') + ' Girar';
       validarAposta();
       return;
     }
@@ -611,7 +613,7 @@ async function girar() {
     await animPromise;
     showToast('Erro de conexão. Confira o saldo antes de tentar novamente.', 'lose');
     spinning = false;
-    btnSpin.textContent = '🎰 Girar';
+    btnSpin.innerHTML = TicoIcons.svg('play') + ' Girar';
     validarAposta();
     return;
   }
@@ -622,7 +624,7 @@ async function girar() {
     await animPromise;
     showToast('Resposta inesperada do servidor. Confira o saldo antes de tentar novamente.', 'lose');
     spinning = false;
-    btnSpin.textContent = '🎰 Girar';
+    btnSpin.innerHTML = TicoIcons.svg('play') + ' Girar';
     validarAposta();
     return;
   }
@@ -638,7 +640,7 @@ async function girar() {
   mostrarResultado(apiData);
 
   spinning = false;
-  btnSpin.textContent = '🎰 Girar';
+  btnSpin.innerHTML = TicoIcons.svg('play') + ' Girar';
   validarAposta();
 
   /* Toast */
@@ -752,7 +754,7 @@ $('aposta-input')?.addEventListener('keydown', e => {
       if (res.ok && data.jwt) {
         sessionStorage.setItem('piro_jwt', data.jwt);
         localStorage.removeItem('jwt');
-        history.replaceState(null, '', 'cassino.html');
+        history.replaceState(null, '', 'slots.html');
       }
     } catch { /* token inválido — checkAuth vai rejeitar abaixo */ }
   }

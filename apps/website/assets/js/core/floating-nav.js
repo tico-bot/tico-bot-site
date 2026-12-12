@@ -1,0 +1,206 @@
+'use strict';
+
+(() => {
+  const currentScriptUrl = document.currentScript?.src
+    || new URL('assets/js/core/floating-nav.js', window.location.href).href;
+  const notificationsScript = document.createElement('script');
+  notificationsScript.src = new URL('notifications.js', currentScriptUrl).href;
+  notificationsScript.defer = true;
+  document.head.append(notificationsScript);
+
+  const nav = document.querySelector('.tico-floating-nav');
+  if (!nav) return;
+
+  // Mantém Buscar sempre na mesma posição, independentemente da página atual.
+  const searchLink = [...nav.querySelectorAll('.tico-floating-nav__item')]
+    .find(link => link.querySelector('.tico-floating-nav__label')?.textContent.trim() === 'Buscar');
+  const pppLink = [...nav.querySelectorAll('.tico-floating-nav__item')]
+    .find(link => link.querySelector('.tico-floating-nav__label')?.textContent.trim() === 'PPP');
+  if (searchLink && pppLink) nav.insertBefore(searchLink, pppLink);
+
+  function publishAuthState(member, admin, verifying = false) {
+    const state = { member: Boolean(member), admin: Boolean(admin), verifying: Boolean(verifying) };
+    window.TICO_AUTH_STATE = state;
+    window.dispatchEvent(new CustomEvent(
+      verifying ? 'tico-session-verifying' : 'tico-auth-state-change',
+      { detail: state },
+    ));
+  }
+
+  const adminLink = [...nav.querySelectorAll('.tico-floating-nav__item')]
+    .find(link => link.querySelector('.tico-floating-nav__label')?.textContent.trim() === 'Admin');
+
+  // A barra começa oculta no HTML. Só é revelada depois de a API confirmar
+  // uma sessão de membro ou uma sessão administrativa válida.
+  nav.hidden = true;
+  if (adminLink) adminLink.hidden = true;
+
+  let verificationSequence = 0;
+  let expirationTimer = null;
+  let authStateResolved = false;
+  let lastConfirmedAuthState = { member: false, admin: false };
+  let lastConfirmedTokens = { user: null, admin: null };
+
+  function lerTokens() {
+    try {
+      const legacyToken = window.localStorage.getItem('jwt');
+      if (legacyToken && !window.sessionStorage.getItem('piro_jwt')) {
+        window.sessionStorage.setItem('piro_jwt', legacyToken);
+      }
+      if (legacyToken) window.localStorage.removeItem('jwt');
+
+      return {
+        user: window.sessionStorage.getItem('piro_jwt'),
+        admin: window.sessionStorage.getItem('piro_admin_token'),
+      };
+    } catch {
+      return { user: null, admin: null };
+    }
+  }
+
+  function limparToken(chave) {
+    try {
+      window.sessionStorage.removeItem(chave);
+    } catch {}
+  }
+
+  function obterExpiracaoJwt(token) {
+    try {
+      const parte = token.split('.')[1];
+      if (!parte || typeof window.atob !== 'function') return null;
+      const base64 = parte.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+      const payload = JSON.parse(window.atob(padded));
+      const expiresAt = Number(payload?.exp) * 1000;
+      return Number.isFinite(expiresAt) && expiresAt > Date.now() ? expiresAt : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function agendarNovaVerificacao(expiracoes) {
+    const proximas = expiracoes.filter(value => Number.isFinite(value) && value > Date.now());
+    if (!proximas.length) return;
+    const maisProxima = Math.min(...proximas);
+    expirationTimer = window.setTimeout(
+      verificarSessoes,
+      Math.min(Math.max(maisProxima - Date.now(), 1000), 2147483647),
+    );
+  }
+
+  function apiBase() {
+    if (window.TICO_API_MODE === 'local') return 'http://127.0.0.1:3000/api';
+    return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+  }
+
+  async function verificarUsuario(api, token, localMode) {
+    if (!token) return { valid: false, verified: true, expiresAt: null };
+    try {
+      const response = await window.fetch(api + '/user/me', {
+        method: 'GET',
+        headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
+        cache: 'no-store',
+        credentials: 'omit',
+        ...(localMode ? { targetAddressSpace: 'loopback' } : {}),
+      });
+      const verified = response.ok || response.status === 401 || response.status === 403;
+      if (!response.ok && (response.status === 401 || response.status === 403)) {
+        limparToken('piro_jwt');
+      }
+      return { valid: response.ok, verified, expiresAt: obterExpiracaoJwt(token) };
+    } catch {
+      return { valid: false, verified: false, expiresAt: obterExpiracaoJwt(token) };
+    }
+  }
+
+  async function verificarAdmin(api, token, localMode) {
+    if (!token) return { valid: false, verified: true, expiresAt: null };
+    try {
+      const response = await window.fetch(api + '/admin/verify', {
+        method: 'GET',
+        headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
+        cache: 'no-store',
+        credentials: 'omit',
+        ...(localMode ? { targetAddressSpace: 'loopback' } : {}),
+      });
+      const data = await response.json().catch(() => null);
+      const expiresAt = Number(data?.expiresAt);
+      const valid = response.ok && data?.ok === true
+        && Number.isFinite(expiresAt) && expiresAt > Date.now();
+      const verified = valid || response.status === 401 || response.status === 403;
+
+      if (!valid && (response.status === 401 || response.status === 403)) {
+        limparToken('piro_admin_token');
+      }
+      return { valid, verified, expiresAt: valid ? expiresAt : null };
+    } catch {
+      return { valid: false, verified: false, expiresAt: null };
+    }
+  }
+
+  async function verificarSessoes() {
+    const sequence = ++verificationSequence;
+    if (!authStateResolved) {
+      nav.hidden = true;
+      if (adminLink) adminLink.hidden = true;
+      publishAuthState(false, false, true);
+    }
+
+    if (expirationTimer) {
+      window.clearTimeout(expirationTimer);
+      expirationTimer = null;
+    }
+
+    const tokens = lerTokens();
+    if (!tokens.user && !tokens.admin) {
+      authStateResolved = true;
+      lastConfirmedAuthState = { member: false, admin: false };
+      lastConfirmedTokens = { user: null, admin: null };
+      nav.hidden = true;
+      if (adminLink) adminLink.hidden = true;
+      publishAuthState(false, false);
+      return;
+    }
+
+    const localMode = window.TICO_API_MODE === 'local';
+    const api = apiBase();
+    const [userSession, adminSession] = await Promise.all([
+      verificarUsuario(api, tokens.user, localMode),
+      verificarAdmin(api, tokens.admin, localMode),
+    ]);
+
+    if (sequence !== verificationSequence) return;
+
+    // Uma falha temporária/rede indisponível não equivale a logout. Mantém o
+    // último estado confirmado apenas para o mesmo token que já foi validado.
+    const memberAuthenticated = userSession.verified
+      ? userSession.valid
+      : Boolean(tokens.user && tokens.user === lastConfirmedTokens.user && lastConfirmedAuthState.member);
+    const adminAuthenticated = adminSession.verified
+      ? adminSession.valid
+      : Boolean(tokens.admin && tokens.admin === lastConfirmedTokens.admin && lastConfirmedAuthState.admin);
+
+    authStateResolved = true;
+    lastConfirmedAuthState = { member: memberAuthenticated, admin: adminAuthenticated };
+    if (userSession.verified) lastConfirmedTokens.user = userSession.valid ? tokens.user : null;
+    if (adminSession.verified) lastConfirmedTokens.admin = adminSession.valid ? tokens.admin : null;
+
+    nav.hidden = !(memberAuthenticated || adminAuthenticated);
+    if (adminLink) adminLink.hidden = !adminAuthenticated;
+    publishAuthState(memberAuthenticated, adminAuthenticated);
+
+    const expiracoes = [];
+    if (memberAuthenticated && userSession.expiresAt) expiracoes.push(userSession.expiresAt);
+    if (adminAuthenticated && adminSession.expiresAt) expiracoes.push(adminSession.expiresAt);
+    agendarNovaVerificacao(expiracoes);
+  }
+
+  window.addEventListener('tico-auth-session-changed', verificarSessoes);
+  window.addEventListener('tico-admin-session-changed', verificarSessoes);
+  window.addEventListener('pageshow', verificarSessoes);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) verificarSessoes();
+  });
+
+  verificarSessoes();
+})();

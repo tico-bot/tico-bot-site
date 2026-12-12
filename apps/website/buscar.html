@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Encontre participantes e abra os perfis da comunidade Tico Bot." />
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <title>Buscar perfis — Tico Bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/shared/profile-avatar.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-search.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-notes.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-note-composer.css?v=20261212-notes-align" />
+  <link rel="stylesheet" href="assets/css/pages/profile-note-likes.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-note-reader.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-note-composer-card.css?v=20261212-compose-card" />
+  <script src="assets/js/core/auth-pending.js"></script>
+  <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
+</head>
+<body class="profile-search-body">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+    <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
+    <a class="tico-floating-nav__item" href="perfil.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
+    <a class="tico-floating-nav__item is-active" href="buscar.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg></span><span class="tico-floating-nav__label">Buscar</span></a>
+    <a class="tico-floating-nav__item" href="ppp.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#heart"></use></svg></span><span class="tico-floating-nav__label">PPP</span></a>
+    <span class="tico-floating-nav__divider" aria-hidden="true"></span>
+    <a class="tico-floating-nav__item" href="Jogos/cassino.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
+    <a class="tico-floating-nav__item" href="admin.html" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
+  </nav>
+
+  <header class="top-nav profile-search-topbar">
+    <div class="nav-inner">
+      <div class="tico-brand-group profile-search-brand-group">
+        <a href="index.html" class="nav-brand" aria-label="Tico Bot — página inicial">
+          <span class="nav-brand-name">Tico Bot</span>
+        </a>
+        <span class="tico-brand-context nav-context">COMUNIDADE</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="profile-search-page">
+    <header class="profile-search-heading">
+      <span class="profile-search-eyebrow">BUSCA DA COMUNIDADE</span>
+      <h1>Encontre pessoas</h1>
+      <p>Procure participantes pelo nome ou pelo nome de usuário e abra o perfil para conhecer mais.</p>
+    </header>
+
+    <section class="profile-notes" aria-labelledby="profile-notes-title">
+      <div class="profile-notes-head">
+        <div class="profile-notes-heading">
+          <strong id="profile-notes-title">Notas</strong>
+          <small>Compartilhe um pensamento. As Notas desaparecem em 24 horas.</small>
+        </div>
+        <button id="notes-replies-button" class="profile-notes-replies" type="button" hidden>
+          Respostas <span id="notes-reply-count">0</span>
+        </button>
+      </div>
+      <div id="notes-strip" class="profile-notes-strip" aria-label="Notas dos seguidores" aria-live="polite"></div>
+      <p id="notes-status" class="profile-notes-status" role="status" aria-live="polite">Carregando Notas...</p>
+    </section>
+
+    <section class="profile-search-panel" aria-label="Pesquisar perfis">
+      <form id="profile-search-form" class="profile-search-form" role="search">
+        <label class="profile-search-field" for="profile-search-input">
+          <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg>
+          <input id="profile-search-input" type="search" maxlength="48" autocomplete="off"
+            autocapitalize="none" spellcheck="false" placeholder="Nome ou @usuário"
+            aria-label="Buscar perfis pelo nome ou nome de usuário" />
+          <button id="profile-search-clear" class="profile-search-clear" type="button" aria-label="Limpar busca" hidden>
+            <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#x"></use></svg>
+          </button>
+        </label>
+        <button class="profile-search-submit" type="submit">
+          <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg>
+          <span>Buscar</span>
+        </button>
+      </form>
+
+      <div class="profile-search-results-head">
+        <div>
+          <span class="profile-search-results-kicker">RESULTADOS</span>
+          <strong id="profile-search-count">Perfis da comunidade</strong>
+        </div>
+        <span class="profile-search-result-hint">Busca por nome ou @</span>
+      </div>
+
+      <div id="profile-search-state" class="profile-search-state" data-state="idle" role="status" aria-live="polite">
+        <span class="profile-search-state-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#users-round"></use></svg></span>
+        <strong>Quem você procura?</strong>
+        <p>Digite pelo menos dois caracteres para começar a busca.</p>
+      </div>
+      <div id="profile-search-results" class="profile-search-results" aria-live="polite"></div>
+    </section>
+
+    <footer class="profile-search-footer">Tico Bot <span>·</span> Comunidade</footer>
+  </main>
+
+  <div id="notes-overlay" class="notes-overlay" hidden>
+    <section class="notes-dialog" role="dialog" aria-modal="true" aria-labelledby="notes-modal-title">
+      <header class="notes-dialog-head">
+        <h2 id="notes-modal-title">Criar uma Nota</h2>
+        <button id="notes-close" class="notes-close" type="button" aria-label="Fechar">×</button>
+      </header>
+      <p id="notes-feedback" class="notes-dialog-feedback" role="status" aria-live="polite"></p>
+
+      <form id="note-composer" class="notes-dialog-content notes-compose-form" hidden>
+        <div class="notes-compose-author">
+          <span id="note-compose-avatar" class="notes-compose-avatar" aria-label="Sua foto de perfil">V</span>
+          <div class="notes-compose-identity">
+            <strong>Você</strong>
+            <small>Sua Nota será exibida aos seus seguidores</small>
+          </div>
+        </div>
+        <div class="notes-compose-stack">
+          <div class="notes-compose-field">
+            <div class="notes-compose-field-heading">
+              <label class="notes-field-label" for="note-text">O que você está pensando?</label>
+              <span class="notes-compose-kicker">SUA NOTA</span>
+            </div>
+            <textarea id="note-text" class="notes-field" maxlength="60" rows="4"
+              placeholder="Compartilhe uma ideia, música ou pensamento..." required></textarea>
+            <div class="notes-field-meta">
+              <span id="note-char-count" aria-live="polite">0 de 60 caracteres</span>
+              <span class="notes-compose-expiry">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                Expira em 24 horas
+              </span>
+            </div>
+          </div>
+          <section class="note-mentions" aria-labelledby="note-mentions-title">
+            <div class="note-mentions-heading">
+              <div class="note-mentions-copy">
+                <span class="notes-field-label" id="note-mentions-title">Marcar pessoas</span>
+                <p class="note-mentions-hint">Mencione perfis para que eles apareçam na sua Nota.</p>
+              </div>
+              <span class="note-mentions-limit">Opcional · até 5</span>
+            </div>
+            <div id="note-mention-suggestions" class="note-mention-suggestions" hidden></div>
+            <div id="note-mentions-selected" class="note-mentions-selected" hidden></div>
+            <span id="note-mention-status" class="note-mention-status" aria-live="polite"></span>
+          </section>
+          <div class="notes-audience-note">
+            <span class="notes-audience-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="10" cy="7" r="4"></circle><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </span>
+            <p>Sua Nota será compartilhada automaticamente com todos os seus seguidores.</p>
+          </div>
+        </div>
+        <div class="notes-form-actions">
+          <button id="note-delete" class="notes-danger" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"></path></svg>
+            <span>Apagar Nota</span>
+          </button>
+          <button id="note-save" class="notes-primary" type="submit">
+            <span>Publicar Nota</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+      </form>
+
+      <section id="note-reader" class="notes-dialog-content notes-reader-card" hidden>
+        <p id="note-reader-text" class="notes-reader-text"></p>
+        <div class="notes-reader-author">
+          <span id="note-author-avatar" class="notes-reader-avatar">U</span>
+          <div class="notes-reader-identity"><strong id="note-author-name">Participante</strong><small id="note-author-handle">Comunidade Tico Bot</small></div>
+        </div>
+        <time id="note-reader-posted-at" class="notes-reader-posted-at"></time>
+        <div class="notes-like-actions">
+          <button id="note-like-button" class="notes-like-button" type="button" aria-pressed="false">
+            <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#heart"></use></svg>
+            <span id="note-like-label">Curtir</span>
+            <span id="note-like-count" class="notes-like-count">0</span>
+          </button>
+          <p id="note-likes-summary" class="notes-likes-summary">Nenhuma curtida ainda.</p>
+        </div>
+        <form id="note-reply-form" class="notes-reader-reply-form">
+          <label class="notes-reader-visually-hidden" for="note-reply-text">Responder em privado</label>
+          <input id="note-reply-text" class="notes-reader-reply-input" type="text" maxlength="250"
+            autocomplete="off" placeholder="Enviar mensagem..." required />
+          <button id="note-send-reply" class="notes-reader-send" type="submit" aria-label="Enviar resposta">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" /></svg>
+          </button>
+        </form>
+      </section>
+
+      <section id="note-replies-panel" class="notes-dialog-content" hidden>
+        <div id="note-replies-list" class="notes-replies-list"></div>
+      </section>
+    </section>
+  </div>
+
+  <script src="assets/js/core/icons.js" defer></script>
+  <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/core/profile-avatar.js" defer></script>
+  <script src="assets/js/pages/profile-note-likes.js" defer></script>
+  <script src="assets/js/core/auth-guard.js" defer></script>
+  <script src="assets/js/core/floating-nav.js" defer></script>
+  <script src="assets/js/pages/profile-search.js" defer></script>
+  <script src="assets/js/pages/profile-note-prompts.js" defer></script>
+  <script src="assets/js/pages/profile-note-mentions.js" defer></script>
+  <script src="assets/js/pages/profile-notes.js" defer></script>
+</body>
+</html>

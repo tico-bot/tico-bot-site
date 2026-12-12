@@ -1,0 +1,98 @@
+/* Sinalização de curtidas nas Notas: avatar, ícone vetorial e entrada suave. */
+.profile-note-like-preview {
+  box-sizing: border-box;
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  min-height: 23px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  margin-top: 1px;
+  padding: 3px 7px 3px 3px;
+  overflow: hidden;
+  border: 1px solid rgba(191, 117, 132, .3);
+  border-radius: 999px;
+  color: #f0c5ce;
+  background: linear-gradient(135deg, rgba(75, 40, 48, .82), rgba(35, 25, 29, .94));
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .18);
+  animation: profile-note-like-enter .38s cubic-bezier(.2, .8, .25, 1) both;
+}
+
+.profile-note-like-avatar {
+  position: relative;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid rgba(255, 224, 231, .55);
+  border-radius: 50%;
+  background: #393033;
+  color: #fff;
+  font-size: .42rem;
+  font-weight: 800;
+}
+
+.profile-note-like-avatar-fallback,
+.profile-note-like-avatar-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.profile-note-like-avatar-fallback {
+  display: grid;
+  place-items: center;
+}
+
+.profile-note-like-avatar-fallback[hidden] { display: none !important; }
+.profile-note-like-avatar-image { object-fit: cover; }
+
+.profile-note-like-icon {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 11px;
+  color: #f29aab;
+  filter: drop-shadow(0 0 3px rgba(242, 154, 171, .26));
+}
+
+.profile-note-like-label {
+  min-width: 0;
+  overflow: hidden;
+  color: #f1d6dc;
+  font-size: .53rem;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes-like-button.is-like-animating .tico-icon {
+  animation: notes-heart-pop .46s cubic-bezier(.18, .82, .28, 1.25);
+}
+
+.notes-like-button.is-liked .tico-icon {
+  color: #ffb2c1;
+  filter: drop-shadow(0 0 5px rgba(255, 145, 166, .24));
+}
+
+@keyframes profile-note-like-enter {
+  from { opacity: 0; transform: translateY(5px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes notes-heart-pop {
+  0% { transform: scale(.72) rotate(-12deg); }
+  48% { transform: scale(1.28) rotate(8deg); }
+  76% { transform: scale(.94) rotate(-3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-note-like-preview { animation: none; }
+  .notes-like-button.is-like-animating .tico-icon { animation: none; }
+}

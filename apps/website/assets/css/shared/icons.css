@@ -1,0 +1,6 @@
+.tico-icon{display:inline-block;width:1em;height:1em;flex:0 0 auto;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tico-icon--sm{width:.9em;height:.9em}.tico-icon--md{width:1.15em;height:1.15em}.tico-icon--lg{width:1.5em;height:1.5em}.tico-icon--brand{width:2.25rem;height:2.25rem}
+.tico-icon--spin{animation: tico-icon-spin 1s linear infinite}
+.nav-icon .tico-icon,.toggle-icon .tico-icon{width:1.05rem;height:1.05rem}.tico-floating-nav__icon .tico-icon{width:1.2rem;height:1.2rem}
+.brand-emoji .tico-icon{width:2rem;height:2rem}.btn-eye .tico-icon,.toggle-pw .tico-icon,.toggle-pw2 .tico-icon{width:1.1rem;height:1.1rem}
+@keyframes tico-icon-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.tico-icon--spin{animation:none}}

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090909" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Minas Tico: encontre casas seguras, aumente o prêmio e saque sua Prata." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="icon" href="../favicon.png" type="image/png" />
+  <title>Minas Tico — Cassino Tico Bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/pages/ranking.css" />
+  <link rel="stylesheet" href="../assets/css/pages/minas.css" />
+  <link rel="stylesheet" href="../assets/css/shared/design-system.css" />
+  <link rel="stylesheet" href="../assets/css/shared/games-theme.css" />
+  <link rel="stylesheet" href="../assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="../assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="../assets/css/shared/site-theme.css" />
+
+  <script src="../assets/js/core/auth-pending.js"></script>
+  <link rel="stylesheet" href="../assets/css/shared/auth-guard.css" />
+</head>
+<body>
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+    <a class="tico-floating-nav__item" href="../index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
+    <a class="tico-floating-nav__item" href="../perfil.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
+    <a class="tico-floating-nav__item" href="../ppp.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#heart"></use></svg></span><span class="tico-floating-nav__label">PPP</span></a>
+    <a class="tico-floating-nav__item" href="../buscar.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg></span><span class="tico-floating-nav__label">Buscar</span></a>
+    <span class="tico-floating-nav__divider" aria-hidden="true"></span>
+    <a class="tico-floating-nav__item is-active" href="cassino.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
+    <a class="tico-floating-nav__item" href="../admin.html" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
+  </nav>
+
+  <nav class="top-nav" aria-label="Marca">
+    <div class="nav-inner">
+      <div class="tico-brand-group">
+        <a href="../index.html" class="nav-brand"><span class="nav-brand-name">Tico Bot</span></a>
+        <span class="tico-brand-context">COMUNIDADE</span>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero minas-hero">
+    <p class="hero-eyebrow">Tico Bot · Cassino</p>
+    <h1 class="hero-title">Minas <span aria-hidden="true">✦</span></h1>
+    <p class="hero-sub">Encontre as casas seguras. A cada acerto, o prêmio cresce. Você decide quando sacar.</p>
+  </section>
+
+  <main class="minas-wrap">
+    <a class="minas-back" href="cassino.html">← Voltar ao Cassino</a>
+
+    <section class="minas-login-gate" id="login-gate" hidden>
+      <div class="minas-gate-icon" aria-hidden="true">◇</div>
+      <p class="minas-kicker">ACESSO AO JOGO</p>
+      <h2>Entre para jogar</h2>
+      <p>Faça login na sua conta do Tico. O saldo utilizado será o saldo de Prata do grupo escolhido.</p>
+      <a class="minas-primary-link" href="../perfil.html">Ir para Login</a>
+    </section>
+
+    <section id="minas-area" hidden>
+      <div class="minas-wallet-bar">
+        <div class="minas-group-field">
+          <label for="grupo-select">CARTEIRA DO GRUPO</label>
+          <select id="grupo-select">
+            <option value="">Carregando seus grupos…</option>
+          </select>
+        </div>
+        <div class="minas-balance">
+          <span>Saldo disponível</span>
+          <strong id="saldo-val">— Prata</strong>
+        </div>
+      </div>
+
+      <div class="minas-columns">
+        <aside class="minas-setup-card" id="setup-card">
+          <p class="minas-kicker">NOVA PARTIDA</p>
+          <h2>Configure sua aposta</h2>
+          <p class="minas-muted">A aposta é descontada da carteira do grupo ao iniciar a partida.</p>
+
+          <label class="minas-field-label" for="aposta-input">Valor da aposta</label>
+          <div class="minas-input-wrap">
+            <input id="aposta-input" type="number" min="10" max="100000" step="1" inputmode="numeric" placeholder="Ex.: 500" />
+            <span>PRATA</span>
+          </div>
+          <div class="minas-quick-bets" aria-label="Valores rápidos">
+            <button type="button" data-value="50">50</button>
+            <button type="button" data-value="100">100</button>
+            <button type="button" data-value="500">500</button>
+            <button type="button" data-value="1000">1k</button>
+            <button type="button" data-value="max">MAX</button>
+          </div>
+
+          <label class="minas-field-label" for="minas-select">Quantidade de minas</label>
+          <select id="minas-select">
+            <option value="3">3 minas · Fácil</option>
+            <option value="5" selected>5 minas · Equilibrado</option>
+            <option value="8">8 minas · Difícil</option>
+            <option value="12">12 minas · Extremo</option>
+          </select>
+          <div class="minas-risk-note">
+            <span aria-hidden="true">⚑</span>
+            <p>Mais minas aumentam o risco e o multiplicador potencial.</p>
+          </div>
+          <p class="minas-form-error" id="form-error" role="alert"></p>
+          <button class="minas-primary-button" id="btn-start" type="button" disabled>Iniciar partida <span aria-hidden="true">↗</span></button>
+          <p class="minas-small-note">Mínimo: 10 · Máximo: 100.000 Prata</p>
+        </aside>
+
+        <section class="minas-game-card" aria-label="Tabuleiro Minas Tico">
+          <header class="minas-board-header">
+            <div>
+              <p class="minas-kicker">CAMPO DE JOGO</p>
+              <h2>Encontre as seguras</h2>
+            </div>
+            <span class="minas-board-count" id="board-count">25 CASAS</span>
+          </header>
+
+          <div class="minas-metrics">
+            <div><span>Multiplicador</span><strong id="metric-mult">—</strong></div>
+            <div><span>Prêmio potencial</span><strong id="metric-prize">—</strong></div>
+            <div><span>Casas seguras</span><strong id="metric-open">0</strong></div>
+          </div>
+
+          <div class="minas-board" id="minas-board" role="group" aria-label="Tabuleiro com 25 casas">
+            <!-- Casas geradas pelo módulo do jogo -->
+          </div>
+
+          <div class="minas-status" id="game-status" role="status" aria-live="polite">
+            Selecione um grupo, defina sua aposta e inicie uma partida.
+          </div>
+
+          <div class="minas-actions">
+            <button class="minas-cashout-button" id="btn-cashout" type="button" disabled>◇ Sacar prêmio</button>
+            <button class="minas-new-button" id="btn-new" type="button" hidden>Nova partida</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="minas-rules">
+        <div><span class="minas-rule-number">01</span><p><strong>Escolha a aposta</strong><br />O valor sai do saldo do grupo ao iniciar.</p></div>
+        <div><span class="minas-rule-number">02</span><p><strong>Abra as casas</strong><br />Cada casa segura aumenta o prêmio potencial.</p></div>
+        <div><span class="minas-rule-number">03</span><p><strong>Decida quando sair</strong><br />Saque para receber ou continue e arrisque perder a aposta.</p></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="minas-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../assets/js/core/icons.js" defer></script>
+  <script src="../assets/js/core/api-config.js" defer></script>
+  <script src="../assets/js/core/auth-guard.js" defer></script>
+  <script src="../assets/js/core/floating-nav.js" defer></script>
+  <script src="../assets/js/games/minas.js" defer></script>
+</body>
+</html>

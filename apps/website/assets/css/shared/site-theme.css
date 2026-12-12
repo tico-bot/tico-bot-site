@@ -1,0 +1,303 @@
+/* Tico Bot — tema global preto fosco e branco, inspirado na página Corrida. */
+:root {
+  color-scheme: dark;
+  --tico-bg: #0b0b0b;
+  --tico-bg-elevated: #111111;
+  --tico-surface: #171717;
+  --tico-surface-raised: #202020;
+  --tico-surface-soft: #292929;
+  --tico-border: #383838;
+  --tico-border-strong: #4a4a4a;
+  --tico-text: #ffffff;
+  --tico-text-muted: #e0e0e0;
+  --tico-text-subtle: #b5b5b5;
+  --tico-primary: #ffffff;
+  --tico-primary-strong: #e6e6e6;
+  --tico-primary-soft: rgba(255,255,255,.08);
+  --tico-secondary: #ffffff;
+  --tico-secondary-soft: rgba(255,255,255,.07);
+  --tico-success: #ffffff;
+  --tico-warning: #ffffff;
+  --tico-danger: #ffffff;
+  --tico-info: #ffffff;
+  --tico-shadow-sm: 0 8px 24px rgba(0,0,0,.24);
+  --tico-shadow-md: 0 14px 36px rgba(0,0,0,.32);
+  --tico-shadow-glow: 0 0 0 rgba(0,0,0,0);
+
+  --bg-base: #0b0b0b;
+  --bg-surface: #111111;
+  --bg-card: #171717;
+  --bg-elevated: #202020;
+  --bg-input: #202020;
+  --border: #383838;
+  --border-soft: #292929;
+  --border2: #4a4a4a;
+  --border-hi: #4a4a4a;
+
+  --text-primary: #ffffff;
+  --text-secondary: #e0e0e0;
+  --text-dim: #b5b5b5;
+  --text-label: #e0e0e0;
+  --text: #ffffff;
+  --text-2: #e0e0e0;
+  --muted: #b5b5b5;
+  --muted2: #e0e0e0;
+
+  --purple: #ffffff;
+  --purple-soft: rgba(255,255,255,.08);
+  --purple-glow: rgba(255,255,255,.14);
+  --purple-dim: #d8d8d8;
+  --purple-dark: #202020;
+  --roxo: #ffffff;
+  --roxo-lo: rgba(255,255,255,.06);
+  --roxo-dim: rgba(255,255,255,.09);
+  --roxo-glow: rgba(255,255,255,.14);
+  --mint: #ffffff;
+  --mint-soft: rgba(255,255,255,.07);
+  --mint-lo: rgba(255,255,255,.05);
+  --mint-dim: rgba(255,255,255,.08);
+  --mint-glow: rgba(255,255,255,.14);
+  --blue: #ffffff;
+  --blue-soft: rgba(255,255,255,.07);
+  --blue-glow: rgba(255,255,255,.14);
+  --gold: #ffffff;
+  --gold-lo: rgba(255,255,255,.07);
+  --gold-glow: rgba(255,255,255,.14);
+  --red: #ffffff;
+  --red-soft: rgba(255,255,255,.07);
+  --vermelho: #ffffff;
+  --verm-dim: rgba(255,255,255,.08);
+  --amarelo: #ffffff;
+  --amar-dim: rgba(255,255,255,.07);
+  --silver: #ffffff;
+  --bronze: #ffffff;
+
+  --bg: #0b0b0b;
+  --surface: #171717;
+  --surface2: #202020;
+  --surface3: #292929;
+  --radius: 15px;
+  --radius-sm: 10px;
+  --glow-roxo: 0 0 0 rgba(0,0,0,0);
+  --glow-mint: 0 0 0 rgba(0,0,0,0);
+  --shadow-card: 0 14px 36px rgba(0,0,0,.3);
+  --shadow-modal: 0 18px 50px rgba(0,0,0,.55);
+  --game-radius: 24px;
+}
+
+html, body {
+  color-scheme: dark;
+  background: #0b0b0b !important;
+  color: #ffffff !important;
+}
+body {
+  background-image: none !important;
+  -webkit-font-smoothing: antialiased;
+}
+body::before, body::after {
+  background-image: none !important;
+  box-shadow: none !important;
+}
+body * { background-image: none !important; }
+
+/* Navegação e cabeçalhos */
+:where(.top-nav, nav.top-nav, .navbar, .topbar, .sidebar, .abas-mobile, .tico-floating-nav) {
+  background: rgba(17,17,17,.94) !important;
+  color: #ffffff !important;
+  border-color: #383838 !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.22) !important;
+}
+/* Liquid Glass: superfície translúcida, reflexos de borda e desfoque profundo. */
+.tico-floating-nav {
+  background:
+    linear-gradient(138deg,
+      rgba(255,255,255,.16) 0%,
+      rgba(255,255,255,.055) 34%,
+      rgba(255,255,255,.018) 64%,
+      rgba(255,255,255,.105) 100%),
+    rgba(20,22,27,.22) !important;
+  border-color: rgba(255,255,255,.24) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(185%) contrast(108%);
+  backdrop-filter: blur(34px) saturate(185%) contrast(108%);
+  box-shadow:
+    0 16px 42px rgba(0,0,0,.28),
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset 0 -1px 0 rgba(255,255,255,.08),
+    inset 1px 0 0 rgba(255,255,255,.08),
+    inset -1px 0 0 rgba(255,255,255,.06) !important;
+}
+:where(.tico-floating-nav, .tico-floating-nav__item, .nav-links a.active, .nav-item.active) {
+  color: #ffffff !important;
+}
+:where(.tico-floating-nav__item.is-active, .nav-links a.active, .nav-item.active, .aba.active) {
+  background: #292929 !important;
+  border-color: #555555 !important;
+}
+:where(.nav-brand-mark, .login-logo, .shortcut-icon, .dashboard-panel-icon, .bulk-header-icon, .bulk-card-icon) {
+  color: #ffffff !important;
+  background: #202020 !important;
+  border-color: #444444 !important;
+  box-shadow: none !important;
+}
+
+/* Cartões, painéis e superfícies */
+:where(.auth-card, .login-card, .card, .panel, .stat-card, .stat-pill, .podium-slot,
+  .profile-card, .profile-section, .section-card, .group-card, .game-card, .game-panel,
+  .casino-card, .corrida-card, .history-card, .table-card, .modal-box, .modal-content,
+  .dialog, .settings-card, .user-card, .rank-card, .admin-card, .form-card, .info-card,
+  .help-banner, .auth-brand, .auth-form, .saldo-chip, .reel-box, .reel, .bicho-card,
+  .animal-card, .bet-card, .dash-card, .dashboard-panel, .grupo-card, .usr-card,
+  .bulk-bar, .bulk-card, .broadcast-panel, .contas-lock-card, .login-gate,
+  .group-selector-card, .corrida-result, .odds-card, .instrucao-card, .erro-card,
+  .slot-machine, .slot-machine-card, .paytable-card, .paytable, .slot-result,
+  .pista-wrap, .session-stat) {
+  color: #ffffff !important;
+  background-color: rgba(25,25,25,.9) !important;
+  border-color: rgba(255,255,255,.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 14px 36px rgba(0,0,0,.28) !important;
+}
+:where(.grupo-card:hover, .dashboard-shortcut:hover, .bulk-card:hover, .group-card:hover) {
+  background-color: #202020 !important;
+  border-color: #555555 !important;
+}
+
+/* Tipografia e destaques monocromáticos */
+:where(.hero-eyebrow, .hero-title, .nav-brand-mark, .nav-logo::before,
+  .instrucao-icon, .comando-destaque, .login-card h1, .auth-title,
+  .dashboard-kicker, .dashboard-section-kicker, .bulk-kicker,
+  .broadcast-kicker, .broadcast-speed-copy strong, .dash-card-valor,
+  .dash-top-pos, .dash-top-xp, .eco-rank-val, .gold-rank-val,
+  .usr-stat-val, .status-pill, .saldo-chip strong, .slot-title,
+  .corrida-title, .corrida-status, .odds-title, .history-title) {
+  color: #ffffff !important;
+}
+:where(.hero-title) {
+  background: none !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+:where(.subtitle, .description, .stat-label, .field-hint, .form-hint,
+  .text-muted, .muted, .dashboard-heading p, .dashboard-panel-heading p,
+  .bulk-header-copy p, .bulk-card-heading p, .secao-hint, .login-hint) {
+  color: #b5b5b5 !important;
+}
+::selection { color: #0b0b0b !important; background: #ffffff !important; }
+
+/* Formulários */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select, textarea) {
+  color: #ffffff !important;
+  background: #202020 !important;
+  border-color: #444444 !important;
+  box-shadow: none;
+}
+:where(input, select, textarea)::placeholder { color: #a0a0a0 !important; }
+:where(input, select, textarea):focus {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.12) !important;
+  outline: none;
+}
+:where(button, input, select, textarea) { accent-color: #ffffff; }
+
+/* Botões principais e secundários */
+:where(.btn-primary, .submit-btn, .btn-spin, .btn-correr,
+  .action-btn.primary, .btn-gold-dar, .btn-gold-rem, .btn-gold-reset,
+  .btn-logout, .btn-login, .btn-csv, .btn-send, .btn-save,
+  input[type="submit"]) {
+  color: #0b0b0b !important;
+  background: #ffffff !important;
+  border: 1px solid #ffffff !important;
+  box-shadow: none !important;
+}
+:where(.btn-primary, .submit-btn, .btn-spin, .btn-correr,
+  .action-btn.primary, .btn-gold-dar, .btn-gold-rem, .btn-gold-reset,
+  .btn-logout, .btn-login, .btn-csv, .btn-send, .btn-save,
+  input[type="submit"]):hover:not(:disabled) {
+  color: #0b0b0b !important;
+  background: #e6e6e6 !important;
+  border-color: #e6e6e6 !important;
+}
+:where(.btn-secondary, .btn-ghost, .btn-acao, .action-btn.secondary,
+  .btn-icon, .btn-eye, .bulk-btn, .quick-bet, .game-table-toggle,
+  .dashboard-refresh, .btn-renomear, .btn-ver-gold) {
+  color: #ffffff !important;
+  background: #202020 !important;
+  border-color: #444444 !important;
+  box-shadow: none !important;
+}
+:where(.btn-secondary, .btn-ghost, .btn-acao, .action-btn.secondary,
+  .btn-icon, .btn-eye, .quick-bet, .game-table-toggle,
+  .dashboard-refresh, .btn-renomear, .btn-ver-gold):hover:not(:disabled) {
+  color: #ffffff !important;
+  background: #292929 !important;
+  border-color: #666666 !important;
+}
+
+/* Estados informativos sem cores berrantes */
+:where(.bulk-btn.is-enable, .bulk-btn.is-disable, .status-pill.win, .status-pill.lose,
+  .quick-bet.active, .bicho-card.selected, .toggle-wrap.is-active, .toggle-status,
+  .msg--error, .msg--success, .estado-erro, .estado-sucesso, .error-message,
+  .success-message, .status-badge, .log-badge, .broadcast-status-pill) {
+  color: #ffffff !important;
+  background: #292929 !important;
+  border-color: #555555 !important;
+}
+:where(.progress, .progress-bar, .broadcast-progress-bar, .trilha-fill, .odds-bar) {
+  background: #ffffff !important;
+}
+:where(table, th, td, .tabela-warns, .tabela-warns th, .tabela-warns td) {
+  border-color: #383838 !important;
+}
+:where(th, thead) { background-color: #202020 !important; color: #ffffff !important; }
+:where(td) { color: #e0e0e0; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: #ffffff !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+/* Identidade oficial da barra superior: marca Tico Bot + selo Comunidade. */
+.tico-brand-group {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+.tico-brand-group .nav-brand {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  color: #f7f7f7;
+  text-decoration: none;
+}
+.tico-brand-group .nav-brand-name {
+  display: inline-block;
+  color: #f7f7f7;
+  font-size: .98rem;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tico-brand-context {
+  display: inline-flex;
+  min-height: 25px;
+  align-items: center;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid #3c3c3c;
+  border-radius: 999px;
+  color: #a8a8a8;
+  background: #191919;
+  font-size: .56rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  line-height: 1;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .tico-brand-group { gap: 8px; }
+  .tico-brand-group .nav-brand-name { font-size: .9rem; }
+  .tico-brand-context { min-height: 23px; padding: 0 7px; font-size: .51rem; }
+}

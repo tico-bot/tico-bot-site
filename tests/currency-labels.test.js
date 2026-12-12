@@ -13,8 +13,9 @@ test('ranking and profile display the currency as Prata', () => {
   const ranking = read('index.html');
   const profile = read('perfil.html') + '\\n' + read('assets/js/pages/profile.js');
 
-  assert.match(ranking, /data-sort="gold">Prata<\/button>/);
-  assert.match(ranking, /class="modal-stat-label">Prata<\/span>/);
+  assert.match(ranking, /data-sort="gold"/);
+  assert.match(ranking, /class="sort-chip"[^>]*data-sort="gold"[^>]*>[\s\S]*?Prata/);
+  assert.match(ranking, /class="modal-stat-label">Saldo em Prata<\/span>/);
   assert.doesNotMatch(ranking, /data-sort="gold">Gold<\/button>/);
   assert.doesNotMatch(ranking, /class="modal-stat-label">Gold<\/span>/);
 
@@ -24,9 +25,9 @@ test('ranking and profile display the currency as Prata', () => {
   assert.doesNotMatch(profile, /class="grupo-stat-label">Gold<\/span>/);
 });
 
-test('casino and racing pages display currency as Prata in balances, results and validation', () => {
+test('Slots and racing pages display currency as Prata in balances, results and validation', () => {
   const pages = [
-    ['Jogos/cassino.html', 'assets/js/games/casino.js'],
+    ['Jogos/slots.html', 'assets/js/games/casino.js'],
     ['Jogos/corrida.html', 'assets/js/games/racing.js'],
   ];
   for (const [page, scriptPath] of pages) {
