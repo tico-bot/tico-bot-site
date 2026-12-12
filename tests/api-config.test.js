@@ -10,6 +10,7 @@ const root = path.join(__dirname, '..');
 const website = path.join(root, 'apps', 'website');
 const source = fs.readFileSync(path.join(website, 'assets/js/core/api-config.js'), 'utf8');
 const PROD = 'https://tico-bot-mt64.onrender.com/api';
+const MEDIA_PROD = 'https://tico-media-api.onrender.com/api';
 const LOCAL = 'http://127.0.0.1:3101/api';
 
 function runConfig(options = {}) {
@@ -117,7 +118,7 @@ test('o controlo de ambiente aparece apenas dentro do Painel Admin autenticado',
 test('usa a API atual do Render para recursos gerais e fotos no site público', () => {
   const result = runConfig({ pathname: '/tico-bot-site/index.html' });
   assert.equal(result.window.TICO_API_BASE, PROD);
-  assert.equal(result.window.TICO_MEDIA_API_BASE, PROD);
+  assert.equal(result.window.TICO_MEDIA_API_BASE, MEDIA_PROD);
   assert.equal(result.window.TICO_API_MODE, 'render');
 });
 

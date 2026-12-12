@@ -8,13 +8,13 @@ const {
 } = require('./profile-view-startup');
 const { PROFILE_VIEW_RETENTION_SECONDS } = require('../config/profile-views');
 
-test('updates the MongoDB TTL index to exactly seven days and preserves required indexes', async () => {
+test('updates the MongoDB TTL index to exactly ten days and preserves required indexes', async () => {
   const dropped = [];
   const created = [];
   const collection = {
     async indexes() {
       return [
-        { name: 'viewedAt_1', key: { viewedAt: 1 }, expireAfterSeconds: 10 * 24 * 60 * 60 },
+        { name: 'viewedAt_1', key: { viewedAt: 1 }, expireAfterSeconds: 7 * 24 * 60 * 60 },
       ];
     },
     async dropIndex(name) { dropped.push(name); },
@@ -26,11 +26,11 @@ test('updates the MongoDB TTL index to exactly seven days and preserves required
 
   const result = await ensureProfileViewIndexes({ collection });
   assert.deepEqual(dropped, ['viewedAt_1']);
-  assert.equal(result.retentionSeconds, 7 * 24 * 60 * 60);
-  assert.equal(PROFILE_VIEW_RETENTION_SECONDS, 7 * 24 * 60 * 60);
+  assert.equal(result.retentionSeconds, 10 * 24 * 60 * 60);
+  assert.equal(PROFILE_VIEW_RETENTION_SECONDS, 10 * 24 * 60 * 60);
   assert.equal(created.length, 3);
   const ttl = created.find(index => index.keys.viewedAt === 1);
-  assert.equal(ttl.options.expireAfterSeconds, 7 * 24 * 60 * 60);
+  assert.equal(ttl.options.expireAfterSeconds, 10 * 24 * 60 * 60);
 });
 
 test('one-time migration activates history for existing accounts and does not override future choices', async () => {

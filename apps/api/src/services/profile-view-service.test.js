@@ -89,7 +89,7 @@ test('records one latest visit per distinct pair and ignores self-visits', async
   assert.equal(rows[0].viewedAt.getTime(), now.getTime() + 1000);
 });
 
-test('filters the last 7 days and returns ordered visitor pages without gaps', async () => {
+test('filters the last 10 days and returns ordered visitor pages without gaps', async () => {
   const now = new Date('2026-12-12T12:00:00.000Z');
   await service.recordProfileView({
     profileId: owner,

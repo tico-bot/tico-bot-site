@@ -26,7 +26,7 @@ test('perfil próprio oferece atalho e histórico de visualizações dentro do e
   assert.ok(html.includes('id="profile-views-list"'));
   assert.ok(toggle > modalStart && toggle < modalEnd,
     'a preferência de histórico deve ficar dentro de Editar Perfil');
-  assert.match(html, /últimos 7 dias/);
+  assert.match(html, /últimos 10 dias/);
   assert.match(html, /ativo por padrão/);
   assert.match(html, /as duas contas mantêm o recurso ativo/);
   assert.match(script, /\/user\/profile-views/);

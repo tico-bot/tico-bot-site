@@ -254,7 +254,7 @@ test('visitor history is private, contains safe profile fields and only opted-in
   assert.equal(response.status, 200);
   const data = await response.json();
   assert.equal(data.enabled, true);
-  assert.equal(data.retentionDays, 7);
+  assert.equal(data.retentionDays, 10);
   assert.equal(data.total, 1);
   assert.equal(data.visitors[0].username, 'visitor');
   assert.equal(data.visitors[0].name, 'Visitante Teste');
