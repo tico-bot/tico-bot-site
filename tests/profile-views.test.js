@@ -60,7 +60,7 @@ test('visitas só são enviadas após abrir um perfil e o backend controla a rec
   assert.match(schema, /expireAfterSeconds: PROFILE_VIEW_RETENTION_SECONDS/);
   assert.match(schema, /autoIndex: false/);
   assert.match(schema, /unique:\s*true/);
-  assert.match(config, /PROFILE_VIEW_RETENTION_DAYS = 7/);
+  assert.match(config, /PROFILE_VIEW_RETENTION_DAYS = 10/);
   assert.match(config, /PROFILE_VIEW_WINDOW_MS = PROFILE_VIEW_RETENTION_SECONDS \* 1000/);
   assert.match(service, /require\('\.\.\/config\/profile-views'\)/);
   assert.match(startup, /profileViewHistoryEnabled:\s*\{\s*\$ne:\s*true\s*\}/);
