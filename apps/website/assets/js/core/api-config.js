@@ -185,7 +185,12 @@
 
   function montarSeletorDeApi() {
     if (typeof document === 'undefined' || !document.body || apiTemporariaPerfil) return;
-    if (document.getElementById('tico-api-connection')) return;
+    if (!window.location.pathname.toLowerCase().endsWith('/admin.html')) return;
+
+    // O seletor pertence ao painel autenticado: fora dele, inclusive no login,
+    // não deve ocupar espaço nem expor o controlo de instância da API.
+    const painelAdmin = document.getElementById('painel');
+    if (!painelAdmin || document.getElementById('tico-api-connection')) return;
 
     const container = document.createElement('div');
     container.id = 'tico-api-connection';
@@ -230,7 +235,7 @@
       button.disabled = false;
     });
 
-    document.body.appendChild(container);
+    painelAdmin.appendChild(container);
     atualizarRotulo();
   }
 

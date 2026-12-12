@@ -72,33 +72,43 @@ function criarDocumentoDeTeste() {
     dataset: {},
     querySelector(selector) { return elements[selector]; },
   };
+  const painel = {
+    hidden: true,
+    children: [],
+    appendChild(node) {
+      this.children.push(node);
+      added.push(node);
+    },
+  };
   return {
     added,
     elements,
+    painel,
     readyState: 'complete',
     body: { appendChild(node) { added.push(node); } },
-    getElementById() { return null; },
+    getElementById(id) { return id === 'painel' ? painel : null; },
     createElement() { return container; },
   };
 }
 
-test('o controlo de ambiente aparece em todas as páginas do site', () => {
+test('o controlo de ambiente aparece apenas dentro do Painel Admin autenticado', () => {
   const publicPaths = [
     '/index.html', '/perfil.html', '/ppp.html', '/login.html',
-    '/Jogos/cassino.html', '/Jogos/slots.html', '/Jogos/corrida.html',
+    '/buscar.html', '/Jogos/cassino.html', '/Jogos/slots.html', '/Jogos/corrida.html',
   ];
 
   for (const pathname of publicPaths) {
     const document = criarDocumentoDeTeste();
     const result = runConfig({ pathname, document, hostname: 'localhost', mode: 'local' });
-    assert.equal(document.added.length, 1, pathname + ' deve permitir alternar a API');
-    assert.equal(result.window.TICO_API_MODE, 'local');
+    assert.equal(document.added.length, 0, pathname + ' não deve exibir o controlo de ambiente');
+    assert.equal(result.window.TICO_API_MODE, 'local', 'a configuração da API continua funcional sem o seletor');
   }
 
   const document = criarDocumentoDeTeste();
   const result = runConfig({ pathname: '/admin.html', document, hostname: 'localhost', mode: 'local' });
-  assert.equal(document.added.length, 1, 'o Painel ADM deve exibir o controlo da API');
-  assert.equal(document.added[0].id, 'tico-api-connection');
+  assert.equal(document.added.length, 1, 'o Painel Admin deve conter o controlo da API');
+  assert.equal(document.painel.children[0].id, 'tico-api-connection', 'o seletor fica dentro da área autenticada');
+  assert.equal(document.painel.hidden, true, 'o seletor permanece oculto enquanto a tela de login está activa');
   assert.equal(document.elements['.tico-api-connection__mode'].textContent, 'API: Local');
   assert.equal(document.elements['.tico-api-connection__button'].textContent, 'Voltar ao Render');
   assert.equal(result.window.TICO_API_MODE, 'local', 'o modo continua disponível ao restante site');
