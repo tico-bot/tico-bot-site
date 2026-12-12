@@ -190,7 +190,7 @@
       botao.setAttribute('aria-pressed', String(mostrar));
       botao.setAttribute('aria-label', mostrar ? 'Ocultar chave' : 'Mostrar chave');
       const use = botao.querySelector('use');
-      if (use) use.setAttribute('href', mostrar ? '/assets/icons/tico.svg#eye-off' : '/assets/icons/tico.svg#eye');
+      if (use) use.setAttribute('href', (window.TICO_SPRITE_URL || 'assets/icons/tico.svg#') + (mostrar ? 'eye-off' : 'eye'));
     });
 
     document.getElementById('contas-senha-input')?.addEventListener('input', () => {

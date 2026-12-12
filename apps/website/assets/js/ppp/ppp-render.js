@@ -81,7 +81,7 @@
     $('ppp-overview-status').textContent = state.profiles.length ? 'Perfil ativo' : 'Sem perfil';
 
     profileArea.innerHTML = first
-      ? '<span class="ppp-avatar-placeholder"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg></span>' +
+      ? '<span class="ppp-avatar-placeholder"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="' + window.TICO_SPRITE_URL + 'user-round"></use></svg></span>' +
         '<div><strong>' + escapeHtml(first.name) + '</strong><p>' + escapeHtml(first.age) + ' anos · ' +
         escapeHtml(first.ageBand || 'Faixa a corrigir') + ' · Perfil<br>Código: ' +
         escapeHtml(first.code) + '</p><small>' + escapeHtml(publicDetails(first).join(' · ')) + '</small></div>'

@@ -32,7 +32,7 @@ test('todas as páginas funcionais carregam CSS, helper e sprite de ícones', ()
     const nested = page.startsWith('Jogos/');
     assert.ok(html.includes((nested ? '../' : '') + 'assets/css/shared/icons.css'), page + ': CSS');
     assert.ok(html.includes((nested ? '../' : '') + 'assets/js/core/icons.js'), page + ': helper');
-    assert.ok(html.includes('/assets/icons/tico.svg#'), page + ': sprite');
+    assert.ok(html.includes('/assets/icons/tico.svg#'), page + ': sprite na fonte');
   }
 });
 
@@ -50,4 +50,35 @@ test('menus e botões de autenticação não usam emojis como ícones', () => {
 
 test('o sprite local faz parte do artefacto público', () => {
   assert.ok(fs.existsSync(path.join(root, 'dist/assets/icons/tico.svg')));
+});
+
+test('os caminhos do sprite respeitam o subcaminho do GitHub Pages em todas as páginas', () => {
+  const pages = [
+    'index.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html',
+    'login.html', 'cadastro.html', 'recuperar.html', 'cassino.html', 'corrida.html',
+    'Jogos/cassino.html', 'Jogos/slots.html', 'Jogos/corrida.html',
+    'Jogos/minas.html', 'Jogos/cara-ou-coroa.html',
+  ];
+
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, 'dist', page), 'utf8');
+    const prefix = page.startsWith('Jogos/') ? '../assets' : 'assets';
+    const spriteReference = prefix + '/icons/tico.svg#';
+    const sourceHtml = fs.readFileSync(path.join(website, page), 'utf8');
+    if (sourceHtml.includes('/assets/icons/tico.svg#')) {
+      assert.ok(html.includes(spriteReference), page + ': referência ao sprite deve ser relativa ao projeto');
+      const pageUrl = new URL(page, 'https://tico-bot.github.io/tico-bot-site/');
+      const spriteUrl = new URL(spriteReference, pageUrl);
+      assert.equal(spriteUrl.pathname, '/tico-bot-site/assets/icons/tico.svg', page + ': URL resolvida no GitHub Pages');
+    }
+    assert.equal(html.includes('href="/assets/icons/tico.svg#'), false, page + ': não pode apontar à raiz do domínio');
+  }
+
+  const helper = fs.readFileSync(path.join(website, 'assets/js/core/icons.js'), 'utf8');
+  const pppRenderer = fs.readFileSync(path.join(website, 'assets/js/ppp/ppp-render.js'), 'utf8');
+  const adminPart = fs.readFileSync(path.join(website, 'assets/js/admin/page/06-panel-part.js'), 'utf8');
+  assert.ok(helper.includes("new URL('../../icons/tico.svg#'"), 'o helper deriva o sprite da URL do próprio script');
+  assert.ok(helper.includes('window.TICO_SPRITE_URL'), 'o helper expõe o caminho para ícones dinâmicos');
+  assert.equal(pppRenderer.includes('/assets/icons/tico.svg#'), false, 'o renderer PPP usa o caminho central');
+  assert.equal(adminPart.includes('/assets/icons/tico.svg#'), false, 'o painel Admin usa o caminho central');
 });

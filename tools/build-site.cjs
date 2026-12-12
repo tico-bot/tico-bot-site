@@ -67,6 +67,17 @@ function addGlobalSelectUI() {
   }
 }
 
+function rewriteSpriteReferences() {
+  for (const relativePath of [...ROOT_PAGES, ...GAME_PAGES]) {
+    const file = path.join(DIST, relativePath);
+    const prefix = relativePath.startsWith('Jogos/') ? '../assets' : 'assets';
+    const spriteUrl = prefix + '/icons/tico.svg#';
+    const html = fs.readFileSync(file, 'utf8')
+      .replaceAll('/assets/icons/tico.svg#', spriteUrl);
+    fs.writeFileSync(file, html, 'utf8');
+  }
+}
+
 function countFiles(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).reduce((total, entry) => {
     const fullPath = path.join(directory, entry.name);
@@ -89,6 +100,7 @@ function build() {
   });
 
   buildAdminBundle();
+  rewriteSpriteReferences();
   addGlobalSelectUI();
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
 

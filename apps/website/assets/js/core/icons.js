@@ -1,6 +1,9 @@
 (() => {
   'use strict';
-  const SPRITE='/assets/icons/tico.svg#';
+  const scriptUrl = document.currentScript?.src
+    || new URL('assets/js/core/icons.js', window.location.href).href;
+  const SPRITE = new URL('../../icons/tico.svg#', scriptUrl).href;
+  window.TICO_SPRITE_URL = SPRITE;
   const VALID=/^[a-z0-9-]+$/;
   function svg(name,className='tico-icon'){
     if(typeof name!=='string'||!VALID.test(name))return '';
