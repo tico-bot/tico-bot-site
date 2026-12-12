@@ -7,6 +7,9 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const WEBSITE = path.join(ROOT, 'apps', 'website');
+const BOT_REPO = process.env.TICO_BOT_REPO_PATH
+  ? path.resolve(process.env.TICO_BOT_REPO_PATH)
+  : path.resolve(ROOT, '..', '..', 'Bots', 'Tico-Bot');
 const pages = {
   slots: path.join(WEBSITE, 'Jogos', 'slots.html'),
   corrida: path.join(WEBSITE, 'Jogos', 'corrida.html'),
@@ -213,8 +216,8 @@ test('Cara ou Coroa tem página própria, animação, validações e integraçã
   const script = fs.readFileSync(path.join(WEBSITE, 'assets/js/games/coinflip.js'), 'utf8');
   const interfaceScript = fs.readFileSync(path.join(WEBSITE, 'assets/js/games/coinflip-interface.js'), 'utf8');
   const css = fs.readFileSync(path.join(WEBSITE, 'assets/css/pages/coinflip.css'), 'utf8');
-  const api = fs.readFileSync(path.resolve(ROOT, '..', '..', 'Bots', 'Tico-Bot', 'src', 'routes', 'api.js'), 'utf8');
-  const model = fs.readFileSync(path.resolve(ROOT, '..', '..', 'Bots', 'Tico-Bot', 'src', 'models', 'JogoRequest.js'), 'utf8');
+  const api = fs.readFileSync(path.join(BOT_REPO, 'src', 'routes', 'api.js'), 'utf8');
+  const model = fs.readFileSync(path.join(BOT_REPO, 'src', 'models', 'JogoRequest.js'), 'utf8');
 
   assert.match(html, /assets\/css\/pages\/coinflip\.css/);
   assert.match(html, /assets\/js\/games\/coinflip-interface\.js/);

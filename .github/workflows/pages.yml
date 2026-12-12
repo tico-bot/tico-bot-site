@@ -18,8 +18,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout website
         uses: actions/checkout@v4
+      - name: Checkout Tico Bot backend for integration tests
+        uses: actions/checkout@v4
+        with:
+          repository: tico-bot/tico-bot
+          ref: main
+          path: bot-source
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -28,6 +34,8 @@ jobs:
         run: npm run api:install
       - name: Validate website and API
         run: npm run validate
+        env:
+          TICO_BOT_REPO_PATH: ${{ github.workspace }}/bot-source
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload static site
