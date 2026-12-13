@@ -28,6 +28,12 @@ test('TicoBox mantém páginas autenticada e pública separadas e sem scripts in
   assert.match(publicPage, /id="ticobox-public-form"/);
   assert.match(publicPage, /id="ticobox-public-question"/);
   assert.match(publicPage, /name="website"/);
+  assert.match(publicPage, /assets\/css\/shared\/profile-avatar\.css/);
+  assert.match(publicPage, /profile-avatar\.js[^>]*defer/);
+  const publicScript = readWebsite('assets/js/pages/ticobox-public.js');
+  assert.match(publicScript, /data\.profile\.profileId/);
+  assert.match(publicScript, /data\.profile\.avatarVersion/);
+  assert.match(publicScript, /TicoProfileAvatar\?\.render/);
 
   for (const html of [dashboard, publicPage]) {
     assert.doesNotMatch(html, /<script\b(?![^>]*\bsrc\s*=)[^>]*>/i);

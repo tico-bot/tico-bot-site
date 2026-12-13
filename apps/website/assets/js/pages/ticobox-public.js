@@ -45,7 +45,17 @@
     const data = await api('/ticobox/public/' + encodeURIComponent(username));
     $('ticobox-public-name').textContent = data.profile.name;
     $('ticobox-public-handle').textContent = '@' + data.profile.username;
-    $('ticobox-public-avatar').textContent = initials(data.profile.name);
+    const avatar = $('ticobox-public-avatar');
+    if (window.TicoProfileAvatar?.render) {
+      window.TicoProfileAvatar.render(
+        avatar,
+        data.profile.name,
+        data.profile.profileId,
+        data.profile.avatarVersion,
+      );
+    } else {
+      avatar.textContent = initials(data.profile.name);
+    }
     $('ticobox-public-profile').hidden = false;
     $('ticobox-public-title').textContent = 'Faça uma pergunta';
     $('ticobox-public-description').textContent = 'Envie uma pergunta para ' + data.profile.name + '. Seu nome não será mostrado.';
