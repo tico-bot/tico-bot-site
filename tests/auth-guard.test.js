@@ -21,7 +21,7 @@ const protectedPages = [
   'Jogos/cara-ou-coroa.html',
 ];
 
-test('todas as telas internas exigem validação da sessão antes de exibir conteúdo', () => {
+test('todas as telas internas validam a sessão sem bloquear o conteúdo quando o JWT ainda não expirou', () => {
   for (const page of protectedPages) {
     const html = read(page);
     const prefix = page.startsWith('Jogos/') ? '../assets' : 'assets';
@@ -61,6 +61,13 @@ test('o guard valida tokens na API, respeita a API local e preserva o link mági
   assert.match(guard, /isMagicProfileLink/u);
   assert.match(guard, /URLSearchParams\(window\.location\.search\)\.has\('token'\)/u);
   assert.match(guard, /root\.classList\.remove\('auth-pending'\)/u);
+  assert.match(guard, /function jwtExpiresAt\(token\)/u, 'verifica localmente a expiração do JWT para renderizar sem esperar o Render');
+  assert.match(guard, /if \(optimisticMember\) \{[\s\S]*?root\.classList\.remove\('auth-pending'\)[\s\S]*?publishAuthState\(true, false, true\)/u,
+    'um token de membro ainda válido libera imediatamente a estrutura da página');
+  assert.match(guard, /verified: response\.ok \|\| rejected/u,
+    'apenas uma rejeição explícita da API invalida a sessão em segundo plano');
+  assert.match(guard, /: optimisticMember/u,
+    'uma falha temporária da API não deve esconder a página nem forçar logout');
   assert.match(guard, /AbortSignal\?\.timeout/u);
   assert.match(earlyScript, /auth-pending/u);
   assert.match(styles, /html\.auth-pending body/u);

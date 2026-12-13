@@ -35,6 +35,20 @@
     try { window.sessionStorage.removeItem(key); } catch {}
   }
 
+  function jwtExpiresAt(token) {
+    try {
+      const payloadPart = String(token || '').split('.')[1];
+      if (!payloadPart || typeof window.atob !== 'function') return null;
+      const normalized = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+      const payload = JSON.parse(window.atob(padded));
+      const expiresAt = Number(payload?.exp) * 1000;
+      return Number.isFinite(expiresAt) ? expiresAt : null;
+    } catch {
+      return null;
+    }
+  }
+
   function apiBase() {
     return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
   }
@@ -54,33 +68,37 @@
   }
 
   async function verifyMember(token) {
-    if (!token) return false;
+    if (!token) return { valid: false, verified: true };
     try {
       const response = await window.fetch(apiBase() + '/user/me', fetchOptions(token));
-      if (!response.ok && (response.status === 401 || response.status === 403)) {
-        removeToken('piro_jwt');
-      }
-      return response.ok;
+      const rejected = response.status === 401 || response.status === 403;
+      if (!response.ok && rejected) removeToken('piro_jwt');
+      return {
+        valid: response.ok,
+        verified: response.ok || rejected,
+      };
     } catch {
-      return false;
+      return { valid: false, verified: false };
     }
   }
 
   async function verifyAdmin(token) {
-    if (!token) return false;
+    if (!token) return { valid: false, verified: true };
     try {
       const response = await window.fetch(apiBase() + '/admin/verify', fetchOptions(token));
       const data = await response.json().catch(() => null);
       const expiresAt = Number(data && data.expiresAt);
       const valid = response.ok && data && data.ok === true
         && Number.isFinite(expiresAt) && expiresAt > Date.now();
+      const rejected = response.status === 401 || response.status === 403;
 
-      if (!valid && (response.status === 401 || response.status === 403)) {
-        removeToken('piro_admin_token');
-      }
-      return Boolean(valid);
+      if (!valid && rejected) removeToken('piro_admin_token');
+      return {
+        valid: Boolean(valid),
+        verified: Boolean(valid || rejected),
+      };
     } catch {
-      return false;
+      return { valid: false, verified: false };
     }
   }
 
@@ -91,31 +109,66 @@
     window.location.replace(destination.href);
   }
 
+  function publishAuthState(member, admin, verifying = false) {
+    const state = {
+      member: Boolean(member),
+      admin: Boolean(admin),
+      verifying: Boolean(verifying),
+    };
+    window.TICO_AUTH_STATE = state;
+    window.dispatchEvent(new CustomEvent(
+      verifying ? 'tico-session-verifying' : 'tico-auth-state-change',
+      { detail: state },
+    ));
+  }
+
   async function enforceAuthentication() {
     const currentSequence = ++sequence;
     const tokens = readTokens();
 
     if (!tokens.user && !tokens.admin) {
+      publishAuthState(false, false);
       redirectToLogin();
       return;
     }
 
-    const checks = await Promise.all([
+    // A expiração do JWT permite renderizar a estrutura imediatamente. A API
+    // continua a validar o token em segundo plano e rejeita todos os pedidos
+    // protegidos; uma revogação explícita continua a redireccionar para o login.
+    const optimisticMember = Boolean(
+      tokens.user && Number(jwtExpiresAt(tokens.user)) > Date.now(),
+    );
+    if (optimisticMember) {
+      root.classList.remove('auth-pending');
+      publishAuthState(true, false, true);
+    } else {
+      publishAuthState(false, false, true);
+    }
+
+    const [userSession, adminSession] = await Promise.all([
       verifyMember(tokens.user),
       verifyAdmin(tokens.admin),
     ]);
 
     if (currentSequence !== sequence) return;
 
-    const authenticated = checks[0] || checks[1];
-    if (!authenticated) {
+    const memberAuthenticated = userSession.verified
+      ? userSession.valid
+      : optimisticMember;
+    const adminAuthenticated = adminSession.verified
+      ? adminSession.valid
+      : false;
+
+    if (!memberAuthenticated && !adminAuthenticated) {
+      publishAuthState(false, false);
       redirectToLogin();
       return;
     }
 
     root.classList.remove('auth-pending');
+    publishAuthState(memberAuthenticated, adminAuthenticated);
     document.dispatchEvent(new CustomEvent('tico-auth-guard-verified', {
-      detail: { member: checks[0], admin: checks[1] },
+      detail: { member: memberAuthenticated, admin: adminAuthenticated },
     }));
   }
 

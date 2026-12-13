@@ -65,6 +65,10 @@ test("o atalho Admin aparece somente após verificação da permissão em todas 
   assert.ok(adminHtml.includes("floating-nav.js"), "o controlador de sessão é carregado no Painel Admin");
 
   const controller = fs.readFileSync(path.join(website, "assets/js/core/floating-nav.js"), "utf8");
+  assert.match(controller, /hint\.rel = 'prefetch'/u, "pré-carrega páginas HTML internas antes do clique");
+  assert.match(controller, /addEventListener\('pointerover'/u, "pré-carrega ao passar o cursor");
+  assert.match(controller, /addEventListener\('touchstart'/u, "pré-carrega ao tocar em dispositivos móveis");
+  assert.match(controller, /connection\?\.saveData/u, "respeita a economia de dados");
   assert.ok(controller.includes("/admin/verify"));
   assert.ok(controller.includes("/user/me"), "a navegação deve validar a sessão principal do usuário");
   assert.ok(controller.includes("nav.hidden = !(memberAuthenticated || adminAuthenticated)"), "a barra só aparece com uma sessão autenticada");
@@ -76,7 +80,11 @@ test("o atalho Admin aparece somente após verificação da permissão em todas 
   assert.ok(controller.includes("expiresAt > Date.now()"));
   assert.ok(controller.includes("expirationTimer = window.setTimeout"), "o atalho some quando a sessão expira");
   assert.match(controller, /if \(!authStateResolved\) \{[\s\S]*?nav\.hidden = true/u,
-    "a navegação só deve iniciar oculta durante a primeira validação da sessão");
+    "a navegação só deve iniciar oculta quando ainda não há estado de sessão");
+  assert.match(controller, /function aplicarEstadoAutenticacao\(state\)/u,
+    "a barra partilha o estado publicado pela proteção da página");
+  assert.match(controller, /if \(!force && window\.TICO_AUTH_STATE\)/u,
+    "evita repetir a verificação da sessão em páginas já protegidas");
   assert.match(controller, /lastConfirmedTokens\.user[\s\S]*?lastConfirmedAuthState\.member/u,
     "uma falha temporária deve preservar a sessão de membro anteriormente confirmada");
   assert.match(controller, /lastConfirmedTokens\.admin[\s\S]*?lastConfirmedAuthState\.admin/u,

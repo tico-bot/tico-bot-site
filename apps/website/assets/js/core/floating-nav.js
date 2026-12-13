@@ -11,6 +11,47 @@
   const nav = document.querySelector('.tico-floating-nav');
   if (!nav) return;
 
+  // Prepara a próxima página ao passar o cursor, focar ou tocar num link.
+  // O pré-carregamento só ocorre para páginas HTML internas e não consome
+  // dados em ligações marcadas pelo navegador como lentas ou limitadas.
+  const prefetchedPages = new Set();
+  const connection = window.navigator.connection;
+  const networkIsLimited = Boolean(
+    connection?.saveData || /^(slow-2g|2g)$/i.test(connection?.effectiveType || ''),
+  );
+
+  function prefetchPage(anchor) {
+    if (networkIsLimited || !anchor || anchor.target || anchor.hasAttribute('download')) return;
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin || url.search || url.hash
+          || !/\.html$/i.test(url.pathname) || url.href === window.location.href
+          || prefetchedPages.has(url.href)) return;
+
+      prefetchedPages.add(url.href);
+      const hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.as = 'document';
+      hint.href = url.href;
+      hint.dataset.ticoNavigationPrefetch = 'true';
+      document.head.append(hint);
+    } catch {}
+  }
+
+  nav.addEventListener('pointerover', event => {
+    if (event.pointerType !== 'mouse') return;
+    const anchor = event.target.closest?.('a[href]');
+    if (anchor && nav.contains(anchor)) prefetchPage(anchor);
+  });
+  nav.addEventListener('focusin', event => {
+    const anchor = event.target.closest?.('a[href]');
+    if (anchor && nav.contains(anchor)) prefetchPage(anchor);
+  });
+  nav.addEventListener('touchstart', event => {
+    const anchor = event.target.closest?.('a[href]');
+    if (anchor && nav.contains(anchor)) prefetchPage(anchor);
+  }, { passive: true });
+
   // Mantém Buscar sempre na mesma posição, independentemente da página atual.
   const searchLink = [...nav.querySelectorAll('.tico-floating-nav__item')]
     .find(link => link.querySelector('.tico-floating-nav__label')?.textContent.trim() === 'Buscar');
@@ -79,11 +120,15 @@
   }
 
   function agendarNovaVerificacao(expiracoes) {
+    if (expirationTimer) {
+      window.clearTimeout(expirationTimer);
+      expirationTimer = null;
+    }
     const proximas = expiracoes.filter(value => Number.isFinite(value) && value > Date.now());
     if (!proximas.length) return;
     const maisProxima = Math.min(...proximas);
     expirationTimer = window.setTimeout(
-      verificarSessoes,
+      () => verificarSessoes(true),
       Math.min(Math.max(maisProxima - Date.now(), 1000), 2147483647),
     );
   }
@@ -138,7 +183,37 @@
     }
   }
 
-  async function verificarSessoes() {
+  function aplicarEstadoAutenticacao(state) {
+    if (!state) return;
+    const member = Boolean(state.member);
+    const admin = Boolean(state.admin);
+    nav.hidden = !(member || admin);
+    if (adminLink) adminLink.hidden = !admin;
+
+    authStateResolved = true;
+    lastConfirmedAuthState = { member, admin };
+    lastConfirmedTokens = lerTokens();
+
+    const expiracoes = [];
+    if (member) {
+      const expiresAt = obterExpiracaoJwt(lastConfirmedTokens.user);
+      if (expiresAt) expiracoes.push(expiresAt);
+    }
+    if (admin) {
+      const expiresAt = obterExpiracaoJwt(lastConfirmedTokens.admin);
+      if (expiresAt) expiracoes.push(expiresAt);
+    }
+    agendarNovaVerificacao(expiracoes);
+  }
+
+  async function verificarSessoes(force = false) {
+    // Em páginas com auth-guard, reutiliza o estado publicado por ele e evita
+    // uma segunda ida ao Render durante a mesma navegação.
+    if (!force && window.TICO_AUTH_STATE) {
+      aplicarEstadoAutenticacao(window.TICO_AUTH_STATE);
+      return;
+    }
+
     const sequence = ++verificationSequence;
     if (!authStateResolved) {
       nav.hidden = true;
@@ -195,12 +270,19 @@
     agendarNovaVerificacao(expiracoes);
   }
 
-  window.addEventListener('tico-auth-session-changed', verificarSessoes);
-  window.addEventListener('tico-admin-session-changed', verificarSessoes);
-  window.addEventListener('pageshow', verificarSessoes);
+  window.addEventListener('tico-session-verifying', event => {
+    aplicarEstadoAutenticacao(event.detail);
+  });
+  window.addEventListener('tico-auth-state-change', event => {
+    aplicarEstadoAutenticacao(event.detail);
+  });
+  window.addEventListener('tico-auth-session-changed', () => verificarSessoes(true));
+  window.addEventListener('tico-admin-session-changed', () => verificarSessoes(true));
+  window.addEventListener('pageshow', () => verificarSessoes(false));
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) verificarSessoes();
+    if (!document.hidden) verificarSessoes(true);
   });
 
-  verificarSessoes();
+  if (window.TICO_AUTH_STATE) aplicarEstadoAutenticacao(window.TICO_AUTH_STATE);
+  else verificarSessoes();
 })();
