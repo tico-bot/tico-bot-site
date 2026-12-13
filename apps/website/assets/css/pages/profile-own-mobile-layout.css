@@ -1,0 +1,126 @@
+/* Limites de largura para o conteÃºdo real da Ãrea Pessoal em celulares. */
+@media (max-width: 680px) {
+  body.profile-body {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body.profile-body:not(.social-profile-body) #painel.profile-page {
+    width: calc(100% - 32px);
+    max-width: calc(100% - 32px) !important;
+    min-width: 0;
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-page > *,
+  body.profile-body:not(.social-profile-body) .profile-dashboard-grid,
+  body.profile-body:not(.social-profile-body) .profile-social-grid,
+  body.profile-body:not(.social-profile-body) .profile-card,
+  body.profile-body:not(.social-profile-body) .profile-social-hero,
+  body.profile-body:not(.social-profile-body) .profile-edit-dialog,
+  body.profile-body:not(.social-profile-body) .profile-edit-dialog .profile-editor {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-dashboard-grid,
+  body.profile-body:not(.social-profile-body) .profile-social-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-field,
+  body.profile-body:not(.social-profile-body) .profile-edit-grid,
+  body.profile-body:not(.social-profile-body) .profile-field-action {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-field-action {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-field-action > *,
+  body.profile-body:not(.social-profile-body) .profile-field-action .btn-profile-primary {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-field-footer,
+  body.profile-body:not(.social-profile-body) .profile-avatar-editor,
+  body.profile-body:not(.social-profile-body) .profile-avatar-editor-actions {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-avatar-editor-copy {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-account-danger {
+    align-items: stretch;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-account-actions {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-account-actions .btn-acao {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  body.profile-body:not(.social-profile-body) .rel-card,
+  body.profile-body:not(.social-profile-body) .pet-card-wrap {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  body.profile-body:not(.social-profile-body) .rel-info,
+  body.profile-body:not(.social-profile-body) .pet-info {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 180px;
+  }
+
+  body.profile-body:not(.social-profile-body) .rel-nome,
+  body.profile-body:not(.social-profile-body) .rel-meta,
+  body.profile-body:not(.social-profile-body) .rel-grupo-info,
+  body.profile-body:not(.social-profile-body) .pet-nome {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  body.profile-body:not(.social-profile-body) .grupos-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.profile-body:not(.social-profile-body) .grupo-card {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body.profile-body:not(.social-profile-body) .grupo-card-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

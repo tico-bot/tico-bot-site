@@ -4,6 +4,7 @@ const Usuario = require('../models/Usuario');
 const CarteiraGrupo = require('../models/CarteiraGrupo');
 const { resolveIdentityMappings, resolveCanonicalUserId, validarNomeExibicao } = require('../utils/identity');
 const { dadosPublicosUsuario } = require('../utils/public-user');
+const profileAvatarStore = require('./profile-avatar-store');
 
 const MAX_RANKING_LIMIT = 200;
 const DEFAULT_RANKING_LIMIT = 100;
@@ -95,7 +96,7 @@ async function obterRankingGlobal({ limit = DEFAULT_RANKING_LIMIT, sortBy = 'xp'
   const [usuarios, carteirasNome] = await Promise.all([
     todosJidsBusca.length
       ? Usuario.find({ idWhatsApp: { $in: todosJidsBusca } })
-        .select('idWhatsApp uid nome displayName username mensagens telefone bio mostrarTelefonePublico profilePrivate')
+        .select('idWhatsApp uid nome displayName username mensagens telefone bio mostrarTelefonePublico profilePrivate avatarUpdatedAt')
         .lean()
       : [],
     jids.length
@@ -139,6 +140,9 @@ async function obterRankingGlobal({ limit = DEFAULT_RANKING_LIMIT, sortBy = 'xp'
       _key: item._id,
       username: perfilCanonico?.username || null,
       profileId: perfilCanonico?.uid || null,
+      avatarVersion: perfilCanonico?.avatarUpdatedAt
+        ? new Date(perfilCanonico.avatarUpdatedAt).getTime()
+        : null,
       nome: publico.nome || validarNomeExibicao(nomesMap[item._id], [item._id]) || 'Anônimo',
       telefone: publico.telefone,
       telefoneOculto: publico.telefoneOculto,
@@ -155,10 +159,19 @@ async function obterRankingGlobal({ limit = DEFAULT_RANKING_LIMIT, sortBy = 'xp'
   }));
 
   rankingCompleto.sort((a, b) => compararRanking(a, b, sortBy));
-  const ranking = rankingCompleto.slice(0, limit).map(({ _key, ...usuario }, index) => ({
-    ...usuario,
-    posicao: index + 1,
-  }));
+  const rankingLimit = rankingCompleto.slice(0, limit);
+  const avatarMetadata = await profileAvatarStore.listMetadata(
+    rankingLimit.map(usuario => usuario.profileId).filter(Boolean),
+  ).catch(() => new Map());
+  const ranking = rankingLimit.map(({ _key, ...usuario }, index) => {
+    const avatar = avatarMetadata.get(usuario.profileId);
+    return {
+      ...usuario,
+      avatarAvailable: Boolean(avatar),
+      avatarVersion: avatar?.updatedAt ? new Date(avatar.updatedAt).getTime() : null,
+      posicao: index + 1,
+    };
+  });
 
   const totalCarteiras = totaisGlobais[0] || {};
   const totalMensagens = Math.max(

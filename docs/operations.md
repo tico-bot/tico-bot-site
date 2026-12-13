@@ -29,6 +29,12 @@
 
 Não copiar segredos de produção para o ambiente local. Não usar dados de produção em testes destrutivos.
 
+### Social-Tico e TicoBox
+
+O TicoBox requer `MONGODB_SOCIAL_URI` configurada na API, apontando para o banco Social-Tico (`social_tico`). A mesma conexão do armazenamento de avatares é reutilizada; o TicoBox mantém coleções próprias (`ticoboxquestions`, `ticoboxstories`, `ticoboxsettings`, `ticoboxreports`) e o bucket GridFS `ticoStories`. A API cria/verifica os índices dos modelos ao inicializar o acesso ao módulo.
+
+Sem `MONGODB_SOCIAL_URI`, as rotas do TicoBox respondem como indisponíveis e não desviam os dados para o banco principal. Em produção, configure essa variável como segredo no ambiente do serviço da API, sem copiar a URI para o frontend ou para arquivos versionados. O upload aceita JPG, PNG e WebP até 5 MB e converte para WebP; não altere o limite apenas no frontend, pois a validação do servidor é obrigatória.
+
 ## Publicação
 
 O GitHub Actions executa a validação e publica o conteúdo de dist/. A API é implantada separadamente a partir de apps/api/ usando o blueprint render.yaml.

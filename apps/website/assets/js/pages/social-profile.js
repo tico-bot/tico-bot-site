@@ -14,6 +14,10 @@
     return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
   }
 
+  function mediaApiBase() {
+    return window.TICO_MEDIA_API_BASE || apiBase();
+  }
+
   function token() {
     try {
       const legacy = localStorage.getItem('jwt');
@@ -33,9 +37,9 @@
     return value;
   }
 
-  async function api(path, options = {}) {
+  async function requestFrom(base, path, options = {}) {
     const localMode = window.TICO_API_MODE === 'local';
-    const response = await fetch(apiBase(path) + path, {
+    const response = await fetch(String(base || '') + path, {
       ...options,
       headers: { ...headers(Boolean(options.body)), ...(options.headers || {}) },
       credentials: 'omit',
@@ -45,6 +49,14 @@
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Não foi possível concluir a operação.');
     return data;
+  }
+
+  function api(path, options = {}) {
+    return requestFrom(apiBase(), path, options);
+  }
+
+  function mediaApi(path, options = {}) {
+    return requestFrom(mediaApiBase(), path, options);
   }
 
   function initials(name) {
@@ -241,7 +253,7 @@
       // A API só persiste a visita quando as duas contas aderiram ao recurso.
       // A falha de registro nunca deve bloquear a abertura do perfil público.
       if (token() && !data.profile.isOwner) {
-        api('/user/profile/' + encodeURIComponent(state.identifier) + '/view', {
+        mediaApi('/user/profile/' + encodeURIComponent(state.identifier) + '/view', {
           method: 'POST',
         }).catch(() => {});
       }

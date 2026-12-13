@@ -9,7 +9,7 @@ const DIST = path.join(ROOT, 'dist');
 
 const ROOT_PAGES = [
   'index.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html',
-  'login.html', 'cadastro.html', 'recuperar.html',
+  'login.html', 'cadastro.html', 'recuperar.html', 'ticobox.html', 'perguntas.html',
   'cassino.html', 'corrida.html',
 ];
 const GAME_PAGES = ['Jogos/cassino.html', 'Jogos/slots.html', 'Jogos/corrida.html', 'Jogos/minas.html', 'Jogos/cara-ou-coroa.html'];

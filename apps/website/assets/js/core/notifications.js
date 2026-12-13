@@ -51,17 +51,20 @@
 
   const toggle = host.querySelector('#toggle-notifications');
   const panel = host.querySelector('#notifications-panel');
-  const closeButton = host.querySelector('#close-notifications');
-  const markReadButton = host.querySelector('#notifications-mark-read');
-  const list = host.querySelector('#notifications-list');
+  // O painel fica no nível superior do documento para escapar das camadas
+  // criadas por cabeçalhos com blur, transforms ou animações.
+  document.body.append(panel);
+  const closeButton = panel.querySelector('#close-notifications');
+  const markReadButton = panel.querySelector('#notifications-mark-read');
+  const list = panel.querySelector('#notifications-list');
   const badge = host.querySelector('#notifications-unread-badge');
   const accountLink = host.querySelector('#tico-notification-account');
   const accountAvatar = host.querySelector('#tico-notification-account-avatar');
   const accountName = host.querySelector('#tico-notification-account-name');
   const accountUsername = host.querySelector('#tico-notification-account-username');
-  const requestList = host.querySelector('#follow-request-list');
-  const requestTotal = host.querySelector('#follow-request-total');
-  const requestsStatus = host.querySelector('#social-requests-status');
+  const requestList = panel.querySelector('#follow-request-list');
+  const requestTotal = panel.querySelector('#follow-request-total');
+  const requestsStatus = panel.querySelector('#social-requests-status');
 
   let memberAuthenticated = false;
   let refreshSequence = 0;
@@ -429,11 +432,35 @@
     closeTimer = null;
   }
 
+  function positionPanel() {
+    const anchor = host.getBoundingClientRect();
+    const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+    const compact = viewportWidth <= 600;
+    const gutter = compact ? 10 : 16;
+    const width = Math.min(460, Math.max(180, viewportWidth - gutter * 2));
+    const desiredTop = anchor.bottom + (compact ? 10 : 13);
+    const topLimit = Math.max(gutter, viewportHeight - 180 - gutter);
+    const top = Math.min(Math.max(gutter, desiredTop), topLimit);
+    const availableHeight = Math.max(160, viewportHeight - top - gutter);
+    const maxHeight = Math.max(160, Math.min(760, viewportHeight * .78, availableHeight));
+    const left = compact
+      ? gutter
+      : Math.max(gutter, Math.min(anchor.right - width, viewportWidth - width - gutter));
+
+    panel.style.top = Math.round(top) + 'px';
+    panel.style.left = Math.round(left) + 'px';
+    panel.style.right = 'auto';
+    panel.style.width = Math.round(width) + 'px';
+    panel.style.maxHeight = Math.round(maxHeight) + 'px';
+  }
+
   function openPanel() {
     if (closeTimer) {
       window.clearTimeout(closeTimer);
       closeTimer = null;
     }
+    positionPanel();
     panel.hidden = false;
     panel.inert = false;
     panel.setAttribute('aria-hidden', 'false');
@@ -535,8 +562,16 @@
   });
   closeButton.addEventListener('click', () => closePanel());
   document.addEventListener('click', event => {
-    if (!panel.hidden && !host.contains(event.target)) closePanel(false);
+    if (!panel.hidden && !host.contains(event.target) && !panel.contains(event.target)) {
+      closePanel(false);
+    }
   });
+  window.addEventListener('resize', () => {
+    if (!panel.hidden) positionPanel();
+  }, { passive: true });
+  window.addEventListener('scroll', event => {
+    if (!panel.hidden && !panel.contains(event.target)) positionPanel();
+  }, true);
   document.addEventListener('keydown', event => {
     if (!panel.hidden && event.key === 'Escape') {
       event.preventDefault();

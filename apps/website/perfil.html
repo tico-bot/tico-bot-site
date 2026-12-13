@@ -20,9 +20,13 @@
   <link rel="stylesheet" href="assets/css/shared/profile-avatar.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-pro.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-social-own.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-connections-search.css" />
   <link rel="stylesheet" href="assets/css/pages/social-profile.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-own-tiktok.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-view-history.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-own-mobile.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-own-mobile-layout.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-own-mobile-topbar.css" />
   <script src="assets/js/core/icons.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
 
@@ -44,7 +48,7 @@
     <div class="nav-inner">
       <div class="tico-brand-group">
         <a href="index.html" class="nav-brand"><span class="nav-brand-name">Tico Bot</span></a>
-        <span class="tico-brand-context">COMUNIDADE</span>
+
       </div>
       <div class="profile-topbar-actions"><span class="profile-topbar-label">&Aacute;rea pessoal</span></div>
     </div>
@@ -72,7 +76,10 @@
   <main id="painel" class="profile-page hidden">
     <section class="perfil-header profile-hero profile-social-hero" aria-labelledby="perfil-nome">
       <div class="profile-social-main">
-        <div class="avatar profile-avatar" id="avatar-iniciais" aria-hidden="true">-</div>
+        <div class="profile-avatar-wrap">
+          <div class="avatar profile-avatar" id="avatar-iniciais" aria-hidden="true">-</div>
+          <a class="profile-ticobox-trigger" href="ticobox.html" aria-label="Abrir TicoBox" title="TicoBox"><span aria-hidden="true">+</span></a>
+        </div>
         <div class="perfil-info profile-social-identity">
           <span class="profile-eyebrow">MEU PERFIL</span>
           <h2 id="perfil-nome">-</h2>
@@ -381,6 +388,13 @@
         <div><span class="profile-eyebrow">SUA COMUNIDADE</span><h2 id="own-connections-title">Conexões</h2></div>
         <button id="own-connections-close" class="connections-close" type="button" aria-label="Fechar">×</button>
       </header>
+      <label id="own-connections-search-wrap" class="connections-search" for="own-connections-search" hidden>
+        <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg>
+        <input id="own-connections-search" type="search" autocomplete="off"
+          placeholder="Pesquisar por nome ou usuário..."
+          aria-label="Pesquisar conexão por nome ou usuário" />
+        <span id="own-connections-search-status" class="connections-search-status" role="status" aria-live="polite"></span>
+      </label>
       <div id="own-connections-list" class="connections-list"><p>Carregando...</p></div>
     </section>
   </div>

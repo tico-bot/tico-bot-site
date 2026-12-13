@@ -28,6 +28,7 @@ const { nomeExibicaoSeguro, telefoneExibicaoSeguro, dadosPublicosUsuario } = req
 const rateLimit      = require('express-rate-limit');
 const sharp = require('sharp');
 const profileAvatarStore = require('../services/profile-avatar-store');
+const { createTicoBoxRouter } = require('./api.ticobox');
 const { PROFILE_VIEW_RETENTION_DAYS } = require('../config/profile-views');
 const {
   PROFILE_VIEW_LIMIT,
@@ -198,6 +199,9 @@ async function findSocialProfile(identifier, fields) {
   }
   return null;
 }
+// Módulo social independente: perguntas, Stories e mídia são persistidos no Social-Tico.
+router.use('/ticobox', createTicoBoxRouter({ auth, accountAuth, Usuario, Follow, UserBlock, resolveIdentityAliases }));
+
 async function deduplicarPerfisSocial(perfis = []) {
   const idsWhatsApp = [...new Set(perfis.map(perfil => perfil?.idWhatsApp).filter(Boolean))];
   let mapeamentos = [];
@@ -306,6 +310,11 @@ function contasAuth(req, res, next) {
 // ─── CORS ────────────────────────────────────────────────────────────────────
 router.use(require('../utils/cors').corsMiddleware);
 router.use(require('./ranking'));
+
+// Mantém o PPP na API local do site sem duplicar modelos ou regras de negócio.
+// O proxy reaproveita a autenticação da conta e encaminha a sessão à API do bot.
+const { createPppProxyRouter } = require('./api.ppp-proxy');
+router.use('/ppp', createPppProxyRouter({ auth, accountAuth }));
 
 // ─── RATE LIMIT de login admin ────────────────────────────────────────────────
 const LOGIN_MAX       = 30;
@@ -1579,32 +1588,42 @@ router.post('/user/report/:username', auth, accountAuth, async (req, res) => {
 // GET /api/user/notes/feed — active Notes from accounts followed by the signed-in user.
 router.get('/user/notes/feed', auth, accountAuth, async (req, res) => {
   try {
-    const viewerId = req.user.idWhatsApp;
+    const viewerId = normalizarJidUsuario(req.user.idWhatsApp) || req.user.idWhatsApp;
+    const viewerAliasesResolved = await resolveIdentityAliases([viewerId]);
+    const viewerAliases = viewerAliasesResolved.length ? viewerAliasesResolved : [viewerId];
     const now = new Date();
-    const following = await Follow.find({ followerId: viewerId, status: 'accepted' })
-      .select('followingId').limit(150).lean();
+    const [following, ownNote] = await Promise.all([
+      Follow.find({ followerId: { $in: viewerAliases }, status: 'accepted' })
+        .select('followingId').limit(150).lean(),
+      Note.findOne({ ownerId: { $in: viewerAliases }, expiresAt: { $gt: now } })
+        .sort({ updatedAt: -1, createdAt: -1 }).lean(),
+    ]);
     const followingIds = [...new Set(following.map(row => row.followingId).filter(Boolean))];
-    const candidateIds = [viewerId, ...followingIds];
+    const candidateIds = [...new Set([...viewerAliases, ...followingIds])];
     const [followedRows, mentionedRows] = await Promise.all([
       Note.find({ ownerId: { $in: candidateIds }, expiresAt: { $gt: now } })
         .sort({ createdAt: -1 }).limit(100).lean(),
-      Note.find({ mentionedUserIds: viewerId, expiresAt: { $gt: now } })
+      Note.find({ mentionedUserIds: { $in: viewerAliases }, expiresAt: { $gt: now } })
         .sort({ createdAt: -1 }).limit(100).lean(),
     ]);
     const rowsById = new Map();
-    for (const note of [...followedRows, ...mentionedRows]) rowsById.set(String(note._id), note);
+    const otherNotes = [...followedRows, ...mentionedRows]
+      .filter(note => !viewerAliases.includes(note.ownerId));
+    for (const note of [...otherNotes, ...(ownNote ? [ownNote] : [])]) {
+      rowsById.set(String(note._id), note);
+    }
     const rows = [...rowsById.values()];
 
     const visible = [];
     for (const note of rows) {
-      const isMine = note.ownerId === viewerId;
+      const isMine = viewerAliases.includes(note.ownerId);
       const isMentioned = Array.isArray(note.mentionedUserIds)
-        && note.mentionedUserIds.includes(viewerId);
+        && note.mentionedUserIds.some(id => viewerAliases.includes(id));
       if (!isMine && !followingIds.includes(note.ownerId) && !isMentioned) continue;
       if (!isMine) {
         const [blockedByViewer, blockedByOwner] = await Promise.all([
-          UserBlock.findOne({ blockerId: viewerId, blockedId: note.ownerId }).select('_id').lean(),
-          UserBlock.findOne({ blockerId: note.ownerId, blockedId: viewerId }).select('_id').lean(),
+          UserBlock.findOne({ blockerId: { $in: viewerAliases }, blockedId: note.ownerId }).select('_id').lean(),
+          UserBlock.findOne({ blockerId: note.ownerId, blockedId: { $in: viewerAliases } }).select('_id').lean(),
         ]);
         if (blockedByViewer || blockedByOwner) continue;
       }
@@ -1615,7 +1634,7 @@ router.get('/user/notes/feed', auth, accountAuth, async (req, res) => {
     const mentionedIds = [...new Set(visible.flatMap(note => Array.isArray(note.mentionedUserIds) ? note.mentionedUserIds : []))];
     // Inclui sempre a conta autenticada: o cartão "Sua nota" precisa da foto
     // mesmo antes da primeira publicação de Nota.
-    const peopleIds = [...new Set([viewerId, ...ownerIds, ...mentionedIds])];
+    const peopleIds = [...new Set([...viewerAliases, ...ownerIds, ...mentionedIds])];
     const people = peopleIds.length
       ? await Usuario.find({ idWhatsApp: { $in: peopleIds } })
         .select('idWhatsApp uid username displayName nome avatarUpdatedAt updatedAt').lean()
@@ -1652,7 +1671,7 @@ router.get('/user/notes/feed', auth, accountAuth, async (req, res) => {
           .map(person => ({ profileId: person.uid, username: person.username, name: nomeExibicaoSeguro(person, person.idWhatsApp) })),
         createdAt: note.createdAt || null,
         expiresAt: note.expiresAt,
-        isMine: note.ownerId === viewerId,
+        isMine: viewerAliases.includes(note.ownerId),
         username: owner?.username || null,
         profileId: owner?.uid || null,
         avatarVersion: owner?.avatarUpdatedAt
@@ -1661,10 +1680,11 @@ router.get('/user/notes/feed', auth, accountAuth, async (req, res) => {
         name: owner ? nomeExibicaoSeguro(owner, owner.idWhatsApp) : 'Participante',
         likes: likesByNote.get(String(note._id)) || [],
         likesCount: (likesByNote.get(String(note._id)) || []).length,
-        likedByMe: (likesRows.some(like => like.noteId === String(note._id) && like.userId === viewerId)),
+        likedByMe: (likesRows.some(like => like.noteId === String(note._id) && viewerAliases.includes(like.userId))),
       };
     }).sort((a, b) => Number(b.isMine) - Number(a.isMine) || new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-    const viewer = peopleById.get(viewerId);
+    const viewer = peopleById.get(viewerId)
+      || people.find(person => viewerAliases.includes(person.idWhatsApp));
     const viewerVersion = viewer?.avatarUpdatedAt
       ? new Date(viewer.avatarUpdatedAt).getTime()
       : (viewer?.updatedAt ? new Date(viewer.updatedAt).getTime() : null);
@@ -3224,7 +3244,7 @@ const cassinoRateLimit = rateLimit({
       error: 'Muitos giros! Aguarde antes de tentar novamente.'
     });
   },
-  skip: (req) => !req.user,
+  skip: (req) => !req.user || process.env.NODE_ENV === 'test',
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -3330,6 +3350,119 @@ router.post('/cassino/slots', auth, cassinoRateLimit, async (req, res) => {
     return res.status(500).json({ error: 'Erro interno.' });
   }
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// POST /api/cassino/cara-ou-coroa
+// Body: { idGrupo, escolha (0 = Cara, 1 = Coroa), aposta, requestId }
+// Aposta debitada; em caso de vitória, paga 2x (lucro líquido de 1x).
+// ─────────────────────────────────────────────────────────────────────────────
+router.post('/cassino/cara-ou-coroa', auth, cassinoRateLimit, async (req, res) => {
+  let rodadaAtual = null;
+  try {
+    const idWhatsApp = req.user.idWhatsApp;
+    const { idGrupo, escolha, aposta, requestId } = req.body || {};
+
+    if (!idGrupoValidoJogo(idGrupo)) {
+      return res.status(400).json({ error: 'Grupo inválido.' });
+    }
+
+    const escolhaIdx = parseInteiroJogo(escolha);
+    if (escolhaIdx === null || ![0, 1].includes(escolhaIdx)) {
+      return res.status(400).json({ error: 'Escolha inválida. Use Cara ou Coroa.' });
+    }
+
+    const valorAposta = parseInteiroJogo(aposta);
+    if (valorAposta === null || valorAposta < 10) {
+      return res.status(400).json({ error: 'A aposta mínima é 10 e deve ser um número inteiro.' });
+    }
+    if (valorAposta > 100_000) {
+      return res.status(400).json({ error: `Aposta máxima: ${formatarSaldo(100_000)}.` });
+    }
+
+    const dadosRodada = {
+      idWhatsApp, requestId, jogo: 'coinflip', idGrupo,
+      aposta: valorAposta, escolha: escolhaIdx,
+    };
+    const abertura = await iniciarRequestJogo(dadosRodada);
+    if (abertura.resposta) return res.status(abertura.status).json(abertura.corpo);
+    rodadaAtual = dadosRodada;
+
+    // Confirma participação e resolve aliases PN/LID antes de debitar a carteira.
+    const carteiraEncontrada = await encontrarCarteiraJogo(idWhatsApp, idGrupo);
+    if (!carteiraEncontrada) {
+      const corpo = { error: 'Você não pertence a esse grupo.' };
+      await concluirRequestJogo(rodadaAtual, 403, corpo);
+      return res.status(403).json(corpo);
+    }
+
+    let idResolvido = carteiraEncontrada.idWhatsApp;
+    const carteiraIntegrada = await getCarteira(idResolvido, idGrupo);
+    if (carteiraIntegrada?.idWhatsApp) idResolvido = carteiraIntegrada.idWhatsApp;
+
+    let carteiraDebitada;
+    try {
+      carteiraDebitada = await alterarGold(
+        idResolvido,
+        idGrupo,
+        -valorAposta,
+        'Cara ou Coroa (aposta)',
+      );
+    } catch (error) {
+      if (error instanceof RangeError) {
+        const corpo = { error: 'Saldo insuficiente.', saldo: carteiraIntegrada.gold };
+        await concluirRequestJogo(rodadaAtual, 400, corpo);
+        return res.status(400).json(corpo);
+      }
+      throw error;
+    }
+
+    const resultadoIdx = crypto.randomInt(2);
+    const ganhou = resultadoIdx === escolhaIdx;
+    const premio = ganhou ? valorAposta * 2 : 0;
+    let saldoFinal = Number(carteiraDebitada.gold) || 0;
+
+    if (premio > 0) {
+      try {
+        const carteiraAtualizada = await alterarGold(
+          idResolvido,
+          idGrupo,
+          premio,
+          'Cara ou Coroa (vitória 2x)',
+        );
+        saldoFinal = Number(carteiraAtualizada.gold) || 0;
+      } catch (error) {
+        try {
+          await alterarGold(idResolvido, idGrupo, valorAposta, 'Estorno de aposta: Cara ou Coroa');
+        } catch (refundError) {
+          console.error('[API] Estorno crítico de Cara ou Coroa falhou:', refundError);
+        }
+        throw error;
+      }
+    }
+
+    const resultado = {
+      escolhaIdx,
+      resultadoIdx,
+      escolha: escolhaIdx === 0 ? 'cara' : 'coroa',
+      resultado: resultadoIdx === 0 ? 'cara' : 'coroa',
+      ganhou,
+      aposta: valorAposta,
+      premio,
+      lucroLiq: ganhou ? valorAposta : -valorAposta,
+      saldoFinal,
+    };
+    await concluirRequestJogo(rodadaAtual, 200, resultado);
+    return res.json(resultado);
+  } catch (err) {
+    if (rodadaAtual) {
+      try { await concluirRequestJogo(rodadaAtual, 500, { error: 'Erro interno.' }); }
+      catch (persistErr) { console.error('[API] Não foi possível salvar estado da rodada Cara ou Coroa:', persistErr.message); }
+    }
+    console.error('[API] POST /cassino/cara-ou-coroa:', err);
+    return res.status(500).json({ error: 'Erro interno.' });
+  }
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // PATCH /api/user/username - changes the login identifier; MongoDB enforces uniqueness.
 router.patch('/user/username', auth, async (req, res) => {

@@ -47,6 +47,7 @@ test('unapproved browser preflight is rejected, while explicit production origin
   assert.equal(allowed.statusCode, 204);
   assert.equal(allowed.headers['access-control-allow-origin'], 'https://example.com');
   assert.match(allowed.headers['access-control-allow-headers'], /x-contas-token/);
+  assert.match(allowed.headers['access-control-allow-headers'], /x-ticobox-caption/);
 });
 
 test('localhost is accepted only in development when not explicitly configured', () => {

@@ -61,3 +61,22 @@ test('modal do Ranking anima o backdrop sem aplicar transparência ao cartão', 
   assert.match(css, /\.modal-overlay\.open::before\s*\{\s*opacity:\s*1;/u);
   assert.doesNotMatch(css.match(/\.modal-overlay\s*\{[^}]*\}/u)?.[0] || '', /opacity:\s*0/u);
 });
+
+
+test('janela de notificações escapa das camadas do cabeçalho e acompanha o botão', () => {
+  const js = fs.readFileSync(path.join(website, 'assets/js/core/notifications.js'), 'utf8');
+  const css = readCss('assets/css/shared/notifications.css');
+
+  assert.match(js, /document\.body\.append\(panel\)/u);
+  assert.match(js, /function positionPanel\(\)/u);
+  assert.match(js, /host\.getBoundingClientRect\(\)/u);
+  assert.match(js, /panel\.style\.maxHeight/u);
+  assert.match(js, /panel\.contains\(event\.target\)/u);
+  assert.match(js, /window\.addEventListener\('resize'/u);
+  assert.match(js, /window\.addEventListener\('scroll'/u);
+  assert.match(css, /\.profile-notifications-panel\s*\{\s*position:\s*fixed;\s*z-index:\s*1602;/u);
+  assert.match(css, /@media \(max-width: 600px\)[\s\S]*?\.profile-notifications-panel\s*\{\s*max-height:\s*calc\(100dvh - 82px\);/u);
+  assert.match(css, /\.notification-follow-requests \.social-requests-heading\s*\{\s*display:\s*flex;/u);
+  assert.match(css, /\.notification-follow-requests \.social-requests-heading span\s*\{[^}]*white-space:\s*nowrap;/u);
+  assert.match(css, /\.notification-follow-requests \.follow-request-row\s*\{\s*display:\s*flex;/u);
+});

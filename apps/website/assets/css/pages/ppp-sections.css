@@ -193,7 +193,33 @@
 
 @media (max-width: 680px) {
   .ppp-shell { width: min(100% - 28px, 560px); padding-top: 30px; }
-  .ppp-topbar .nav-inner { width: calc(100% - 28px); }
+  .ppp-topbar .nav-inner {
+    display: flex;
+    width: calc(100% - 28px);
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ppp-topbar .tico-brand-group {
+    display: inline-flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    align-items: center;
+  }
+  .ppp-topbar .nav-brand,
+  .ppp-topbar .nav-brand-name {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .ppp-topbar .ppp-topbar-label {
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding-left: 4px;
+    white-space: nowrap;
+    font-size: 11px;
+    letter-spacing: .08em;
+  }
   .ppp-hero { padding: 12px 0 25px; }
   .ppp-hero-mark { flex-basis: 92px; width: 92px; height: 92px; border-radius: 23px; }
   .ppp-hero-mark .tico-icon { width: 34px; height: 34px; }

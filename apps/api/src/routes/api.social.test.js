@@ -89,7 +89,11 @@ function query(value) {
 
 function matches(record, filter) {
   return Object.entries(filter || {}).every(([key, value]) => {
-    if (value && typeof value === 'object' && '$in' in value) return value.$in.includes(record[key]);
+    if (value && typeof value === 'object' && '$in' in value) {
+      return Array.isArray(record[key])
+        ? record[key].some(item => value.$in.includes(item))
+        : value.$in.includes(record[key]);
+    }
     if (value && typeof value === 'object' && '$gt' in value) return new Date(record[key]).getTime() > new Date(value.$gt).getTime();
     if (Array.isArray(record[key])) return record[key].includes(value);
     return record[key] === value;
@@ -552,6 +556,10 @@ test('Notas expiram em 24 horas e são exibidas automaticamente a todos os segui
   const ownData = await ownFeed.json();
   assert.equal(ownData.viewer.profileId, alice.uid, 'o feed informa o UID do dono para a foto de Sua nota');
   assert.equal(ownData.viewer.avatarVersion, new Date('2026-12-12T09:00:00.000Z').getTime());
+  assert.equal(ownData.notes.length, 1, 'o feed do dono deve incluir a própria Nota publicada');
+  assert.equal(ownData.notes[0].isMine, true);
+  assert.equal(ownData.notes[0].id, note.id);
+  assert.equal(ownData.notes[0].text, 'Estou estudando');
 
   const feed = await call('/user/notes/feed', { user: bobId });
   const visible = (await feed.json()).notes;
@@ -570,6 +578,26 @@ test('Notas expiram em 24 horas e são exibidas automaticamente a todos os segui
   assert.equal(replaced.status, 201);
   assert.equal(notes.length, 1, 'cada conta mantém apenas uma Nota ativa');
   assert.equal(notes[0].text, 'Nova ideia');
+});
+
+test('o feed recupera a Nota do perfil quando a sessão usa o alias PN/LID associado', async () => {
+  reset();
+  const aliceLidId = '199999999999991@lid';
+  users.set(aliceLidId, { ...alice, idWhatsApp: aliceLidId });
+  lidMappings.push({ lid: aliceLidId, pn: aliceId });
+
+  const created = await call('/user/notes', {
+    method: 'POST', user: aliceId, body: { text: 'Nota salva pelo PN' },
+  });
+  assert.equal(created.status, 201);
+
+  const feed = await call('/user/notes/feed', { user: aliceLidId });
+  assert.equal(feed.status, 200);
+  const data = await feed.json();
+  assert.equal(data.notes.length, 1);
+  assert.equal(data.notes[0].isMine, true);
+  assert.equal(data.notes[0].text, 'Nota salva pelo PN');
+  assert.equal(data.notes[0].profileId, alice.uid);
 });
 
 test('Notas para todos os seguidores continuam ocultas quando há bloqueio', async () => {

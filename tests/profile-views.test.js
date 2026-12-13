@@ -49,6 +49,10 @@ test('visitas só são enviadas após abrir um perfil e o backend controla a rec
 
   assert.match(publicProfile, /\/user\/profile\//);
   assert.match(publicProfile, /method: 'POST'/);
+  assert.match(publicProfile, /mediaApi\('\/user\/profile\//);
+  const ownProfile = read('assets/js/pages/profile-social.js');
+  assert.match(ownProfile, /requestMedia\('\/user\/profile-views/);
+  assert.match(ownProfile, /requestMedia\('\/user\/profile-views\/privacy/);
   assert.match(api, /router\.post\('\/user\/profile\/:username\/view', auth, accountAuth/);
   assert.match(api, /viewer\.profileViewHistoryEnabled === false \|\| target\.profileViewHistoryEnabled === false/);
   assert.match(api, /router\.get\('\/user\/profile-views', auth, accountAuth/);

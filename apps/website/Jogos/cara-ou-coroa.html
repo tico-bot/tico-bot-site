@@ -38,7 +38,7 @@
     <div class="nav-inner">
       <div class="tico-brand-group">
         <a href="../index.html" class="nav-brand"><span class="nav-brand-name">Tico Bot</span></a>
-        <span class="tico-brand-context">COMUNIDADE</span>
+
       </div>
     </div>
   </nav>
@@ -50,7 +50,7 @@
   </section>
 
   <main class="coin-wrap">
-    <a class="coin-back" href="cassino.html"><span aria-hidden="true">←</span> Voltar ao Cassino</a>
+    <a class="tico-page-back" href="cassino.html" aria-label="Voltar à central de jogos"><span class="tico-page-back__icon" aria-hidden="true">←</span><span>Todos os jogos</span></a>
 
     <section class="login-gate coin-login-gate" id="login-gate" hidden>
       <div class="coin-gate-mark" aria-hidden="true">◉</div>
@@ -62,16 +62,19 @@
 
     <section id="coin-area" hidden>
       <section class="group-selector-card coin-group-card" aria-label="Carteira de apostas">
-        <div class="coin-group-heading">
-          <div>
-            <span class="coin-kicker">SUA CARTEIRA</span>
-            <label for="grupo-select">Apostar no grupo</label>
+        <div class="coin-group-picker" id="coin-group-picker">
+          <div class="coin-group-heading">
+            <div>
+              <span class="coin-kicker">SUA CARTEIRA</span>
+              <label for="grupo-select">Apostar no grupo</label>
+            </div>
+            <span class="coin-group-icon" aria-hidden="true">◫</span>
           </div>
-          <span class="coin-group-icon" aria-hidden="true">◫</span>
+          <select id="grupo-select">
+            <option value="">Carregando seus grupos…</option>
+          </select>
         </div>
-        <select id="grupo-select">
-          <option value="">Carregando seus grupos…</option>
-        </select>
+        <p class="coin-no-groups" id="coin-no-groups" hidden>Você ainda não participa de nenhum grupo do Tico.</p>
         <div class="saldo-chip coin-balance" id="saldo-chip" hidden>
           <span><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#wallet"></use></svg> Saldo disponível</span>
           <strong id="saldo-val">— Prata</strong>

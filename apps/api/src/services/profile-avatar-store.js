@@ -10,6 +10,7 @@ const BUCKET_NAME = 'profileAvatars';
 let connectionPromise = null;
 let connection = null;
 let bucketOverride = null;
+const namedBuckets = new Map();
 const profileLocks = new Map();
 
 function unavailableError() {
@@ -59,6 +60,22 @@ async function getBucket() {
   return connectionPromise;
 }
 
+async function getConnection() {
+  await getBucket();
+  if (!connection) throw unavailableError();
+  return connection;
+}
+
+async function getNamedBucket(bucketName) {
+  const name = String(bucketName || '').trim();
+  if (!/^[a-zA-Z0-9_-]{1,64}$/.test(name)) throw new TypeError('Nome de bucket inválido.');
+  if (!namedBuckets.has(name)) {
+    const ready = await getConnection();
+    namedBuckets.set(name, new mongoose.mongo.GridFSBucket(ready.db, { bucketName: name }));
+  }
+  return namedBuckets.get(name);
+}
+
 async function listFiles(bucket, profileId) {
   return bucket.find({ filename: profileId })
     .sort({ uploadDate: -1 })
@@ -82,6 +99,28 @@ async function save(profileId, buffer, contentType = 'image/webp') {
 
     return { updatedAt: new Date() };
   });
+}
+
+async function listMetadata(profileIds = []) {
+  const ids = [...new Set((Array.isArray(profileIds) ? profileIds : [])
+    .map(value => String(value || '').toLowerCase())
+    .filter(value => /^[a-f0-9]{24}$/.test(value)))];
+  if (!ids.length) return new Map();
+
+  const bucket = await getBucket();
+  const files = await bucket.find({ filename: { $in: ids } })
+    .sort({ uploadDate: -1 })
+    .toArray();
+  const metadata = new Map();
+  for (const file of files) {
+    if (!metadata.has(file.filename)) {
+      metadata.set(file.filename, {
+        updatedAt: file.uploadDate || null,
+        contentType: file.contentType || 'application/octet-stream',
+      });
+    }
+  }
+  return metadata;
 }
 
 async function get(profileId) {
@@ -124,6 +163,7 @@ async function close() {
   }
   const current = connection;
   connection = null;
+  namedBuckets.clear();
   if (current) await current.close();
 }
 
@@ -131,4 +171,4 @@ function setBucketForTests(bucket) {
   bucketOverride = bucket || null;
 }
 
-module.exports = { save, get, remove, close, setBucketForTests };
+module.exports = { save, get, listMetadata, remove, close, getConnection, getNamedBucket, setBucketForTests };

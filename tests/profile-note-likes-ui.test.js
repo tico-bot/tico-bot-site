@@ -16,7 +16,9 @@ test('curtidas nas Notas usam avatar, SVG e texto sem emoji', () => {
   assert.ok(html.includes('assets/js/pages/profile-note-likes.js'));
   assert.ok(html.includes('assets/css/pages/profile-note-likes.css'));
   assert.ok(html.indexOf('profile-note-likes.js') < html.indexOf('profile-notes.js'));
-  assert.ok(notes.includes('TicoNoteLikes?.createPreview(note.likes)'));
+  assert.ok(notes.includes("note-reader-text').addEventListener('dblclick'"));
+  assert.ok(notes.includes('toggleNoteLike(state.activeNote)'));
+  assert.ok(html.includes('note-reader-like-hint'));
   assert.ok(notes.includes('TicoNoteLikes?.animate(button)'));
   assert.ok(likes.includes('document.createElementNS(SVG_NS, \'svg\')'));
   assert.ok(likes.includes('TicoProfileAvatar?.url?.(person.profileId)'));

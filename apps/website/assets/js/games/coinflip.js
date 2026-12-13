@@ -387,12 +387,20 @@
       const pending = obterPendente();
       const groupId = pending?.payload?.idGrupo;
       const indexPending = groupId ? grupos.findIndex(group => group.jid === groupId) : -1;
+      const picker = $('coin-group-picker');
+      const noGroups = $('coin-no-groups');
+      const groupCard = document.querySelector('.coin-group-card');
+      if (picker) picker.hidden = grupos.length <= 1;
+      if (noGroups) noGroups.hidden = grupos.length !== 0;
+      if (groupCard) groupCard.classList.toggle('is-single-group', grupos.length === 1);
+
       if (grupos.length) {
         $('grupo-select').selectedIndex = indexPending >= 0 ? indexPending + 1 : 1;
         window.TicoCustomSelects?.refresh($('grupo-select'));
         await mudarGrupo();
       } else {
         window.TicoCoinflipUI.setGroupState(false);
+        $('coin-empty-state').hidden = true;
       }
       if (pending?.payload && pending.payload.idGrupo === grupoAtual) {
         $('aposta-input').value = String(pending.payload.aposta);

@@ -324,3 +324,16 @@
   .minas-cell, .minas-cell.is-safe, .minas-cell.is-mine, .minas-toast,
   .minas-primary-button, .minas-cashout-button { animation: none; transition: none; }
 }
+.minas-group-field[hidden],
+.minas-balance[hidden],
+.minas-no-groups[hidden] {
+  display: none !important;
+}
+
+.minas-no-groups {
+  flex: 1 1 100%;
+  margin: 0;
+  color: #a4a4a4;
+  font-size: 12px;
+  line-height: 1.5;
+}

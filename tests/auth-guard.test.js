@@ -12,6 +12,7 @@ const read = file => fs.readFileSync(path.join(WEBSITE, file), 'utf8');
 const protectedPages = [
   'index.html',
   'perfil.html',
+  'ticobox.html',
   'ppp.html',
   'Jogos/cassino.html',
   'Jogos/corrida.html',

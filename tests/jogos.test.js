@@ -45,6 +45,60 @@ test('os módulos externos de Cassino e Corrida têm sintaxe válida', () => {
   }
 });
 
+test('o título Slots Tico permanece legível após os estilos globais de tema', () => {
+  const casinoCss = fs.readFileSync(path.join(WEBSITE, 'assets/css/pages/casino.css'), 'utf8');
+  assert.match(readPage('slots'), /<div class="slot-title">[\s\S]*?Slots Tico<\/div>/);
+  assert.match(casinoCss, /body \.slot-machine \.slot-title \{[\s\S]*?color: #ffffff !important;[\s\S]*?background: none !important;[\s\S]*?-webkit-text-fill-color: #ffffff !important;/);
+});
+
+test('minijogos só exibem o seletor de grupo quando há mais de uma carteira', () => {
+  const games = [
+    {
+      page: 'slots.html',
+      script: 'assets/js/games/casino.js',
+      picker: 'group-picker-fields',
+      empty: 'group-selector-empty',
+      single: /grupos\.length === 1[\s\S]*?selectedIndex = 1[\s\S]*?onGrupoChange\(\)/,
+    },
+    {
+      page: 'corrida.html',
+      script: 'assets/js/games/racing.js',
+      picker: 'group-picker-fields',
+      empty: 'group-selector-empty',
+      single: /grupos\.length === 1[\s\S]*?selectedIndex = 1[\s\S]*?onGrupoChange\(\)/,
+    },
+    {
+      page: 'cara-ou-coroa.html',
+      script: 'assets/js/games/coinflip.js',
+      picker: 'coin-group-picker',
+      empty: 'coin-no-groups',
+      single: /picker\.hidden = grupos\.length <= 1[\s\S]*?selectedIndex = indexPending >= 0 \? indexPending \+ 1 : 1[\s\S]*?await mudarGrupo\(\)/,
+    },
+    {
+      page: 'minas.html',
+      script: 'assets/js/games/minas.js',
+      picker: 'minas-group-picker',
+      empty: 'minas-no-groups',
+      single: /picker\.hidden = grupos\.length <= 1[\s\S]*?selectedIndex = 1[\s\S]*?await mudarGrupo\(\)/,
+    },
+  ];
+
+  for (const game of games) {
+    const html = fs.readFileSync(path.join(WEBSITE, 'Jogos', game.page), 'utf8');
+    const script = fs.readFileSync(path.join(WEBSITE, game.script), 'utf8');
+    assert.match(html, new RegExp('id="' + game.picker + '"'), game.page + ' deve identificar o seletor');
+    assert.match(html, new RegExp('id="' + game.empty + '"'), game.page + ' deve tratar a ausência de grupos');
+    assert.match(script, /picker\.hidden = grupos\.length <= 1/,
+      game.page + ' deve esconder a escolha quando há zero ou um grupo');
+    assert.match(script, game.single, game.page + ' deve selecionar e ativar automaticamente a carteira única');
+  }
+
+  const casino = fs.readFileSync(path.join(WEBSITE, 'assets/js/games/casino.js'), 'utf8');
+  const racing = fs.readFileSync(path.join(WEBSITE, 'assets/js/games/racing.js'), 'utf8');
+  assert.match(casino, /picker\.hidden = grupos\.length <= 1/);
+  assert.match(racing, /picker\.hidden = grupos\.length <= 1/);
+});
+
 test('a tabela de prêmios começa escondida e o botão alterna sua visibilidade', () => {
   const html = readPage('slots');
   assert.match(html, /<button[\s\S]*?id="btn-toggle-paytable"[\s\S]*?aria-expanded="false"[\s\S]*?>[\s\S]*?Mostrar tabela de prêmios[\s\S]*?<\/button>/);
@@ -112,6 +166,19 @@ test('o design system partilhado e as folhas das páginas estão organizados', (
       assert.ok(fs.existsSync(path.resolve(path.dirname(file), match[1])), `stylesheet path in ${path.relative(WEBSITE, file)} should exist`);
     }
   }
+});
+
+test('as quatro páginas de jogo têm retorno visível para a central de jogos', () => {
+  for (const page of ['slots.html', 'corrida.html', 'minas.html', 'cara-ou-coroa.html']) {
+    const html = fs.readFileSync(path.join(WEBSITE, 'Jogos', page), 'utf8');
+    assert.match(html, /<a class="tico-page-back" href="cassino\.html" aria-label="Voltar à central de jogos">/,
+      `${page} deve oferecer retorno previsível à central de jogos`);
+    assert.match(html, /class="tico-page-back__icon"/, `${page} deve exibir o ícone de retorno`);
+  }
+
+  const sharedCss = fs.readFileSync(path.join(WEBSITE, 'assets/css/shared/games-theme.css'), 'utf8');
+  assert.match(sharedCss, /\.tico-page-back\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(sharedCss, /\.tico-page-back:focus-visible/);
 });
 
 test('os dois jogos aceitam apenas apostas inteiras positivas no parser do navegador', () => {
@@ -259,6 +326,23 @@ test('Cara ou Coroa tem página própria, animação, validações e integraçã
   assert.match(model, /'coinflip'/);
   assert.match(css, /@keyframes coin-toss/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});
+
+test('as faces de Cara ou Coroa aparecem corretamente em 3D e têm cores próprias', () => {
+  const css = fs.readFileSync(path.join(WEBSITE, 'assets/css/pages/coinflip.css'), 'utf8');
+  const script = fs.readFileSync(path.join(WEBSITE, 'assets/js/games/coinflip.js'), 'utf8');
+  const coinRule = css.split('.coin-3d {')[1]?.split('}')[0] || '';
+  const caraFace = css.split('.coin-face--cara {')[1]?.split('}')[0] || '';
+  const coroaFace = css.split('.coin-face--coroa {')[1]?.split('}')[0] || '';
+
+  assert.ok(coinRule.includes('transform-style: preserve-3d'));
+  assert.ok(!coinRule.includes('filter:'), 'filtros no contêiner achatam as faces 3D');
+  assert.ok(caraFace.includes('linear-gradient'), 'Cara deve ter sua própria cor');
+  assert.ok(coroaFace.includes('linear-gradient'), 'Coroa deve ter sua própria cor');
+  assert.ok(css.includes('.coin-3d.is-cara::before'));
+  assert.ok(css.includes('.coin-3d.is-coroa::before'));
+  assert.ok(script.includes("face === 1 ? 'is-coroa' : 'is-cara'"));
+  assert.ok(script.includes('resultadoIdx === 1 ? 1 : 0'));
 });
 
 test('os atalhos antigos direcionam para as versões dos jogos integradas à API', () => {

@@ -7,13 +7,7 @@
   const composer = $('note-composer');
   const reader = $('note-reader');
   const repliesPanel = $('note-replies-panel');
-  const strip = $('notes-strip');
-  const status = $('notes-status');
   const ownText = $('note-text');
-  const EMPTY_NOTE_PROMPTS = window.TicoNotePrompts || ['Compartilhe algo...'];
-  const EMPTY_NOTE_PROMPT = EMPTY_NOTE_PROMPTS[
-    Math.floor(Math.random() * EMPTY_NOTE_PROMPTS.length)
-  ];
   const replyText = $('note-reply-text');
   const state = { notes: [], ownNote: null, ownProfile: null, activeNote: null, busy: false };
 
@@ -61,9 +55,7 @@
   }
 
   function showStatus(message, error = false) {
-    status.textContent = message;
-    status.classList.toggle('is-error', error);
-    status.hidden = !message;
+    window.TicoSocialUpdates?.setStatus('notes', message, error);
   }
 
   function formatPostedAt(value) {
@@ -80,40 +72,6 @@
     }
     else avatar.textContent = initials(name);
     return avatar;
-  }
-
-  function makeNoteItem(note) {
-    const own = note.isMine === true;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'profile-note-item' + (own ? ' is-own' : '');
-    button.dataset.noteId = own ? '' : note.id;
-    button.dataset.noteAction = own ? 'compose' : 'read';
-    button.setAttribute('aria-label', own ? (note.text ? 'Editar sua Nota' : 'Adicionar sua Nota') : 'Ver Nota de ' + note.name);
-
-    const bubble = document.createElement('span');
-    bubble.className = 'profile-note-bubble';
-    const bubbleText = note.text || (own ? EMPTY_NOTE_PROMPT : '');
-    bubble.textContent = bubbleText;
-    if (bubbleText) bubble.title = bubbleText;
-    const avatar = makeAvatar(own ? 'Você' : note.name, own, note.profileId, note);
-    const avatarWrap = document.createElement('span');
-    avatarWrap.className = 'profile-note-avatar-wrap';
-    avatarWrap.append(avatar);
-    if (own && !note.text) {
-      const plus = document.createElement('span');
-      plus.className = 'profile-note-plus';
-      plus.textContent = '+';
-      plus.setAttribute('aria-hidden', 'true');
-      avatarWrap.append(plus);
-    }
-    const name = document.createElement('span');
-    name.className = 'profile-note-name';
-    name.textContent = own ? 'Sua nota' : (note.name || 'Participante');
-    button.append(bubble, avatarWrap, name);
-    const likePreview = window.TicoNoteLikes?.createPreview(note.likes);
-    if (likePreview) button.append(likePreview);
-    return button;
   }
 
   function renderFeed(notes, viewer = {}) {
@@ -134,13 +92,8 @@
         profileId: state.ownProfile.profileId,
         avatarVersion: state.ownProfile.avatarVersion,
       };
-    const ownCard = makeNoteItem(ownCardData);
-    strip.replaceChildren(ownCard, ...others.map(makeNoteItem));
-    if (!others.length) {
-      showStatus('As Notas dos seus seguidores aparecerão aqui. Você pode começar publicando a sua.');
-    } else {
-      showStatus('');
-    }
+    window.TicoSocialUpdates?.setNotes([ownCardData, ...others], state.ownProfile);
+    showStatus('');
   }
 
   async function loadReplyCount() {
@@ -157,10 +110,14 @@
     }
   }
 
-  async function loadFeed() {
+  async function loadFeed(fallbackOwnNote = null) {
     try {
       const data = await api('/user/notes/feed');
-      renderFeed(data.notes, data.viewer);
+      const notes = Array.isArray(data.notes) ? [...data.notes] : [];
+      if (fallbackOwnNote && !notes.some(note => note.isMine === true)) {
+        notes.unshift(fallbackOwnNote);
+      }
+      renderFeed(notes, data.viewer);
       await loadReplyCount();
       const params = new URLSearchParams(location.search);
       if (params.get('notes') === 'replies') {
@@ -172,7 +129,7 @@
         else showStatus('Esta Nota não está mais disponível ou você não pode acessá-la.');
       }
     } catch (error) {
-      renderFeed([]);
+      renderFeed(fallbackOwnNote ? [fallbackOwnNote] : []);
       showStatus(error.message || 'Não foi possível carregar as Notas.', true);
       $('notes-replies-button').disabled = true;
       $('notes-replies-button').hidden = true;
@@ -244,6 +201,10 @@
     $('note-author-name').textContent = note.name || 'Participante';
     $('note-author-handle').textContent = note.username ? '@' + note.username : 'Comunidade Tico Bot';
     $('note-reader-text').textContent = note.text;
+    $('note-reader-text').title = 'Dê dois cliques na Nota para curtir.';
+    $('note-reader-like-hint').hidden = note.isMine === true;
+    $('note-edit-button').hidden = note.isMine !== true;
+    $('note-reply-form').hidden = note.isMine === true;
     const postedAt = $('note-reader-posted-at');
     const postedAtDate = new Date(note.createdAt);
     const postedAtLabel = formatPostedAt(postedAtDate);
@@ -349,16 +310,31 @@
     const button = $('note-save');
     button.disabled = true;
     try {
-      await api('/user/notes', {
+      const saved = await api('/user/notes', {
         method: 'POST',
         body: JSON.stringify({
           text,
           mentions: (window.TicoNoteMentions?.get() || []).map(person => person.profileId),
         }),
       });
+      const previousOwn = state.ownNote || {};
+      const savedOwnNote = {
+        ...previousOwn,
+        ...(saved.note || {}),
+        id: saved.note?.id || previousOwn.id || '',
+        text: saved.note?.text || text,
+        isMine: true,
+        name: previousOwn.name || state.ownProfile?.name || 'Você',
+        profileId: previousOwn.profileId || state.ownProfile?.profileId || '',
+        avatarVersion: previousOwn.avatarVersion || state.ownProfile?.avatarVersion || null,
+        createdAt: saved.note?.createdAt || new Date().toISOString(),
+      };
+      state.ownNote = savedOwnNote;
+      state.notes = [savedOwnNote, ...state.notes.filter(note => !note.isMine)];
+      window.TicoSocialUpdates?.setNotes(state.notes, state.ownProfile || {});
       closeModal();
       window.dispatchEvent(new Event('tico-social-refresh'));
-      await loadFeed();
+      await loadFeed(savedOwnNote);
     } catch (error) {
       $('notes-feedback').textContent = error.message || 'Não foi possível publicar sua Nota.';
       $('notes-feedback').classList.add('is-error');
@@ -372,6 +348,7 @@
     button.disabled = true;
     try {
       await api('/user/notes/me', { method: 'DELETE' });
+      state.ownNote = null;
       closeModal();
       await loadFeed();
     } catch (error) {
@@ -382,8 +359,7 @@
     }
   }
 
-  async function toggleNoteLike() {
-    const note = state.activeNote;
+  async function toggleNoteLike(note = state.activeNote) {
     const button = $('note-like-button');
     if (!note || button.disabled) return;
     button.disabled = true;
@@ -432,13 +408,23 @@
     }
   }
 
-  strip.addEventListener('click', event => {
-    const button = event.target.closest('[data-note-action]');
-    if (!button) return;
-    if (button.dataset.noteAction === 'compose') return openComposer();
-    const note = state.notes.find(item => item.id === button.dataset.noteId);
+  function openById(noteId) {
+    const note = state.notes.find(item => item.id === noteId);
     if (note) openReader(note);
+  }
+
+  function openMine() {
+    openComposer();
+  }
+
+  window.TicoProfileNotes = Object.freeze({ openById, openMine });
+
+  $('note-reader-text').addEventListener('dblclick', event => {
+    if (!state.activeNote || state.activeNote.isMine) return;
+    event.preventDefault();
+    toggleNoteLike(state.activeNote);
   });
+
   $('notes-replies-button').addEventListener('click', openReplies);
   $('notes-close').addEventListener('click', closeModal);
   overlay.addEventListener('click', event => {
@@ -450,7 +436,8 @@
   ownText.addEventListener('input', updateNoteCharacterCount);
   composer.addEventListener('submit', saveNote);
   $('note-delete').addEventListener('click', deleteNote);
-  $('note-like-button').addEventListener('click', toggleNoteLike);
+  $('note-edit-button').addEventListener('click', openComposer);
+  $('note-like-button').addEventListener('click', () => toggleNoteLike());
   $('note-reply-form').addEventListener('submit', sendReply);
   loadFeed();
 })();

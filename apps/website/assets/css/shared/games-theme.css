@@ -1,3 +1,61 @@
+/* Navegação contextual das páginas internas de jogos. */
+.tico-page-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0 0 20px;
+  padding: 7px 15px 7px 9px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #1b1b1b, #101010);
+  color: #f4f4f4;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.055), 0 8px 22px rgba(0,0,0,.24);
+  font: 600 12px/1.2 Inter, sans-serif;
+  text-decoration: none;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.tico-page-back:hover {
+  transform: translateX(-2px);
+  border-color: rgba(255,255,255,.32);
+  background: linear-gradient(145deg, #242424, #151515);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 10px 26px rgba(0,0,0,.32);
+}
+
+.tico-page-back:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.tico-page-back__icon {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 9px;
+  background: rgba(255,255,255,.06);
+  color: #fff;
+  font-size: 19px;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .tico-page-back {
+    min-height: 46px;
+    margin-bottom: 16px;
+    padding-right: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tico-page-back { transition: none; }
+  .tico-page-back:hover { transform: none; }
+}
+
 /* Tema compartilhado das páginas de jogos: preto fosco e branco. */
 :root {
   --purple: #fff;

@@ -613,20 +613,23 @@ async function carregarGrupos() {
     const data = await res.json();
     if (!res.ok || !data.grupos?.length) {
       sel.innerHTML = '<option value="">Nenhum grupo encontrado</option>';
-      return;
+      return [];
     }
+    const grupos = data.grupos
+      .sort((a, b) => (Number(b.gold) || 0) - (Number(a.gold) || 0));
     sel.innerHTML =
       '<option value="">Selecione um grupo…</option>' +
-      data.grupos
-        .sort((a, b) => (Number(b.gold) || 0) - (Number(a.gold) || 0))
+      grupos
         .map(g => {
           const jid = typeof g.jid === 'string' ? g.jid : '';
           const gold = Number.isSafeInteger(Number(g.gold)) && Number(g.gold) >= 0 ? Number(g.gold) : 0;
           return `<option value="${escapeHtml(jid)}" data-gold="${gold}">${escapeHtml(g.nome || jid)} — ${fmtNum(gold)} 💰</option>`;
         })
         .join('');
+    return grupos;
   } catch {
     sel.innerHTML = '<option value="">Erro ao carregar grupos</option>';
+    return [];
   }
 }
 
@@ -749,5 +752,15 @@ document.querySelectorAll('.quick-bet').forEach(btn => {
   }
 
   if (!checkAuth()) return;
-  await carregarGrupos();
+  const grupos = await carregarGrupos();
+  const picker = $('group-picker-fields');
+  const emptyState = $('group-selector-empty');
+  if (picker) picker.hidden = grupos.length <= 1;
+  if (emptyState) emptyState.hidden = grupos.length !== 0;
+
+  if (grupos.length === 1) {
+    $('grupo-select').selectedIndex = 1;
+    window.TicoCustomSelects?.refresh($('grupo-select'));
+    onGrupoChange();
+  }
 })();

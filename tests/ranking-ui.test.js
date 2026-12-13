@@ -43,6 +43,7 @@ test('Ranking mantém frontend separado em módulos pequenos e carregados na ord
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /id="modal-overlay"/);
   assert.match(html, /assets\/css\/pages\/ranking\.css/);
+  assert.match(html, /ranking-view\.js\?v=20261212-avatar-availability-check/);
 
   for (const script of scripts) {
     const source = read(WEBSITE, script);
@@ -60,7 +61,12 @@ test('Ranking mantém frontend separado em módulos pequenos e carregados na ord
   for (const stylesheet of styles.map(value => path.basename(value))) {
     assert.ok(imports.includes(stylesheet), stylesheet + ' deve integrar a folha principal');
   }
-  assert.match(read(WEBSITE, 'assets/css/pages/ranking-dialog.css'), /prefers-reduced-motion/);
+  const responsive = read(WEBSITE, 'assets/css/pages/ranking-dialog.css');
+  assert.match(responsive, /prefers-reduced-motion/);
+  assert.match(responsive, /@media \(max-width: 760px\)[\s\S]*?\.search-wrap \{ flex: 0 0 auto; width: 100%; min-height: 44px; \}/);
+  assert.match(responsive, /@media \(max-width: 540px\)[\s\S]*?\.panel-heading \{[^}]*padding: 19px 15px 10px;/);
+  assert.match(responsive, /\.ranking-controls \{ padding: 8px 14px 7px; \}/);
+  assert.match(responsive, /\.ranking-overview \{ padding: 2px 14px 14px; \}/);
 });
 
 test('as posições são recalculadas no navegador de acordo com o critério escolhido', () => {
@@ -99,8 +105,10 @@ test('Ranking consulta o backend por critério, cancela respostas antigas e mant
   assert.match(controller, /\['xp', 'gold', 'mensagens'\]/);
   assert.match(controller, /load-more-global/);
   assert.match(controller, /clear-search/);
-  assert.match(view, /TicoProfileAvatar\?\.url/);
+  assert.match(view, /user\?\.avatarAvailable !== true/);
+  assert.match(view, /TicoProfileAvatar\?\.url\(profileId, user\?\.avatarVersion\)/);
   assert.match(view, /ranking-avatar-image/);
+  assert.doesNotMatch(view, /ranking-avatar-image[\s\S]{0,180}?loading="lazy" decoding="async" hidden/);
   assert.match(view, /bindAvatarImages/);
   assert.ok(html.includes('assets/js/core/profile-avatar.js'));
   assert.match(view, /telefoneOculto/);

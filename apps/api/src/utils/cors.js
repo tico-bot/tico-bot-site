@@ -2,7 +2,7 @@
 
 const DEFAULT_PRODUCTION_ORIGINS = ['https://tico-bot.github.io'];
 const DEFAULT_LOCAL_PREVIEW_ORIGINS = ['http://localhost:4173', 'http://127.0.0.1:4173'];
-const ALLOWED_HEADERS = 'Content-Type, Authorization, x-contas-key, x-contas-token';
+const ALLOWED_HEADERS = 'Content-Type, Authorization, x-contas-key, x-contas-token, x-ticobox-caption';
 const METHODS = 'GET, POST, PATCH, PUT, DELETE, OPTIONS';
 
 function resolveOrigins(env = process.env) {

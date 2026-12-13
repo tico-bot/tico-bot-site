@@ -41,7 +41,7 @@
   <div class="nav-inner">
     <div class="tico-brand-group">
       <a href="../index.html" class="nav-brand"><span class="nav-brand-name">Tico Bot</span></a>
-      <span class="tico-brand-context">COMUNIDADE</span>
+
     </div>
   </div>
 </nav>
@@ -55,6 +55,8 @@
 
 <!-- ══════════ MAIN ══════════ -->
 <div class="corrida-wrap">
+
+  <a class="tico-page-back" href="cassino.html" aria-label="Voltar à central de jogos"><span class="tico-page-back__icon" aria-hidden="true">←</span><span>Todos os jogos</span></a>
 
   <!-- LOGIN GATE -->
   <div class="login-gate" id="login-gate">
@@ -72,12 +74,15 @@
 
     <!-- Seletor de grupo + saldo -->
     <div class="group-selector-card">
-      <label for="grupo-select">Apostar no grupo</label>
-      <div class="group-select-wrap">
-        <select id="grupo-select">
-          <option value="">Carregando seus grupos…</option>
-        </select>
+      <div class="group-selector-fields" id="group-picker-fields">
+        <label for="grupo-select">Apostar no grupo</label>
+        <div class="group-select-wrap">
+          <select id="grupo-select">
+            <option value="">Carregando seus grupos…</option>
+          </select>
+        </div>
       </div>
+      <p class="group-selector-empty" id="group-selector-empty" hidden>Você ainda não participa de nenhum grupo do Tico.</p>
       <div class="saldo-chip" id="saldo-chip" style="display:none">
         <span><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#wallet"></use></svg> Saldo disponível</span>
         <strong id="saldo-val">— Prata</strong>

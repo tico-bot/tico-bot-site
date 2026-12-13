@@ -38,7 +38,9 @@ class FakeGridFSBucket {
     const cursor = {
       sort: () => cursor,
       toArray: async () => this.files
-        .filter(file => file.filename === filter.filename)
+        .filter(file => filter.filename?.$in
+          ? filter.filename.$in.includes(file.filename)
+          : file.filename === filter.filename)
         .sort((a, b) => b.uploadDate - a.uploadDate),
     };
     return cursor;
@@ -73,6 +75,25 @@ test('GridFS guarda, substitui, lê e remove a foto de um perfil', async () => {
     assert.equal(await store.remove('uid-publico'), 1);
     assert.equal(await store.get('uid-publico'), null);
     assert.equal(bucket.files.length, 0);
+  } finally {
+    store.setBucketForTests(null);
+  }
+});
+
+test('consulta em lote identifica apenas perfis com fotos realmente armazenadas', async () => {
+  const bucket = new FakeGridFSBucket();
+  store.setBucketForTests(bucket);
+  try {
+    const first = 'aaaaaaaaaaaaaaaaaaaaaaaa';
+    const second = 'bbbbbbbbbbbbbbbbbbbbbbbb';
+    await store.save(first, Buffer.from('foto-a'), 'image/webp');
+    await store.save(second, Buffer.from('foto-b'), 'image/webp');
+
+    const metadata = await store.listMetadata([first, second, 'cccccccccccccccccccccccc', 'invalid']);
+    assert.deepEqual([...metadata.keys()].sort(), [first, second]);
+    assert.ok(metadata.get(first).updatedAt instanceof Date);
+    assert.equal(metadata.get(first).contentType, 'image/webp');
+    assert.equal(metadata.has('cccccccccccccccccccccccc'), false);
   } finally {
     store.setBucketForTests(null);
   }

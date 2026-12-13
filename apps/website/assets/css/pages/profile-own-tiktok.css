@@ -17,16 +17,33 @@ body.profile-body:not(.social-profile-body) .profile-social-hero {
 }
 
 body.profile-body:not(.social-profile-body) .profile-social-main {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
   align-items: flex-start;
-  gap: 34px;
+  column-gap: 34px;
+  row-gap: 0;
+}
+
+body.profile-body:not(.social-profile-body) .profile-social-hero .profile-avatar-wrap {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 210px;
+  height: 210px;
+  min-width: 210px;
+  flex: none;
+  overflow: visible;
 }
 
 body.profile-body:not(.social-profile-body) .profile-social-hero .profile-avatar {
   position: relative;
+  display: grid;
   box-sizing: border-box;
-  width: 210px;
-  height: 210px;
-  flex: 0 0 210px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  flex: none;
+  place-items: center;
   border: 1px solid #3a3a3a;
   border-radius: 50%;
   outline: 4px solid rgba(255, 255, 255, .025);
@@ -130,14 +147,23 @@ body.profile-body:not(.social-profile-body) .profile-quick-stats-controls {
   }
 
   body.profile-body:not(.social-profile-body) .profile-social-main {
-    gap: 22px;
+    grid-template-columns: 150px minmax(0, 1fr);
+    column-gap: 22px;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-social-hero .profile-avatar-wrap {
+    width: 150px;
+    height: 150px;
+    min-width: 150px;
   }
 
   body.profile-body:not(.social-profile-body) .profile-social-hero .profile-avatar {
-    width: 150px;
-    height: 150px;
-    flex-basis: 150px;
     font-size: 2.3rem;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-ticobox-trigger {
+    right: 6px;
+    bottom: 6px;
   }
 
   body.profile-body:not(.social-profile-body) .profile-social-metrics,
@@ -157,15 +183,24 @@ body.profile-body:not(.social-profile-body) .profile-quick-stats-controls {
   }
 
   body.profile-body:not(.social-profile-body) .profile-social-main {
+    grid-template-columns: 105px minmax(0, 1fr);
     align-items: flex-start;
-    gap: 15px;
+    column-gap: 15px;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-social-hero .profile-avatar-wrap {
+    width: 105px;
+    height: 105px;
+    min-width: 105px;
   }
 
   body.profile-body:not(.social-profile-body) .profile-social-hero .profile-avatar {
-    width: 105px;
-    height: 105px;
-    flex-basis: 105px;
     font-size: 1.65rem;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-ticobox-trigger {
+    right: 0;
+    bottom: 0;
   }
 
   body.profile-body:not(.social-profile-body) .profile-social-identity h2 {
@@ -210,14 +245,23 @@ body.profile-body:not(.social-profile-body) .profile-quick-stats-controls {
 
 @media (max-width: 440px) {
   body.profile-body:not(.social-profile-body) .profile-social-main {
-    gap: 12px;
+    grid-template-columns: 82px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-social-hero .profile-avatar-wrap {
+    width: 82px;
+    height: 82px;
+    min-width: 82px;
   }
 
   body.profile-body:not(.social-profile-body) .profile-social-hero .profile-avatar {
-    width: 82px;
-    height: 82px;
-    flex-basis: 82px;
     font-size: 1.25rem;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-ticobox-trigger {
+    right: -4px;
+    bottom: -4px;
   }
 
   body.profile-body:not(.social-profile-body) .profile-social-identity h2 {

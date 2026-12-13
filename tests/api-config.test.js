@@ -115,7 +115,7 @@ test('o controlo de ambiente aparece apenas dentro do Painel Admin autenticado',
   assert.equal(result.window.TICO_API_MODE, 'local', 'o modo continua disponível ao restante site');
 });
 
-test('usa a API atual do Render para recursos gerais e fotos no site público', () => {
+test('separa a API geral do Render da API dedicada de fotos e visualizações', () => {
   const result = runConfig({ pathname: '/tico-bot-site/index.html' });
   assert.equal(result.window.TICO_API_BASE, PROD);
   assert.equal(result.window.TICO_MEDIA_API_BASE, MEDIA_PROD);

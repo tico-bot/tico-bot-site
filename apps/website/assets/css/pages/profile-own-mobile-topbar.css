@@ -1,0 +1,77 @@
+/* Cabeçalho autenticado compacto: evita que notificações + conta ampliem a viewport. */
+@media (max-width: 600px) {
+  body.profile-body:not(.social-profile-body) .profile-topbar .nav-inner {
+    box-sizing: border-box;
+    width: calc(100% - 24px);
+    min-width: 0;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  body.profile-body:not(.social-profile-body) .tico-brand-group {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 88px);
+    gap: 6px;
+  }
+
+  body.profile-body:not(.social-profile-body) .tico-brand-group .nav-brand {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  body.profile-body:not(.social-profile-body) .tico-brand-group .nav-brand-name {
+    font-size: .84rem;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-topbar-actions {
+    flex: 0 0 auto;
+    min-width: 0;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-topbar-label {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  body.profile-body:not(.social-profile-body) .profile-notification-anchor.tico-notifications-anchor--topbar {
+    flex: 0 0 auto;
+    gap: 0;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-notification-toggle {
+    box-sizing: border-box;
+    width: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+  }
+
+  body.profile-body:not(.social-profile-body) .profile-notification-toggle > span:not(.profile-notification-badge) {
+    display: none;
+  }
+
+  body.profile-body:not(.social-profile-body) .tico-notification-account {
+    box-sizing: border-box;
+    width: 38px;
+    min-width: 38px;
+    max-width: 38px;
+    height: 38px;
+    justify-content: center;
+    gap: 0;
+    padding: 2px;
+  }
+
+  body.profile-body:not(.social-profile-body) .tico-notification-account-avatar {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  body.profile-body:not(.social-profile-body) .tico-notification-account-copy {
+    display: none;
+  }
+}

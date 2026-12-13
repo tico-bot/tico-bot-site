@@ -110,7 +110,10 @@ test('perfil próprio usa cabeçalho social e concentra edições num modal Edit
   const html = read('perfil.html');
   const css = read('assets/css/pages/profile-social-own.css') +
     read('assets/css/pages/profile-pro.css') +
-    read('assets/css/pages/profile-own-tiktok.css');
+    read('assets/css/pages/profile-own-tiktok.css') +
+    read('assets/css/pages/profile-own-mobile.css') +
+    read('assets/css/pages/profile-own-mobile-layout.css') +
+    read('assets/css/pages/profile-own-mobile-topbar.css');
   const modalJs = read('assets/js/pages/profile-edit-modal.js');
   const profileJs = read('assets/js/pages/profile.js');
   const socialJs = read('assets/js/pages/profile-social.js');
@@ -130,6 +133,20 @@ test('perfil próprio usa cabeçalho social e concentra edições num modal Edit
   ]) assert.ok(modal.includes('id="' + id + '"'), 'campo deve ficar dentro do modal: ' + id);
   assert.ok(html.includes('id="share-own-profile"'));
   assert.ok(html.includes('id="share-own-profile-status"'));
+  assert.ok(html.includes('assets/css/pages/profile-own-mobile.css'));
+  assert.ok(html.includes('assets/css/pages/profile-own-mobile-layout.css'));
+  assert.ok(html.includes('assets/css/pages/profile-own-mobile-topbar.css'));
+  assert.match(css, /\.profile-topbar-label \{\s*display: none;/);
+  assert.match(css, /\.profile-notification-toggle > span:not\(\.profile-notification-badge\) \{\s*display: none;/);
+  assert.match(css, /\.tico-notification-account-copy \{\s*display: none;/);
+  assert.match(css, /\.tico-brand-group \{\s*flex: 0 1 auto;\s*min-width: 0;/);
+  assert.match(css, /#painel\.profile-page \{[^}]*width: calc\(100% - 32px\)/);
+  assert.match(css, /body\.profile-body \{\s*width: 100%;\s*min-width: 0;[\s\S]*?overflow-x: clip;/);
+  assert.match(css, /\.profile-field-action \{\s*align-items: stretch;\s*flex-direction: column;/);
+  assert.match(css, /\.rel-info,[\s\S]*?\.pet-info \{\s*min-width: 0;/);
+  assert.match(css, /@media \(max-width: 440px\)[\s\S]*?\.profile-social-metrics \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(css, /\.profile-social-actions \{\s*display: flex;[\s\S]*?flex-wrap: wrap;/);
+  assert.match(css, /\.profile-edit-trigger,[\s\S]*?min-width: 136px;/);
   assert.doesNotMatch(html, /ver-perfil-publico|Ver perfil p&uacute;blico/i,
     'o botão Ver perfil público deve ser removido');
   assert.doesNotMatch(profileJs, /ver-perfil-publico/,
@@ -234,7 +251,8 @@ test('navegação fixa Buscar na mesma posição e oferece conexões e moderaç�
   const nav = read('assets/js/core/floating-nav.js');
   const ownHtml = read('perfil.html');
   const ownJs = read('assets/js/pages/profile-social.js');
-  const ownCss = read('assets/css/pages/profile-social-own.css');
+  const ownCss = read('assets/css/pages/profile-social-own.css') +
+    read('assets/css/pages/profile-connections-search.css');
   const profileHtml = read('usuario.html');
   const profileJs = read('assets/js/pages/social-profile.js');
   const profileCss = read('assets/css/pages/social-profile.css');
@@ -244,9 +262,21 @@ test('navegação fixa Buscar na mesma posição e oferece conexões e moderaç�
   for (const type of ['followers', 'following', 'requests']) {
     assert.ok(ownHtml.includes('data-own-connections="' + type + '"'));
   }
-  for (const id of ['own-connections-overlay', 'own-connections-title', 'own-connections-list']) {
+  for (const id of [
+    'own-connections-overlay', 'own-connections-title', 'own-connections-list',
+    'own-connections-search-wrap', 'own-connections-search', 'own-connections-search-status',
+  ]) {
     assert.ok(ownHtml.includes('id="' + id + '"'));
   }
+  assert.ok(ownHtml.includes('assets/css/pages/profile-connections-search.css'));
+  assert.match(ownJs, /function normalizeConnectionSearch\(value\)/);
+  assert.match(ownJs, /\.normalize\('NFD'\)/);
+  assert.match(ownJs, /function filterOwnConnections\(\)/);
+  assert.match(ownJs, /own-connections-search'\)\?\.addEventListener\('input', filterOwnConnections\)/);
+  assert.match(ownJs, /connection-person/);
+  assert.match(ownJs, /Nenhuma pessoa encontrada/);
+  assert.match(ownCss, /\.connections-search/);
+  assert.match(ownCss, /connections-search-empty/);
   assert.match(ownJs, /\/user\/social\/me\/connections\?type=/);
   assert.match(ownJs, /\/user\/follow-requests/);
   assert.match(ownJs, /data-own-action="unfollow"/);
@@ -318,22 +348,36 @@ test('Notas aparecem na página Buscar com editor, respostas e integração priv
   const likeModel = fs.readFileSync(path.join(root, 'apps/api/src/models/NoteLike.js'), 'utf8');
 
   for (const id of [
-    'profile-notes', 'notes-strip', 'notes-replies-button', 'notes-overlay',
-    'note-composer', 'note-reader', 'note-reply-form',
-    'note-replies-panel', 'note-replies-list', 'note-like-button',
-    'note-like-label', 'note-like-count', 'note-likes-summary',
-    'note-mention-suggestions', 'note-mentions-selected', 'note-mention-status',
+    'social-updates-panel', 'social-updates-people', 'social-updates-chooser',
+    'notes-replies-button', 'notes-overlay', 'note-composer', 'note-reader',
+    'note-reader-like-hint', 'note-edit-button', 'note-reply-form', 'note-replies-panel',
+    'note-replies-list', 'note-like-button', 'note-like-label',
+    'note-like-count', 'note-likes-summary', 'note-mention-suggestions',
+    'note-mentions-selected', 'note-mention-status',
   ]) assert.ok(html.includes('id="' + id + '"') || html.includes('class="' + id + '"'), 'estrutura ausente: ' + id);
 
   assert.match(html, /assets\/css\/pages\/profile-notes\.css/);
   assert.match(html, /assets\/css\/pages\/profile-note-composer\.css/);
   assert.ok(html.includes('id="notes-replies-button" class="profile-notes-replies" type="button" hidden'));
   assert.ok(js.includes('button.hidden = count === 0'));
-  assert.ok(js.includes('profile-note-avatar-wrap'));
-  assert.ok(css.includes('profile-note-avatar-wrap'));
-  assert.match(composerCss, /\.profile-note-avatar-wrap\s*\{[^}]*width:\s*88px;[^}]*height:\s*88px;[^}]*flex:\s*0 0 88px;/s);
-  assert.match(composerCss, /@media\s*\(max-width:\s*600px\)\s*\{\s*\.profile-note-avatar-wrap\s*\{[^}]*width:\s*84px;[^}]*height:\s*84px;[^}]*flex-basis:\s*84px;/s);
-  assert.match(composerCss, /\.profile-note-bubble\s*\{[^}]*display:\s*grid;[^}]*height:\s*60px;[^}]*min-height:\s*60px;[^}]*max-height:\s*60px;/s);
+  const updatesJs = read('assets/js/pages/social-updates.js');
+  assert.match(js, /TicoSocialUpdates\?\.setNotes/);
+  assert.match(js, /note-reader-text'\)\.addEventListener\('dblclick'/);
+  assert.match(js, /toggleNoteLike\(state\.activeNote\)/);
+  assert.match(updatesJs, /identityKey/);
+  assert.match(updatesJs, /data-social-choice/);
+  assert.match(updatesJs, /TicoBoxStories\?\.openFor/);
+  assert.match(updatesJs, /TicoProfileNotes\?\.openById/);
+  assert.match(updatesJs, /Ver sua Nota/);
+  assert.match(updatesJs, /hasPublishedNote/);
+  assert.match(updatesJs, /if \(hasStory && hasNote\) \{\s*openChooser\(entry, trigger\)/);
+  assert.match(updatesJs, /if \(hasStory\) \{\s*window\.TicoBoxStories\?\.openFor\(entry\)/);
+  assert.match(updatesJs, /else if \(hasNote\) \{\s*window\.TicoProfileNotes\?\.openById\(entry\.note\.id\)/);
+  assert.match(updatesJs, /button\.addEventListener\('click', \(\) => openEntry\(entry, button\)\)/);
+  assert.match(js, /note-edit-button'\)\.addEventListener\('click', openComposer/);
+  assert.match(js, /function openById\(noteId\)[\s\S]*?find\(item => item\.id === noteId\)/);
+  assert.match(composerCss, /notes-compose-form/);
+  assert.match(composerCss, /notes-compose-form/);
   assert.ok(css.includes('.profile-notes-replies[hidden]'));
   assert.match(html, /assets\/js\/pages\/profile-note-mentions\.js/);
   assert.match(html, /assets\/js\/pages\/profile-notes\.js/);
@@ -341,6 +385,11 @@ test('Notas aparecem na página Buscar com editor, respostas e integração priv
   assert.match(html, /Sua Nota será compartilhada automaticamente com todos os seus seguidores/);
   assert.match(html, /profile-search-brand-group/);
   assert.match(js, /\/user\/notes\/feed/);
+  assert.match(js, /loadFeed\(fallbackOwnNote = null\)/);
+  assert.match(js, /state\.ownNote = savedOwnNote/);
+  assert.match(js, /TicoSocialUpdates\?\.setNotes\(state\.notes/);
+  assert.match(js, /await loadFeed\(savedOwnNote\)/);
+  assert.match(js, /notes\.unshift\(fallbackOwnNote\)/);
   assert.match(js, /\/user\/notes\/replies/);
   assert.match(js, /\/user\/notes\/me/);
   assert.match(js, /\/user\/notes\//);
@@ -351,23 +400,10 @@ test('Notas aparecem na página Buscar com editor, respostas e integração priv
   assert.match(mentionJs, /note-mention-option/);
   assert.match(mentionJs, /setRangeText/);
   assert.match(mentionJs, /até cinco pessoas/);
-  const promptsJs = read('assets/js/pages/profile-note-prompts.js');
-  const promptStart = promptsJs.indexOf('window.TicoNotePrompts = Object.freeze([');
-  const promptEnd = promptsJs.indexOf(']);', promptStart);
-  assert.ok(promptStart >= 0 && promptEnd > promptStart, 'a área de Notas deve ter uma coleção de sugestões');
-  const prompts = promptsJs
-    .slice(promptStart, promptEnd)
-    .split(String.fromCharCode(10))
-    .map(line => line.trim())
-    .filter(line => line.startsWith('"'))
-    .map(line => line.slice(1, -2));
-  assert.ok(prompts.length > 50, 'deve haver mais de 50 sugestões');
-  assert.equal(new Set(prompts).size, prompts.length, 'as sugestões não devem se repetir');
-  assert.ok(html.includes('profile-note-prompts.js'), 'o módulo de sugestões deve ser carregado');
-  assert.ok(js.includes('window.TicoNotePrompts'));
-  assert.ok(js.includes('Math.random() * EMPTY_NOTE_PROMPTS.length'));
-  assert.ok(js.includes("note.text || (own ? EMPTY_NOTE_PROMPT : '')"));
-  assert.match(css, /profile-note-bubble/);
+  assert.match(html, /social-updates\.js\?v=20261212-single-content-open/);
+  assert.match(html, /social-updates-chooser/);
+  assert.doesNotMatch(html, /id="notes-strip"|id="ticobox-story-strip"/);
+  assert.match(css, /notes-reader-like-hint/);
   assert.match(composerCss, /width: fit-content/);
   assert.match(composerCss, /max-height:\s*64px/);
   assert.match(composerCss, /-webkit-line-clamp:\s*3/);
@@ -375,7 +411,7 @@ test('Notas aparecem na página Buscar com editor, respostas e integração priv
   assert.match(composerCss, /width:\s*116px/);
   assert.match(composerCss, /flex:\s*0 0 116px/);
   assert.match(composerCss, /max-width:\s*100%/);
-  assert.match(js, /bubble\.title = bubbleText/);
+  assert.match(js, /note-reader-text'\)\.addEventListener\('dblclick'/);
   assert.match(composerCss, /notes-compose-form/);
   assert.match(composerCss, /\.notes-dialog-feedback:empty/);
   assert.match(css, /notes-overlay/);
@@ -405,7 +441,7 @@ test('Notas aparecem na página Buscar com editor, respostas e integração priv
   assert.match(notifications, /buscar\.html\?notes=tagged&note=/);
 });
 
-test('todas as barras superiores usam a marca Tico Bot com o selo Comunidade padronizado', () => {
+test('todas as barras superiores exibem a marca Tico Bot sem o selo COMUNIDADE', () => {
   const pages = [
     'index.html', 'buscar.html', 'perfil.html', 'usuario.html', 'ppp.html',
     'Jogos/cassino.html', 'Jogos/corrida.html', 'Jogos/cara-ou-coroa.html',
@@ -413,14 +449,15 @@ test('todas as barras superiores usam a marca Tico Bot com o selo Comunidade pad
   ];
   for (const page of pages) {
     const html = read(page);
-    assert.match(html, /class="tico-brand-group[^"]*"/, page + ' deve agrupar marca e contexto');
-    assert.match(html, /class="tico-brand-context(?: nav-context)?"[^>]*>COMUNIDADE<\/span>/,
-      page + ' deve exibir o selo COMUNIDADE');
+    assert.match(html, /class="tico-brand-group[^"]*"/, page + ' deve manter a marca agrupada');
+    assert.doesNotMatch(html, /class="tico-brand-context[^"]*"/,
+      page + ' não deve exibir o selo COMUNIDADE');
+    assert.match(html, /class="nav-brand-name">Tico Bot<\/span>/,
+      page + ' deve preservar o nome Tico Bot');
     assert.match(html, /assets\/css\/shared\/site-theme\.css/,
       page + ' deve carregar o estilo compartilhado');
   }
   const theme = read('assets/css/shared/site-theme.css');
   assert.match(theme, /\.tico-brand-group/);
-  assert.match(theme, /\.tico-brand-context/);
-  assert.match(theme, /letter-spacing:\s*\.14em/);
+  assert.doesNotMatch(theme, /\.tico-brand-context/);
 });

@@ -1,0 +1,33 @@
+/* Página pública de envio anônimo. */
+.ticobox-public-body { display: flex; flex-direction: column; }
+.ticobox-public-top { display: flex; width: min(1040px,calc(100% - 36px)); min-height: 68px; align-items: center; justify-content: space-between; margin: 0 auto; border-bottom: 1px solid #ffffff13; }
+.ticobox-public-top > span { color: #999; font: 700 9px "IBM Plex Mono", monospace; letter-spacing: .17em; }
+.ticobox-public-page { display: grid; flex: 1; width: min(520px,calc(100% - 32px)); align-content: center; margin: 35px auto; }
+.ticobox-public-card { padding: clamp(24px,5vw,38px); border: 1px solid #ffffff1c; border-radius: 23px; background: radial-gradient(circle at 50% 0,#ffffff0c,transparent 35%),linear-gradient(150deg,#191919,#101010); box-shadow: 0 24px 70px #0008; text-align: center; }
+.ticobox-public-icon { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 16px; border: 1px solid #ffffff20; border-radius: 19px; background: #252525; color: #fff; }
+.ticobox-public-icon .tico-icon { width: 28px; height: 28px; }
+.ticobox-public-profile { display: flex; align-items: center; justify-content: center; gap: 11px; margin: 16px 0 5px; text-align: left; }
+.ticobox-public-profile[hidden] { display: none; }
+.ticobox-public-avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border: 1px solid #ffffff25; border-radius: 50%; background: #303030; color: #fff; font: 700 14px "Space Grotesk", sans-serif; }
+.ticobox-public-profile div { display: grid; gap: 3px; }
+.ticobox-public-profile strong { color: #f2f2f2; font-size: 12px; }
+.ticobox-public-profile span:last-child { color: #888; font: 10px "IBM Plex Mono", monospace; }
+.ticobox-public-card h1 { margin: 10px 0 8px; color: #fff; font: 700 clamp(25px,7vw,32px)/1.1 "Space Grotesk", sans-serif; letter-spacing: -.045em; }
+.ticobox-public-card > p { margin: 0 0 21px; color: #a0a0a0; font-size: 12px; line-height: 1.65; }
+.ticobox-public-card form { display: grid; gap: 0; text-align: left; }
+.ticobox-public-card textarea { width: 100%; min-height: 140px; padding: 14px; border: 1px solid #ffffff20; border-radius: 12px; outline: 0; background: #090909; color: #fff; font: 13px/1.6 Inter, sans-serif; resize: vertical; }
+.ticobox-public-card textarea:focus { border-color: #bbb; box-shadow: 0 0 0 3px #ffffff10; }
+.ticobox-public-card .ticobox-primary-button { width: 100%; margin-top: 6px; }
+.ticobox-anonymous-note { display: flex; align-items: flex-start; gap: 9px; margin-top: 20px; padding: 12px; border: 1px solid #ffffff12; border-radius: 11px; background: #08080880; color: #a1a1a1; text-align: left; }
+.ticobox-anonymous-note .tico-icon { flex: 0 0 16px; width: 16px; height: 16px; color: #ddd; }
+.ticobox-anonymous-note p { margin: 0; font-size: 10px; line-height: 1.55; }
+.ticobox-public-feedback { min-height: 18px; margin-top: 12px; color: #ccc; font-size: 11px; line-height: 1.5; }
+.ticobox-public-feedback.is-success { color: #d8eadf; }
+.ticobox-public-feedback.is-error { color: #ff9c9c; }
+.ticobox-honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
+.ticobox-public-page .ticobox-footer { margin-top: 28px; }
+@media (max-width: 600px) {
+  .ticobox-public-page { width: min(100% - 24px, 520px); margin: 20px auto; }
+  .ticobox-public-card { padding: 24px 18px; border-radius: 18px; }
+  .ticobox-public-card textarea { min-height: 128px; }
+}

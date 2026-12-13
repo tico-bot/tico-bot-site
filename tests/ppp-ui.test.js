@@ -12,6 +12,11 @@ const html = fs.readFileSync(path.join(WEBSITE, 'ppp.html'), 'utf8');
 const read = relative => fs.readFileSync(path.join(WEBSITE, relative), 'utf8');
 
 test('a página PPP apresenta as cinco áreas e os formulários de operação', () => {
+  const responsive = read('assets/css/pages/ppp-sections.css');
+  assert.match(responsive, /@media \(max-width: 680px\)[\s\S]*?\.ppp-topbar \.nav-inner \{[\s\S]*?display: flex;[\s\S]*?justify-content: space-between;/);
+  assert.doesNotMatch(html, /<span class="tico-brand-context">COMUNIDADE<\/span>/);
+  assert.match(responsive, /\.ppp-topbar \.tico-brand-group \{[\s\S]*?min-width: 0;/);
+  assert.match(responsive, /\.ppp-topbar \.ppp-topbar-label \{[\s\S]*?margin-left: auto;[\s\S]*?white-space: nowrap;/);
   for (const view of ['overview', 'profile', 'discovery', 'matches', 'safety']) {
     assert.match(html, new RegExp('data-view-target="' + view + '"'));
     assert.match(html, new RegExp('data-view-panel="' + view + '"'));

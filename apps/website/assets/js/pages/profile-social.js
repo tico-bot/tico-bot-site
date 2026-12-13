@@ -1,16 +1,12 @@
 (function () {
   'use strict';
 
-  function apiBase(path = '') {
-    const profileViewsRoute = path === '/user/profile-views'
-      || path.startsWith('/user/profile-views/');
-    if (profileViewsRoute) {
-      return window.TICO_MEDIA_API_BASE
-        || window.TICO_API_BASE
-        || 'https://tico-media-api.onrender.com/api';
-    }
-    if (window.TICO_API_MODE === 'local') return 'http://127.0.0.1:3000/api';
+  function apiBase() {
     return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+  }
+
+  function mediaApiBase() {
+    return window.TICO_MEDIA_API_BASE || apiBase();
   }
 
   const $ = id => document.getElementById(id);
@@ -27,9 +23,9 @@
     }
   }
 
-  async function request(path, options = {}) {
+  async function requestFrom(base, path, options = {}) {
     const jwt = token();
-    const response = await fetch(apiBase(path) + path, {
+    const response = await fetch(String(base || '') + path, {
       ...options,
       headers: {
         Accept: 'application/json',
@@ -48,6 +44,14 @@
       throw error;
     }
     return data;
+  }
+
+  function request(path, options = {}) {
+    return requestFrom(apiBase(), path, options);
+  }
+
+  function requestMedia(path, options = {}) {
+    return requestFrom(mediaApiBase(), path, options);
   }
 
   function setMessage(message) {
@@ -101,7 +105,7 @@
 
   async function loadProfileViewsSummary() {
     try {
-      const data = await request('/user/profile-views');
+      const data = await requestMedia('/user/profile-views');
       const count = new Intl.NumberFormat('pt-BR').format(data.total || 0);
       $('profile-view-count').textContent = data.hasMore ? count + '+' : count;
     } catch {
@@ -123,7 +127,7 @@
     checkbox.disabled = true;
     message.textContent = 'Salvando preferência...';
     try {
-      const result = await request('/user/profile-views/privacy', {
+      const result = await requestMedia('/user/profile-views/privacy', {
         method: 'PATCH',
         body: JSON.stringify({ profileViewHistoryEnabled: checkbox.checked }),
       });
@@ -186,7 +190,7 @@
 
     try {
       const query = offset > 0 ? '?offset=' + encodeURIComponent(offset) : '';
-      const data = await request('/user/profile-views' + query);
+      const data = await requestMedia('/user/profile-views' + query);
       const count = new Intl.NumberFormat('pt-BR').format(data.total || 0);
       $('profile-view-count').textContent = data.hasMore ? count + '+' : count;
       if (!data.enabled) {
@@ -290,6 +294,56 @@
     return '<span class="connection-avatar' + (source ? ' has-profile-avatar' : '') + '">' + image + '</span>';
   }
 
+  function normalizeConnectionSearch(value) {
+    return String(value ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('pt-BR')
+      .trim();
+  }
+
+  function filterOwnConnections() {
+    const list = $('own-connections-list');
+    const input = $('own-connections-search');
+    const status = $('own-connections-search-status');
+    if (!list || !input) return;
+
+    const query = normalizeConnectionSearch(input.value);
+    const rows = [...list.querySelectorAll('.connection-row')];
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+      const identity = row.querySelector('.connection-person');
+      const searchableText = normalizeConnectionSearch(identity?.textContent || '');
+      const matches = !query || searchableText.includes(query);
+      row.hidden = !matches;
+      if (matches) visibleCount += 1;
+    });
+
+    list.querySelector('.connections-search-empty')?.remove();
+    if (query && rows.length && visibleCount === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'connections-search-empty';
+      empty.textContent = 'Nenhuma pessoa encontrada. Tente outro nome ou usuário.';
+      list.append(empty);
+    }
+
+    if (status) {
+      status.textContent = query
+        ? visibleCount + (visibleCount === 1 ? ' resultado' : ' resultados')
+        : '';
+    }
+  }
+
+  function resetOwnConnectionsSearch() {
+    const input = $('own-connections-search');
+    const wrap = $('own-connections-search-wrap');
+    const status = $('own-connections-search-status');
+    if (input) input.value = '';
+    if (status) status.textContent = '';
+    if (wrap) wrap.hidden = true;
+  }
+
   function renderOwnConnections(type, people) {
     const list = $('own-connections-list');
     if (!people.length) {
@@ -299,6 +353,8 @@
         requests: 'Você não tem solicitações pendentes.',
       };
       list.innerHTML = '<p>' + messages[type] + '</p>';
+      $('own-connections-search-wrap').hidden = true;
+      $('own-connections-search-status').textContent = '';
       return;
     }
 
@@ -322,6 +378,9 @@
           '<span><strong>' + name + '</strong><small>' + handle + '</small></span>' +
         '</a>' + actions + '</article>';
     }).join('');
+
+    $('own-connections-search-wrap').hidden = !list.querySelector('.connection-row');
+    filterOwnConnections();
   }
 
   async function openOwnConnections(type) {
@@ -329,6 +388,7 @@
     const title = type === 'followers' ? 'Seguidores'
       : type === 'following' ? 'Seguindo' : 'Solicitações';
     $('own-connections-title').textContent = title;
+    resetOwnConnectionsSearch();
     $('own-connections-list').innerHTML = '<p>Carregando ' + title.toLowerCase() + '...</p>';
     overlay.hidden = false;
 
@@ -341,6 +401,7 @@
       renderOwnConnections(type, people);
     } catch (error) {
       $('own-connections-list').innerHTML = '<p>' + escapeHtml(error.message || 'Não foi possível carregar esta lista.') + '</p>';
+      resetOwnConnectionsSearch();
     }
   }
 
@@ -376,6 +437,7 @@
   document.querySelectorAll('[data-own-connections]').forEach(button => {
     button.addEventListener('click', () => openOwnConnections(button.dataset.ownConnections));
   });
+  $('own-connections-search')?.addEventListener('input', filterOwnConnections);
   $('own-connections-list')?.addEventListener('click', event => {
     const button = event.target.closest('[data-own-action]');
     if (button) void handleOwnConnectionAction(button);

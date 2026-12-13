@@ -7,12 +7,13 @@
 
   function avatarContents(user) {
     const profileId = String(user?.profileId || '').trim();
-    const source = window.TicoProfileAvatar?.url(profileId);
     const fallback = '<span class="ranking-avatar-fallback">' +
       F.escapeHtml(F.initials(user?.nome)) + '</span>';
+    if (!profileId || user?.avatarAvailable !== true) return fallback;
+    const source = window.TicoProfileAvatar?.url(profileId, user?.avatarVersion);
     if (!source) return fallback;
     return fallback + '<img class="ranking-avatar-image" src="' + F.escapeHtml(source) +
-      '" alt="" aria-hidden="true" loading="lazy" decoding="async" hidden>';
+      '" alt="" aria-hidden="true" loading="lazy" decoding="async">';
   }
 
   function bindAvatarImages(container) {

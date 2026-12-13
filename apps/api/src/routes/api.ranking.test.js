@@ -12,6 +12,7 @@ const jwt = require('jsonwebtoken');
 const Usuario = require('../models/Usuario');
 const CarteiraGrupo = require('../models/CarteiraGrupo');
 const LidMapping = require('../models/LidMapping');
+const profileAvatarStore = require('../services/profile-avatar-store');
 const apiRouter = require('./api');
 
 const idWhatsApp = '279319674941659@lid';
@@ -34,6 +35,7 @@ const originals = {
   carteiraAggregate: CarteiraGrupo.aggregate,
   carteiraFind: CarteiraGrupo.find,
   lidMappingFind: LidMapping.find,
+  avatarListMetadata: profileAvatarStore.listMetadata,
 };
 
 let server;
@@ -121,6 +123,7 @@ test.after(async () => {
   CarteiraGrupo.aggregate = originals.carteiraAggregate;
   CarteiraGrupo.find = originals.carteiraFind;
   LidMapping.find = originals.lidMappingFind;
+  profileAvatarStore.listMetadata = originals.avatarListMetadata;
   if (server) await new Promise(resolve => server.close(resolve));
 });
 
@@ -128,6 +131,7 @@ test('ranking global usa mensagens do Usuario quando as carteiras antigas têm z
   const response = await fetch(baseUrl + '/user/ranking?limit=10');
   assert.equal(response.status, 200);
   const data = await response.json();
+  assert.equal(data.ranking[0].avatarAvailable, false);
   assert.equal(data.ranking[0].mensagens, mensagensGlobais);
   assert.equal(data.totalMensagens, mensagensGlobais);
 });
@@ -195,11 +199,20 @@ test('ranking usa o identificador central e prioriza o perfil social sobre o cad
       uid: uidSocial,
       username: 'felipe',
       displayName: 'Perfil social',
+      avatarUpdatedAt: new Date('2026-12-12T18:00:00.000Z'),
       bio: bioTeste,
       mensagens: 5,
       mostrarTelefonePublico: true,
     },
   ];
+
+  profileAvatarStore.listMetadata = async profileIds => {
+    assert.ok(profileIds.includes(uidSocial));
+    return new Map([[uidSocial, {
+      updatedAt: new Date('2026-12-12T18:00:00.000Z'),
+      contentType: 'image/webp',
+    }]]);
+  };
 
   try {
     const response = await fetch(baseUrl + '/user/ranking?limit=10');
@@ -207,7 +220,10 @@ test('ranking usa o identificador central e prioriza o perfil social sobre o cad
     const data = await response.json();
     assert.equal(data.ranking[0].username, 'felipe');
     assert.equal(data.ranking[0].profileId, uidSocial);
+    assert.equal(data.ranking[0].avatarAvailable, true);
+    assert.equal(data.ranking[0].avatarVersion, new Date('2026-12-12T18:00:00.000Z').getTime());
   } finally {
+    profileAvatarStore.listMetadata = originals.avatarListMetadata;
     walletJid = idWhatsApp;
     resolverAliasPn = false;
     rankingRows = null;

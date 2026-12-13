@@ -62,7 +62,7 @@ test('o monorepo mantém website, API, testes e ferramentas em áreas separadas'
 test('as páginas públicas usam scripts externos e não contêm handlers inline', () => {
   const pages = [
     'index.html', 'perfil.html', 'ppp.html', 'admin.html', 'login.html',
-    'cadastro.html', 'recuperar.html', 'cassino.html', 'corrida.html',
+    'cadastro.html', 'recuperar.html', 'ticobox.html', 'perguntas.html', 'cassino.html', 'corrida.html',
     'Jogos/cassino.html', 'Jogos/slots.html', 'Jogos/corrida.html', 'Jogos/minas.html', 'Jogos/cara-ou-coroa.html',
   ];
   for (const page of pages) {
@@ -102,12 +102,12 @@ test('a publicação usa exclusivamente dist e não mantém cópias geradas na r
   assert.doesNotMatch(build, /publishPagesRoot/);
   for (const generatedPath of [
     'index.html', 'perfil.html', 'ppp.html', 'admin.html', 'login.html',
-    'cadastro.html', 'recuperar.html', 'cassino.html', 'corrida.html',
+    'cadastro.html', 'recuperar.html', 'ticobox.html', 'perguntas.html', 'cassino.html', 'corrida.html',
     'favicon.ico', 'Jogos', 'assets', '_config.yml',
   ]) {
     assert.equal(fs.existsSync(path.join(ROOT, generatedPath)), false, generatedPath + ' não deve existir como cópia gerada na raiz');
   }
-  for (const sourcePage of ['index.html', 'perfil.html', 'ppp.html', 'admin.html', 'Jogos/cassino.html', 'Jogos/corrida.html', 'Jogos/minas.html']) {
+  for (const sourcePage of ['index.html', 'perfil.html', 'ppp.html', 'admin.html', 'ticobox.html', 'perguntas.html', 'Jogos/cassino.html', 'Jogos/corrida.html', 'Jogos/minas.html']) {
     assert.equal(fs.existsSync(path.join(WEBSITE, sourcePage)), true, sourcePage + ' permanece na fonte');
     assert.equal(fs.existsSync(path.join(DIST, sourcePage)), true, sourcePage + ' é publicado a partir do build');
   }
@@ -140,7 +140,7 @@ test('o inventário do painel usa um catálogo serializado, sem iniciar handlers
 test('todos os ecrãs públicos usam o seletor visual partilhado, inclusive campos dinâmicos', () => {
   const pages = [
     'index.html', 'perfil.html', 'ppp.html', 'admin.html',
-    'login.html', 'cadastro.html', 'recuperar.html', 'cassino.html', 'corrida.html',
+    'login.html', 'cadastro.html', 'recuperar.html', 'ticobox.html', 'perguntas.html', 'cassino.html', 'corrida.html',
     'Jogos/cassino.html', 'Jogos/slots.html', 'Jogos/corrida.html',
     'Jogos/minas.html', 'Jogos/cara-ou-coroa.html',
   ];

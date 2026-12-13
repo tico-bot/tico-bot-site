@@ -141,6 +141,16 @@
   animation: gradient-slide 4s linear infinite;
 }
 
+/* O tema global remove imagens de fundo; mantenha o título legível sem depender do gradiente. */
+body .slot-machine .slot-title {
+  color: #ffffff !important;
+  background: none !important;
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  animation: none;
+}
+
 /* rolos */
 .reels {
   display: flex;
@@ -537,4 +547,15 @@
   .slot-result-grid { grid-template-columns: 1fr; }
   .quick-bets { justify-content: center; }
   .session-stats { grid-template-columns: repeat(3, 1fr); }
+}/* O seletor só ocupa espaço quando há mais de uma carteira disponível. */
+.group-selector-fields[hidden],
+.group-selector-empty[hidden] {
+  display: none !important;
+}
+
+.group-selector-empty {
+  margin: 0;
+  color: var(--text-dim, #a6a6a6);
+  font-size: 12px;
+  line-height: 1.5;
 }

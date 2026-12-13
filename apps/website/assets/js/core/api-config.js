@@ -12,10 +12,11 @@
   const API_LOCAL = 'http://127.0.0.1:3101/api';
   const API_LOCAL_ROOT = 'http://127.0.0.1:3101/health';
   const API_MEDIA_LOCAL = API_LOCAL;
-  // A API pública já serve também as rotas de avatar e liga ao banco Social-Tico.
-  // Só usa um host diferente quando TICO_MEDIA_API_PRODUCTION for explicitamente definido.
+  // Fotos e histórico de visualizações usam a API dedicada que compartilha o banco
+  // principal do Tico e mantém as imagens no cluster Social-Tico.
   const API_MEDIA_PRODUCAO_CONFIGURADA = String(window.TICO_MEDIA_API_PRODUCTION || '').trim();
-  const API_MEDIA_PRODUCAO = API_MEDIA_PRODUCAO_CONFIGURADA || 'https://tico-media-api.onrender.com/api';
+  const API_MEDIA_PRODUCAO = API_MEDIA_PRODUCAO_CONFIGURADA
+    || 'https://tico-media-api.onrender.com/api';
   const CHAVE_API = 'tico_api_base';
   const CHAVE_MODO = 'tico_api_mode';
 
@@ -100,7 +101,7 @@
   window.TICO_MEDIA_API_PRODUCTION = API_MEDIA_PRODUCAO;
   window.TICO_API_BASE = apiTemporariaPerfil
     || (modoInicial === 'local' ? API_LOCAL : API_PRODUCAO);
-  // Avatares usam esta API HTTP, com armazenamento isolado no banco Social-Tico.
+  // Fotos e histórico de visualizações usam a API dedicada de mídia do Tico.
   window.TICO_MEDIA_API_BASE = window.TICO_MEDIA_API_BASE
     || (modoInicial === 'local' || (estaNoLocal && !API_MEDIA_PRODUCAO_CONFIGURADA)
       ? API_MEDIA_LOCAL

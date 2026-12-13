@@ -38,7 +38,7 @@
     <div class="nav-inner">
       <div class="tico-brand-group">
         <a href="../index.html" class="nav-brand"><span class="nav-brand-name">Tico Bot</span></a>
-        <span class="tico-brand-context">COMUNIDADE</span>
+
       </div>
     </div>
   </nav>
@@ -50,7 +50,7 @@
   </section>
 
   <main class="minas-wrap">
-    <a class="minas-back" href="cassino.html">← Voltar ao Cassino</a>
+    <a class="tico-page-back" href="cassino.html" aria-label="Voltar à central de jogos"><span class="tico-page-back__icon" aria-hidden="true">←</span><span>Todos os jogos</span></a>
 
     <section class="minas-login-gate" id="login-gate" hidden>
       <div class="minas-gate-icon" aria-hidden="true">◇</div>
@@ -62,13 +62,14 @@
 
     <section id="minas-area" hidden>
       <div class="minas-wallet-bar">
-        <div class="minas-group-field">
+        <div class="minas-group-field" id="minas-group-picker">
           <label for="grupo-select">CARTEIRA DO GRUPO</label>
           <select id="grupo-select">
             <option value="">Carregando seus grupos…</option>
           </select>
         </div>
-        <div class="minas-balance">
+        <p class="minas-no-groups" id="minas-no-groups" hidden>Você ainda não participa de nenhum grupo do Tico.</p>
+        <div class="minas-balance" id="minas-balance">
           <span>Saldo disponível</span>
           <strong id="saldo-val">— Prata</strong>
         </div>

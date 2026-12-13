@@ -371,10 +371,11 @@
     const result = await api('/user/grupos');
     if (!result.ok || !result.data.grupos?.length) {
       $('grupo-select').innerHTML = '<option value="">Nenhum grupo encontrado</option>';
-      return;
+      return [];
     }
-    $('grupo-select').innerHTML = '<option value="">Selecione um grupo…</option>' + result.data.grupos
-      .sort((a, b) => (Number(b.gold) || 0) - (Number(a.gold) || 0))
+    const grupos = result.data.grupos
+      .sort((a, b) => (Number(b.gold) || 0) - (Number(a.gold) || 0));
+    $('grupo-select').innerHTML = '<option value="">Selecione um grupo…</option>' + grupos
       .map(group => {
         const jid = typeof group.jid === 'string' ? group.jid : '';
         const gold = Number.isSafeInteger(Number(group.gold)) && Number(group.gold) >= 0 ? Number(group.gold) : 0;
@@ -382,6 +383,7 @@
           + '" data-nome="' + escapeHtml(group.nome || jid) + '">'
           + escapeHtml(group.nome || jid) + ' — ' + fmt(gold) + ' 💰</option>';
       }).join('');
+    return grupos;
   }
 
   async function mudarGrupo() {
@@ -455,8 +457,15 @@
     }
     $('minas-area').hidden = false;
     try {
-      await carregarGrupos();
-      if ($('grupo-select').options.length > 1) {
+      const grupos = await carregarGrupos();
+      const picker = $('minas-group-picker');
+      const noGroups = $('minas-no-groups');
+      const balance = $('minas-balance');
+      if (picker) picker.hidden = grupos.length <= 1;
+      if (noGroups) noGroups.hidden = grupos.length !== 0;
+      if (balance) balance.hidden = grupos.length === 0;
+
+      if (grupos.length) {
         $('grupo-select').selectedIndex = 1;
         window.TicoCustomSelects?.refresh($('grupo-select'));
         await mudarGrupo();

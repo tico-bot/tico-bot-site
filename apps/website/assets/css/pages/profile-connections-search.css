@@ -1,0 +1,105 @@
+/* Busca local nas listas de conexões do perfil próprio. */
+#own-connections-overlay .connections-dialog {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+#own-connections-overlay .connections-search {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 14px 0;
+  padding: 0 12px;
+  border: 1px solid #383838;
+  border-radius: 12px;
+  background: #101010;
+  color: #929292;
+  transition: border-color .18s ease, background .18s ease;
+}
+
+#own-connections-overlay .connections-search:focus-within {
+  border-color: #777;
+  background: #141414;
+}
+
+#own-connections-overlay .connections-search[hidden] {
+  display: none !important;
+}
+
+#own-connections-overlay .connections-search > .tico-icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+}
+
+#own-connections-overlay .connections-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f2f2f2;
+  box-shadow: none;
+  font: 500 .78rem Inter, sans-serif;
+}
+
+#own-connections-overlay .connections-search input:focus {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#own-connections-overlay .connections-search input::placeholder {
+  color: #777;
+}
+
+#own-connections-overlay .connections-search-status {
+  flex: 0 0 auto;
+  color: #858585;
+  font-size: .65rem;
+  white-space: nowrap;
+}
+
+#own-connections-overlay .connections-list {
+  min-height: 60px;
+  max-height: min(55vh, 480px);
+  overscroll-behavior: contain;
+}
+
+#own-connections-overlay .connections-search-empty {
+  padding: 22px 14px;
+  color: #929292;
+  font-size: .76rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  #own-connections-overlay .connections-search {
+    min-height: 42px;
+    margin: 10px 11px 0;
+    padding-inline: 10px;
+  }
+
+  #own-connections-overlay .connections-search input {
+    min-height: 40px;
+    font-size: .75rem;
+  }
+
+  #own-connections-overlay .connections-list {
+    max-height: min(58vh, 480px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #own-connections-overlay .connections-search {
+    transition: none;
+  }
+}

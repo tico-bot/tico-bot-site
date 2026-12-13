@@ -54,6 +54,12 @@ O serviço da API não deve importar o inicializador do bot, handlers do WhatsAp
 
 As rotas de avatar (`/api/user/avatar`) pertencem à mesma API HTTP. Em produção, o site usa a base pública da API do Render; localmente, a prévia usa `http://127.0.0.1:3101/api`. Os ficheiros são guardados no bucket GridFS `profileAvatars` da base `social_tico`, através de `MONGODB_SOCIAL_URI`. Não é necessário criar um segundo serviço de mídia no Render.
 
+#### TicoBox
+
+O TicoBox é um módulo social isolado, com páginas próprias (`ticobox.html` e `perguntas.html`), scripts e folhas de estilo separados. No backend, os contratos ficam em `api.ticobox.js`, `api.ticobox-stories.js` e `api.ticobox-public.js`; persistência e tratamento de imagens ficam em `services/ticobox-store.js` e nos modelos `TicoBox*`. A conexão é reutilizada pelo serviço Social-Tico, mas usa o bucket GridFS dedicado `ticoStories`; não utiliza o banco principal para guardar perguntas, respostas, Stories ou imagens.
+
+Os únicos formatos de Story são texto, foto e cartão de pergunta. Stories expiram em 24 horas. Fotografias aceitam JPG, PNG e WebP, têm limite de 5 MB e dimensões máximas de 4096 × 4096 pixels; são validadas, redimensionadas e convertidas para WebP antes do armazenamento. O link público cria perguntas anônimas: a coleção não guarda identidade, IP, user-agent ou referenciador do remetente. A leitura do feed é limitada ao próprio perfil e a seguidores aceitos, respeitando bloqueios.
+
 ### Ferramentas e testes
 
 - tools/build-site.cjs constrói o artefacto estático.

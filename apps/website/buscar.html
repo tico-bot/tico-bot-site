@@ -22,6 +22,9 @@
   <link rel="stylesheet" href="assets/css/pages/profile-note-likes.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-note-reader.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-note-composer-card.css?v=20261212-compose-card" />
+  <link rel="stylesheet" href="assets/css/pages/ticobox-stories.css?v=20261212-story-mobile-navigation" />
+  <link rel="stylesheet" href="assets/css/pages/ticobox-story-actions.css?v=20261212-story-gestures" />
+  <link rel="stylesheet" href="assets/css/pages/ticobox-story-insights.css?v=20261212-story-insights-palette" />
   <script src="assets/js/core/auth-pending.js"></script>
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
 </head>
@@ -42,7 +45,7 @@
         <a href="index.html" class="nav-brand" aria-label="Tico Bot — página inicial">
           <span class="nav-brand-name">Tico Bot</span>
         </a>
-        <span class="tico-brand-context nav-context">COMUNIDADE</span>
+
       </div>
     </div>
   </header>
@@ -54,18 +57,25 @@
       <p>Procure participantes pelo nome ou pelo nome de usuário e abra o perfil para conhecer mais.</p>
     </header>
 
-    <section class="profile-notes" aria-labelledby="profile-notes-title">
-      <div class="profile-notes-head">
-        <div class="profile-notes-heading">
-          <strong id="profile-notes-title">Notas</strong>
-          <small>Compartilhe um pensamento. As Notas desaparecem em 24 horas.</small>
+    <section class="social-updates-panel" aria-label="Stories e Notas da comunidade">
+      <header class="social-updates-heading">
+        <div>
+          <strong>Atualizações</strong>
+          <small>Toque em uma foto para escolher entre Story e Nota.</small>
         </div>
-        <button id="notes-replies-button" class="profile-notes-replies" type="button" hidden>
-          Respostas <span id="notes-reply-count">0</span>
-        </button>
+        <div class="social-updates-actions">
+          <a href="ticobox.html">Criar Story</a>
+          <button id="notes-replies-button" class="profile-notes-replies" type="button" hidden>
+            Respostas <span id="notes-reply-count">0</span>
+          </button>
+        </div>
+      </header>
+      <div id="social-updates-people" class="social-updates-people" aria-label="Pessoas com Stories ou Notas" aria-live="polite"></div>
+      <p id="social-updates-status" class="social-updates-status" role="status" aria-live="polite">Carregando atualizações...</p>
+      <div id="social-updates-chooser" class="social-updates-chooser" role="dialog" aria-label="Escolher conteúdo" hidden>
+        <strong id="social-updates-chooser-title" class="social-updates-chooser-title">Conteúdo disponível</strong>
+        <div id="social-updates-chooser-actions" class="social-updates-chooser-actions"></div>
       </div>
-      <div id="notes-strip" class="profile-notes-strip" aria-label="Notas dos seguidores" aria-live="polite"></div>
-      <p id="notes-status" class="profile-notes-status" role="status" aria-live="polite">Carregando Notas...</p>
     </section>
 
     <section class="profile-search-panel" aria-label="Pesquisar perfis">
@@ -103,6 +113,87 @@
 
     <footer class="profile-search-footer">Tico Bot <span>·</span> Comunidade</footer>
   </main>
+
+  <div id="ticobox-story-overlay" class="ticobox-story-overlay" hidden>
+    <section id="ticobox-story-viewer" class="ticobox-story-viewer" role="dialog" aria-modal="true" aria-label="Visualizador de Stories" tabindex="-1">
+      <div id="ticobox-story-progress" class="ticobox-story-progress" aria-hidden="true"></div>
+      <header class="ticobox-story-viewer-head">
+        <span id="ticobox-story-viewer-avatar" class="ticobox-story-viewer-avatar">T</span>
+        <div class="ticobox-story-viewer-identity"><strong id="ticobox-story-viewer-name">Participante</strong><small id="ticobox-story-viewer-time">Agora</small></div>
+        <div class="ticobox-story-viewer-actions">
+          <div class="ticobox-story-menu-wrap">
+            <button id="ticobox-story-menu-toggle" class="ticobox-story-menu-toggle" type="button"
+              aria-label="Mais opções do Story" aria-haspopup="menu" aria-expanded="false">⋯</button>
+            <div id="ticobox-story-menu" class="ticobox-story-menu" role="menu" hidden>
+              <button class="ticobox-story-menu-item" type="button" data-story-action="share" role="menuitem">Compartilhar</button>
+              <button class="ticobox-story-menu-item ticobox-story-menu-danger" type="button" data-story-action="delete" role="menuitem" hidden>Excluir Story</button>
+              <button class="ticobox-story-menu-item" type="button" data-story-action="report" role="menuitem">Denunciar</button>
+              <form id="ticobox-story-report-form" class="ticobox-story-report-form" hidden>
+                <label for="ticobox-story-report-reason">Por que deseja denunciar?</label>
+                <select id="ticobox-story-report-reason" required>
+                  <option value="">Selecione um motivo</option>
+                  <option value="harassment">Assédio ou bullying</option>
+                  <option value="hate">Discurso de ódio</option>
+                  <option value="sexual">Conteúdo sexual</option>
+                  <option value="threat">Ameaça ou violência</option>
+                  <option value="spam">Spam ou fraude</option>
+                  <option value="other">Outro motivo</option>
+                </select>
+                <textarea id="ticobox-story-report-details" maxlength="500" rows="3"
+                  placeholder="Detalhes adicionais (opcional)"></textarea>
+                <div class="ticobox-story-report-actions">
+                  <button type="button" data-story-action="report-cancel">Voltar</button>
+                  <button type="submit">Enviar denúncia</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <button id="ticobox-story-close" class="ticobox-story-close" type="button" aria-label="Fechar Stories">×</button>
+        </div>
+      </header>
+      <div id="ticobox-story-content" class="ticobox-story-content"></div>
+      <p id="ticobox-story-caption" class="ticobox-story-caption"></p>
+      <div id="ticobox-story-like-wrap" class="ticobox-story-like-wrap" hidden>
+        <button id="ticobox-story-like" class="ticobox-story-like" type="button" aria-pressed="false">
+          <svg class="ticobox-story-like-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+          </svg>
+          <span id="ticobox-story-like-label">Curtir</span>
+          <span id="ticobox-story-like-count" class="ticobox-story-like-count">0</span>
+        </button>
+      </div>
+      <div id="ticobox-story-insights-wrap" class="ticobox-story-insights-wrap" hidden>
+        <button id="ticobox-story-insights-toggle" class="ticobox-story-insights-toggle" type="button"
+          aria-expanded="false" aria-controls="ticobox-story-insights-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Visualizações</span>
+          <span id="ticobox-story-insights-count" class="ticobox-story-insights-count">0</span>
+        </button>
+      </div>
+      <section id="ticobox-story-insights-panel" class="ticobox-story-insights-panel" aria-label="Atividade do seu Story" hidden>
+        <header class="ticobox-story-insights-heading">
+          <div><strong>Atividade do Story</strong><small>Quem visualizou e quem curtiu</small></div>
+          <button id="ticobox-story-insights-close" type="button" aria-label="Fechar atividade">×</button>
+        </header>
+        <div class="ticobox-story-insights-stats">
+          <div><strong id="ticobox-story-insights-total-views">0</strong><span>Visualizações</span></div>
+          <div><strong id="ticobox-story-insights-total-likes">0</strong><span>Curtidas</span></div>
+        </div>
+        <div id="ticobox-story-insights-tabs" class="ticobox-story-insights-tabs" role="group" aria-label="Filtrar espectadores">
+          <button type="button" data-story-insights-filter="all" aria-pressed="true">Todos</button>
+          <button type="button" data-story-insights-filter="liked" aria-pressed="false">Curtiram</button>
+        </div>
+        <div id="ticobox-story-insights-list" class="ticobox-story-insights-list" role="list"></div>
+        <p id="ticobox-story-insights-empty" class="ticobox-story-insights-empty" role="status" aria-live="polite" hidden></p>
+      </section>
+      <p id="ticobox-story-feedback" class="ticobox-story-feedback" role="status" aria-live="polite"></p>
+      <button id="ticobox-story-prev" class="ticobox-story-nav ticobox-story-nav--prev" type="button" aria-label="Story anterior">‹</button>
+      <button id="ticobox-story-next" class="ticobox-story-nav ticobox-story-nav--next" type="button" aria-label="Próximo Story">›</button>
+    </section>
+  </div>
 
   <div id="notes-overlay" class="notes-overlay" hidden>
     <section class="notes-dialog" role="dialog" aria-modal="true" aria-labelledby="notes-modal-title">
@@ -169,12 +260,14 @@
 
       <section id="note-reader" class="notes-dialog-content notes-reader-card" hidden>
         <p id="note-reader-text" class="notes-reader-text"></p>
+        <small id="note-reader-like-hint" class="notes-reader-like-hint">Dê dois cliques na Nota para curtir.</small>
         <div class="notes-reader-author">
           <span id="note-author-avatar" class="notes-reader-avatar">U</span>
           <div class="notes-reader-identity"><strong id="note-author-name">Participante</strong><small id="note-author-handle">Comunidade Tico Bot</small></div>
         </div>
         <time id="note-reader-posted-at" class="notes-reader-posted-at"></time>
         <div class="notes-like-actions">
+          <button id="note-edit-button" class="notes-secondary notes-reader-edit" type="button" hidden>Editar sua Nota</button>
           <button id="note-like-button" class="notes-like-button" type="button" aria-pressed="false">
             <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#heart"></use></svg>
             <span id="note-like-label">Curtir</span>
@@ -201,12 +294,17 @@
   <script src="assets/js/core/icons.js" defer></script>
   <script src="assets/js/core/api-config.js" defer></script>
   <script src="assets/js/core/profile-avatar.js" defer></script>
+  <script src="assets/js/pages/social-updates.js?v=20261212-single-content-open" defer></script>
+  <script src="assets/js/pages/ticobox-story-likes.js?v=20261212-story-like-visibility" defer></script>
+  <script src="assets/js/pages/ticobox-story-insights.js?v=20261212-story-insights-contrast" defer></script>
+  <script src="assets/js/pages/ticobox-story-gestures.js?v=20261212-story-gestures" defer></script>
+  <script src="assets/js/pages/ticobox-stories.js?v=20261212-story-insights" defer></script>
   <script src="assets/js/pages/profile-note-likes.js" defer></script>
   <script src="assets/js/core/auth-guard.js" defer></script>
   <script src="assets/js/core/floating-nav.js" defer></script>
   <script src="assets/js/pages/profile-search.js" defer></script>
   <script src="assets/js/pages/profile-note-prompts.js" defer></script>
   <script src="assets/js/pages/profile-note-mentions.js" defer></script>
-  <script src="assets/js/pages/profile-notes.js" defer></script>
+  <script src="assets/js/pages/profile-notes.js?v=20261212-note-feed-fix-2" defer></script>
 </body>
 </html>

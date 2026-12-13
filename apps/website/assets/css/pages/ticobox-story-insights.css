@@ -1,0 +1,218 @@
+.ticobox-story-insights-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 0 16px 11px;
+}
+.ticobox-story-insights-wrap[hidden],
+.ticobox-story-insights-panel[hidden] { display: none !important; }
+
+.ticobox-story-insights-toggle {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--tico-border-strong, #4a4a4a);
+  border-radius: 999px;
+  background: var(--tico-surface-raised, #202020);
+  color: var(--tico-text, #ffffff);
+  font: 650 10px Inter,sans-serif;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.ticobox-story-insights-toggle:hover,
+.ticobox-story-insights-toggle.is-open {
+  border-color: var(--tico-text-subtle, #b5b5b5);
+  background: var(--tico-surface-soft, #292929);
+}
+.ticobox-story-insights-toggle:active { transform: scale(.97); }
+.ticobox-story-insights-toggle svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ticobox-story-insights-count {
+  min-width: 18px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: #ffffff18;
+  color: #fff;
+  font-size: 9px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+section.ticobox-story-insights-panel {
+  position: absolute;
+  z-index: 20;
+  right: 12px;
+  bottom: 101px;
+  left: 12px;
+  display: grid;
+  max-height: min(48vh, 350px);
+  gap: 10px;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid #ffffff2a;
+  border-radius: 16px;
+  background: var(--tico-bg-elevated, #111111) !important;
+  background-image: none !important;
+  box-shadow: 0 18px 48px #000e, inset 0 1px 0 #ffffff12;
+  color: var(--tico-text, #ffffff) !important;
+  opacity: 1 !important;
+  isolation: isolate;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color-scheme: dark;
+}
+.ticobox-story-insights-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ticobox-story-insights-heading > div { display: grid; gap: 3px; }
+.ticobox-story-insights-heading strong {
+  color: var(--tico-text, #ffffff) !important;
+  font-size: 12px;
+  font-weight: 750;
+}
+.ticobox-story-insights-heading small { color: var(--tico-text-subtle, #b5b5b5) !important; font-size: 10px; }
+.ticobox-story-insights-heading button {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+  border: 1px solid #ffffff2b;
+  border-radius: 50%;
+  background: var(--tico-surface-raised, #202020) !important;
+  color: var(--tico-text, #ffffff) !important;
+  font: 500 18px/1 Inter,sans-serif;
+  cursor: pointer;
+}
+.ticobox-story-insights-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ticobox-story-insights-stats > div {
+  display: flex;
+  min-height: 45px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #ffffff1c;
+  border-radius: 10px;
+  background: var(--tico-surface, #171717) !important;
+}
+.ticobox-story-insights-stats strong {
+  color: #fff !important;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.ticobox-story-insights-stats span { color: var(--tico-text-muted, #e0e0e0) !important; font-size: 10px; }
+.ticobox-story-insights-tabs { display: flex; gap: 6px; }
+.ticobox-story-insights-tabs button {
+  min-height: 28px;
+  padding: 0 11px;
+  border: 1px solid #ffffff20;
+  border-radius: 999px;
+  background: var(--tico-surface, #171717) !important;
+  color: var(--tico-text-muted, #e0e0e0) !important;
+  font: 650 10px Inter,sans-serif;
+  cursor: pointer;
+}
+.ticobox-story-insights-tabs button.is-active {
+  border-color: #ffffff65;
+  background: var(--tico-surface-soft, #292929) !important;
+  color: #fff !important;
+}
+.ticobox-story-insights-list {
+  display: grid;
+  min-height: 0;
+  gap: 3px;
+  overflow: auto;
+  padding-right: 2px;
+  overscroll-behavior: contain;
+}
+.ticobox-story-insights-person {
+  display: flex;
+  min-height: 43px;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 6px;
+  border-bottom: 1px solid #ffffff12;
+  background: transparent !important;
+}
+.ticobox-story-insights-avatar {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid #ffffff24;
+  border-radius: 50%;
+  background: var(--tico-surface-soft, #292929) !important;
+  color: #fff !important;
+  font-size: 10px;
+  font-weight: 750;
+}
+.ticobox-story-insights-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.ticobox-story-insights-identity { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.ticobox-story-insights-identity strong {
+  overflow: hidden;
+  color: var(--tico-text, #ffffff) !important;
+  font-size: 11px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ticobox-story-insights-identity small { color: var(--tico-text-subtle, #b5b5b5) !important; font-size: 10px; }
+.ticobox-story-insights-liked {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  place-items: center;
+  color: var(--tico-danger, #ffffff) !important;
+  font-size: 17px;
+  filter: drop-shadow(0 2px 5px #ffffff22);
+}
+.ticobox-story-insights-empty {
+  margin: 0;
+  padding: 12px 4px;
+  color: var(--tico-text-muted, #e0e0e0) !important;
+  font-size: 10px;
+  text-align: center;
+}
+.ticobox-story-insights-empty[hidden] { display: none !important; }
+.ticobox-story-insights-toggle:focus-visible,
+.ticobox-story-insights-heading button:focus-visible,
+.ticobox-story-insights-tabs button:focus-visible {
+  outline: 2px solid var(--tico-secondary, #ffffff);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  section.ticobox-story-insights-panel {
+    right: 8px;
+    bottom: 98px;
+    left: 8px;
+    max-height: min(46vh, 350px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticobox-story-insights-toggle { transition-duration: .01ms; }
+}

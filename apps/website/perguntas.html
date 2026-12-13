@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080808" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <title>Perguntas anônimas — TicoBox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/pages/ticobox.css" />
+  <link rel="stylesheet" href="assets/css/pages/ticobox-public.css" />
+</head>
+<body class="ticobox-public-body">
+  <header class="ticobox-public-top"><a href="index.html" class="nav-brand"><span class="nav-brand-name">Tico Bot</span></a><span>TICOBOX</span></header>
+  <main class="ticobox-public-page">
+    <section class="ticobox-public-card">
+      <span id="ticobox-public-icon" class="ticobox-public-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#message-circle-heart"></use></svg></span>
+      <span class="ticobox-eyebrow">PERGUNTAS ANÔNIMAS</span>
+      <div id="ticobox-public-profile" class="ticobox-public-profile" hidden>
+        <span id="ticobox-public-avatar" class="ticobox-public-avatar">T</span>
+        <div><strong id="ticobox-public-name">Participante</strong><span id="ticobox-public-handle">@usuario</span></div>
+      </div>
+      <h1 id="ticobox-public-title">Envie uma pergunta</h1>
+      <p id="ticobox-public-description">Escreva o que gostaria de perguntar. Sua identidade não será exibida ao destinatário.</p>
+      <form id="ticobox-public-form" hidden>
+        <label class="ticobox-visually-hidden" for="ticobox-public-question">Sua pergunta</label>
+        <textarea id="ticobox-public-question" rows="6" maxlength="500" placeholder="Escreva sua pergunta..." required></textarea>
+        <div class="ticobox-field-meta"><span id="ticobox-public-count">0 / 500</span><span>Envio anônimo</span></div>
+        <div class="ticobox-honeypot" aria-hidden="true"><label for="ticobox-website">Website</label><input id="ticobox-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+        <button id="ticobox-public-submit" class="ticobox-primary-button" type="submit">Enviar pergunta</button>
+      </form>
+      <div id="ticobox-public-feedback" class="ticobox-public-feedback" role="status" aria-live="polite"></div>
+      <div class="ticobox-anonymous-note"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg><p>Não solicitamos cadastro. O TicoBox não grava a identidade do remetente junto com a pergunta.</p></div>
+    </section>
+    <footer class="ticobox-footer">Tico Bot <span>·</span> Perguntas anônimas</footer>
+  </main>
+  <script src="assets/js/core/icons.js" defer></script>
+  <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/pages/ticobox-public.js" defer></script>
+</body>
+</html>

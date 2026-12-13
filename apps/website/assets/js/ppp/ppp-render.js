@@ -196,8 +196,8 @@
       && safety.universalProfile === true
       && safety.profileScope === 'global';
     description.textContent = safe
-      ? 'A API confirma o perfil em toda a Rede PPP, as faixas 13–17 e 18+ separadas, campos adultos restritos e partilha de contacto condicionada a Match com consentimento mútuo.'
-      : 'A API não confirmou todas as regras de segurança do perfil. As áreas sensíveis permanecem indisponíveis.';
+      ? 'O sistema confirma o perfil em toda a Rede PPP, mantém as faixas 13–17 e 18+ separadas, restringe campos adultos e condiciona a partilha de contacto a um Match com consentimento mútuo.'
+      : 'Não foi possível confirmar todas as regras de segurança do perfil. As áreas sensíveis permanecem indisponíveis.';
     badge.textContent = safe ? 'Regras confirmadas' : 'Verificação pendente';
     banner.dataset.state = safe ? 'ready' : 'warning';
   }

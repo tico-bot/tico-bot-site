@@ -255,12 +255,11 @@ body * { background-image: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
-/* Identidade oficial da barra superior: marca Tico Bot + selo Comunidade. */
+/* Identidade da barra superior: marca Tico Bot. */
 .tico-brand-group {
   display: inline-flex;
   min-width: 0;
   align-items: center;
-  gap: 12px;
 }
 .tico-brand-group .nav-brand {
   display: inline-flex;
@@ -280,24 +279,6 @@ body * { background-image: none !important; }
   line-height: 1;
   white-space: nowrap;
 }
-.tico-brand-context {
-  display: inline-flex;
-  min-height: 25px;
-  align-items: center;
-  margin: 0;
-  padding: 0 9px;
-  border: 1px solid #3c3c3c;
-  border-radius: 999px;
-  color: #a8a8a8;
-  background: #191919;
-  font-size: .56rem;
-  font-weight: 800;
-  letter-spacing: .14em;
-  line-height: 1;
-  white-space: nowrap;
-}
 @media (max-width: 600px) {
-  .tico-brand-group { gap: 8px; }
   .tico-brand-group .nav-brand-name { font-size: .9rem; }
-  .tico-brand-context { min-height: 23px; padding: 0 7px; font-size: .51rem; }
 }
