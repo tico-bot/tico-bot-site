@@ -10,7 +10,7 @@
   };
 
   function apiBase() {
-    return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+    return window.TICO_SITE_API_BASE || 'https://tico-media-api.onrender.com/api';
   }
 
   function readToken() {

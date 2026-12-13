@@ -74,7 +74,8 @@ test("o atalho Admin aparece somente após verificação da permissão em todas 
   assert.ok(controller.includes("nav.hidden = !(memberAuthenticated || adminAuthenticated)"), "a barra só aparece com uma sessão autenticada");
   assert.ok(controller.includes("window.sessionStorage.getItem('piro_jwt')"), "a sessão de usuário deve vir do armazenamento temporário");
   assert.ok(controller.includes("window.TICO_API_MODE === 'local'"), "a verificação local deve seguir o modo do Painel ADM");
-  assert.ok(controller.includes("http://127.0.0.1:3000/api"), "o token local deve ser validado pela API que o emitiu");
+  assert.ok(controller.includes("window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api'"), "a verificação deve usar a base central da API");
+  assert.ok(!controller.includes('http://127.0.0.1:3000/api'), "a navegação não pode contornar a API local do site na porta 3101");
   assert.ok(controller.includes("targetAddressSpace: 'loopback'"), "o navegador deve permitir a requisição à API local");
   assert.ok(controller.includes("data?.ok === true"));
   assert.ok(controller.includes("expiresAt > Date.now()"));
@@ -98,6 +99,19 @@ test("o atalho Admin aparece somente após verificação da permissão em todas 
   const restorePart = fs.readFileSync(path.join(website, "assets/js/admin/page/06-panel-part.js"), "utf8");
   assert.ok(loginPart.includes("notificarNavegacaoAdmin()"), "login/logout do Admin notificam a navegação");
   assert.ok(restorePart.includes("notificarNavegacaoAdmin()"), "sessões inválidas restauradas notificam a navegação");
+});
+
+test("módulos de navegação, notificações e menções usam a base central da API local", () => {
+  const modules = [
+    "assets/js/core/floating-nav.js",
+    "assets/js/core/notifications.js",
+    "assets/js/pages/profile-note-mentions.js",
+  ];
+  for (const file of modules) {
+    const source = fs.readFileSync(path.join(website, file), "utf8");
+    assert.ok(source.includes("window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api'"), file + ": usa a base central da API");
+    assert.ok(!source.includes("http://127.0.0.1:3000/api"), file + ": não pode chamar diretamente a API interna do bot");
+  }
 });
 
 test("a barra flutuante é centralizada, arredondada, responsiva e respeita movimento reduzido", () => {

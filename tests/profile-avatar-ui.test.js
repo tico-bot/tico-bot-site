@@ -51,7 +51,7 @@ test('API de fotos mantém o armazenamento separado e protege upload e remoção
   const api = fs.readFileSync(path.join(root, 'apps/api/src/routes/api.js'), 'utf8');
   const store = fs.readFileSync(path.join(root, 'apps/api/src/services/profile-avatar-store.js'), 'utf8');
   const config = fs.readFileSync(path.join(root, 'apps/website/assets/js/core/api-config.js'), 'utf8');
-  const render = fs.readFileSync(path.join(root, 'render.yaml'), 'utf8');
+  const envExample = fs.readFileSync(path.join(root, 'apps/api/.env.example'), 'utf8');
   const server = fs.readFileSync(path.join(root, 'apps/api/src/server.js'), 'utf8');
 
   assert.match(api, /router\.put\('\/user\/avatar', profileAvatarUploadLimiter, auth/);
@@ -69,7 +69,7 @@ test('API de fotos mantém o armazenamento separado e protege upload e remoção
   assert.match(store, /MONGODB_SOCIAL_URI/);
   assert.match(store, /profileAvatars/);
   assert.match(server, /profileAvatarStore\.close/);
-  assert.match(render, /key: MONGODB_SOCIAL_URI/);
+  assert.match(envExample, /^MONGODB_SOCIAL_URI=/m);
   assert.match(config, /127\.0\.0\.1:3101\/api/);
   assert.doesNotMatch(store, /process\.env\.MONGO_URI/);
 });

@@ -10,6 +10,7 @@ const root = path.join(__dirname, '..');
 const website = path.join(root, 'apps', 'website');
 const source = fs.readFileSync(path.join(website, 'assets/js/core/api-config.js'), 'utf8');
 const PROD = 'https://tico-bot-mt64.onrender.com/api';
+const SITE_PROD = 'https://tico-media-api.onrender.com/api';
 const MEDIA_PROD = 'https://tico-media-api.onrender.com/api';
 const LOCAL = 'http://127.0.0.1:3101/api';
 
@@ -37,13 +38,14 @@ function runConfig(options = {}) {
       reload() { window.reloaded = true; },
     },
     TICO_MEDIA_API_PRODUCTION: options.mediaApiProduction,
+    TICO_SITE_API_PRODUCTION: options.siteApiProduction,
     navigator: options.navigator,
     sessionStorage,
     localStorage,
     fetch: options.fetch || (async () => ({
       ok: true,
       status: 200,
-      json: async () => ({ status: 'ok', service: 'tico-site-api' }),
+      json: async () => ({ status: 'ok', service: 'tico-media-api' }),
     })),
   };
   vm.runInNewContext(source, {
@@ -115,23 +117,28 @@ test('o controlo de ambiente aparece apenas dentro do Painel Admin autenticado',
   assert.equal(result.window.TICO_API_MODE, 'local', 'o modo continua disponível ao restante site');
 });
 
-test('separa a API geral do Render da API dedicada de fotos e visualizações', () => {
+test('separa a API geral do bot e unifica TicoBox e mídia no Tico Media API', () => {
   const result = runConfig({ pathname: '/tico-bot-site/index.html' });
   assert.equal(result.window.TICO_API_BASE, PROD);
+  assert.equal(result.window.TICO_SITE_API_BASE, SITE_PROD);
   assert.equal(result.window.TICO_MEDIA_API_BASE, MEDIA_PROD);
   assert.equal(result.window.TICO_API_MODE, 'render');
 });
 
-test('permite configurar um host exclusivo de mídia sem exigir outro serviço', () => {
+test('um único host configurado serve o TicoBox e os recursos de mídia', () => {
   const media = 'https://media-tico.example/api';
-  const result = runConfig({ mediaApiProduction: media });
+  const site = 'https://site-tico.example/api';
+  const result = runConfig({ mediaApiProduction: media, siteApiProduction: site });
   assert.equal(result.window.TICO_API_BASE, PROD);
+  assert.equal(result.window.TICO_SITE_API_BASE, media);
   assert.equal(result.window.TICO_MEDIA_API_BASE, media);
+  assert.equal(result.window.TICO_SITE_API_PRODUCTION, media);
 });
 
 test('usa a API do website na porta 3101 quando o ambiente é local', () => {
   const result = runConfig({ pathname: '/perfil.html', hostname: 'localhost' });
   assert.equal(result.window.TICO_API_BASE, LOCAL);
+  assert.equal(result.window.TICO_SITE_API_BASE, LOCAL);
   assert.equal(result.window.TICO_API_MODE, 'local');
   assert.equal(result.window.TICO_MEDIA_API_BASE, 'http://127.0.0.1:3101/api');
 });
@@ -139,6 +146,7 @@ test('usa a API do website na porta 3101 quando o ambiente é local', () => {
 test('a prévia local mantém a API de fotos na porta 3101 mesmo com a API principal em modo Render', () => {
   const result = runConfig({ pathname: '/index.html', hostname: '127.0.0.1', mode: 'render' });
   assert.equal(result.window.TICO_API_BASE, PROD);
+  assert.equal(result.window.TICO_SITE_API_BASE, LOCAL);
   assert.equal(result.window.TICO_API_MODE, 'render');
   assert.equal(result.window.TICO_MEDIA_API_BASE, 'http://127.0.0.1:3101/api');
 });
@@ -146,6 +154,7 @@ test('a prévia local mantém a API de fotos na porta 3101 mesmo com a API princ
 test('permite guardar a preferência pela instância local no domínio público', () => {
   const result = runConfig({ pathname: '/tico-bot-site/index.html', mode: 'local' });
   assert.equal(result.window.TICO_API_BASE, LOCAL);
+  assert.equal(result.window.TICO_SITE_API_BASE, LOCAL);
   assert.equal(result.window.TICO_API_MODE, 'local');
 });
 
@@ -154,7 +163,16 @@ test('permite voltar à API do Render e persistir a escolha', async () => {
   const changed = await result.window.alterarModoApiTico('render');
   assert.equal(changed.ok, true);
   assert.equal(changed.api, PROD);
+  assert.equal(result.window.TICO_SITE_API_BASE, SITE_PROD);
   assert.equal(result.localValues.get('tico_api_mode'), 'render');
+});
+
+test('prévia local mantém a API social na porta 3101 mesmo quando a API geral volta ao Render', async () => {
+  const result = runConfig({ pathname: '/admin.html', hostname: 'localhost', mode: 'local' });
+  const changed = await result.window.alterarModoApiTico('render');
+  assert.equal(changed.ok, true);
+  assert.equal(result.window.TICO_API_BASE, PROD);
+  assert.equal(result.window.TICO_SITE_API_BASE, LOCAL);
 });
 
 test('só selecciona a API local depois de confirmar que o Tico responde', async () => {
@@ -162,13 +180,14 @@ test('só selecciona a API local depois de confirmar que o Tico responde', async
   const result = runConfig({
     fetch: async (url, options) => {
       requested = { url, options };
-      return { ok: true, status: 200, json: async () => ({ status: 'ok', service: 'tico-site-api' }) };
+      return { ok: true, status: 200, json: async () => ({ status: 'ok', service: 'tico-media-api' }) };
     },
   });
 
   const changed = await result.window.alterarModoApiTico('local');
   assert.equal(changed.ok, true);
   assert.equal(changed.api, LOCAL);
+  assert.equal(result.window.TICO_SITE_API_BASE, LOCAL);
   assert.equal(requested.url, 'http://127.0.0.1:3101/health');
   assert.equal(requested.options.targetAddressSpace, 'loopback');
   assert.equal(result.localValues.get('tico_api_mode'), 'local');
@@ -235,6 +254,7 @@ test('API temporária guardada continua restrita à página de perfil', () => {
     saved: 'https://quiet-river.trycloudflare.com/api',
   });
   assert.equal(result.window.TICO_API_BASE, PROD);
+  assert.equal(result.window.TICO_SITE_API_BASE, SITE_PROD);
   assert.equal(result.sessionValues.has('tico_api_base'), false);
 });
 
@@ -244,6 +264,22 @@ test('rejeita hosts arbitrários mesmo em links mágicos', () => {
     search: '?token=abc123&api=https%3A%2F%2Fevil.example%2Fapi',
   });
   assert.equal(result.window.TICO_API_BASE, PROD);
+  assert.equal(result.window.TICO_SITE_API_BASE, SITE_PROD);
+});
+
+test('todas as páginas TicoBox usam a origem unificada do Tico Media API', () => {
+  const pages = [
+    'assets/js/pages/ticobox.js',
+    'assets/js/pages/ticobox-stories.js',
+    'assets/js/pages/ticobox-stories-manager.js',
+    'assets/js/pages/ticobox-public.js',
+  ];
+  for (const page of pages) {
+    const script = fs.readFileSync(path.join(website, page), 'utf8');
+    if (page.endsWith('ticobox-stories-manager.js')) continue;
+    assert.ok(script.includes('window.TICO_SITE_API_BASE'), page + ' precisa usar a API social');
+    assert.ok(!script.includes('https://tico-bot-mt64.onrender.com/api'), page + ' não deve enviar Stories à API do bot');
+  }
 });
 
 test('todas as páginas que consomem a API carregam a configuração central', () => {

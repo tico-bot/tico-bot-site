@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-O repositório separa três contextos de execução: frontend estático, API HTTP e processo WhatsApp.
+A arquitetura separa três contextos de execução: frontend estático, backend HTTP unificado e processo WhatsApp. As rotas sociais e de TicoBox são incorporadas ao serviço Tico Media API; não existe um serviço Site API separado.
 
     apps/website (fonte)
            |
@@ -12,7 +12,7 @@ O repositório separa três contextos de execução: frontend estático, API HTT
            v
         dist/ --------------------> GitHub Pages
 
-    apps/api ---------------------> Serviço Node.js no Render
+    Repositório tico-media-api ---> Serviço Node.js no Render
            |                           |
            |                           +--> Banco principal (MONGO_URI)
            |                           +--> Social-Tico / GridFS (MONGODB_SOCIAL_URI)
@@ -39,24 +39,19 @@ O repositório separa três contextos de execução: frontend estático, API HTT
 
 As páginas antigas cassino.html e corrida.html são redireccionamentos de compatibilidade para as páginas integradas em Jogos/.
 
-### API — apps/api/
+### Backend — repositório tico-media-api
 
-A API tem package, lockfile, ambiente e ciclo de execução próprios:
+O serviço ativo mantém um único processo HTTP e uma única origem pública. Incorpora os módulos sociais e TicoBox antes mantidos em `apps/api/`, junto dos endpoints de mídia. As rotas são organizadas em `src/site-api/` e `src/routes/`, com modelos e serviços próprios.
 
-- src/config/: configuração e validação do ambiente.
-- src/models/: modelos persistidos no MongoDB.
-- src/routes/: contratos HTTP.
-- src/services/: integrações externas e ponte interna com o bot.
-- src/utils/: funções partilhadas e regras auxiliares.
-- src/data/: catálogos estáticos usados pela API.
+- `MONGO_URI`: conexão com o banco principal, usado por perfis, autenticação e dados de conta.
+- `MONGODB_SOCIAL_URI`: conexão separada com Social-Tico, usada pelos buckets GridFS `profileAvatars` e `ticoStories`.
+- `BOT_INTERNAL_API_URL` e `BOT_BRIDGE_SECRET`: ponte HMAC para funções que precisam conversar com o processo do bot.
 
-O serviço da API não deve importar o inicializador do bot, handlers do WhatsApp ou ficheiros de sessão.
-
-As rotas de avatar (`/api/user/avatar`) pertencem à mesma API HTTP. Em produção, o site usa a base pública da API do Render; localmente, a prévia usa `http://127.0.0.1:3101/api`. Os ficheiros são guardados no bucket GridFS `profileAvatars` da base `social_tico`, através de `MONGODB_SOCIAL_URI`. Não é necessário criar um segundo serviço de mídia no Render.
+O serviço não importa o inicializador do bot, handlers do WhatsApp ou ficheiros de sessão. A API geral do bot continua sendo uma origem separada para as operações próprias do bot. Localmente, o backend unificado usa `http://127.0.0.1:3101/api`; em produção, `https://tico-media-api.onrender.com/api`.
 
 #### TicoBox
 
-O TicoBox é um módulo social isolado, com páginas próprias (`ticobox.html` e `perguntas.html`), scripts e folhas de estilo separados. No backend, os contratos ficam em `api.ticobox.js`, `api.ticobox-stories.js` e `api.ticobox-public.js`; persistência e tratamento de imagens ficam em `services/ticobox-store.js` e nos modelos `TicoBox*`. A conexão é reutilizada pelo serviço Social-Tico, mas usa o bucket GridFS dedicado `ticoStories`; não utiliza o banco principal para guardar perguntas, respostas, Stories ou imagens.
+O TicoBox é um módulo social isolado, com páginas próprias (`ticobox.html` e `perguntas.html`), scripts e folhas de estilo separados. No backend unificado, os contratos ficam em `src/site-api/routes/api.ticobox.js`, `api.ticobox-stories.js` e `api.ticobox-public.js`; persistência e tratamento de imagens ficam em `src/site-api/services/ticobox-store.js` e nos modelos `TicoBox*`. A conexão é partilhada com o serviço Social-Tico, usando o bucket GridFS dedicado `ticoStories`; perguntas, respostas, Stories e imagens não são guardados no banco principal.
 
 Os únicos formatos de Story são texto, foto e cartão de pergunta. Stories expiram em 24 horas. Fotografias aceitam JPG, PNG e WebP, têm limite de 5 MB e dimensões máximas de 4096 × 4096 pixels; são validadas, redimensionadas e convertidas para WebP antes do armazenamento. O link público cria perguntas anônimas: a coleção não guarda identidade, IP, user-agent ou referenciador do remetente. A leitura do feed é limitada ao próprio perfil e a seguidores aceitos, respeitando bloqueios.
 
@@ -66,7 +61,7 @@ Os únicos formatos de Story são texto, foto e cartão de pergunta. Stories exp
 - tools/check-site.cjs valida HTML, CSS, JavaScript, referências e exclusão de conteúdo privado.
 - tools/preview-server.cjs serve apenas o conteúdo compilado.
 - tests/ verifica contratos, segurança e arquitectura do website.
-- Os testes específicos da API ficam próximos dos módulos em apps/api/src/.
+- Os testes das rotas sociais espelhadas ficam em `apps/api/src/` neste repositório; os mesmos módulos e os testes de integração unificada são executados no repositório `tico-media-api`.
 
 ## Artefacto e publicação
 

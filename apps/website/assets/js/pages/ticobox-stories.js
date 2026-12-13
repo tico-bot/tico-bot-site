@@ -5,7 +5,7 @@
   const state = { feed: [], authorIndex: 0, storyIndex: 0, imageUrl: null, previousFocus: null, menuOpen: false };
 
   function apiBase() {
-    return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+    return window.TICO_SITE_API_BASE || 'https://tico-media-api.onrender.com/api';
   }
   function readToken() {
     try {

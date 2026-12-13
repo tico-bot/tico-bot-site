@@ -6,6 +6,7 @@
   'use strict';
 
   const API_PRODUCAO = 'https://tico-bot-mt64.onrender.com/api';
+  // Recursos sociais do website e mídia são servidos pelo mesmo Tico Media API.
   // O website usa a API própria na porta 3101. Ela conversa com o processo
   // WhatsApp local pela ponte interna da porta 3000; a porta 3000 não expõe
   // autenticação social nem deve ser usada directamente pelo frontend.
@@ -97,15 +98,18 @@
 
   window.TICO_API_PRODUCTION = API_PRODUCAO;
   window.TICO_API_LOCAL = API_LOCAL;
-  window.TICO_API_MODE = apiTemporariaPerfil ? 'temporary' : modoInicial;
   window.TICO_MEDIA_API_PRODUCTION = API_MEDIA_PRODUCAO;
+  window.TICO_SITE_API_PRODUCTION = API_MEDIA_PRODUCAO;
+  window.TICO_API_MODE = apiTemporariaPerfil ? 'temporary' : modoInicial;
   window.TICO_API_BASE = apiTemporariaPerfil
     || (modoInicial === 'local' ? API_LOCAL : API_PRODUCAO);
-  // Fotos e histórico de visualizações usam a API dedicada de mídia do Tico.
+  // TicoBox, recursos sociais do website, avatares e visualizações partilham
+  // uma única origem de backend: o Tico Media API.
   window.TICO_MEDIA_API_BASE = window.TICO_MEDIA_API_BASE
     || (modoInicial === 'local' || (estaNoLocal && !API_MEDIA_PRODUCAO_CONFIGURADA)
       ? API_MEDIA_LOCAL
       : API_MEDIA_PRODUCAO);
+  window.TICO_SITE_API_BASE = window.TICO_MEDIA_API_BASE;
 
   window.confirmarApiLocalTico = () => {
     if (!estaNoLinkMagicoDoPerfil || !apiRecebida) return false;
@@ -157,16 +161,16 @@
           targetAddressSpace: 'loopback',
         });
         const conteudo = await resposta.json().catch(() => ({}));
-        if (!resposta.ok || conteudo.status !== 'ok' || conteudo.service !== 'tico-site-api') {
+        if (!resposta.ok || conteudo.status !== 'ok' || conteudo.service !== 'tico-media-api') {
           return {
             ok: false,
-            error: 'A API local do site não respondeu na porta 3101. Inicie o serviço Tico Site API e tente novamente.',
+            error: 'O Tico Media API local não respondeu na porta 3101. Inicie o serviço e tente novamente.',
           };
         }
       } catch {
         return {
           ok: false,
-          error: 'Não foi possível aceder à API local. Confirme se o Tico Site API está ativo na porta 3101 e permita Rede de loopback nas permissões do site no navegador.',
+          error: 'Não foi possível aceder ao Tico Media API local. Confirme se o serviço está ativo na porta 3101 e permita Rede de loopback nas permissões do site no navegador.',
         };
       }
     }
@@ -182,6 +186,7 @@
       : (estaNoLocal && !API_MEDIA_PRODUCAO_CONFIGURADA
         ? API_MEDIA_LOCAL
         : API_MEDIA_PRODUCAO);
+    window.TICO_SITE_API_BASE = window.TICO_MEDIA_API_BASE;
     return { ok: true, mode: modo, api: window.TICO_API_BASE };
   };
 

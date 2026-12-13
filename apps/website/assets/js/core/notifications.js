@@ -102,7 +102,6 @@
   }
 
   function apiBase() {
-    if (window.TICO_API_MODE === 'local') return 'http://127.0.0.1:3000/api';
     return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
   }
 
@@ -383,7 +382,7 @@
 
   function socialApiUnavailable(error) {
     if (error.status === 404) {
-      return 'A API conectada ainda não reconhece os recursos sociais. Reinicie o Tico local para carregar as rotas atualizadas e ativar seguidores, privacidade e solicitações.';
+      return 'A API conectada não disponibiliza estes recursos sociais nesta versão. Verifique se a API do site foi atualizada e tente novamente.';
     }
     if (error.status === 401 || error.status === 403) {
       return 'Sua sessão precisa ser renovada. Entre novamente para consultar as notificações.';

@@ -96,7 +96,7 @@
         : 'Sua conta está pública e qualquer pessoa pode seguir você.');
     } catch (error) {
       if (error.status === 404) {
-        renderUnavailableState('A API conectada ainda não reconhece os recursos sociais. Reinicie o Tico local para carregar as rotas atualizadas e ativar seguidores e privacidade.');
+        renderUnavailableState('A API conectada não disponibiliza a gestão de privacidade nesta versão. Verifique se a API do site foi atualizada e tente novamente.');
         return;
       }
       renderUnavailableState(error.message || 'Não foi possível carregar as informações sociais.');

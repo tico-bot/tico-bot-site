@@ -1,4 +1,4 @@
-    // A API base é escolhida centralmente entre Render e Tico Site API local.
+    // A API base é escolhida centralmente entre Render e o backend local unificado.
     const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
 
     const $    = id => document.getElementById(id);

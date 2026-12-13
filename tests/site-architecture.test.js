@@ -56,7 +56,9 @@ test('o monorepo mantém website, API, testes e ferramentas em áreas separadas'
   for (const file of ['package.json', '.env.example']) {
     assert.ok(fs.existsSync(path.join(API, file)), 'arquivo ausente: ' + file);
   }
-  assert.ok(fs.existsSync(path.join(ROOT, 'render.yaml')), 'blueprint Render raiz ausente');
+  assert.ok(fs.existsSync(path.join(ROOT, '.github/workflows/pages.yml')), 'workflow de publicação do website ausente');
+  assert.equal(fs.existsSync(path.join(ROOT, 'render.yaml')), false,
+    'o website não deve definir um segundo serviço backend no Render; o backend unificado é publicado pelo repositório Tico Media API');
 });
 
 test('as páginas públicas usam scripts externos e não contêm handlers inline', () => {

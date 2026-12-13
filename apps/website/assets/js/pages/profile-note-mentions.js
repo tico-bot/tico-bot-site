@@ -21,7 +21,6 @@
   }
 
   function apiBase() {
-    if (window.TICO_API_MODE === 'local') return 'http://127.0.0.1:3000/api';
     return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
   }
 
