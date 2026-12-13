@@ -163,6 +163,8 @@ test('módulos de frontend e backend TicoBox permanecem organizados em arquivos 
     'assets/js/pages/ticobox-stories.js',
     'assets/js/pages/ticobox-story-likes.js',
     'assets/js/pages/ticobox-story-comments.js',
+    'assets/js/pages/ticobox-story-comments-panel.js',
+    'assets/js/core/story-comments-cache.js',
     'assets/js/pages/ticobox-story-insights.js',
     'assets/js/pages/ticobox-story-gestures.js',
     'assets/js/pages/social-updates.js',
@@ -203,6 +205,8 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
   const storiesCss = readWebsite('assets/css/pages/ticobox-stories.css');
   const storyActionsCss = readWebsite('assets/css/pages/ticobox-story-actions.css');
   const comments = readWebsite('assets/js/pages/ticobox-story-comments.js');
+  const commentsPanel = readWebsite('assets/js/pages/ticobox-story-comments-panel.js');
+  const commentsCache = readWebsite('assets/js/core/story-comments-cache.js');
   const commentsCss = readWebsite('assets/css/pages/ticobox-story-comments.css');
   const commentsApi = readApi('src/routes/api.ticobox-story-comments.js');
 
@@ -249,11 +253,31 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
     assert.equal(comments.includes(marker), false, 'Story comments script contains corrupted text.');
     assert.equal(commentsApi.includes(marker), false, 'Story comments API contains corrupted text.');
   }
-  assert.ok(search.includes('ticobox-story-comments.css?v=20261213-instagram-story-comments'));
-  assert.ok(search.includes('ticobox-story-comments.js?v=20261213-story-utf8-copy'));
-  assert.match(comments, /bindDismissGesture/);
+  assert.ok(search.includes('ticobox-story-comments.css?v=20261213-story-comment-profile-links'));
+  assert.ok(search.includes('ticobox-story-comments-panel.js?v=20261213-story-comments-drag'));
+  assert.ok(search.includes('ticobox-story-comments.js?v=20261213-story-comment-profile-links'));
+  assert.ok(search.indexOf('story-comments-cache.js') < search.indexOf('background-preloader.js'));
+  assert.ok(search.indexOf('ticobox-story-comments-panel.js') < search.indexOf('ticobox-story-comments.js'));
+  assert.match(comments, /TicoStoryCommentsPanel\?\.bind/);
+  assert.match(comments, /function profileUrl\(profile\)/);
+  assert.match(comments, /usuario\.html\?id=/);
+  assert.match(comments, /usuario\.html\?u=/);
+  assert.match(comments, /ticobox-story-comment-avatar-link/);
+  assert.match(comments, /ticobox-story-comment-profile-link/);
+  assert.match(commentsApi, /profileId: author\?\.uid \|\| null/);
+  assert.match(commentsCss, /\.ticobox-story-comment-avatar-link/);
+  assert.match(commentsCss, /\.ticobox-story-comment-profile-link/);
+  assert.match(commentsPanel, /pointermove/);
+  assert.match(commentsPanel, /panel\.classList\.add\('is-expanded'\)/);
+  assert.match(commentsPanel, /ArrowDown/);
+  assert.match(commentsCache, /PREFETCH_LIMIT = 6/);
   assert.match(commentsCss, /rgba\(103, 105, 111, \.82\)/);
+  assert.match(commentsCss, /\.ticobox-story-comments-form\s*\{[^}]*border:\s*0;\s*background:\s*transparent/s);
+  assert.match(commentsCss, /\.ticobox-story-comments-field textarea,\s*\.ticobox-story-comments-field textarea:focus\s*\{[^}]*background:\s*transparent !important;[^}]*box-shadow:\s*none !important/s);
+  assert.match(commentsCss, /\.ticobox-story-comments-replying\s*\{[^}]*border:\s*0;\s*background:\s*transparent/s);
   assert.match(commentsCss, /ticobox-story-comments-handle::after/);
+  assert.match(commentsCss, /ticobox-story-comments-panel\.is-expanded/);
+  assert.match(commentsCss, /ticobox-story-comments-panel\.is-closing/);
   assert.ok(search.includes('ticobox-story-insights.css?v=20261212-story-insights-palette'));
   assert.ok(search.includes('ticobox-stories.css?v=20261212-story-mobile-navigation'));
   assert.ok(search.includes('ticobox-story-likes.js?v=20261213-story-utf8-copy'));

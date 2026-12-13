@@ -101,6 +101,11 @@
     return isDataLimited() || /3g/i.test(connection?.effectiveType || '');
   }
 
+  const storyCommentsCache = window.TicoStoryCommentsCache?.create({
+    getJSON, cacheRead, cacheWrite, apiBase, tokenKey, readToken,
+    isAllowed: () => !isDataLimited() && document.visibilityState !== 'hidden',
+  });
+
   async function loadStories() {
     const cached = cacheRead('stories-feed');
     if (cached && cached.age <= DATA_REFRESH_MS) return cached.data;
@@ -328,6 +333,7 @@
         const people = collectPeople(stories, notes, notifications);
         await preloadAvatars(people);
       });
+      scheduleIdle(() => storyCommentsCache?.preload(stories, { base: window.TICO_SITE_API_BASE || apiBase() }), 1800);
       scheduleIdle(() => preloadStoryImages(stories), 2600);
     } finally {
       running = false;
@@ -374,6 +380,8 @@
 
   window.TicoBackgroundPreloader = Object.freeze({
     getJSON,
+    loadStoryComments: (...args) => storyCommentsCache?.load(...args),
+    cacheStoryComments: (...args) => storyCommentsCache?.save(...args),
     loadProfileStats,
     loadPPPStats,
     getPPPStats,

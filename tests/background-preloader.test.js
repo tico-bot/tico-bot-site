@@ -76,9 +76,33 @@ test('a área pessoal reutiliza os contadores preparados pelo Tico Inteligente',
   assert.match(ownProfile, /loadProfileStats\(\{ force: true \}\)/);
 });
 
+test('comentários dos Stories são pré-carregados pelo Tico Inteligente', () => {
+  const html = read('apps/website/buscar.html');
+  const cacheModule = read('apps/website/assets/js/core/story-comments-cache.js');
+  const preloader = read('apps/website/assets/js/core/background-preloader.js');
+  const panel = read('apps/website/assets/js/pages/ticobox-story-comments-panel.js');
+  const comments = read('apps/website/assets/js/pages/ticobox-story-comments.js');
+  assert.ok(html.indexOf('story-comments-cache.js') < html.indexOf('background-preloader.js'));
+  assert.ok(html.indexOf('ticobox-story-comments-panel.js') < html.indexOf('ticobox-story-comments.js'));
+  assert.match(preloader, /storyCommentsCache\?\.preload\(stories,/);
+  assert.match(preloader, /loadStoryComments/);
+  assert.match(preloader, /cacheStoryComments/);
+  assert.match(cacheModule, /\/comments/);
+  assert.match(cacheModule, /PREFETCH_LIMIT = 6/);
+  assert.match(cacheModule, /BATCH_SIZE = 2/);
+  assert.match(cacheModule, /CACHE_MAX_AGE_MS = 45 \* 1000/);
+  assert.match(preloader, /window\.TICO_SITE_API_BASE \|\| apiBase\(\)/);
+  assert.match(panel, /pointermove/);
+  assert.match(panel, /pointerup/);
+  assert.match(comments, /loadComments/);
+  assert.match(comments, /cacheComments/);
+});
+
 test('os módulos do pré-carregamento continuam pequenos e independentes', () => {
   for (const relative of [
     'apps/website/assets/js/core/background-preloader.js',
+    'apps/website/assets/js/core/story-comments-cache.js',
+    'apps/website/assets/js/pages/ticobox-story-comments-panel.js',
     'apps/website/assets/js/core/story-image-cache.js',
     'apps/website/assets/js/pages/ticobox-stories.js',
   ]) {

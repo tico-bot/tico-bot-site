@@ -9,7 +9,7 @@
   };
 
   function getField(prefix, suffix) {
-    return $(prefix + '-' + suffix);
+    return $('ppp-' + prefix + '-' + suffix);
   }
 
   function readValue(prefix, suffix, fallback = '') {
@@ -28,14 +28,14 @@
   }
 
   function syncAgeFields(prefix) {
-    const age = Number($(prefix + '-age')?.value);
+    const age = Number(getField(prefix, 'age')?.value);
     const adult = Number.isInteger(age) && age >= 18;
     const min = adult ? 18 : 13;
     const max = adult ? 100 : 17;
-    const adultFields = $(prefix + '-adult-fields');
+    const adultFields = getField(prefix, 'adult-fields');
     if (adultFields) adultFields.hidden = !adult;
     for (const suffix of ['age-min', 'age-max']) {
-      const field = $(prefix + '-' + suffix);
+      const field = getField(prefix, suffix);
       if (!field) continue;
       field.min = String(min);
       field.max = String(max);
@@ -43,14 +43,14 @@
   }
 
   function syncGenderFields(prefix) {
-    const gender = $(prefix + '-gender')?.value;
-    const wrapper = $(prefix + '-gender-other-wrap');
+    const gender = getField(prefix, 'gender')?.value;
+    const wrapper = getField(prefix, 'gender-other-wrap');
     if (wrapper) wrapper.hidden = gender !== 'outro';
   }
 
   function syncPhotoFields(prefix) {
-    const type = $(prefix + '-photo-type')?.value;
-    const wrapper = $(prefix + '-photo-file-wrap');
+    const type = getField(prefix, 'photo-type')?.value;
+    const wrapper = getField(prefix, 'photo-file-wrap');
     if (wrapper) wrapper.hidden = type !== 'custom';
   }
 

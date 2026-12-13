@@ -39,7 +39,10 @@ test('a página PPP apresenta as cinco áreas e os formulários de operação', 
     'ppp-create-contact', 'ppp-create-photo-type', 'ppp-create-photo-file',
     'ppp-edit-sex', 'ppp-edit-gender-other', 'ppp-edit-photo-type',
   ]) assert.match(html, new RegExp('id="' + id + '"'));
-  assert.ok(html.includes('assets/js/ppp/ppp-form.js?v=20261213-create-profile-null-guards'));
+  assert.ok(html.includes('assets/js/ppp/ppp-form.js?v=20261213-create-profile-field-prefix'));
+  assert.match(html, /id="ppp-create-age"/);
+  assert.match(html, /id="ppp-edit-age"/);
+  assert.match(read('assets/js/ppp/ppp-form.js'), /return \$\('ppp-' \+ prefix \+ '-' \+ suffix\)/);
   const liveCss = read('assets/css/pages/ppp-live.css');
   assert.match(liveCss, /\.ppp-discovery-controls\s*\{[^}]*display:\s*grid/s);
   assert.match(liveCss, /\.ppp-discovery-controls\s*>\s*\.ppp-button\s*\{[^}]*justify-self:\s*end/s);
@@ -96,23 +99,28 @@ test('a camada de estado usa a API principal local, token Bearer e endpoints PPP
 test('o formulário monta os campos opcionais e mantém dados adultos condicionados à idade', () => {
   const source = read('assets/js/ppp/ppp-form.js');
   const values = {
-    'create-name': { value: 'Alex' },
-    'create-age': { value: '24' },
-    'create-bio': { value: 'Cinema, música e leitura.' },
-    'create-sex': { value: 'masculino' },
-    'create-gender': { value: 'outro' },
-    'create-gender-other': { value: 'Identidade própria' },
-    'create-preference': { value: 'mulher' },
-    'create-age-min': { value: '20' },
-    'create-age-max': { value: '30' },
-    'create-photo-type': { value: 'none' },
-    'create-photo-file': { files: [] },
-    'create-orientation': { value: 'bissexual' },
-    'create-contact': { checked: true },
+    'ppp-create-name': { value: 'Alex' },
+    'ppp-create-age': { value: '24' },
+    'ppp-create-adult-fields': { hidden: true },
+    'ppp-create-bio': { value: 'Cinema, música e leitura.' },
+    'ppp-create-sex': { value: 'masculino' },
+    'ppp-create-gender': { value: 'outro' },
+    'ppp-create-gender-other': { value: 'Identidade própria' },
+    'ppp-create-preference': { value: 'mulher' },
+    'ppp-create-age-min': { value: '20' },
+    'ppp-create-age-max': { value: '30' },
+    'ppp-create-photo-type': { value: 'none' },
+    'ppp-create-photo-file': { files: [] },
+    'ppp-create-orientation': { value: 'bissexual' },
+    'ppp-create-contact': { checked: true },
   };
   const window = {};
   const document = { getElementById: id => values[id] || null };
   vm.runInNewContext(source, { window, document });
+  window.TicoPPPForm.syncAgeFields('create');
+  assert.equal(values['ppp-create-adult-fields'].hidden, false);
+  assert.equal(values['ppp-create-age-min'].min, '18');
+  assert.equal(values['ppp-create-age-max'].max, '100');
   const result = window.TicoPPPForm.collect('create', { creating: true });
   assert.equal(result.body.bio, 'Cinema, música e leitura.');
   assert.equal(result.body.sexo, 'masculino');
@@ -123,14 +131,18 @@ test('o formulário monta os campos opcionais e mantém dados adultos condiciona
   assert.equal(result.body.permitirContato, true);
   assert.equal(result.body.fotoTipo, 'none');
 
-  values['create-age'].value = '16';
-  values['create-age-min'].value = '';
-  values['create-age-max'].value = '';
+  values['ppp-create-age'].value = '16';
+  values['ppp-create-age-min'].value = '';
+  values['ppp-create-age-max'].value = '';
+  window.TicoPPPForm.syncAgeFields('create');
+  assert.equal(values['ppp-create-adult-fields'].hidden, true);
+  assert.equal(values['ppp-create-age-min'].min, '13');
+  assert.equal(values['ppp-create-age-max'].max, '17');
   const minor = window.TicoPPPForm.collect('create', { creating: true }).body;
   assert.equal(Object.hasOwn(minor, 'orientacaoSexual'), false);
   assert.equal(Object.hasOwn(minor, 'permitirContato'), false);
-  values['create-age-min'].value = '15';
-  values['create-age-max'].value = '18';
+  values['ppp-create-age-min'].value = '15';
+  values['ppp-create-age-max'].value = '18';
   assert.throws(
     () => window.TicoPPPForm.collect('create', { creating: true }),
     /intervalo procurado/
@@ -140,8 +152,9 @@ test('o formulário monta os campos opcionais e mantém dados adultos condiciona
 test('a criação PPP não quebra quando campos opcionais não estão montados', () => {
   const source = read('assets/js/ppp/ppp-form.js');
   const values = {
-    'create-name': { value: 'Alex' },
-    'create-age': { value: '24' },
+    'ppp-create-name': { value: 'Alex' },
+    'ppp-create-age': { value: '24' },
+    'ppp-create-adult-fields': { hidden: true },
   };
   const window = {};
   const document = { getElementById: id => values[id] || null };
@@ -158,7 +171,7 @@ test('a criação PPP não quebra quando campos opcionais não estão montados',
   assert.equal(result.body.orientacaoSexual, null);
   assert.equal(result.body.permitirContato, false);
 
-  values['create-age'].value = '16';
+  values['ppp-create-age'].value = '16';
   const minor = window.TicoPPPForm.collect('create', { creating: true }).body;
   assert.equal(minor.idade, 16);
   assert.equal(minor.idadeBuscaMin, null);
@@ -166,7 +179,7 @@ test('a criação PPP não quebra quando campos opcionais não estão montados',
   assert.equal(Object.hasOwn(minor, 'orientacaoSexual'), false);
   assert.equal(Object.hasOwn(minor, 'permitirContato'), false);
 
-  delete values['create-name'];
+  delete values['ppp-create-name'];
   assert.throws(
     () => window.TicoPPPForm.collect('create', { creating: true }),
     /campo do formulário não foi carregado \(name\)/

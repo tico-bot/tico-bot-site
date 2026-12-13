@@ -189,7 +189,7 @@
   }
   window.TicoBoxStories = Object.freeze({ openFor });
   function closeViewer() {
-    window.TicoStoryComments?.close({ resume: false, restoreFocus: false }); state.renderId += 1; closeStoryMenu();
+    window.TicoStoryComments?.close({ resume: false, restoreFocus: false, animate: false }); state.renderId += 1; closeStoryMenu();
     stopStoryTimer(); releaseImage();
     $('ticobox-story-overlay').hidden = true;
     document.body.classList.remove('ticobox-story-open');
@@ -386,7 +386,7 @@
       request: storyId => api('/ticobox/stories/' + encodeURIComponent(storyId) + '/like', { method: 'POST' }),
       onFeedback: showStoryFeedback,
     });
-    window.TicoStoryComments?.init({request:api,searchProfiles:q=>api('/user/search?q=' + encodeURIComponent(q)),getCurrentProfile:()=>api('/ticobox/me'),onPause:()=>{stopStoryTimer();$('ticobox-story-progress').querySelector('.is-active')?.classList.add('is-paused');},onResume:()=>{const bar=$('ticobox-story-progress').querySelector('.is-active');if(bar){bar.classList.remove('is-timed','is-paused');void bar.offsetWidth;}if(!$('ticobox-story-overlay').hidden&&activeStory())startStoryTimer(activeStory(),state.renderId);}});
+    window.TicoStoryComments?.init({request:api,loadComments:id=>window.TicoBackgroundPreloader?.loadStoryComments?.(id,{base:apiBase()})??api('/ticobox/stories/'+encodeURIComponent(id)+'/comments'),cacheComments:(id,data)=>window.TicoBackgroundPreloader?.cacheStoryComments?.(id,data,{base:apiBase()}),searchProfiles:q=>api('/user/search?q='+encodeURIComponent(q)),getCurrentProfile:()=>api('/ticobox/me'),onPause:()=>{stopStoryTimer();$('ticobox-story-progress').querySelector('.is-active')?.classList.add('is-paused');},onResume:()=>{const bar=$('ticobox-story-progress').querySelector('.is-active');if(bar){bar.classList.remove('is-timed','is-paused');void bar.offsetWidth;}if(!$('ticobox-story-overlay').hidden&&activeStory())startStoryTimer(activeStory(),state.renderId);}});
     window.TicoStoryInsights?.init({
       request: storyId => api('/ticobox/stories/' + encodeURIComponent(storyId) + '/insights'),
       onFeedback: showStoryFeedback,

@@ -4,8 +4,8 @@
   const state = {
     story: null, owner: null, comments: [], open: false, loading: false, loadError: '',
     sending: false, replyTo: null, currentProfile: null, request: null,
-    searchProfiles: null, getCurrentProfile: null, onPause: null, onResume: null,
-    searchTimer: null, searchRequest: 0,
+    searchProfiles: null, getCurrentProfile: null, loadComments: null, cacheComments: null,
+    onPause: null, onResume: null, searchTimer: null, searchRequest: 0, closeTimer: null,
   };
 
   function initials(name) {
@@ -20,6 +20,12 @@
     if (window.TicoProfileAvatar && profile?.profileId) {
       window.TicoProfileAvatar.render(target, name, profile.profileId, profile.avatarVersion);
     }
+  }
+  function profileUrl(profile) {
+    if (profile?.profileId) return 'usuario.html?id=' + encodeURIComponent(profile.profileId);
+    return profile?.username
+      ? 'usuario.html?u=' + encodeURIComponent(String(profile.username).replace(/^@/, ''))
+      : '';
   }
   function updateCount(count) {
     const total = Math.max(0, Number(count) || 0);
@@ -56,13 +62,22 @@
     const item = document.createElement('article');
     item.className = 'ticobox-story-comment' + (isReply ? ' is-reply' : '');
     item.dataset.commentId = comment.id || '';
+    const authorUrl = profileUrl(comment.author);
     const avatar = document.createElement('span');
     renderAvatar(avatar, comment.author);
+    const avatarLink = authorUrl ? document.createElement('a') : null;
+    if (avatarLink) {
+      avatarLink.className = 'ticobox-story-comment-avatar-link';
+      avatarLink.href = authorUrl;
+      avatarLink.setAttribute('aria-label', 'Abrir perfil de ' + (comment.author?.name || comment.author?.username || 'Participante'));
+      avatarLink.append(avatar);
+    }
     const body = document.createElement('div');
     body.className = 'ticobox-story-comment-body';
     const heading = document.createElement('div');
     heading.className = 'ticobox-story-comment-heading';
-    const name = document.createElement('strong');
+    const name = document.createElement(authorUrl ? 'a' : 'strong');
+    if (authorUrl) { name.className = 'ticobox-story-comment-profile-link'; name.href = authorUrl; }
     name.textContent = comment.author?.username ? '@' + comment.author.username : (comment.author?.name || 'Participante');
     const time = document.createElement('time');
     if (comment.createdAt) {
@@ -88,7 +103,7 @@
       actions.append(remove);
     }
     body.append(heading, message, actions);
-    item.append(avatar, body);
+    item.append(avatarLink || avatar, body);
     return item;
   }
   function render() {
@@ -208,7 +223,9 @@
     state.loadError = '';
     render();
     try {
-      const result = await state.request('/ticobox/stories/' + encodeURIComponent(storyId) + '/comments');
+      const result = state.loadComments
+        ? await state.loadComments(storyId)
+        : await state.request('/ticobox/stories/' + encodeURIComponent(storyId) + '/comments');
       if (!state.open || String(state.story?.id || '') !== storyId) return;
       state.comments = Array.isArray(result.comments) ? result.comments : [];
       updateCount(result.commentsCount ?? state.comments.length);
@@ -231,29 +248,54 @@
   }
   function open() {
     if (state.open || !state.story?.id) return;
+    clearTimeout(state.closeTimer);
+    state.closeTimer = null;
     state.open = true;
-    $('ticobox-story-comments-backdrop').hidden = false;
-    $('ticobox-story-comments-panel').hidden = false;
+    const panel = $('ticobox-story-comments-panel'), backdrop = $('ticobox-story-comments-backdrop');
+    panel.classList.remove('is-closing', 'is-expanded');
+    panel.style.transform = '';
+    backdrop.classList.remove('is-closing');
+    backdrop.hidden = false;
+    panel.hidden = false;
     $('ticobox-story-comments-open').setAttribute('aria-expanded', 'true');
     state.onPause?.();
     loadCurrentProfile();
     loadComments();
     $('ticobox-story-comments-input').focus();
   }
-  function close({ resume = true, restoreFocus = true } = {}) {
+  function close({ resume = true, restoreFocus = true, animate = true } = {}) {
     if (!state.open) return;
     state.open = false;
     hideSuggestions();
-    $('ticobox-story-comments-backdrop').hidden = true;
-    $('ticobox-story-comments-panel').hidden = true;
+    const panel = $('ticobox-story-comments-panel'), backdrop = $('ticobox-story-comments-backdrop');
     $('ticobox-story-comments-open').setAttribute('aria-expanded', 'false');
+    if (animate) {
+      panel.classList.remove('is-dragging', 'is-expanded');
+      panel.classList.add('is-closing');
+      backdrop.classList.add('is-closing');
+      void panel.offsetHeight;
+      panel.style.transform = 'translate3d(0, 100%, 0)';
+      state.closeTimer = window.setTimeout(() => {
+        state.closeTimer = null;
+        if (state.open) return;
+        panel.hidden = true; backdrop.hidden = true;
+        panel.classList.remove('is-closing'); backdrop.classList.remove('is-closing');
+        panel.style.transform = '';
+      }, 300);
+    } else {
+      clearTimeout(state.closeTimer);
+      panel.hidden = true; backdrop.hidden = true;
+      panel.classList.remove('is-closing', 'is-dragging', 'is-expanded');
+      backdrop.classList.remove('is-closing');
+      panel.style.transform = '';
+    }
     if (restoreFocus) $('ticobox-story-comments-open').focus();
     if (resume) state.onResume?.();
   }
   function setActive(story, owner) {
     const nextId = story?.id ? String(story.id) : null;
     if (nextId !== (state.story?.id ? String(state.story.id) : null)) {
-      close({ resume: false, restoreFocus: false });
+      close({ resume: false, restoreFocus: false, animate: false });
       state.comments = [];
       state.loadError = '';
       cancelReply();
@@ -277,7 +319,9 @@
       });
       if (state.story?.id !== story.id) return;
       if (result.comment) state.comments.push(result.comment);
-      updateCount(result.commentsCount ?? state.comments.length);
+      const commentsCount = result.commentsCount ?? state.comments.length;
+      updateCount(commentsCount);
+      state.cacheComments?.(story.id, { comments: state.comments.slice(), commentsCount });
       input.value = '';
       cancelReply();
       render();
@@ -300,7 +344,9 @@
       const result = await state.request('/ticobox/stories/' + encodeURIComponent(story.id)
         + '/comments/' + encodeURIComponent(commentId), { method: 'DELETE' });
       state.comments = state.comments.filter(comment => comment.id !== commentId && comment.parentId !== commentId);
-      updateCount(result.commentsCount ?? state.comments.length);
+      const commentsCount = result.commentsCount ?? state.comments.length;
+      updateCount(commentsCount);
+      state.cacheComments?.(story.id, { comments: state.comments.slice(), commentsCount });
       render();
     } catch (error) {
       const status = document.createElement('p');
@@ -309,45 +355,14 @@
       $('ticobox-story-comments-list').append(status);
     }
   }
-  function bindDismissGesture() {
-    const handle = $('ticobox-story-comments-dismiss');
-    const panel = $('ticobox-story-comments-panel');
-    if (!handle || !panel) return;
-    let startY = null;
-    let deltaY = 0;
-    handle.addEventListener('pointerdown', event => {
-      if (!state.open) return;
-      startY = event.clientY;
-      deltaY = 0;
-      panel.classList.add('is-dragging');
-      handle.setPointerCapture?.(event.pointerId);
-    });
-    handle.addEventListener('pointermove', event => {
-      if (startY === null) return;
-      deltaY = Math.max(0, event.clientY - startY);
-      panel.style.transform = 'translateY(' + Math.min(deltaY, 220) + 'px)';
-    });
-    const finish = () => {
-      if (startY === null) return;
-      startY = null;
-      panel.classList.remove('is-dragging');
-      panel.style.transform = '';
-      if (deltaY > 78) close();
-      deltaY = 0;
-    };
-    handle.addEventListener('pointerup', finish);
-    handle.addEventListener('pointercancel', finish);
-    handle.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        close();
-      }
-    });
-  }
   function bindEvents() {
     $('ticobox-story-comments-open')?.addEventListener('click', open);
     $('ticobox-story-comments-backdrop')?.addEventListener('click', () => close());
-    bindDismissGesture();
+    $('ticobox-story-comments-close')?.addEventListener('click', () => close());
+    window.TicoStoryCommentsPanel?.bind({
+      handle: $('ticobox-story-comments-dismiss'), panel: $('ticobox-story-comments-panel'),
+      isOpen: () => state.open, onClose: close,
+    });
     $('ticobox-story-comments-form')?.addEventListener('submit', submit);
     $('ticobox-story-comments-input')?.addEventListener('input', () => { updateComposer(); searchMentions(); });
     $('ticobox-story-comments-input')?.addEventListener('keydown', event => {
@@ -372,6 +387,8 @@
   }
   function init(options = {}) {
     state.request = options.request;
+    state.loadComments = options.loadComments;
+    state.cacheComments = options.cacheComments;
     state.searchProfiles = options.searchProfiles;
     state.getCurrentProfile = options.getCurrentProfile;
     state.onPause = options.onPause;

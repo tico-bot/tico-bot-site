@@ -18,7 +18,9 @@
 .ticobox-story-comments-backdrop {
   position: absolute; z-index: 13; inset: 0; background: rgba(0, 0, 0, .58);
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: ticobox-story-comments-dim .2s ease both;
+  transition: opacity .22s ease;
 }
+.ticobox-story-comments-backdrop.is-closing { opacity: 0; }
 .ticobox-story-comments-backdrop[hidden], .ticobox-story-comments-panel[hidden] { display: none !important; }
 .ticobox-story-comments-panel {
   position: absolute; z-index: 14; right: 0; bottom: 0; left: 0; display: flex;
@@ -27,7 +29,13 @@
   background: rgba(103, 105, 111, .82); -webkit-backdrop-filter: blur(30px) saturate(145%);
   backdrop-filter: blur(30px) saturate(145%); box-shadow: 0 -20px 65px #0008, inset 0 1px 0 #ffffff22; color: #f8f8fa;
   animation: ticobox-story-comments-rise .24s cubic-bezier(.2,.8,.2,1) both;
+  transition: height .28s cubic-bezier(.2,.8,.2,1), max-height .28s ease,
+    transform .26s cubic-bezier(.2,.8,.2,1), opacity .2s ease;
 }
+.ticobox-story-comments-panel.is-expanded {
+  height: min(88%, 760px); max-height: calc(100% - 24px);
+}
+.ticobox-story-comments-panel.is-closing { opacity: 0; }
 .ticobox-story-comments-panel.is-dragging { transition: none !important; }
 .ticobox-story-comments-handle {
   position: relative; display: block; flex: 0 0 30px; width: 100%; height: 30px; margin: 0;
@@ -63,11 +71,23 @@
   display: grid; flex: 0 0 34px; width: 34px; height: 34px; overflow: hidden; place-items: center;
   border: 1px solid #ffffff22; border-radius: 50%; background: #555; color: #fff; font: 700 10px "Space Grotesk", sans-serif;
 }
+.ticobox-story-comment-avatar-link {
+  display: block; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%;
+  text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.ticobox-story-comment-avatar-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.ticobox-story-comment-avatar-link .ticobox-story-comments-avatar { width: 100%; height: 100%; }
 .ticobox-story-comment.is-reply .ticobox-story-comments-avatar { width: 27px; height: 27px; }
+.ticobox-story-comment.is-reply .ticobox-story-comment-avatar-link { flex-basis: 27px; width: 27px; height: 27px; }
 .ticobox-story-comments-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .ticobox-story-comment-body { min-width: 0; }
 .ticobox-story-comment-heading { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.ticobox-story-comment-heading strong { overflow: hidden; color: #fff; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.ticobox-story-comment-heading :is(strong, .ticobox-story-comment-profile-link) {
+  overflow: hidden; color: #fff; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap;
+}
+.ticobox-story-comment-profile-link { text-decoration: none; }
+.ticobox-story-comment-profile-link:hover { text-decoration: underline; }
+.ticobox-story-comment-profile-link:focus-visible { border-radius: 2px; outline: 2px solid #fff; outline-offset: 2px; }
 .ticobox-story-comment-heading time { flex: 0 0 auto; color: #a7a7a7; font-size: 8px; }
 .ticobox-story-comment-body > p { margin: 4px 0 0; color: #e6e6e6; font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; }
 .ticobox-story-comment-mention { color: #a8c9ff; font-weight: 650; text-decoration: none; }
@@ -93,22 +113,32 @@
 .ticobox-story-comment-suggestion-identity strong { font-size: 9px; }
 .ticobox-story-comment-suggestion-identity small { overflow: hidden; color: #aaa; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
 .ticobox-story-comments-form {
-  position: relative; display: flex; flex: 0 0 auto; align-items: flex-end; gap: 9px;
+  position: relative; display: flex; flex: 0 0 auto; align-items: center; gap: 9px;
   padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid #ffffff22; background: rgba(70, 72, 78, .48);
-  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border: 0; background: transparent;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-.ticobox-story-comments-form > .ticobox-story-comments-avatar { flex: 0 0 33px; width: 33px; height: 33px; margin-bottom: 3px; }
+.ticobox-story-comments-form > .ticobox-story-comments-avatar { flex: 0 0 33px; width: 33px; height: 33px; margin: 0; }
 .ticobox-story-comments-field {
-  display: flex; flex: 1 1 auto; min-width: 0; min-height: 40px; align-items: center; padding: 0 13px;
-  border: 1px solid #ffffff1c; border-radius: 999px; background: #303135; transition: border-color .18s ease, background .18s ease;
+  display: flex; flex: 1 1 auto; min-width: 0; min-height: 42px; align-items: center; padding: 5px 14px;
+  border: 1px solid #ffffff24; border-radius: 23px; background: #303135;
+  box-shadow: inset 0 1px 0 #ffffff0a, 0 5px 16px #0003;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
 }
-.ticobox-story-comments-field:focus-within { border-color: #ffffff46; background: #34353a; }
-.ticobox-story-comments-field textarea {
-  display: block; width: 100%; max-height: 76px; min-height: 22px; resize: none; border: 0; outline: 0;
-  background: transparent; color: #fff; font: 11px/1.45 Inter, sans-serif; padding: 8px 0;
+.ticobox-story-comments-field:focus-within {
+  border-color: #ffffff55; background: #34353a;
+  box-shadow: inset 0 1px 0 #ffffff0c, 0 5px 18px #0004;
 }
-.ticobox-story-comments-field textarea::placeholder { color: #a3a3a8; opacity: 1; }
+.ticobox-story-comments-field > div { width: 100%; min-width: 0; }
+.ticobox-story-comments-field textarea,
+.ticobox-story-comments-field textarea:focus {
+  display: block; width: 100%; max-height: 76px; min-height: 24px; resize: none;
+  margin: 0; padding: 6px 0; border: 0 !important; border-color: transparent !important;
+  border-radius: 0; outline: 0 !important; background: transparent !important;
+  box-shadow: none !important; color: #fff !important;
+  font: 11px/1.45 Inter, sans-serif; appearance: none;
+}
+.ticobox-story-comments-field textarea::placeholder { color: #a3a3a8 !important; opacity: 1; }
 .ticobox-story-comments-send {
   display: grid; flex: 0 0 35px; width: 35px; height: 35px; place-items: center; margin-bottom: 2px;
   border: 0; border-radius: 50%; background: #f1f1f1; color: #111; font-size: 16px; cursor: pointer;
@@ -117,18 +147,30 @@
 .ticobox-story-comments-send:disabled { display: none; }
 .ticobox-story-comments-send:not(:disabled):active { transform: scale(.92); }
 .ticobox-story-comments-send svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ticobox-story-comments-replying { display: flex; align-items: center; gap: 8px; padding: 0 2px 6px; color: #aebfe0; font-size: 8px; }
+.ticobox-story-comments-replying {
+  display: flex; min-width: 0; align-items: center; gap: 7px; margin: 0 0 1px; padding: 0;
+  border: 0; background: transparent; color: #aebfe0; font-size: 9px; line-height: 1.2;
+}
 .ticobox-story-comments-replying[hidden] { display: none !important; }
-.ticobox-story-comments-replying button { padding: 0; border: 0; background: none; color: #ddd; font-size: 13px; cursor: pointer; }
+.ticobox-story-comments-replying span {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ticobox-story-comments-replying button {
+  display: grid; flex: 0 0 18px; width: 18px; height: 18px; place-items: center;
+  padding: 0; border: 0; border-radius: 50%; background: transparent; color: #ddd;
+  font-size: 13px; line-height: 1; cursor: pointer;
+}
+.ticobox-story-comments-replying button:hover { background: #ffffff12; }
 @keyframes ticobox-story-comments-dim { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ticobox-story-comments-rise { from { opacity: .65; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 600px) {
   .ticobox-story-social-bar { padding: 2px 13px calc(13px + env(safe-area-inset-bottom, 0px)); }
   .ticobox-story-comments-panel { height: min(68%, 590px); max-height: calc(100% - 72px); border-radius: 21px 21px 0 0; }
+  .ticobox-story-comments-panel.is-expanded { height: min(90%, 780px); max-height: calc(100% - 24px); }
   .ticobox-story-comments-handle { border-radius: 21px 21px 0 0; }
   .ticobox-story-comments-list { padding: 14px 15px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ticobox-story-comments-backdrop, .ticobox-story-comments-panel { animation: none; }
+  .ticobox-story-comments-backdrop, .ticobox-story-comments-panel { animation: none; transition: none; }
   .ticobox-story-comment-entry, .ticobox-story-comments-send { transition: none; }
 }
