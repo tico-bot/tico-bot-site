@@ -217,6 +217,34 @@ test('login accepts the identifier field sent by the page and username, email, a
   }
 });
 
+test('login resolves a formatted international E.164 phone to its exact PN account', async () => {
+  const previousUsers = users;
+  const internationalJid = '351912345678@s.whatsapp.net';
+  const internationalPassword = 'portugal-account-password-987';
+  users = new Map([[internationalJid, {
+    idWhatsApp: internationalJid,
+    username: 'portugal_user',
+    email: 'portugal@example.com',
+    telefone: '351912345678',
+    passwordHash: bcrypt.hashSync(internationalPassword, 4),
+    role: 'user',
+    tokenVersion: 0,
+  }]]);
+
+  try {
+    const response = await post('/auth/login', {
+      identifier: '+351 912 345 678',
+      password: internationalPassword,
+    });
+    assert.equal(response.status, 200);
+    const data = await response.json();
+    const claims = jwt.verify(data.jwt, process.env.JWT_SECRET);
+    assert.equal(claims.idWhatsApp, internationalJid);
+  } finally {
+    users = previousUsers;
+  }
+});
+
 test('login rejects wrong credentials with the same generic response', async () => {
   const wrongPassword = await post('/auth/login', { identifier: 'demo_user', password: 'incorrect-password' });
   assert.equal(wrongPassword.status, 401);

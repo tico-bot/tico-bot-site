@@ -28,11 +28,17 @@ test('Login possui estrutura semântica, estados acessíveis e navegação para 
 
 test('Cadastro agrupa confirmação do WhatsApp e credenciais em etapas distintas', () => {
   const html = read('cadastro.html');
+  const recoveryHtml = read('recuperar.html');
   const script = read('assets/js/auth/register.js');
   const css = read('assets/css/pages/auth-pro.css');
 
   assert.match(html, /class="auth-shell auth-shell--register"/);
   assert.match(html, /register-phone-title/);
+  assert.match(html, /placeholder="\+351 912 345 678"/);
+  assert.match(html, /maxlength="24"/);
+  assert.match(recoveryHtml, /placeholder="\+351 912 345 678"/);
+  assert.match(recoveryHtml, /maxlength="24"/);
+  assert.match(html, /inputmode="tel"/);
   assert.match(html, /register-credentials-title/);
   for (const id of ['idWhatsApp', 'displayName', 'codigo', 'email', 'username', 'password', 'passwordConfirm', 'btnCadastrar']) {
     assert.match(html, new RegExp('id="' + id + '"'));
@@ -60,6 +66,7 @@ test('o módulo comum de autenticação concentra estados, mensagens, senha e no
   assert.equal(typeof sandbox.TicoAuthUI.setMessage, 'function');
   assert.equal(typeof sandbox.TicoAuthUI.bindPasswordToggle, 'function');
   assert.equal(sandbox.TicoAuthUI.normalizePhone('+55 (65) 99999-1234'), '5565999991234');
+  assert.equal(sandbox.TicoAuthUI.normalizePhone('+351 912 345 678'), '351912345678');
   assert.equal(sandbox.TicoAuthUI.passwordIssue('secure-password-123'), '');
   assert.match(sandbox.TicoAuthUI.passwordIssue('short'), /10 caracteres/u);
   assert.match(sandbox.TicoAuthUI.passwordIssue('😀'.repeat(19)), /72 bytes/u);

@@ -31,6 +31,7 @@ const originals = {
 };
 
 const usuarioPrincipal = {
+  email: 'conta@example.com',
   idWhatsApp: pn, tokenVersion: 0, nome: 'Usuário Teste', xp: 0, level: 1,
   mensagens: 0, gold: 0, quizPoints: 0, xpHistory: {}, atividadeSemanal: Array(7).fill(0),
   inventory: {}, goldHistory: [], pet: null, mostrarTelefonePublico: true,
@@ -104,6 +105,7 @@ test('GET /user/me consolida mensagens e Quiz e recupera pet salvo somente na ca
   const response = await fetch(`${baseUrl}/user/me`, { headers: { Authorization: `Bearer ${token}` } });
   assert.equal(response.status, 200);
   const data = await response.json();
+  assert.equal(data.email, 'conta@example.com', 'a API autenticada retorna o e-mail da pr?pria conta');
   // Mensagens: 20 + 25; o contador por grupo é uma fonte alternativa à global.
   assert.equal(data.mensagens, 45);
   // Quiz: grupo A usa max(20,25), grupo B soma 15; isso supera o total global de 30.

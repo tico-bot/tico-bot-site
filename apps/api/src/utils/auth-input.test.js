@@ -6,7 +6,7 @@ const AuthInput = require('./auth-input');
 
 function parsePhone(value) {
   const digits = String(value || '').replace(/\D/g, '');
-  return digits.length >= 10 && digits.length <= 15 ? digits : null;
+  return /^[1-9]\d{6,14}$/.test(digits) ? digits : null;
 }
 
 test('signup validation normalizes account identifiers without changing password bytes', () => {
@@ -50,6 +50,9 @@ test('signup validation enforces exact field limits and formats', () => {
     AuthInput.EMAIL_ERROR);
   assert.equal(AuthInput.validateSignupPayload({ ...valid, codigo: '123' }, parsePhone, 'OTP inválido.').error,
     'OTP inválido.');
+  for (const phone of ['01234567', '123456', '1234567890123456']) {
+    assert.equal(AuthInput.validateSignupPayload({ ...valid, idWhatsApp: phone }, parsePhone, 'OTP inválido.').ok, false);
+  }
   assert.match(AuthInput.validateSignupPayload({ ...valid, password: 'short' }, parsePhone, 'OTP inválido.').error, /10 caracteres/u);
   assert.match(AuthInput.validateSignupPayload({ ...valid, password: '😀'.repeat(19) }, parsePhone, 'OTP inválido.').error, /72 bytes/u);
 });
@@ -59,11 +62,20 @@ test('login supports username, email and formatted phone identifiers', () => {
     [{ identifier: '  MEMBER@EXAMPLE.COM ', password: 'password' }, false, ''],
     [{ username: 'Some_User', password: 'password' }, false, ''],
     [{ identifier: '+55 (11) 99999-9999', password: 'password' }, true, '5511999999999'],
+    [{ identifier: '+351 912 345 678', password: 'password' }, true, '351912345678'],
   ]) {
     const result = AuthInput.validateLoginPayload(input);
     assert.equal(result.ok, true);
     assert.equal(result.value.looksLikePhone, expectedPhone);
     assert.equal(result.value.digits, digits);
+  }
+});
+
+test('login does not classify invalid E.164 lengths or zero-prefixed numbers as phones', () => {
+  for (const identifier of ['123456', '01234567', '1234567890123456', '351+912345678']) {
+    const result = AuthInput.validateLoginPayload({ identifier, password: 'password' });
+    assert.equal(result.ok, true);
+    assert.equal(result.value.looksLikePhone, false);
   }
 });
 
@@ -97,4 +109,19 @@ test('password validation applies the bcrypt UTF-8 byte boundary', () => {
   assert.equal(AuthInput.validatePassword('ordinary-password-123').ok, true);
   assert.equal(AuthInput.validatePassword('a'.repeat(73)).ok, false);
   assert.equal(AuthInput.validatePassword('😀'.repeat(19)).ok, false);
+});
+
+
+test('signup accepts international numbers in E.164 digit range', () => {
+  for (const phone of ['351912345678', '14155552671', '244923456789', '1234567']) {
+    const result = AuthInput.validateSignupPayload({
+      idWhatsApp: phone,
+      username: 'international_user',
+      email: 'international@example.com',
+      password: 'secure-password-123',
+      codigo: '123456',
+    }, parsePhone, 'OTP inválido.');
+    assert.equal(result.ok, true, 'expected ' + phone + ' to be accepted');
+    assert.equal(result.value.phoneDigits, phone);
+  }
 });

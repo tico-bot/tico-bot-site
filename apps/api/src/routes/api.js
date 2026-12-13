@@ -636,7 +636,7 @@ if (!carteiras.length) {
   }
 }
 
-    const usuario = await Usuario.findOne({ idWhatsApp }).select('idWhatsApp uid displayName nome username telefone mostrarTelefonePublico bio profileViewHistoryEnabled xp level gold mensagens quizPoints xpHistory atividadeSemanal inventory goldHistory pet casadoCom casadoTipo casadoDesde casadoGrupo createdAt updatedAt').lean();
+    const usuario = await Usuario.findOne({ idWhatsApp }).select('idWhatsApp uid displayName nome username email telefone mostrarTelefonePublico bio profileViewHistoryEnabled xp level gold mensagens quizPoints xpHistory atividadeSemanal inventory goldHistory pet casadoCom casadoTipo casadoDesde casadoGrupo createdAt updatedAt').lean();
 
     if (!usuario) return res.status(404).json({ error: 'Usuário não encontrado.' });
 
@@ -852,6 +852,7 @@ if (!carteiras.length) {
     return res.json({
       nome:        nomeResolvido,
       username:    usuario.username || null,
+      email:       usuario.email || null,
       profileId:    usuario.uid || null,
       displayName: usuario.displayName || null,
       telefone:    telefoneResolvido,
@@ -4119,7 +4120,8 @@ function parseNumeroWhatsApp(valor) {
   }
   if (!/^\+?[\d\s().-]+$/.test(parte)) return null;
   const digitos = parte.replace(/\D/g, '');
-  return digitos.length >= 8 && digitos.length <= 15 ? digitos : null;
+  // E.164: DDI + número nacional, de 7 a 15 dígitos, sem zero inicial.
+  return /^[1-9]\d{6,14}$/.test(digitos) ? digitos : null;
 }
 
 async function encontrarUsuarioPorNumero(digitosBase) {

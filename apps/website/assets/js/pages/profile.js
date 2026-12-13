@@ -437,6 +437,8 @@
 
         const salvo = typeof data.username === 'string' ? data.username : username;
         input.value = salvo;
+        const accountUsername = document.getElementById('account-username-value');
+        if (accountUsername) accountUsername.textContent = '@' + salvo;
         const usernameLabel = document.getElementById('perfil-username');
         if (usernameLabel) usernameLabel.textContent = '@' + salvo;
         window.dispatchEvent(new CustomEvent('tico-profile-username-updated', { detail: { username: salvo } }));
@@ -546,6 +548,9 @@
       if (shareOwnProfile) shareOwnProfile.hidden = !ownProfilePublicUrl;
       $('username-input').value = u.username || '';
       $('username-msg').textContent = '';
+      const emailConta = String(u.email ?? '').trim();
+      $('account-email-value').textContent = emailConta || 'N?o cadastrado';
+      $('account-username-value').textContent = u.username ? '@' + u.username : 'N?o definido';
       $('display-name-input').value = u.displayName || '';
       $('bio-input').value = u.bio || '';
       $('bio-char-count').textContent = (u.bio || '').length + ' / 150';
@@ -554,6 +559,10 @@
       $('mostrar-telefone-publico').checked = u.mostrarTelefonePublico !== false;
       $('privacy-phone-msg').textContent = '';
       const telefone = String(u.telefone ?? '').trim();
+      const telefoneConta = telefone && telefone !== '?' && telefone !== 'N/D'
+        ? (telefone.startsWith('+') ? telefone : '+' + telefone)
+        : '';
+      $('account-phone-value').textContent = telefoneConta || 'N?o cadastrado';
       $('perfil-numero').textContent = telefone
         ? (telefone.startsWith('+') ? telefone : `+${telefone}`)
         : '—';

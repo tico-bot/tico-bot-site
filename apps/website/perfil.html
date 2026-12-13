@@ -147,7 +147,19 @@
           <button id="close-edit-profile" class="profile-edit-close" type="button" aria-label="Fechar edi&ccedil;&atilde;o de perfil">&times;</button>
         </header>
 
-        <section class="profile-card profile-editor" aria-labelledby="profile-editor-title">
+        <div class="profile-edit-tabs" role="tablist" aria-label="Seções do editor de perfil">
+          <button id="profile-edit-tab-profile-button" class="profile-edit-tab is-active" type="button"
+            role="tab" aria-selected="true" aria-controls="profile-edit-tab-profile" tabindex="0">
+            Perfil
+          </button>
+          <button id="profile-edit-tab-account-button" class="profile-edit-tab" type="button"
+            role="tab" aria-selected="false" aria-controls="profile-edit-tab-account" tabindex="-1">
+            Informações da conta
+          </button>
+        </div>
+
+        <section id="profile-edit-tab-profile" class="profile-card profile-editor profile-edit-tab-panel"
+          role="tabpanel" aria-labelledby="profile-edit-tab-profile-button" tabindex="0">
       <section class="profile-avatar-editor" aria-labelledby="profile-avatar-title">
         <div id="profile-avatar-preview" class="profile-avatar-preview" aria-hidden="true">U</div>
         <div class="profile-avatar-editor-copy">
@@ -262,6 +274,42 @@
             </div>
           </div>
         </section>
+
+        <section id="profile-edit-tab-account" class="profile-edit-tab-panel profile-account-panel"
+          role="tabpanel" aria-labelledby="profile-edit-tab-account-button" tabindex="0" hidden>
+          <div class="profile-section-heading">
+            <div class="profile-section-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></div>
+            <div>
+              <span class="profile-eyebrow">DADOS PRIVADOS</span>
+              <h2>Informações da conta</h2>
+              <p>Confira os dados associados à sua conta Tico Bot.</p>
+            </div>
+          </div>
+
+          <div class="profile-account-info-grid">
+            <article class="profile-account-info-item">
+              <span class="profile-account-info-label">E-mail cadastrado</span>
+              <strong id="account-email-value">Não cadastrado</strong>
+              <small>Endereço de e-mail associado à sua conta.</small>
+            </article>
+            <article class="profile-account-info-item">
+              <span class="profile-account-info-label">Número de telefone</span>
+              <strong id="account-phone-value">Não cadastrado</strong>
+              <small>Número vinculado ao seu WhatsApp.</small>
+            </article>
+            <article class="profile-account-info-item">
+              <span class="profile-account-info-label">Nome de usuário</span>
+              <strong id="account-username-value">Não definido</strong>
+              <small>Identificador utilizado para entrar na plataforma.</small>
+            </article>
+          </div>
+
+          <p class="profile-account-info-note">
+            <span aria-hidden="true">🔒</span>
+            Estas informações são privadas e aparecem somente na sua área pessoal.
+          </p>
+        </section>
+
         <footer class="profile-edit-dialog-footer">
           <button id="close-edit-profile-done" class="profile-edit-done" type="button">Conclu&iacute;do</button>
         </footer>

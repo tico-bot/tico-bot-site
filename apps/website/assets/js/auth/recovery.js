@@ -27,7 +27,7 @@
     const novaSenha = passwordInput.value;
     const confirmacao = confirmationInput.value;
 
-    if (idWhatsApp.length < 8 || idWhatsApp.length > 15) {
+    if (!/^[1-9]\d{6,14}$/.test(idWhatsApp)) {
       UI.setInvalid(phoneInput, true);
       showMessage('Informe um número válido com DDI, DDD e telefone.');
       phoneInput.focus();

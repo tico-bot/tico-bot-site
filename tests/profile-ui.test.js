@@ -44,3 +44,25 @@ test('perfil permite ocultar e reexibir nível, XP, prata e posição no ranking
   assert.match(js, /button\.setAttribute\?\.\('aria-expanded', String\(!ocultar\)\)/u);
   assert.match(js, /configurarVisibilidadeEstatisticas\(\);\s*init\(\);/u);
 });
+
+test('modal Editar Perfil separa personaliza??o e dados privados em abas', () => {
+  const html = fs.readFileSync(path.join(website, 'perfil.html'), 'utf8');
+  const css = fs.readFileSync(path.join(website, 'assets/css/pages/profile-social-own.css'), 'utf8');
+  const modalJs = fs.readFileSync(path.join(website, 'assets/js/pages/profile-edit-modal.js'), 'utf8');
+  const profileJs = fs.readFileSync(path.join(website, 'assets/js/pages/profile.js'), 'utf8');
+  const api = fs.readFileSync(path.join(website, '..', 'api', 'src/routes/api.js'), 'utf8');
+
+  assert.ok(html.includes('role="tablist"'));
+  assert.ok(html.includes('aria-controls="profile-edit-tab-profile"'));
+  assert.ok(html.includes('aria-controls="profile-edit-tab-account"'));
+  for (const id of ['account-email-value', 'account-phone-value', 'account-username-value']) {
+    assert.ok(html.includes('id="' + id + '"'), 'informa??o da conta ausente: ' + id);
+  }
+  assert.ok(modalJs.includes('ArrowRight'), 'abas devem permitir navega??o pelo teclado');
+  assert.ok(modalJs.includes("closest('[hidden]')"), 'controles da aba oculta n?o podem entrar no foco modal');
+  assert.ok(css.includes('.profile-edit-tab[aria-selected="true"]'));
+  assert.ok(profileJs.includes('u.email'));
+  assert.ok(profileJs.includes('account-phone-value'));
+  assert.ok(api.includes('username email telefone'));
+  assert.ok(api.includes('email:       usuario.email'));
+});

@@ -62,7 +62,7 @@
   const prefilledName = String(prefillParams.get('nome') || '').trim().slice(0, 40);
   const prefilledPhone = UI.normalizePhone(prefillParams.get('telefone') || '');
   if (prefilledName) displayNameInput.value = prefilledName;
-  if (prefilledPhone.length >= 8 && prefilledPhone.length <= 15) phoneInput.value = prefilledPhone;
+  if (/^[1-9]\d{6,14}$/.test(prefilledPhone)) phoneInput.value = prefilledPhone;
   if (hasPrefill) {
     window.history.replaceState(null, '', window.location.pathname);
     showMessage('Seu nome e número foram preenchidos pelo Tico. Confira os dados antes de continuar.', 'info');
@@ -72,8 +72,8 @@
     return UI.normalizePhone(phoneInput.value);
   }
 
-  function phoneIsValid(number, minimum = 10) {
-    return number.length >= minimum && number.length <= 15;
+  function phoneIsValid(number) {
+    return /^[1-9]\d{6,14}$/.test(number);
   }
 
   function validateForm() {

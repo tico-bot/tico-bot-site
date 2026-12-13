@@ -45,6 +45,8 @@
     });
   }
 
+  // Recebe E.164 com ou sem pontuação e o converte ao formato PN usado
+  // pelo WhatsApp: somente dígitos, sem o sinal de +.
   function normalizePhone(value) {
     return String(value || '').replace(/\D/g, '');
   }

@@ -182,6 +182,8 @@ test('o perfil só troca o token mágico uma vez e não depende de Chart.js para
 test('exibe o XP dentro do nível atual e calcula a barra corretamente', () => {
   const { context, elements } = createContext();
   context.usuarioTeste = {
+    email: 'felipe@example.com',
+    username: 'felipe_123',
     nome: 'Usuário Teste',
     telefone: '+5511999999999',
     xp: 59000,
@@ -204,6 +206,9 @@ test('exibe o XP dentro do nível atual e calcula a barra corretamente', () => {
   assert.equal(elements.get('xp-prox-txt').textContent, 'Nível 113: 59.2k XP total');
   assert.equal(elements.get('barra-xp').style.width, '78%');
   assert.equal(elements.get('perfil-numero').textContent, '+5511999999999');
+  assert.equal(elements.get('account-email-value').textContent, 'felipe@example.com');
+  assert.equal(elements.get('account-phone-value').textContent, '+5511999999999');
+  assert.equal(elements.get('account-username-value').textContent, '@felipe_123');
   assert.equal(elements.get('act-quiz').textContent, '4');
 });
 

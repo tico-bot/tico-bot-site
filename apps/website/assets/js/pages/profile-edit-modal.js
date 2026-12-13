@@ -11,6 +11,37 @@
 
   if (!overlay || !dialog || !openButton) return;
 
+  const tabs = [...dialog.querySelectorAll("[role=\"tab\"][aria-controls]")];
+  function activateTab(tab, moveFocus = false) {
+    if (!tab) return;
+    tabs.forEach(item => {
+      const active = item === tab;
+      item.setAttribute('aria-selected', String(active));
+      item.tabIndex = active ? 0 : -1;
+      item.classList.toggle('is-active', active);
+      const panel = document.getElementById(item.getAttribute('aria-controls'));
+      if (panel) {
+        panel.hidden = !active;
+        if (active) panel.scrollTop = 0;
+      }
+    });
+    if (moveFocus) tab.focus();
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateTab(tab));
+    tab.addEventListener('keydown', event => {
+      let nextIndex = index;
+      if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      activateTab(tabs[nextIndex], true);
+    });
+  });
+
   // A área do perfil tem uma animação com transform. Um elemento fixed dentro
   // dela pode ser posicionado relativamente ao main; mover o modal para body
   // garante que o centro e a rolagem usam sempre a viewport real.
@@ -21,12 +52,13 @@
   function focusableElements() {
     return [...dialog.querySelectorAll(
       'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])'
-    )].filter(element => !element.hidden && element.getAttribute('aria-hidden') !== 'true');
+    )].filter(element => !element.closest('[hidden]') && element.getAttribute('aria-hidden') !== 'true');
   }
 
   function openDialog() {
     if (!overlay.hidden) return;
     previousFocus = document.activeElement;
+    if (tabs.length) activateTab(tabs[0]);
     overlay.hidden = false;
     document.body.classList.add('profile-edit-open');
     openButton.setAttribute('aria-expanded', 'true');
