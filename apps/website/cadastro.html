@@ -72,15 +72,10 @@
           <div class="auth-fields-grid">
             <div class="field-group">
               <label for="idWhatsApp">Número do WhatsApp</label>
-              <div class="auth-otp-row">
-                <input id="idWhatsApp" name="telephone" type="tel" placeholder="5565999999999"
-                  autocomplete="tel" inputmode="numeric" maxlength="15" aria-describedby="whatsapp-hint" required />
-                <button type="button" class="btn-otp" id="btnEnviarCodigo">
-                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg>
-                  <span class="otp-btn-label">Enviar código</span>
-                </button>
-              </div>
-              <span class="field-hint" id="whatsapp-hint">DDI + DDD + número, somente dígitos.</span>
+              <input id="idWhatsApp" name="telephone" type="tel" placeholder="5565999999999"
+                autocomplete="tel" inputmode="numeric" maxlength="15" aria-describedby="whatsapp-hint" required />
+              <span class="field-hint" id="whatsapp-hint">DDI + DDD + número, somente dígitos. O link do /meupainel pode preencher este campo automaticamente.</span>
+              <p class="field-hint">Para receber o código, abra o privado do Tico Bot e envie <strong>/codigo</strong>. O código será enviado nesta conversa e expira em 10 minutos.</p>
             </div>
 
             <div class="field-group">
@@ -88,7 +83,7 @@
               <input id="codigo" name="one-time-code" type="text" placeholder="Código com 6 dígitos"
                 autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6"
                 aria-describedby="code-hint" required />
-              <span class="field-hint" id="code-hint">Enviado em uma conversa privada com o Tico. Expira em 10 minutos.</span>
+              <span class="field-hint" id="code-hint">Solicite no privado do Tico com /codigo. Expira em 10 minutos e só pode ser usado uma vez.</span>
             </div>
           </div>
         </section>
@@ -99,6 +94,12 @@
             <div><h3 id="register-credentials-title">Defina suas credenciais</h3><p>Esses dados serão usados para entrar na plataforma.</p></div>
           </div>
           <div class="auth-fields-grid">
+            <div class="field-group">
+              <label for="displayName">Nome de exibição</label>
+              <input id="displayName" name="displayName" type="text" placeholder="Como deseja aparecer no Tico"
+                autocomplete="name" minlength="2" maxlength="40" required />
+              <span class="field-hint">Seu nome será mostrado no perfil e poderá ser alterado depois.</span>
+            </div>
             <div class="field-group">
               <label for="email">Email</label>
               <input id="email" name="email" type="email" placeholder="seu@email.com"
@@ -153,6 +154,9 @@
 
   <script src="assets/js/core/icons.js" defer></script>
   <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/core/session-cache.js?v=20261213-auth-prefetch" defer></script>
+  <script src="assets/js/core/background-preloader.js?v=20261213-auth-prefetch" defer></script>
+  <script src="assets/js/core/auth-preloader.js?v=20261213-auth-prefetch" defer></script>
   <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>
   <script src="assets/js/auth/auth-ui.js" defer></script>
   <script src="./assets/js/auth/register.js" defer></script>

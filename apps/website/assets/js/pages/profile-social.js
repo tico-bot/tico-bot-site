@@ -484,6 +484,23 @@
   $('profile-views-overlay')?.addEventListener('click', event => {
     if (event.target === $('profile-views-overlay')) $('profile-views-overlay').hidden = true;
   });
+  let initialSocialLoadToken = null;
+
+  function startSocialForActiveSession() {
+    const currentToken = token();
+    if (!currentToken || currentToken === initialSocialLoadToken) return;
+    initialSocialLoadToken = currentToken;
+    void loadSocial({ force: true });
+  }
+
+  // /meupainel troca primeiro o token temporário por JWT. Não podemos tratar
+  // a ausência momentânea do JWT como logout: aguardamos a sessão ser gravada.
+  window.addEventListener('tico-auth-session-changed', startSocialForActiveSession);
+  window.addEventListener('tico-auth-state-change', event => {
+    if (event.detail?.member === true && event.detail?.verifying !== true) {
+      startSocialForActiveSession();
+    }
+  });
   window.addEventListener('tico-social-refresh', () => { void loadSocial({ force: true }); });
-  loadSocial();
+  startSocialForActiveSession();
 })();

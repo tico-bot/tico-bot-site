@@ -34,7 +34,7 @@ test('Cadastro agrupa confirmação do WhatsApp e credenciais em etapas distinta
   assert.match(html, /class="auth-shell auth-shell--register"/);
   assert.match(html, /register-phone-title/);
   assert.match(html, /register-credentials-title/);
-  for (const id of ['idWhatsApp', 'btnEnviarCodigo', 'codigo', 'email', 'username', 'password', 'passwordConfirm', 'btnCadastrar']) {
+  for (const id of ['idWhatsApp', 'displayName', 'codigo', 'email', 'username', 'password', 'passwordConfirm', 'btnCadastrar']) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(html, /autocomplete="one-time-code"/);
@@ -44,8 +44,10 @@ test('Cadastro agrupa confirmação do WhatsApp e credenciais em etapas distinta
   assert.match(css, /\.auth-fields-grid/);
   assert.match(css, /@media \(max-width: 760px\)/);
   assert.match(css, /@media \(max-width: 480px\)/);
-  assert.match(script, /\/auth\/otp\/enviar/);
+  assert.doesNotMatch(script, /\/auth\/otp\/enviar/);
   assert.match(script, /\/auth\/cadastrar/);
+  assert.match(html, /\/codigo/);
+  assert.match(script, /displayName/);
   assert.match(script, /UI\.passwordIssue\(password\)/);
 });
 

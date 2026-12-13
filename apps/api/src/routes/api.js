@@ -4247,6 +4247,7 @@ router.post('/auth/cadastrar', rateLimitCadastro, async (req, res) => {
       username: usernameLimpo,
       password: passwordLimpa,
       email: emailLimpo,
+      displayName: nomeExibicao,
       code: codigoLimpo,
     } = validation.value;
 
@@ -4295,7 +4296,14 @@ router.post('/auth/cadastrar', rateLimitCadastro, async (req, res) => {
           { $or: [{ passwordHash: { $exists: false } }, { passwordHash: null }] },
         ],
       },
-      { $set: { username: usernameLimpo, passwordHash, telefone: digitosBase, email: emailLimpo, role: roleInicial } },
+      { $set: {
+        username: usernameLimpo,
+        passwordHash,
+        telefone: digitosBase,
+        email: emailLimpo,
+        displayName: nomeExibicao || usuario.displayName || usuario.nome || null,
+        role: roleInicial,
+      } },
       { new: true, runValidators: true },
     ).select('idWhatsApp').lean();
 

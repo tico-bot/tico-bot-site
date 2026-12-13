@@ -4,6 +4,8 @@
   const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
   const UI = window.TicoAuthUI;
   if (!UI) throw new Error('A interface de autenticação não foi carregada.');
+  const prefillParams = new URLSearchParams(window.location.search);
+  const hasPrefill = prefillParams.has('nome') || prefillParams.has('telefone');
 
   const legacyJwt = localStorage.getItem('jwt');
   if (legacyJwt && !sessionStorage.getItem('piro_jwt')) {
@@ -12,7 +14,7 @@
   localStorage.removeItem('jwt');
 
   const existingToken = sessionStorage.getItem('piro_jwt');
-  if (existingToken) {
+  if (existingToken && !hasPrefill) {
     try {
       const response = await window.fetch(API + '/user/me', {
         headers: { Authorization: 'Bearer ' + existingToken, Accept: 'application/json' },
@@ -35,16 +37,15 @@
   }
 
   const form = document.getElementById('cadastroForm');
-  const sendCodeButton = document.getElementById('btnEnviarCodigo');
   const submitButton = document.getElementById('btnCadastrar');
   const messageBox = document.getElementById('cadastroMsg');
   const phoneInput = document.getElementById('idWhatsApp');
+  const displayNameInput = document.getElementById('displayName');
   const codeInput = document.getElementById('codigo');
   const emailInput = document.getElementById('email');
   const usernameInput = document.getElementById('username');
   const passwordInput = document.getElementById('password');
   const confirmInput = document.getElementById('passwordConfirm');
-  const sendCodeLabel = sendCodeButton.querySelector('.otp-btn-label');
 
   UI.bindPasswordToggle(document.querySelector('.toggle-pw'), passwordInput);
   UI.bindPasswordToggle(document.querySelector('.toggle-pw2'), confirmInput);
@@ -58,10 +59,13 @@
     UI.clearMessage(messageBox);
   }
 
-  function setCodeSending(sending) {
-    sendCodeButton.disabled = Boolean(sending);
-    sendCodeButton.setAttribute('aria-busy', String(Boolean(sending)));
-    sendCodeLabel.textContent = sending ? 'Enviando…' : 'Enviar código';
+  const prefilledName = String(prefillParams.get('nome') || '').trim().slice(0, 40);
+  const prefilledPhone = UI.normalizePhone(prefillParams.get('telefone') || '');
+  if (prefilledName) displayNameInput.value = prefilledName;
+  if (prefilledPhone.length >= 8 && prefilledPhone.length <= 15) phoneInput.value = prefilledPhone;
+  if (hasPrefill) {
+    window.history.replaceState(null, '', window.location.pathname);
+    showMessage('Seu nome e número foram preenchidos pelo Tico. Confira os dados antes de continuar.', 'info');
   }
 
   function normalizePhone() {
@@ -72,52 +76,9 @@
     return number.length >= minimum && number.length <= 15;
   }
 
-  async function sendVerificationCode() {
-    clearMessage();
-    const number = normalizePhone();
-    if (!phoneIsValid(number, 8)) {
-      UI.setInvalid(phoneInput, true);
-      showMessage('Informe um número válido com DDI, DDD e telefone.');
-      phoneInput.focus();
-      return;
-    }
-
-    setCodeSending(true);
-    try {
-      const response = await fetch(`${API}/auth/otp/enviar`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idWhatsApp: `${number}@s.whatsapp.net` }),
-      });
-      const data = await UI.readJson(response);
-
-      if (response.status === 429) {
-        showMessage('Muitas solicitações de código. Aguarde alguns minutos e tente novamente.');
-        return;
-      }
-      if (response.status >= 500) {
-        showMessage(data.error || 'O serviço de mensagens está indisponível. Tente novamente mais tarde.');
-        return;
-      }
-      if (!response.ok) {
-        showMessage(data.error || 'Não foi possível processar o número informado.');
-        return;
-      }
-
-      showMessage(
-        data.message || 'Se o número estiver associado a um perfil elegível, você receberá um código na conversa privada com o Tico Bot.',
-        'info',
-      );
-      codeInput.focus();
-    } catch {
-      showMessage('Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.');
-    } finally {
-      setCodeSending(false);
-    }
-  }
-
   function validateForm() {
     const number = normalizePhone();
+    const displayName = displayNameInput.value.trim();
     const email = emailInput.value.trim().toLowerCase();
     const username = usernameInput.value.trim().toLowerCase();
     const password = passwordInput.value;
@@ -128,6 +89,12 @@
       UI.setInvalid(phoneInput, true);
       showMessage('Número inválido. Use DDI + DDD + número, somente dígitos.');
       phoneInput.focus();
+      return null;
+    }
+    if (displayName.length < 2 || displayName.length > 40) {
+      UI.setInvalid(displayNameInput, true);
+      showMessage('O nome de exibição deve ter entre 2 e 40 caracteres.');
+      displayNameInput.focus();
       return null;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) {
@@ -165,6 +132,7 @@
 
     return {
       idWhatsApp: `${number}@s.whatsapp.net`,
+      displayName,
       email,
       username,
       password,
@@ -183,8 +151,6 @@
     if (status >= 500) return 'O serviço está temporariamente indisponível. Tente novamente mais tarde.';
     return 'Não foi possível criar sua conta. Tente novamente.';
   }
-
-  sendCodeButton.addEventListener('click', sendVerificationCode);
 
   form.addEventListener('submit', async event => {
     event.preventDefault();

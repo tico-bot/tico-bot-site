@@ -12,13 +12,17 @@ const read = file => fs.readFileSync(path.join(WEBSITE, file), 'utf8');
 const readApi = file => fs.readFileSync(path.join(API, 'src', file), 'utf8');
 const readDist = file => fs.readFileSync(path.join(ROOT, 'dist', file), 'utf8');
 
-test('cadastro envia OTP e exige código no pedido de cadastro', () => {
+test('cadastro exige OTP emitido no privado pelo comando /codigo', () => {
   const page = read('cadastro.html');
   const script = read('assets/js/auth/register.js');
   const api = readApi('routes/api.js');
-  assert.match(page, /id="btnEnviarCodigo"/);
+  assert.doesNotMatch(page, /btnEnviarCodigo/);
+  assert.match(page, /id="displayName"/);
   assert.match(page, /id="codigo"[^>]*pattern="\[0-9\]\{6\}"/);
-  assert.ok(script.includes('/auth/otp/enviar'));
+  assert.doesNotMatch(script, /auth\/otp\/enviar/);
+  assert.match(script, /hasPrefill/);
+  assert.match(script, /prefillParams\.get\('nome'\)/);
+  assert.match(script, /prefillParams\.get\('telefone'\)/);
   assert.ok(script.includes('/auth/cadastrar'));
   assert.match(script, /codigo:\s*code/);
   assert.match(script, /UI\.passwordIssue\(password\)/);

@@ -126,9 +126,29 @@ test('comentários dos Stories são pré-carregados pelo Tico Inteligente', () =
   assert.match(comments, /cacheComments/);
 });
 
+test('Tico Inteligente pré-carrega telas públicas durante login e cadastro sem chamar APIs privadas', () => {
+  for (const page of ['login.html', 'cadastro.html']) {
+    const html = read('apps/website/' + page);
+    const config = html.indexOf('assets/js/core/api-config.js');
+    const cache = html.indexOf('assets/js/core/session-cache.js');
+    const preloader = html.indexOf('assets/js/core/background-preloader.js');
+    assert.ok(config >= 0, page + ' carrega a configuração da API');
+    assert.ok(cache > config, page + ' carrega o cache antes do Tico Inteligente');
+    assert.ok(preloader > cache, page + ' carrega o Tico Inteligente');
+  }
+  const source = read('apps/website/assets/js/core/auth-preloader.js');
+  const privatePreloader = read('apps/website/assets/js/core/background-preloader.js');
+  assert.match(source, /PAGES = \['perfil\.html', 'buscar\.html', 'ppp\.html', 'ticobox\.html'\]/);
+  assert.match(source, /TicoAuthPreloader/);
+  assert.match(source, /credentials: 'omit'/);
+  assert.match(source, /cache: 'force-cache'/);
+  assert.match(privatePreloader, /if \(running \|\| !readToken\(\)/);
+});
+
 test('os módulos do pré-carregamento continuam pequenos e independentes', () => {
   for (const relative of [
     'apps/website/assets/js/core/background-preloader.js',
+    'apps/website/assets/js/core/auth-preloader.js',
     'apps/website/assets/js/core/ppp-photo-cache.js',
     'apps/website/assets/js/core/story-comments-cache.js',
     'apps/website/assets/js/pages/ticobox-story-comments-panel.js',
