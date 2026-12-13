@@ -116,6 +116,7 @@
 }
 .ticobox-story-comments-send:disabled { display: none; }
 .ticobox-story-comments-send:not(:disabled):active { transform: scale(.92); }
+.ticobox-story-comments-send svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ticobox-story-comments-replying { display: flex; align-items: center; gap: 8px; padding: 0 2px 6px; color: #aebfe0; font-size: 8px; }
 .ticobox-story-comments-replying[hidden] { display: none !important; }
 .ticobox-story-comments-replying button { padding: 0; border: 0; background: none; color: #ddd; font-size: 13px; cursor: pointer; }

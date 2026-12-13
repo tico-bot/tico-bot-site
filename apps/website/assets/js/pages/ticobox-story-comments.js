@@ -27,7 +27,7 @@
     const target = $('ticobox-story-comments-count');
     if (target) target.textContent = total > 99 ? '99+' : String(total);
     $('ticobox-story-comments-open')?.setAttribute('aria-label',
-      total + (total === 1 ? ' comentÃ¡rio. Abrir comentÃ¡rios.' : ' comentÃ¡rios. Abrir comentÃ¡rios.'));
+      total + (total === 1 ? ' comentário. Abrir comentários.' : ' comentários. Abrir comentários.'));
   }
   function relativeTime(value) {
     const time = new Date(value || Date.now()).getTime();
@@ -98,7 +98,7 @@
     if (state.loading || state.loadError) {
       const status = document.createElement('p');
       status.className = 'ticobox-story-comments-empty' + (state.loadError ? ' is-error' : '');
-      status.textContent = state.loadError || 'Carregando comentÃ¡rios...';
+      status.textContent = state.loadError || 'Carregando comentários...';
       list.append(status);
       return;
     }
@@ -124,7 +124,7 @@
     const username = comment.author?.username;
     $('ticobox-story-comments-replying').hidden = false;
     $('ticobox-story-comments-replying-text').textContent = 'Respondendo a '
-      + (username ? '@' + username : (comment.author?.name || 'este comentÃ¡rio'));
+      + (username ? '@' + username : (comment.author?.name || 'este comentário'));
     const input = $('ticobox-story-comments-input');
     input.value = username ? '@' + username + ' ' : '';
     updateComposer();
@@ -213,7 +213,7 @@
       state.comments = Array.isArray(result.comments) ? result.comments : [];
       updateCount(result.commentsCount ?? state.comments.length);
     } catch (error) {
-      if (String(state.story?.id || '') === storyId) state.loadError = error.message || 'NÃ£o foi possÃ­vel carregar os comentÃ¡rios.';
+      if (String(state.story?.id || '') === storyId) state.loadError = error.message || 'Não foi possível carregar os comentários.';
     } finally {
       if (String(state.story?.id || '') === storyId) {
         state.loading = false;
@@ -227,7 +227,7 @@
       const result = await state.getCurrentProfile();
       state.currentProfile = result?.profile || null;
       if (state.currentProfile) renderAvatar($('ticobox-story-comments-avatar'), state.currentProfile);
-    } catch { /* MantÃ©m a inicial como alternativa. */ }
+    } catch { /* Mantém a inicial como alternativa. */ }
   }
   function open() {
     if (state.open || !state.story?.id) return;
@@ -285,7 +285,7 @@
     } catch (error) {
       const status = document.createElement('p');
       status.className = 'ticobox-story-comments-inline-error';
-      status.textContent = error.message || 'NÃ£o foi possÃ­vel publicar o comentÃ¡rio.';
+      status.textContent = error.message || 'Não foi possível publicar o comentário.';
       $('ticobox-story-comments-list').append(status);
     } finally {
       state.sending = false;
@@ -305,7 +305,7 @@
     } catch (error) {
       const status = document.createElement('p');
       status.className = 'ticobox-story-comments-inline-error';
-      status.textContent = error.message || 'NÃ£o foi possÃ­vel excluir o comentÃ¡rio.';
+      status.textContent = error.message || 'Não foi possível excluir o comentário.';
       $('ticobox-story-comments-list').append(status);
     }
   }

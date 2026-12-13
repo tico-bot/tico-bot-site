@@ -204,6 +204,7 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
   const storyActionsCss = readWebsite('assets/css/pages/ticobox-story-actions.css');
   const comments = readWebsite('assets/js/pages/ticobox-story-comments.js');
   const commentsCss = readWebsite('assets/css/pages/ticobox-story-comments.css');
+  const commentsApi = readApi('src/routes/api.ticobox-story-comments.js');
 
   assert.match(profile, /<div class="profile-avatar-wrap">\s*<div class="avatar profile-avatar" id="avatar-iniciais" aria-hidden="true">-<\/div>\s*<a class="profile-ticobox-trigger" href="ticobox\.html" aria-label="Abrir TicoBox"/);
   assert.match(profile, /profile-ticobox-trigger[^>]*>[\s\S]*?<span aria-hidden="true">\+<\/span>/);
@@ -235,15 +236,28 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
     'ticobox-story-comments-send', 'ticobox-story-comments-suggestions',
   ]) assert.ok(search.includes('id="' + id + '"'), 'ação ausente no visualizador: ' + id);
   assert.ok(search.includes('ticobox-story-actions.css?v=20261213-story-comments'));
+  const storyMarkupStart = search.indexOf('<section id="ticobox-story-viewer"');
+  const storyMarkupEnd = search.indexOf('<script src="assets/js/pages/ticobox-story-likes.js');
+  const storyMarkup = search.slice(storyMarkupStart, storyMarkupEnd);
+  const badEncodingMarkers = [0x00C3, 0x00C2, 0x00E2, 0xFFFD].map(code => String.fromCharCode(code));
+  assert.ok(storyMarkup.includes('Adicionar coment'));
+  assert.ok(storyMarkup.includes('Visualiza'));
+  assert.ok(comments.includes('Carregando coment'));
+  assert.ok(commentsApi.includes('Escreva um coment'));
+  for (const marker of badEncodingMarkers) {
+    assert.equal(storyMarkup.includes(marker), false, 'Story markup contains corrupted text.');
+    assert.equal(comments.includes(marker), false, 'Story comments script contains corrupted text.');
+    assert.equal(commentsApi.includes(marker), false, 'Story comments API contains corrupted text.');
+  }
   assert.ok(search.includes('ticobox-story-comments.css?v=20261213-instagram-story-comments'));
-  assert.ok(search.includes('ticobox-story-comments.js?v=20261213-instagram-story-comments'));
+  assert.ok(search.includes('ticobox-story-comments.js?v=20261213-story-utf8-copy'));
   assert.match(comments, /bindDismissGesture/);
   assert.match(commentsCss, /rgba\(103, 105, 111, \.82\)/);
   assert.match(commentsCss, /ticobox-story-comments-handle::after/);
   assert.ok(search.includes('ticobox-story-insights.css?v=20261212-story-insights-palette'));
   assert.ok(search.includes('ticobox-stories.css?v=20261212-story-mobile-navigation'));
-  assert.ok(search.includes('ticobox-story-likes.js?v=20261212-story-like-visibility'));
-  assert.ok(search.includes('ticobox-story-insights.js?v=20261212-story-insights-contrast'));
+  assert.ok(search.includes('ticobox-story-likes.js?v=20261213-story-utf8-copy'));
+  assert.ok(search.includes('ticobox-story-insights.js?v=20261213-story-utf8-copy'));
   assert.ok(search.includes('ticobox-story-gestures.js?v=20261212-story-gestures'));
   const gestures = readWebsite('assets/js/pages/ticobox-story-gestures.js');
   assert.match(stories, /TicoStoryGestures\?\.init/);
