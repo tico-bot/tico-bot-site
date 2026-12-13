@@ -14,10 +14,12 @@ test('o pré-carregador central está nas principais páginas autenticadas após
     const html = read('apps/website/' + page);
     const cache = html.indexOf('assets/js/core/session-cache.js');
     const media = html.indexOf('assets/js/core/story-image-cache.js');
+    const photoCache = html.indexOf('assets/js/core/ppp-photo-cache.js');
     const loader = html.indexOf('assets/js/core/background-preloader.js');
     assert.ok(cache >= 0, page + ' carrega o cache de sessão');
     assert.ok(media > cache, page + ' carrega o cache de mídia após o cache de sessão');
-    assert.ok(loader > media, page + ' carrega o pré-carregador após suas dependências');
+    assert.ok(photoCache > media, page + ' carrega o cache de foto PPP após o cache de mídia');
+    assert.ok(loader > photoCache, page + ' carrega o pré-carregador após suas dependências');
   }
 });
 
@@ -55,6 +57,32 @@ test('o pré-carregador prepara feeds sociais, notificações, fotos e avatares'
   assert.match(source, /90 \* 1000/);
 });
 
+test('Tico Inteligente pré-carrega a foto PPP em segundo plano e reutiliza o blob em memória', async () => {
+  const preloader = read('apps/website/assets/js/core/background-preloader.js');
+  const moduleSource = read('apps/website/assets/js/core/ppp-photo-cache.js');
+  const page = read('apps/website/assets/js/pages/ppp.js');
+  assert.match(preloader, /pppPhotoCache\?\.preload\(pppResult\.status === 'fulfilled' \? pppResult\.value\.home/);
+  assert.match(preloader, /loadPPPPhoto: code => pppPhotoCache\?\.load\(code\)/);
+  assert.match(page, /TicoBackgroundPreloader\?\.loadPPPPhoto/);
+  assert.match(moduleSource, /credentials: 'omit'/);
+  assert.match(moduleSource, /blobs\.set\(key, blob\)/);
+  assert.doesNotMatch(moduleSource, /localStorage|sessionStorage\.setItem/);
+  const calls = [];
+  const blob = { size: 12, type: 'image/webp' };
+  const window = { TICO_API_MODE: 'local', sessionStorage: { removeItem() {} }, dispatchEvent() {} };
+  const sandbox = { window, CustomEvent: class CustomEvent {}, fetch: async (url, options) => { calls.push({ url, options }); return { ok: true, blob: async () => blob }; } };
+  require('node:vm').runInNewContext(moduleSource, sandbox);
+  const cache = window.TicoPPPPhotoCache.create({ getApiBase: () => 'https://tico.example/api', getToken: () => 'session-token', getTokenKey: token => token, isAllowed: () => true });
+  const prefetched = await cache.preload({ profiles: [{ code: '3FFA01BD', photoType: 'custom' }] });
+  const reused = await cache.load('3FFA01BD');
+  assert.strictEqual(prefetched, blob);
+  assert.strictEqual(reused, blob);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://tico.example/api/ppp/profiles/3FFA01BD/photo');
+  assert.equal(calls[0].options.headers.Authorization, 'Bearer session-token');
+  assert.equal(calls[0].options.targetAddressSpace, 'loopback');
+});
+
 test('as telas compartilham as requisições em segundo plano em vez de duplicá-las', () => {
   const modules = [
     'apps/website/assets/js/pages/ticobox-stories.js',
@@ -70,7 +98,7 @@ test('as telas compartilham as requisições em segundo plano em vez de duplicá
 test('a área pessoal reutiliza os contadores preparados pelo Tico Inteligente', () => {
   const html = read('apps/website/perfil.html');
   const ownProfile = read('apps/website/assets/js/pages/profile-social.js');
-  assert.match(html, /background-preloader\.js\?v=20261213-profile-social-prefetch/);
+  assert.match(html, /background-preloader\.js\?v=20261213-ppp-photo-prefetch/);
   assert.match(ownProfile, /TicoBackgroundPreloader\?\.loadProfileStats/);
   assert.match(ownProfile, /renderProfileViewsSummary\(stats\.views\)/);
   assert.match(ownProfile, /loadProfileStats\(\{ force: true \}\)/);
@@ -101,6 +129,7 @@ test('comentários dos Stories são pré-carregados pelo Tico Inteligente', () =
 test('os módulos do pré-carregamento continuam pequenos e independentes', () => {
   for (const relative of [
     'apps/website/assets/js/core/background-preloader.js',
+    'apps/website/assets/js/core/ppp-photo-cache.js',
     'apps/website/assets/js/core/story-comments-cache.js',
     'apps/website/assets/js/pages/ticobox-story-comments-panel.js',
     'apps/website/assets/js/core/story-image-cache.js',

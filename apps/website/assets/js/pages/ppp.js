@@ -55,12 +55,14 @@
 
   async function loadPhotoImages(profiles) {
     const codes = [...new Set(profiles
-      .filter(profile => profile?.photoType === 'custom')
+      .filter(profile => ['custom', 'whatsapp'].includes(profile?.photoType))
       .map(profile => profile.code))];
     await Promise.allSettled(codes.map(async code => {
       let url = state.photoUrls.get(code);
       if (!url) {
-        const blob = await state.api.photo(code);
+        const blob = window.TicoBackgroundPreloader?.loadPPPPhoto
+          ? await window.TicoBackgroundPreloader.loadPPPPhoto(code)
+          : await state.api.photo(code);
         url = URL.createObjectURL(blob);
         state.photoUrls.set(code, url);
       }
@@ -87,17 +89,16 @@
     state.discoverySource = code;
     const button = $('ppp-discovery-load');
     setBusy(button, true, 'Buscando…');
+    $('ppp-discovery-screen')?.setAttribute('aria-busy', 'true');
+    notify('', '');
     try {
       const result = await state.api.discovery(code);
-      state.discovery = Array.isArray(result.profiles) ? result.profiles : [];
-      render.renderDiscovery(state);
-      await loadPhotoImages(state.discovery.length ? [state.discovery[0]] : []);
-      if (!state.discovery.length) notify('Nenhum perfil novo e compatível foi encontrado para este perfil.', 'info');
-      else notify(state.discovery.length + ' perfis compatíveis carregados.', 'success');
+      state.discovery = Array.isArray(result.profiles) ? result.profiles : []; render.renderDiscovery(state);
+      if (state.discovery.length) await loadPhotoImages([state.discovery[0]]);
     } catch (error) {
-      notify(error.message, 'error');
       render.renderDiscoveryMessage(error.message);
     } finally {
+      $('ppp-discovery-screen')?.setAttribute('aria-busy', 'false');
       setBusy(button, false);
     }
   }
@@ -210,6 +211,7 @@
   }
 
   async function handleDiscoveryClick(event) {
+    if (event.target.closest('[data-discovery-retry]')) { void loadDiscovery(state.discoverySource); return; }
     const button = event.target.closest('[data-ppp-choice]');
     if (!button) return;
     const choice = button.dataset.pppChoice;
@@ -230,7 +232,7 @@
       if (state.discovery.length) await loadPhotoImages([state.discovery[0]]);
       else await loadDiscovery(sourceCode);
     } catch (error) {
-      notify(error.message, 'error');
+      render.renderDiscoveryMessage(error.message);
       setBusy(button, false);
     }
   }

@@ -81,7 +81,10 @@
     $('ppp-overview-status').textContent = state.profiles.length ? 'Perfil ativo' : 'Sem perfil';
 
     profileArea.innerHTML = first
-      ? '<span class="ppp-avatar-placeholder"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="' + window.TICO_SPRITE_URL + 'user-round"></use></svg></span>' +
+      ? '<span class="ppp-avatar-placeholder"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="' + window.TICO_SPRITE_URL + 'user-round"></use></svg>' +
+        (['custom', 'whatsapp'].includes(first.photoType)
+          ? '<img class="ppp-overview-avatar-image" data-profile-photo="' + escapeHtml(first.code) + '" alt="Foto PPP de ' + escapeHtml(first.name) + '" hidden />'
+          : '') + '</span>' +
         '<div><strong>' + escapeHtml(first.name) + '</strong><p>' + escapeHtml(first.age) + ' anos · ' +
         escapeHtml(first.ageBand || 'Faixa a corrigir') + ' · Perfil<br>Código: ' +
         escapeHtml(first.code) + '</p><small>' + escapeHtml(publicDetails(first).join(' · ')) + '</small></div>'
@@ -173,9 +176,14 @@
     const list = $('ppp-discovery-list');
     const count = $('ppp-discovery-count');
     if (count) count.textContent = 'Busca indisponível';
-    if (list) list.innerHTML = '<div class="ppp-discovery-empty"><strong>Não foi possível carregar os perfis.</strong><p>' +
-      escapeHtml(message || 'Tente novamente em instantes.') +
-      '</p><button class="ppp-button ppp-button-secondary" type="button" data-discovery-close>Voltar ao PPP</button></div>';
+    if (list) list.innerHTML = '<div class="ppp-discovery-empty ppp-discovery-error" role="alert">' +
+      '<span class="ppp-discovery-empty-icon" aria-hidden="true">!</span>' +
+      '<strong>Não foi possível carregar os perfis.</strong><p>' +
+      escapeHtml(message || 'A rede PPP está temporariamente indisponível. Tente novamente em instantes.') +
+      '</p><div class="ppp-discovery-empty-actions">' +
+      '<button class="ppp-button" type="button" data-discovery-retry>Tentar novamente</button>' +
+      '<button class="ppp-button ppp-button-secondary" type="button" data-discovery-close>Voltar ao PPP</button>' +
+      '</div></div>';
   }
 
   function renderMatches(state) {

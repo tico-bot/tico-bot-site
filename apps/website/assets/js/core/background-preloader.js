@@ -105,6 +105,10 @@
     getJSON, cacheRead, cacheWrite, apiBase, tokenKey, readToken,
     isAllowed: () => !isDataLimited() && document.visibilityState !== 'hidden',
   });
+  const pppPhotoCache = window.TicoPPPPhotoCache?.create({
+    getApiBase: socialApiBase, getToken: readToken, getTokenKey: tokenKey,
+    isAllowed: () => !isMediaLimited() && document.visibilityState !== 'hidden',
+  });
 
   async function loadStories() {
     const cached = cacheRead('stories-feed');
@@ -314,11 +318,8 @@
     lastRunAt = Date.now();
 
     try {
-      const [storiesResult, notesResult] = await Promise.allSettled([
-        loadStories(),
-        loadNotes(),
-        loadProfileStats(),
-        loadPPPStats({ force }),
+      const [storiesResult, notesResult, , pppResult] = await Promise.allSettled([
+        loadStories(), loadNotes(), loadProfileStats(), loadPPPStats({ force }),
       ]);
       const stories = storiesResult.status === 'fulfilled' ? storiesResult.value : null;
       const notes = notesResult.status === 'fulfilled' ? notesResult.value : null;
@@ -333,6 +334,7 @@
         const people = collectPeople(stories, notes, notifications);
         await preloadAvatars(people);
       });
+      scheduleIdle(() => pppPhotoCache?.preload(pppResult.status === 'fulfilled' ? pppResult.value.home : null), 1400);
       scheduleIdle(() => storyCommentsCache?.preload(stories, { base: window.TICO_SITE_API_BASE || apiBase() }), 1800);
       scheduleIdle(() => preloadStoryImages(stories), 2600);
     } finally {
@@ -361,6 +363,7 @@
       started = false;
       if (refreshTimer) window.clearTimeout(refreshTimer);
       refreshTimer = null;
+      pppPhotoCache?.clear();
     }
   }
 
@@ -386,6 +389,7 @@
     loadPPPStats,
     getPPPStats,
     cachePPPStats,
+    loadPPPPhoto: code => pppPhotoCache?.load(code),
     start,
     refresh: runPreload,
   });

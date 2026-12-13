@@ -55,6 +55,42 @@ test('a página PPP apresenta as cinco áreas e os formulários de operação', 
   assert.match(liveCss, /@media\s*\(max-width:\s*560px\)[\s\S]*\.ppp-discovery-controls\s*>\s*\.ppp-button\s*\{[^}]*width:\s*100%/);
 });
 
+test('a área pessoal apresenta a foto personalizada do perfil PPP ativo', () => {
+  const renderSource = read('assets/js/ppp/ppp-render.js');
+  const page = read('assets/js/pages/ppp.js');
+  const css = read('assets/css/pages/ppp-sections.css');
+  const elements = Object.fromEntries([
+    'ppp-overview-profile', 'ppp-overview-groups', 'ppp-metric-profiles',
+    'ppp-metric-groups', 'ppp-metric-matches', 'ppp-overview-status',
+    'ppp-overview-group-status',
+  ].map(id => [id, { innerHTML: '', textContent: '' }]));
+  const window = { TICO_SPRITE_URL: '/assets/icons/tico.svg#' };
+  const document = { getElementById: id => elements[id] || null };
+
+  vm.runInNewContext(renderSource, { window, document });
+  window.TicoPPPRender.renderOverview({
+    profiles: [{
+      name: 'Felipe',
+      age: 14,
+      ageBand: '13-17',
+      code: '3FFA01BD',
+      photoType: 'custom',
+      sex: 'masculino',
+      gender: 'homem',
+    }],
+    matches: [],
+  });
+
+  const overview = elements['ppp-overview-profile'].innerHTML;
+  assert.match(overview, /ppp-overview-avatar-image/);
+  assert.match(overview, /data-profile-photo="3FFA01BD"/);
+  assert.match(overview, /alt="Foto PPP de Felipe"/);
+  assert.match(page, /TicoBackgroundPreloader\?\.loadPPPPhoto/);
+  assert.match(page, /\['custom', 'whatsapp'\]\.includes\(profile\?\.photoType\)/);
+  assert.match(page, /querySelectorAll\('img\[data-profile-photo=/);
+  assert.match(css, /\.ppp-overview-avatar-image[\s\S]*object-fit:\s*cover/);
+});
+
 test('a descoberta usa uma tela dedicada e apresenta apenas um perfil por vez', () => {
   const render = read('assets/js/ppp/ppp-render.js');
   const ui = read('assets/js/ppp/ppp-ui.js');
@@ -62,14 +98,22 @@ test('a descoberta usa uma tela dedicada e apresenta apenas um perfil por vez', 
   assert.match(render, /const profile = state\.discovery\[0\]/);
   assert.doesNotMatch(render, /state\.discovery\.map/);
   assert.match(render, /function renderDiscoveryMessage/);
-  assert.match(page, /loadPhotoImages\(state\.discovery\.length \? \[state\.discovery\[0\]\] : \[\]\)/);
+  assert.match(page, /if \(state\.discovery\.length\) await loadPhotoImages\(\[state\.discovery\[0\]\]\)/);
   assert.match(render, /data-ppp-choice="pega"/);
   assert.match(render, /data-ppp-choice="pensa"/);
   assert.match(render, /data-ppp-choice="passa"/);
   assert.match(ui, /function openDiscovery/);
   assert.match(ui, /function closeDiscovery/);
+  assert.match(ui, /discoveryReturnFocus/);
+  assert.match(ui, /removeAttribute\('inert'\)/);
   assert.match(ui, /aria/);
+  assert.match(render, /data-discovery-retry/);
+  assert.match(page, /data-discovery-retry/);
+  assert.doesNotMatch(page, /notify\(error\.message, 'error'\);\s*render\.renderDiscoveryMessage/);
   assert.match(page, /state\.discovery = state\.discovery\.filter/);
+  const css = read('assets/css/pages/ppp-live.css');
+  assert.match(css, /#ppp-discovery-screen:not\(\[hidden\]\)[\s\S]*position:\s*fixed !important/);
+  assert.match(css, /ppp-discovery-open \.tico-floating-nav/);
 });
 
 test('a camada de estado usa a API principal local, token Bearer e endpoints PPP', async () => {

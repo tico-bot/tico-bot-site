@@ -2,14 +2,18 @@
   'use strict';
 
   const VIEWS = Object.freeze(['overview', 'profile', 'discovery', 'matches', 'safety']);
+  let discoveryReturnFocus = null;
 
   function openDiscovery() {
     const screen = document.getElementById('ppp-discovery-screen');
-    if (!screen) return;
+    if (!screen || !screen.hidden) return;
+    discoveryReturnFocus = document.activeElement;
     screen.hidden = false;
+    screen.setAttribute('aria-busy', 'true');
     document.body.classList.add('ppp-discovery-open');
     const app = document.querySelector('main');
     if (app) app.inert = true;
+    document.querySelector('.tico-floating-nav')?.setAttribute('inert', '');
     document.getElementById('ppp-discovery-back')?.focus();
   }
 
@@ -17,10 +21,16 @@
     const screen = document.getElementById('ppp-discovery-screen');
     if (!screen || screen.hidden) return;
     screen.hidden = true;
+    screen.setAttribute('aria-busy', 'false');
     document.body.classList.remove('ppp-discovery-open');
     const app = document.querySelector('main');
     if (app) app.inert = false;
-    document.getElementById('ppp-discovery-load')?.focus();
+    document.querySelector('.tico-floating-nav')?.removeAttribute('inert');
+    const target = discoveryReturnFocus?.isConnected
+      ? discoveryReturnFocus
+      : document.getElementById('ppp-discovery-load');
+    discoveryReturnFocus = null;
+    target?.focus();
   }
 
   function init() {
