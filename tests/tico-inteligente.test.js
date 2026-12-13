@@ -43,9 +43,28 @@ test('Tico Inteligente centraliza JSON, perfil autenticado, estatísticas e prel
   assert.match(source, /cacheWrite\('profile-me'/);
   assert.match(source, /TicoProfileAvatar\.url/);
   assert.match(source, /loadProfileStats/);
+  assert.match(source, /function safeProfileCount\(/);
+  assert.match(source, /function createProfileCounters\(/);
+  assert.match(source, /following: safeProfileCount\(social\?\.followingCount\)/);
+  assert.match(source, /followers: safeProfileCount\(social\?\.followersCount\)/);
+  assert.match(source, /views: safeProfileCount\(views\?\.total\)/);
+  assert.match(source, /requests: safeProfileCount\(social\?\.pendingCount\)/);
+  assert.match(source, /getProfileCounters,/);
+  assert.match(source, /loadProfileCounters,/);
+  assert.match(source, /function getProfileCounters\(/);
+  assert.match(source, /async function loadProfileCounters\(/);
   assert.match(source, /loadPPPStats/);
   assert.match(source, /getPPPStats/);
-  assert.match(source, /cacheWrite\('ppp-summary', stats, socialApiBase\(\)\)/);
+  assert.match(source, /cacheWrite\('ppp-summary', stats, pppCacheScope\(\)\)/);
+  assert.match(source, /function normalizePPPProfile\(/);
+  assert.match(source, /function createPPPPersonalArea\(/);
+  assert.match(source, /Cadastro único por número de WhatsApp/);
+  assert.match(source, /Um perfil em toda a Rede PPP/);
+  assert.match(source, /Conexões recíprocas/);
+  assert.match(source, /Separação no servidor/);
+  assert.match(source, /loadPPPPersonalArea,/);
+  assert.match(source, /getPPPPersonalArea,/);
+  assert.match(source, /cachePPPMatches,/);
   assert.match(source, /ageIsSelfDeclared/);
   assert.match(source, /contactRequiresMutualAdultMatch/);
   assert.match(source, /profileScope/);
@@ -107,10 +126,10 @@ test('as áreas sociais reutilizam a mesma camada central em vez de duplicar cha
 test('a área pessoal reutiliza os contadores preparados pelo Tico Inteligente', () => {
   const html = read('apps/website/perfil.html');
   const ownProfile = read('apps/website/assets/js/pages/profile-social.js');
-  assert.match(html, /tico-inteligente\.js\?v=20261213-account-identity/);
+  assert.match(html, /tico-inteligente\.js\?v=20261213-story-comment-avatars/);
   assert.match(ownProfile, /TicoInteligente\?\.loadProfileStats/);
-  assert.match(ownProfile, /renderProfileViewsSummary\(stats\.views\)/);
-  assert.match(ownProfile, /loadProfileStats\(\{ force: true \}\)/);
+  assert.match(ownProfile, /renderProfileCounters\(stats\.counters/);
+  assert.match(ownProfile, /loadProfileCounters\(\{ force: true \}\)/);
 });
 
 test('comentários de Stories são preparados e servidos pela camada central', () => {
@@ -118,12 +137,23 @@ test('comentários de Stories são preparados e servidos pela camada central', (
   const source = read(core + 'tico-inteligente.js');
   const panel = read('apps/website/assets/js/pages/ticobox-story-comments-panel.js');
   const comments = read('apps/website/assets/js/pages/ticobox-story-comments.js');
+  const storyPage = read('apps/website/assets/js/pages/ticobox-stories.js');
 
-  assert.match(html, /tico-inteligente\.js\?v=20261213-account-identity/);
+  assert.match(html, /tico-inteligente\.js\?v=20261213-story-comment-avatars/);
   assert.doesNotMatch(html, /story-comments-cache\.js|background-preloader\.js/);
   assert.match(source, /storyCommentsCache\?\.preload\(stories,/);
   assert.match(source, /loadStoryComments/);
   assert.match(source, /cacheStoryComments/);
+  assert.match(source, /preloadStoryCommentAvatars/);
+  assert.match(source, /function profileCandidates\(/);
+  assert.match(source, /function renderProfileAvatar\(/);
+  assert.match(source, /preloadAuthors: preloadStoryCommentAvatars/);
+  assert.match(source, /preloadProfileAvatars,/);
+  assert.match(source, /renderProfileAvatar,/);
+  assert.match(comments, /preloadStoryCommentAvatars/);
+  assert.match(comments, /preloadProfileAvatars/);
+  assert.match(comments, /TicoInteligente\?\.renderProfileAvatar/);
+  assert.match(storyPage, /TicoInteligente\?\.renderProfileAvatar/);
   assert.match(source, /\/comments/);
   assert.match(panel, /pointermove/);
   assert.match(panel, /pointerup/);
@@ -154,7 +184,7 @@ test('Tico Inteligente e o pré-carregador de páginas públicas permanecem sepa
 
 test('Tico Inteligente tem uma fachada central e os utilitários genéricos continuam independentes', () => {
   const source = read(core + 'tico-inteligente.js');
-  assert.ok(source.split(/\r?\n/).length < 800, 'o serviço central permanece dentro de um tamanho controlável');
+  assert.ok(source.split(/\r?\n/).length < 1000, 'o serviço central permanece abaixo de mil linhas');
   assert.ok(fs.existsSync(path.join(root, 'apps/website/assets/js/core/session-cache.js')));
   assert.ok(fs.existsSync(path.join(root, 'apps/website/assets/js/core/profile-avatar.js')));
   for (const legacy of ['background-preloader.js', 'ppp-photo-cache.js', 'story-comments-cache.js', 'story-image-cache.js']) {

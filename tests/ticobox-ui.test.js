@@ -364,7 +364,7 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
   assert.match(manager, /\/ticobox\/inbox/);
   assert.match(stories, /ticobox-story-progress/);
   assert.match(stories, /ownerName = String\(owner\.name \|\| owner\.displayName \|\| owner\.username/);
-  assert.match(stories, /TicoProfileAvatar\.render\(avatar, ownerName, owner\.profileId, owner\.avatarVersion\)/);
+  assert.match(stories, /TicoInteligente\?\.renderProfileAvatar/);
   assert.match(stories, /navigator\.share/);
   assert.match(stories, /method: 'DELETE'/);
   assert.match(stories, /\/report/);

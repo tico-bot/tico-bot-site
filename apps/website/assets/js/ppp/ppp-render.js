@@ -72,26 +72,59 @@
   }
 
   function renderOverview(state) {
-    const first = state.profiles[0];
+    const stats = window.TicoInteligente?.getPPPStats?.() || {};
+    const personalArea = window.TicoInteligente?.getPPPPersonalArea?.() || {};
+    const first = personalArea.profile || state.profiles[0];
     const profileArea = $('ppp-overview-profile');
     const groupsArea = $('ppp-overview-groups');
-    $('ppp-metric-profiles').textContent = String(state.profiles.length ? 1 : 0);
-    $('ppp-metric-groups').textContent = 'Global';
-    $('ppp-metric-matches').textContent = String(state.matches.length);
-    $('ppp-overview-status').textContent = state.profiles.length ? 'Perfil ativo' : 'Sem perfil';
+    const hasPhoto = first && (first.hasPhoto ?? ['custom', 'whatsapp'].includes(first.photoType));
+    const details = first && (Array.isArray(first.details) ? first.details : publicDetails(first));
+    const metrics = stats.metrics || {};
+    const ageBandsLabel = metrics.ageBands?.value
+      || (Array.isArray(stats.ageBands) ? stats.ageBands.join(' / ') : 'Indisponível');
+    [
+      ['profile', 'ppp-metric-profile-label', 'ppp-metric-profile-description'],
+      ['reach', 'ppp-metric-reach-label', 'ppp-metric-reach-description'],
+      ['matches', 'ppp-metric-matches-label', 'ppp-metric-matches-description'],
+      ['ageBands', 'ppp-metric-age-bands-label', 'ppp-metric-age-bands-description'],
+    ].forEach(([key, labelId, descriptionId]) => {
+      const metric = metrics[key];
+      if (!metric) return;
+      const label = $(labelId), description = $(descriptionId);
+      if (label) label.textContent = metric.label;
+      if (description) description.textContent = metric.description;
+    });
+
+    $('ppp-metric-profiles').textContent = String(metrics.profile?.value ?? stats.profiles ?? (state.profiles.length ? 1 : 0));
+    $('ppp-metric-groups').textContent = metrics.reach?.value || stats.reach || 'Indisponível';
+    $('ppp-metric-matches').textContent = String(metrics.matches?.value ?? stats.matches ?? state.matches.length);
+    $('ppp-metric-safety').textContent = ageBandsLabel;
+    $('ppp-overview-status').textContent = personalArea.status || (first ? 'Perfil ativo' : 'Sem perfil');
+
+    const section = $('ppp-overview-section');
+    const title = $('ppp-overview-title');
+    const privacy = $('ppp-overview-privacy');
+    const admin = $('ppp-overview-admin-label');
+    if (section) section.textContent = personalArea.section || 'ÁREA PESSOAL';
+    if (title) title.textContent = personalArea.title || 'Seu espaço PPP';
+    if (privacy) privacy.textContent = personalArea.privacyNote || 'Somente perfis associados à sua identidade autenticada.';
+    if (admin) admin.textContent = personalArea.actionLabel || 'Administrar perfil';
 
     profileArea.innerHTML = first
       ? '<span class="ppp-avatar-placeholder"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="' + window.TICO_SPRITE_URL + 'user-round"></use></svg>' +
-        (['custom', 'whatsapp'].includes(first.photoType)
-          ? '<img class="ppp-overview-avatar-image" data-profile-photo="' + escapeHtml(first.code) + '" alt="Foto PPP de ' + escapeHtml(first.name) + '" hidden />'
+        (hasPhoto
+          ? '<img class="ppp-overview-avatar-image" data-profile-photo="' + escapeHtml(first.code) + '" alt="' + escapeHtml(first.photoAlt || ('Foto PPP de ' + first.name)) + '" hidden />'
           : '') + '</span>' +
-        '<div><strong>' + escapeHtml(first.name) + '</strong><p>' + escapeHtml(first.age) + ' anos · ' +
-        escapeHtml(first.ageBand || 'Faixa a corrigir') + ' · Perfil<br>Código: ' +
-        escapeHtml(first.code) + '</p><small>' + escapeHtml(publicDetails(first).join(' · ')) + '</small></div>'
+        '<div><strong>' + escapeHtml(first.name) + '</strong><p>' + escapeHtml(first.age ?? '—') + ' anos · ' +
+        escapeHtml(first.ageBand || 'Faixa a corrigir') + ' · ' + escapeHtml(first.type || 'Perfil') + '<br>Código: ' +
+        escapeHtml(first.code || 'Indisponível') + '</p><small>' + escapeHtml(details.join(' · ')) + '</small></div>'
       : '<span class="ppp-avatar-placeholder">T</span><div><strong>Nenhum perfil ativo</strong><p>Crie seu perfil para participar de toda a Rede PPP.</p></div>';
 
-    groupsArea.innerHTML = '<div class="ppp-overview-group"><span>Mesmo perfil em todos os grupos PPP</span><strong>Global</strong></div>';
-    $('ppp-overview-group-status').textContent = 'Acesso confirmado por participação em pelo menos um grupo da rede';
+    groupsArea.innerHTML = '<div class="ppp-overview-group"><span>Mesmo perfil em todos os grupos PPP</span><strong>' +
+      escapeHtml(stats.reach || 'Indisponível') + '</strong></div>';
+    $('ppp-overview-group-status').textContent = stats.safety?.profileScope === 'global'
+      ? 'Perfil associado à identidade autenticada em toda a Rede PPP'
+      : 'O alcance global ainda não foi confirmado pelo servidor';
   }
 
   function renderProfiles(state) {

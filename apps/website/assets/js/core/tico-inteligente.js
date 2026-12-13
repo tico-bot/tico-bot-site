@@ -329,7 +329,7 @@
     return Object.freeze({ load, release, remove, clear });
   }
 
-  function createStoryCommentsCache({ getJSON, cacheRead, cacheWrite, apiBase, tokenKey, readToken, isAllowed }) {
+  function createStoryCommentsCache({ getJSON, cacheRead, cacheWrite, apiBase, tokenKey, readToken, isAllowed, preloadAuthors }) {
     const CACHE_MAX_AGE_MS = 45 * 1000;
     const PREFETCH_LIMIT = 6;
     const BATCH_SIZE = 2;
@@ -344,9 +344,13 @@
       if (!validId(id)) throw new Error('Story inválido.');
       const scope = cacheScope(base);
       const cached = cacheRead(cacheNamespace(id), scope, CACHE_MAX_AGE_MS);
-      if (!force && cached) return cached.data;
+      if (!force && cached) {
+        void Promise.resolve(preloadAuthors?.(cached.data)).catch(() => undefined);
+        return cached.data;
+      }
       const data = await getJSON(endpoint(id), { force: true, base });
       cacheWrite(cacheNamespace(id), data, scope);
+      void Promise.resolve(preloadAuthors?.(data)).catch(() => undefined);
       return data;
     }
 
@@ -354,6 +358,7 @@
       const id = String(storyId || '');
       if (!validId(id) || !data || typeof data !== 'object') return false;
       cacheWrite(cacheNamespace(id), data, cacheScope(base));
+      void Promise.resolve(preloadAuthors?.(data)).catch(() => undefined);
       return true;
     }
 
@@ -433,11 +438,9 @@
   const storyImageCache = createStoryImageCache();
 
   const storyCommentsCache = createStoryCommentsCache({
-
     getJSON, cacheRead, cacheWrite, apiBase, tokenKey, readToken,
-
     isAllowed: () => !isDataLimited() && document.visibilityState !== 'hidden',
-
+    preloadAuthors: preloadStoryCommentAvatars,
   });
 
   const pppPhotoCache = createPPPPhotoCache({
@@ -496,11 +499,32 @@
     return snapshot;
   }
 
+  function safeProfileCount(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const count = Number(value);
+    return Number.isSafeInteger(count) && count >= 0 ? count : null;
+  }
+
+  function createProfileCounters(social, views) {
+    return Object.freeze({
+      following: safeProfileCount(social?.followingCount),
+      followers: safeProfileCount(social?.followersCount),
+      views: safeProfileCount(views?.total),
+      viewsHasMore: views?.hasMore === true,
+      requests: safeProfileCount(social?.pendingCount),
+    });
+  }
+
   async function loadProfileStats({ force = false } = {}) {
     const scope = socialApiBase() + '|' + mediaApiBase() + '|' + tokenKey(readToken() || '');
     const cached = cacheRead('profile-social-stats', scope, 2 * 60 * 1000);
     if (!force && cached && cached.age <= DATA_REFRESH_MS && cached.data?.social) {
-      return cached.data;
+      const snapshot = {
+        ...cached.data,
+        counters: cached.data.counters || createProfileCounters(cached.data.social, cached.data.views),
+      };
+      if (!cached.data.counters) cacheWrite('profile-social-stats', snapshot, scope);
+      return snapshot;
     }
 
     const [socialResult, viewsResult] = await Promise.allSettled([
@@ -510,20 +534,119 @@
     const snapshot = {
       social: socialResult.status === 'fulfilled' ? socialResult.value : null,
       views: viewsResult.status === 'fulfilled' ? viewsResult.value : null,
+      counters: createProfileCounters(
+        socialResult.status === 'fulfilled' ? socialResult.value : null,
+        viewsResult.status === 'fulfilled' ? viewsResult.value : null,
+      ),
       socialError: socialResult.status === 'rejected' ? {
         status: Number(socialResult.reason?.status) || 0,
         message: String(socialResult.reason?.message || 'Não foi possível carregar os dados sociais.'),
       } : null,
     };
-    if (snapshot.social) cacheWrite('profile-social-stats', snapshot, scope);
+    if (snapshot.social || snapshot.views) cacheWrite('profile-social-stats', snapshot, scope);
     return snapshot;
   }
 
-  function cachePPPStats(home) {
+  function getProfileCounters() {
+    const scope = socialApiBase() + '|' + mediaApiBase() + '|' + tokenKey(readToken() || '');
+    const cached = cacheRead('profile-social-stats', scope, 2 * 60 * 1000);
+    if (!cached?.data) return null;
+    return cached.data.counters || createProfileCounters(cached.data.social, cached.data.views);
+  }
+
+  async function loadProfileCounters(options = {}) {
+    const snapshot = await loadProfileStats(options);
+    return snapshot.counters || createProfileCounters(snapshot.social, snapshot.views);
+  }
+
+  function pppCacheScope() {
+    return socialApiBase() + '|' + tokenKey(readToken() || '');
+  }
+
+  function normalizePPPProfile(profile) {
+    if (!profile || typeof profile !== 'object') return null;
+    const code = String(profile.code || '').trim().toUpperCase();
+    const name = String(profile.name || '').trim();
+    const age = Number(profile.age);
+    const ageBand = ['13-17', '18+'].includes(profile.ageBand) ? profile.ageBand : 'Faixa inconsistente';
+    const photoType = ['custom', 'whatsapp'].includes(profile.photoType) ? profile.photoType : 'none';
+    const sexLabels = { masculino: 'Masculino', feminino: 'Feminino', intersexo: 'Intersexo' };
+    const genderLabels = {
+      homem: 'Homem', mulher: 'Mulher', 'nao-binario': 'Não-binário', agenero: 'Agênero',
+      outro: 'Outro',
+    };
+    const photoLabels = { custom: 'Foto personalizada', whatsapp: 'Foto do WhatsApp', none: 'Sem foto' };
+    const sex = sexLabels[profile.sex] || '';
+    const gender = genderLabels[profile.gender] || '';
+    const genderOther = profile.gender === 'outro' ? String(profile.genderOther || '').trim() : '';
+    const details = [];
+    if (sex) details.push('Sexo: ' + sex);
+    if (gender) details.push('Gênero: ' + gender + (genderOther ? ' — ' + genderOther : ''));
+    if (photoLabels[photoType]) details.push(photoLabels[photoType]);
+
+    return Object.freeze({
+      code: /^[A-F0-9]{8}$/.test(code) ? code : null,
+      name,
+      age: Number.isSafeInteger(age) && age >= 13 && age <= 120 ? age : null,
+      ageBand,
+      type: 'Perfil',
+      photoType,
+      photoLabel: photoLabels[photoType],
+      hasPhoto: photoType !== 'none' && /^[A-F0-9]{8}$/.test(code),
+      photoAlt: name ? 'Foto PPP de ' + name : 'Foto do perfil PPP',
+      sex,
+      gender,
+      genderOther,
+      details: Object.freeze(details),
+    });
+  }
+
+  function createPPPPersonalArea(home) {
+    const profiles = Array.isArray(home?.profiles) ? home.profiles : [];
+    const profile = normalizePPPProfile(profiles[0]);
+    return Object.freeze({
+      section: 'ÁREA PESSOAL',
+      title: 'Seu espaço PPP',
+      status: profile ? 'Perfil ativo' : 'Sem perfil',
+      profile,
+      privacyNote: 'Somente perfis associados à sua identidade autenticada.',
+      actionLabel: 'Administrar perfil',
+      profileCount: profile ? 1 : 0,
+    });
+  }
+
+  function safePPPMatchCount(home, matchesData) {
+    const list = Array.isArray(matchesData) ? matchesData
+      : Array.isArray(matchesData?.matches) ? matchesData.matches : null;
+    if (list) return list.length;
+    const value = Number(home?.summary?.matches);
+    return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+  }
+
+  function cachePPPMatches(matchesData) {
+    const cached = getPPPStats();
+    if (!cached) return null;
+    const list = Array.isArray(matchesData) ? matchesData
+      : Array.isArray(matchesData?.matches) ? matchesData.matches : [];
+    const stats = {
+      ...cached,
+      matches: list.length,
+      metrics: {
+        ...cached.metrics,
+        matches: {
+          ...cached.metrics?.matches,
+          value: list.length,
+        },
+      },
+    };
+    cacheWrite('ppp-summary', stats, pppCacheScope());
+    return stats;
+  }
+
+  function cachePPPStats(home, matchesData) {
     const safety = home?.safety || {};
     const ageBands = Array.isArray(safety.ageBands)
-      ? safety.ageBands.filter(band => band === '13-17' || band === '18+') : [];
-    const matches = Number(home?.summary?.matches);
+      ? [...new Set(safety.ageBands.filter(band => band === '13-17' || band === '18+'))] : [];
     const verifiedSafety = {
       ageBands,
       ageIsSelfDeclared: safety.ageIsSelfDeclared === true,
@@ -532,14 +655,44 @@
       universalProfile: safety.universalProfile === true,
       profileScope: String(safety.profileScope || ''),
     };
+    const personalArea = createPPPPersonalArea(home);
+    const profiles = personalArea.profileCount;
+    const matches = safePPPMatchCount(home, matchesData);
+    const reach = verifiedSafety.universalProfile && verifiedSafety.profileScope === 'global'
+      ? 'Global' : 'Indisponível';
+    const ageBandsLabel = ageBands.map(band => band === '13-17' ? '13–17' : band).join(' / ') || 'Indisponível';
     const stats = {
-      profiles: Array.isArray(home?.profiles) && home.profiles.length ? 1 : 0,
-      matches: Number.isSafeInteger(matches) && matches >= 0 ? matches : 0,
-      reach: verifiedSafety.universalProfile && verifiedSafety.profileScope === 'global' ? 'Global' : 'Indisponível',
+      profiles,
+      matches,
+      reach,
       ageBands,
       safety: verifiedSafety,
+      personalArea,
+      metrics: {
+        profile: {
+          label: 'Meu perfil',
+          value: profiles,
+          description: 'Cadastro único por número de WhatsApp',
+        },
+        reach: {
+          label: 'Alcance',
+          value: reach,
+          description: 'Um perfil em toda a Rede PPP',
+        },
+        matches: {
+          label: 'Matches',
+          value: matches,
+          description: 'Conexões recíprocas',
+        },
+        ageBands: {
+          label: 'Faixas etárias',
+          value: ageBandsLabel,
+          bands: ageBands,
+          description: 'Separação no servidor',
+        },
+      },
     };
-    cacheWrite('ppp-summary', stats, socialApiBase());
+    cacheWrite('ppp-summary', stats, pppCacheScope());
     return stats;
   }
 
@@ -548,8 +701,17 @@
     return { home, stats: cachePPPStats(home) };
   }
 
+  async function loadPPPPersonalArea(options = {}) {
+    const result = await loadPPPStats(options);
+    return result.stats.personalArea;
+  }
+
   function getPPPStats() {
-    return cacheRead('ppp-summary', socialApiBase(), 2 * 60 * 1000)?.data || null;
+    return cacheRead('ppp-summary', pppCacheScope(), 2 * 60 * 1000)?.data || null;
+  }
+
+  function getPPPPersonalArea() {
+    return getPPPStats()?.personalArea || null;
   }
 
   function accountIdentity(profile) {
@@ -664,12 +826,36 @@
     return people.slice(0, AVATAR_LIMIT);
   }
 
-  async function preloadAvatars(people) {
+  async function preloadAvatars(people, priority = 'low') {
     if (!window.TicoProfileAvatar || isMediaLimited() || document.visibilityState === 'hidden') return;
     for (let index = 0; index < people.length; index += 3) {
       if (isMediaLimited() || document.visibilityState === 'hidden') return;
-      await Promise.all(people.slice(index, index + 3).map(person => preloadAvatar(person, 'low')));
+      await Promise.all(people.slice(index, index + 3).map(person => preloadAvatar(person, priority)));
     }
+  }
+
+  function profileCandidates(profiles) {
+    const people = [], seen = new Set();
+    (Array.isArray(profiles) ? profiles : []).forEach(item => addAvatarCandidate(people, seen, item?.author || item));
+    return people.slice(0, AVATAR_LIMIT);
+  }
+
+  async function preloadProfileAvatars(profiles, priority = 'low') {
+    const people = profileCandidates(profiles);
+    await preloadAvatars(people, priority);
+    return people.length;
+  }
+
+  function preloadStoryCommentAvatars(payload) {
+    const comments = Array.isArray(payload) ? payload : payload?.comments;
+    return preloadProfileAvatars((Array.isArray(comments) ? comments : []).map(item => item?.author), 'low');
+  }
+
+  function renderProfileAvatar(target, profile) {
+    if (!target || !window.TicoProfileAvatar) return null;
+    const profileId = profile?.profileId || profile?.publicProfileId || profile?.uid;
+    const name = profile?.name || profile?.displayName || profile?.username || 'Participante';
+    return window.TicoProfileAvatar.render(target, name, profileId, profile?.avatarVersion || profile?.avatarUpdatedAt);
   }
 
   async function preloadStoryImages(stories) {
@@ -772,12 +958,20 @@
     getJSON,
     getUserProfile,
     getAccountIdentity,
+    renderProfileAvatar,
+    preloadProfileAvatars,
+    preloadStoryCommentAvatars,
     loadStoryComments: (...args) => storyCommentsCache?.load(...args),
     cacheStoryComments: (...args) => storyCommentsCache?.save(...args),
     loadProfileStats,
+    getProfileCounters,
+    loadProfileCounters,
     loadPPPStats,
+    loadPPPPersonalArea,
     getPPPStats,
+    getPPPPersonalArea,
     cachePPPStats,
+    cachePPPMatches,
     loadPPPPhoto: code => pppPhotoCache?.load(code),
     loadStoryImage: (...args) => storyImageCache?.load(...args),
     releaseStoryImage: (...args) => storyImageCache?.release(...args),

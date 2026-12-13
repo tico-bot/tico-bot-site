@@ -120,9 +120,8 @@
     }).format(new Date(story.createdAt)) + ' · até ' + Math.min(10, Number(story.durationSeconds) || 10) + ' s';
     const avatar = $('ticobox-story-viewer-avatar');
     avatar.replaceChildren(document.createTextNode(initials(ownerName)));
-    if (window.TicoProfileAvatar && owner.profileId) {
-      window.TicoProfileAvatar.render(avatar, ownerName, owner.profileId, owner.avatarVersion);
-    }
+    if (owner.profileId) window.TicoInteligente?.renderProfileAvatar?.(avatar, owner)
+      || window.TicoProfileAvatar?.render(avatar, ownerName, owner.profileId, owner.avatarVersion);
     const content = $('ticobox-story-content');
     content.replaceChildren();
     $('ticobox-story-caption').textContent = story.caption || '';

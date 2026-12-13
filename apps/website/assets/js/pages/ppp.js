@@ -76,8 +76,9 @@
   async function loadMatches() {
     const result = await state.api.matches();
     state.matches = Array.isArray(result.matches) ? result.matches : [];
+    const stats = window.TicoInteligente?.cachePPPMatches?.(result);
     render.renderMatches(state);
-    $('ppp-metric-matches').textContent = String(state.matches.length);
+    $('ppp-metric-matches').textContent = String(stats?.matches ?? state.matches.length);
   }
 
   async function loadDiscovery(code) {
@@ -308,18 +309,17 @@
     }
 
     const home = homeResult.value;
-    window.TicoInteligente?.cachePPPStats?.(home);
     state.profiles = Array.isArray(home.profiles) ? home.profiles : [];
     state.matches = matchResult.status === 'fulfilled' && Array.isArray(matchResult.value.matches)
       ? matchResult.value.matches : [];
-
-    render.renderSafetyState(home.safety);
+    const stats = window.TicoInteligente?.cachePPPStats?.(home, matchResult.status === 'fulfilled' ? matchResult.value : null);
+    render.renderSafetyState(stats?.safety || home.safety);
     render.updateProfileSelectors(state);
     render.renderOverview(state);
     render.renderProfiles(state);
     render.renderMatches(state);
     await loadPhotoImages([...state.profiles, ...state.discovery]);
-    $('ppp-metric-matches').textContent = String(state.matches.length);
+    $('ppp-metric-matches').textContent = String(stats?.matches ?? state.matches.length);
 
     if (matchResult.status === 'rejected') {
       notify('Seu perfil foi carregado, mas os Matches não puderam ser atualizados: ' + matchResult.reason.message, 'warning');
@@ -379,7 +379,7 @@
       $('ppp-metric-profiles').textContent = String(cachedPPP.profiles);
       $('ppp-metric-groups').textContent = cachedPPP.reach;
       $('ppp-metric-matches').textContent = String(cachedPPP.matches);
-      $('ppp-metric-safety').textContent = cachedPPP.ageBands.join(' / ');
+      $('ppp-metric-safety').textContent = cachedPPP.metrics?.ageBands?.value || cachedPPP.ageBands.join(' / ');
       render.renderSafetyState(cachedPPP.safety);
     }
 

@@ -16,15 +16,12 @@
     const name = profile?.name || profile?.username || 'Participante';
     target.replaceChildren(document.createTextNode(initials(name)));
     target.classList.add('ticobox-story-comments-avatar');
-    if (window.TicoProfileAvatar && profile?.profileId) {
-      window.TicoProfileAvatar.render(target, name, profile.profileId, profile.avatarVersion);
-    }
+    if (profile?.profileId) window.TicoInteligente?.renderProfileAvatar?.(target, profile)
+      || window.TicoProfileAvatar?.render(target, name, profile.profileId, profile.avatarVersion);
   }
   function profileUrl(profile) {
     if (profile?.profileId) return 'usuario.html?id=' + encodeURIComponent(profile.profileId);
-    return profile?.username
-      ? 'usuario.html?u=' + encodeURIComponent(String(profile.username).replace(/^@/, ''))
-      : '';
+    return profile?.username ? 'usuario.html?u=' + encodeURIComponent(String(profile.username).replace(/^@/, '')) : '';
   }
   function updateCount(count) {
     const total = Math.max(0, Number(count) || 0);
@@ -170,6 +167,7 @@
     const target = $('ticobox-story-comments-suggestions');
     target.replaceChildren();
     const matches = (profiles || []).filter(profile => profile.username);
+    void window.TicoInteligente?.preloadProfileAvatars?.(matches, 'high');
     if (!matches.length) { target.hidden = true; return; }
     matches.forEach(profile => {
       const button = document.createElement('button');
@@ -227,6 +225,7 @@
         : await state.request('/ticobox/stories/' + encodeURIComponent(storyId) + '/comments');
       if (!state.open || String(state.story?.id || '') !== storyId) return;
       state.comments = Array.isArray(result.comments) ? result.comments : [];
+      void window.TicoInteligente?.preloadStoryCommentAvatars?.(state.comments);
       updateCount(result.commentsCount ?? state.comments.length);
     } catch (error) {
       if (String(state.story?.id || '') === storyId) state.loadError = error.message || 'Não foi possível carregar os comentários.';

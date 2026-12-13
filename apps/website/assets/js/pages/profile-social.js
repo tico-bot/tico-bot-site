@@ -99,10 +99,13 @@
         : 'Desativado. Suas visitas não serão compartilhadas.';
       const badge = $('profile-privacy-label');
       if (badge) badge.textContent = social.profilePrivate ? 'Conta privada' : 'Conta pública';
-      $('own-followers-count').textContent = new Intl.NumberFormat('pt-BR').format(social.followersCount || 0);
-      $('own-following-count').textContent = new Intl.NumberFormat('pt-BR').format(social.followingCount || 0);
-      $('own-pending-count').textContent = new Intl.NumberFormat('pt-BR').format(social.pendingCount || 0);
-      renderProfileViewsSummary(stats.views);
+      renderProfileCounters(stats.counters || {
+        following: social.followingCount,
+        followers: social.followersCount,
+        views: stats.views?.total,
+        viewsHasMore: stats.views?.hasMore === true,
+        requests: social.pendingCount,
+      });
       setMessage(social.profilePrivate
         ? 'Sua conta está privada. Novas pessoas precisam da sua aprovação.'
         : 'Sua conta está pública e qualquer pessoa pode seguir você.');
@@ -113,6 +116,20 @@
       }
       renderUnavailableState(error.message || 'Não foi possível carregar as informações sociais.');
     }
+  }
+
+  function formatProfileCounter(value) {
+    const count = Number(value);
+    return value === null || value === undefined || !Number.isSafeInteger(count) || count < 0
+      ? '—' : new Intl.NumberFormat('pt-BR').format(count);
+  }
+
+  function renderProfileCounters(counters) {
+    $('own-following-count').textContent = formatProfileCounter(counters?.following);
+    $('own-followers-count').textContent = formatProfileCounter(counters?.followers);
+    $('own-pending-count').textContent = formatProfileCounter(counters?.requests);
+    renderProfileViewsSummary(counters?.views === null || counters?.views === undefined
+      ? null : { total: counters.views, hasMore: counters.viewsHasMore === true });
   }
 
   function renderProfileViewsSummary(data) {
@@ -126,10 +143,14 @@
 
   async function loadProfileViewsSummary() {
     try {
-      const stats = window.TicoInteligente?.loadProfileStats
-        ? await window.TicoInteligente.loadProfileStats({ force: true })
-        : { views: await requestMedia('/user/profile-views') };
-      renderProfileViewsSummary(stats.views);
+      if (window.TicoInteligente?.loadProfileCounters) {
+        const counters = await window.TicoInteligente.loadProfileCounters({ force: true });
+        renderProfileViewsSummary(counters?.views === null || counters?.views === undefined
+          ? null : { total: counters.views, hasMore: counters.viewsHasMore === true });
+        return;
+      }
+      const data = await requestMedia('/user/profile-views');
+      renderProfileViewsSummary(data);
     } catch {
       renderProfileViewsSummary(null);
     }
@@ -212,7 +233,10 @@
 
     try {
       const query = offset > 0 ? '?offset=' + encodeURIComponent(offset) : '';
-      const data = await requestMedia('/user/profile-views' + query);
+      const path = '/user/profile-views' + query;
+      const data = window.TicoInteligente?.getJSON
+        ? await window.TicoInteligente.getJSON(path, { force: true, base: mediaApiBase() })
+        : await requestMedia(path);
       const count = new Intl.NumberFormat('pt-BR').format(data.total || 0);
       $('profile-view-count').textContent = data.hasMore ? count + '+' : count;
       if (!data.enabled) {

@@ -73,27 +73,27 @@
     <section class="ppp-metrics" aria-label="Resumo da rede PPP">
       <article class="ppp-metric-card">
         <span class="ppp-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg></span>
-        <span class="ppp-metric-label">Meu perfil</span>
+        <span class="ppp-metric-label" id="ppp-metric-profile-label">Meu perfil</span>
         <strong id="ppp-metric-profiles">—</strong>
-        <small>Cadastro único por número de WhatsApp</small>
+        <small id="ppp-metric-profile-description">Cadastro único por número de WhatsApp</small>
       </article>
       <article class="ppp-metric-card">
         <span class="ppp-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#users-round"></use></svg></span>
-        <span class="ppp-metric-label">Alcance</span>
+        <span class="ppp-metric-label" id="ppp-metric-reach-label">Alcance</span>
         <strong id="ppp-metric-groups">Global</strong>
-        <small>Um perfil em toda a Rede PPP</small>
+        <small id="ppp-metric-reach-description">Um perfil em toda a Rede PPP</small>
       </article>
       <article class="ppp-metric-card">
         <span class="ppp-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#heart"></use></svg></span>
-        <span class="ppp-metric-label">Matches</span>
+        <span class="ppp-metric-label" id="ppp-metric-matches-label">Matches</span>
         <strong id="ppp-metric-matches">—</strong>
-        <small>Conexões recíprocas</small>
+        <small id="ppp-metric-matches-description">Conexões recíprocas</small>
       </article>
       <article class="ppp-metric-card">
         <span class="ppp-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span>
-        <span class="ppp-metric-label">Faixas etárias</span>
+        <span class="ppp-metric-label" id="ppp-metric-age-bands-label">Faixas etárias</span>
         <strong id="ppp-metric-safety">13–17 / 18+</strong>
-        <small>Separação no servidor</small>
+        <small id="ppp-metric-age-bands-description">Separação no servidor</small>
       </article>
     </section>
 
@@ -109,7 +109,7 @@
       <div class="ppp-overview-grid">
         <article class="ppp-card ppp-profile-preview">
           <div class="ppp-card-heading">
-            <div><span class="ppp-section-kicker">ÁREA PESSOAL</span><h2>Seu espaço PPP</h2></div>
+            <div><span class="ppp-section-kicker" id="ppp-overview-section">ÁREA PESSOAL</span><h2 id="ppp-overview-title">Seu espaço PPP</h2></div>
             <span class="ppp-chip" id="ppp-overview-status">Carregando</span>
           </div>
           <div class="ppp-profile-placeholder" id="ppp-overview-profile">
@@ -117,8 +117,8 @@
             <div><strong>Carregando seus perfis…</strong><p>Os dados serão exibidos após a validação da sessão.</p></div>
           </div>
           <div class="ppp-card-footer">
-            <span>Somente perfis associados à sua identidade autenticada.</span>
-            <button class="ppp-button ppp-button-secondary" type="button" data-open-view="profile">Administrar perfil <span aria-hidden="true">→</span></button>
+            <span id="ppp-overview-privacy">Somente perfis associados à sua identidade autenticada.</span>
+            <button class="ppp-button ppp-button-secondary" type="button" data-open-view="profile"><span id="ppp-overview-admin-label">Administrar perfil</span> <span aria-hidden="true">→</span></button>
           </div>
         </article>
 
@@ -301,7 +301,7 @@
   <script src="assets/js/core/session-cache.js?v=20261212-session-cache" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/core/image-cropper.js?v=20261213-image-crop-editor" defer></script>
-  <script src="assets/js/core/tico-inteligente.js?v=20261213-account-identity" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261213-story-comment-avatars" defer></script>
   <script src="assets/js/core/auth-guard.js?v=20261212-auth-shared-profile" defer></script>
   <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>
   <script src="assets/js/ppp/ppp-state.js?v=20261213-ppp-background-cache" defer></script>

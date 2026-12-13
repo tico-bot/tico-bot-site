@@ -61,10 +61,38 @@ test('a área pessoal apresenta a foto personalizada do perfil PPP ativo', () =>
   const css = read('assets/css/pages/ppp-sections.css');
   const elements = Object.fromEntries([
     'ppp-overview-profile', 'ppp-overview-groups', 'ppp-metric-profiles',
-    'ppp-metric-groups', 'ppp-metric-matches', 'ppp-overview-status',
-    'ppp-overview-group-status',
+    'ppp-metric-groups', 'ppp-metric-matches', 'ppp-metric-safety', 'ppp-overview-status',
+    'ppp-overview-group-status', 'ppp-overview-section', 'ppp-overview-title',
+    'ppp-overview-privacy', 'ppp-overview-admin-label', 'ppp-metric-profile-label',
+    'ppp-metric-profile-description', 'ppp-metric-reach-label', 'ppp-metric-reach-description',
+    'ppp-metric-matches-label', 'ppp-metric-matches-description', 'ppp-metric-age-bands-label',
+    'ppp-metric-age-bands-description',
   ].map(id => [id, { innerHTML: '', textContent: '' }]));
-  const window = { TICO_SPRITE_URL: '/assets/icons/tico.svg#' };
+  const personalArea = {
+    section: 'ÁREA PESSOAL', title: 'Seu espaço PPP', status: 'Perfil ativo',
+    profile: {
+      name: 'Felipe', age: 14, ageBand: '13-17', code: '3FFA01BD',
+      photoType: 'custom', hasPhoto: true, type: 'Perfil',
+      photoAlt: 'Foto PPP de Felipe',
+      details: ['Sexo: Masculino', 'Gênero: Homem', 'Foto personalizada'],
+    },
+    privacyNote: 'Somente perfis associados à sua identidade autenticada.',
+    actionLabel: 'Administrar perfil',
+  };
+  const stats = {
+    profiles: 1, matches: 0, reach: 'Global', ageBands: ['13-17', '18+'],
+    safety: { profileScope: 'global' },
+    metrics: {
+      profile: { label: 'Meu perfil', value: 1, description: 'Cadastro único por número de WhatsApp' },
+      reach: { label: 'Alcance', value: 'Global', description: 'Um perfil em toda a Rede PPP' },
+      matches: { label: 'Matches', value: 0, description: 'Conexões recíprocas' },
+      ageBands: { label: 'Faixas etárias', value: '13–17 / 18+', description: 'Separação no servidor' },
+    },
+  };
+  const window = {
+    TICO_SPRITE_URL: '/assets/icons/tico.svg#',
+    TicoInteligente: { getPPPStats: () => stats, getPPPPersonalArea: () => personalArea },
+  };
   const document = { getElementById: id => elements[id] || null };
 
   vm.runInNewContext(renderSource, { window, document });
@@ -85,6 +113,15 @@ test('a área pessoal apresenta a foto personalizada do perfil PPP ativo', () =>
   assert.match(overview, /ppp-overview-avatar-image/);
   assert.match(overview, /data-profile-photo="3FFA01BD"/);
   assert.match(overview, /alt="Foto PPP de Felipe"/);
+  assert.equal(elements['ppp-metric-profiles'].textContent, '1');
+  assert.equal(elements['ppp-metric-groups'].textContent, 'Global');
+  assert.equal(elements['ppp-metric-matches'].textContent, '0');
+  assert.equal(elements['ppp-metric-safety'].textContent, '13–17 / 18+');
+  assert.equal(elements['ppp-metric-profile-description'].textContent, 'Cadastro único por número de WhatsApp');
+  assert.equal(elements['ppp-metric-reach-description'].textContent, 'Um perfil em toda a Rede PPP');
+  assert.equal(elements['ppp-metric-matches-description'].textContent, 'Conexões recíprocas');
+  assert.equal(elements['ppp-metric-age-bands-description'].textContent, 'Separação no servidor');
+  assert.equal(elements['ppp-overview-privacy'].textContent, 'Somente perfis associados à sua identidade autenticada.');
   assert.match(page, /TicoInteligente\?\.loadPPPPhoto/);
   assert.match(page, /\['custom', 'whatsapp'\]\.includes\(profile\?\.photoType\)/);
   assert.match(page, /querySelectorAll\('img\[data-profile-photo=/);
@@ -330,12 +367,19 @@ test('Tico Inteligente pré-carrega e reutiliza os indicadores seguros do PPP', 
   const state = read('assets/js/ppp/ppp-state.js');
   const page = read('assets/js/pages/ppp.js');
   assert.match(preloader, /getJSON\('\/ppp', \{ force, base: socialApiBase\(\) \}\)/);
-  assert.match(preloader, /cacheWrite\('ppp-summary', stats, socialApiBase\(\)\)/);
+  assert.match(preloader, /cacheWrite\('ppp-summary', stats, pppCacheScope\(\)\)/);
+  assert.match(preloader, /function getPPPPersonalArea\(/);
+  assert.match(preloader, /function loadPPPPersonalArea\(/);
   assert.match(state, /TicoInteligente\?\.getJSON/);
   assert.match(page, /TicoInteligente\?\.getPPPStats\?\./);
   assert.match(page, /cachedPPP\.profiles/);
   assert.match(page, /cachedPPP\.matches/);
   assert.match(page, /cachedPPP\.ageBands\.join/);
+  assert.match(page, /cachePPPStats\?\.\(/);
+  const renderer = read('assets/js/ppp/ppp-render.js');
+  assert.match(renderer, /TicoInteligente\?\.getPPPPersonalArea/);
+  assert.match(renderer, /personalArea\.privacyNote/);
+  assert.match(renderer, /personalArea\.actionLabel/);
 });
 
 test('a navegação continua acessível por teclado e com áreas de segurança', () => {
