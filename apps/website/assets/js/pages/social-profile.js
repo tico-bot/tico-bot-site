@@ -165,6 +165,7 @@
     if (window.TicoProfileAvatar) {
       window.TicoProfileAvatar.render($('social-avatar'), profile.name, profile.profileId, profile.avatarVersion);
     } else $('social-avatar').textContent = initials(profile.name);
+    window.TicoSocialProfileUpdates?.clear();
     $('social-name').textContent = profile.name || profile.username || 'Participante';
     $('social-username').textContent = handle;
     $('social-bio').textContent = profile.bio || '';
@@ -237,6 +238,7 @@
   }
 
   async function loadProfile({ force = false } = {}) {
+    const sequence = ++state.loadSequence;
     const params = new URLSearchParams(window.location.search);
     const byUsername = String(params.get('u') || '').trim().replace(/^@/, '').toLowerCase();
     const byId = String(params.get('id') || '').trim().toLowerCase();
@@ -249,16 +251,17 @@
     const cached = window.TicoSessionCache?.read('social-profile', cacheScope, 2 * 60 * 1000);
     if (cached?.data?.profile) {
       renderProfile(cached.data.profile);
+      void window.TicoSocialProfileUpdates?.load(cached.data.profile);
       if (!force && cached.age <= 20 * 1000) return;
     }
 
-    const sequence = ++state.loadSequence;
     try {
       const data = await api('/user/profile/' + encodeURIComponent(state.identifier));
       if (sequence !== state.loadSequence) return;
       if (!data.profile) throw new Error('Perfil não encontrado.');
       window.TicoSessionCache?.write('social-profile', cacheScope, { profile: data.profile });
       renderProfile(data.profile);
+      void window.TicoSocialProfileUpdates?.load(data.profile);
 
       // A API só persiste a visita quando as duas contas aderiram ao recurso.
       // A falha de registro nunca deve bloquear a abertura do perfil público.

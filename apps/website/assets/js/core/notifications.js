@@ -5,7 +5,7 @@
   window.__ticoNotificationsInitialized = true;
 
   const scriptUrl = document.currentScript?.src || new URL('assets/js/core/notifications.js', location.href).href;
-  const styleUrl = new URL('../../css/shared/notifications.css', scriptUrl).href;
+  const styleUrl = new URL('../../css/shared/notifications.css?v=20261212-inline-follow-requests', scriptUrl).href;
   if (!document.querySelector('link[data-tico-notifications-style]')) {
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
@@ -31,12 +31,6 @@
     '    <div class="profile-notifications-head-actions"><button id="notifications-mark-read" class="notifications-mark-read" type="button" disabled>Marcar todas como lidas</button><button id="close-notifications" class="notifications-close" type="button" aria-label="Fechar notificações">&times;</button></div>',
     '  </header>',
     '  <div id="notifications-list" class="profile-notifications-list" role="status" aria-live="polite" aria-busy="true"><p class="notification-empty">Carregando notificações...</p></div>',
-    '  <section class="notification-follow-requests" aria-labelledby="social-requests-title">',
-    '    <div class="notification-section-heading"><span class="profile-eyebrow">SUA REDE</span><h3 id="social-requests-title">Solicitações de acompanhamento</h3><p>Veja quem deseja acompanhar seu perfil e aprove os pedidos recebidos.</p></div>',
-    '    <div class="social-requests-heading"><strong>Pedidos recebidos</strong><span id="follow-request-total">Carregando...</span></div>',
-    '    <p id="social-requests-status" class="social-requests-status" role="status" aria-live="polite"></p>',
-    '    <div id="follow-request-list" class="follow-request-list"><p class="social-requests-empty">Carregando solicitações...</p></div>',
-    '  </section>',
     '</section>',
   ].join('');
 
@@ -62,9 +56,6 @@
   const accountAvatar = host.querySelector('#tico-notification-account-avatar');
   const accountName = host.querySelector('#tico-notification-account-name');
   const accountUsername = host.querySelector('#tico-notification-account-username');
-  const requestList = panel.querySelector('#follow-request-list');
-  const requestTotal = panel.querySelector('#follow-request-total');
-  const requestsStatus = panel.querySelector('#social-requests-status');
 
   let memberAuthenticated = false;
   let refreshSequence = 0;
@@ -299,15 +290,65 @@
     return avatar;
   }
 
-  function renderNotifications(items) {
+  function renderNotifications(items, requests = []) {
     list.replaceChildren();
     const notifications = Array.isArray(items) ? items : [];
-    if (!notifications.length) {
+    const pendingRequests = (Array.isArray(requests) ? requests : [])
+      .map(person => {
+        const identifier = getIdentifier(person);
+        if (!identifier) return null;
+        const actor = {
+          name: person.name || person.username || 'Alguém',
+          username: person.username || null,
+          profileId: person.profileId || null,
+        };
+        const identifiers = [actor.username, actor.profileId].filter(Boolean);
+        const previous = notifications.find(item => item.type === 'follow_request'
+          && [item.actor?.username, item.actor?.profileId]
+            .some(value => value && identifiers.includes(value)));
+        return {
+          ...(previous || {}),
+          id: previous?.id || 'follow-request-' + identifier,
+          type: 'follow_request',
+          title: 'Novo pedido para acompanhar você',
+          message: actor.name + ' deseja acompanhar seu perfil.',
+          actor,
+          createdAt: previous?.createdAt || person.createdAt || null,
+          requestIdentifier: identifier,
+          read: previous ? previous.read : false,
+        };
+      })
+      .filter(Boolean);
+
+    // Troca a notificação do mesmo autor pelo cartão acionável, sem ocultar
+    // notificações antigas de pedidos já resolvidos.
+    const pendingIdentifiers = new Set(pendingRequests.flatMap(item => (
+      [item.actor?.username, item.actor?.profileId]
+        .filter(Boolean).map(value => String(value).toLowerCase())
+    )));
+    const combined = [
+      ...pendingRequests,
+      ...notifications.filter(item => {
+        if (item.type !== 'follow_request') return true;
+        const identifiers = [item.actor?.username, item.actor?.profileId]
+          .filter(Boolean).map(value => String(value).toLowerCase());
+        return !identifiers.some(value => pendingIdentifiers.has(value));
+      }),
+    ];
+    combined.sort((a, b) => {
+      const aTime = Date.parse(a.createdAt || '');
+      const bTime = Date.parse(b.createdAt || '');
+      if (!Number.isFinite(aTime)) return Number.isFinite(bTime) ? -1 : 0;
+      if (!Number.isFinite(bTime)) return 1;
+      return bTime - aTime;
+    });
+
+    if (!combined.length) {
       showMessage(list, 'Nenhuma notificação por enquanto.');
       return;
     }
 
-    for (const item of notifications) {
+    for (const item of combined) {
       const card = document.createElement('article');
       card.className = 'notification-item' + (item.read ? '' : ' is-unread')
         + (item.type === 'ppp_match' ? ' is-ppp-match'
@@ -326,19 +367,39 @@
 
       const body = document.createElement('div');
       body.className = 'notification-item-content';
+      const historicalRequest = item.type === 'follow_request' && !item.requestIdentifier;
       const title = document.createElement('strong');
-      title.textContent = item.title || 'Atualização social';
+      title.textContent = historicalRequest ? 'Pedido de acompanhamento'
+        : item.title || 'Atualização social';
       const message = document.createElement('p');
-      message.textContent = item.message || '';
-      const date = document.createElement('time');
-      date.className = 'notification-item-date';
-      date.textContent = formatDate(item.createdAt);
-      body.append(title, message, date);
+      message.textContent = historicalRequest
+        ? (item.actor?.name || 'Alguém') + ' enviou um pedido para acompanhar seu perfil.'
+        : item.message || '';
+      body.append(title, message);
+      const formattedDate = formatDate(item.createdAt);
+      if (formattedDate) {
+        const date = document.createElement('time');
+        date.className = 'notification-item-date';
+        date.textContent = formattedDate;
+        body.append(date);
+      }
 
       const action = document.createElement('div');
       action.className = 'notification-item-action';
       const url = profileUrl(item.actor);
-      if (item.action === 'notes') {
+      if (item.type === 'follow_request' && item.requestIdentifier) {
+        const controls = document.createElement('div');
+        controls.className = 'notification-request-actions';
+        for (const actionName of ['accept', 'reject']) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.dataset.action = actionName;
+          button.dataset.identifier = item.requestIdentifier;
+          button.textContent = actionName === 'accept' ? 'Aceitar' : 'Recusar';
+          controls.append(button);
+        }
+        action.append(controls);
+      } else if (item.action === 'notes') {
         const link = document.createElement('a');
         const prefix = window.location.pathname.toLowerCase().includes('/jogos/') ? '../' : '';
         link.href = prefix + 'buscar.html?notes=replies';
@@ -363,50 +424,7 @@
   }
 
   function getIdentifier(person) {
-    return person.username || person.profileId || '';
-  }
-
-  function renderRequests(items) {
-    requestList.replaceChildren();
-    const requests = Array.isArray(items) ? items : [];
-    requestTotal.textContent = requests.length + (requests.length === 1 ? ' pendente' : ' pendentes');
-    requestsStatus.textContent = requests.length
-      ? 'Confira os pedidos antes de aprovar novos seguidores.'
-      : 'Você não possui solicitações pendentes.';
-
-    if (!requests.length) {
-      showMessage(requestList, 'Nenhuma solicitação pendente.');
-      return;
-    }
-
-    for (const person of requests) {
-      const identifier = getIdentifier(person);
-      if (!identifier) continue;
-      const row = document.createElement('div');
-      row.className = 'follow-request-row';
-      row.style.setProperty('--notification-order', String(requestList.childElementCount));
-      const identity = document.createElement('div');
-      identity.className = 'follow-request-identity';
-      const name = document.createElement('strong');
-      name.textContent = person.name || person.username || 'Participante';
-      const username = document.createElement('span');
-      username.textContent = person.username ? '@' + person.username : 'Participante da comunidade';
-      identity.append(name, username);
-
-      const actions = document.createElement('div');
-      actions.className = 'follow-request-actions';
-      for (const actionName of ['accept', 'reject']) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.action = actionName;
-        button.dataset.identifier = identifier;
-        button.textContent = actionName === 'accept' ? 'Aceitar' : 'Recusar';
-        button.className = actionName === 'accept' ? 'follow-request-accept' : 'follow-request-reject';
-        actions.append(button);
-      }
-      row.append(identity, actions);
-      requestList.append(row);
-    }
+    return person?.username || person?.profileId || '';
   }
 
   function socialApiUnavailable(error) {
@@ -420,11 +438,17 @@
   }
 
   function applyNotificationSnapshot(data = {}) {
-    if (Array.isArray(data.notifications)) {
-      setBadge(data.unreadCount);
-      renderNotifications(data.notifications);
+    if (Array.isArray(data.notifications)) setBadge(data.unreadCount);
+    if (Array.isArray(data.notifications) || Array.isArray(data.requests)) {
+      renderNotifications(data.notifications || [], data.requests || []);
     }
-    if (Array.isArray(data.requests)) renderRequests(data.requests);
+  }
+
+  function appendLoadNotice(message) {
+    const notice = document.createElement('p');
+    notice.className = 'notification-empty is-unavailable';
+    notice.textContent = message;
+    list.append(notice);
   }
 
   async function refresh({ force = false } = {}) {
@@ -440,7 +464,6 @@
     const sequence = ++refreshSequence;
     refreshToken = token;
     list.setAttribute('aria-busy', 'true');
-    requestList.setAttribute('aria-busy', 'true');
     refreshPromise = (async () => {
       const read = path => window.TicoBackgroundPreloader?.getJSON(path, { force }) || request(path);
       const [notificationsResult, requestsResult] = await Promise.allSettled([
@@ -450,39 +473,43 @@
       if (sequence !== refreshSequence || !memberAuthenticated) return;
 
       const snapshot = { ...(cached?.data || {}) };
+      let notificationsError = null;
+      let requestsError = null;
+
       if (notificationsResult.status === 'fulfilled') {
         const data = notificationsResult.value;
         snapshot.notifications = Array.isArray(data.notifications) ? data.notifications : [];
         snapshot.unreadCount = data.unreadCount;
         setBadge(snapshot.unreadCount);
-        renderNotifications(snapshot.notifications);
       } else if (!Array.isArray(snapshot.notifications)) {
-        const error = notificationsResult.reason;
-        if (error?.status === 401 || error?.status === 403) {
+        notificationsError = notificationsResult.reason;
+        if (notificationsError?.status === 401 || notificationsError?.status === 403) {
           window.TicoSessionCache?.remove('notifications', apiBase());
           setBadge(0);
         }
-        showMessage(list, socialApiUnavailable(error), true);
       }
 
       if (requestsResult.status === 'fulfilled') {
         const data = requestsResult.value;
         snapshot.requests = Array.isArray(data.requests) ? data.requests : [];
-        renderRequests(snapshot.requests);
       } else if (!Array.isArray(snapshot.requests)) {
-        const error = requestsResult.reason;
-        requestTotal.textContent = 'Indisponível';
-        requestsStatus.textContent = socialApiUnavailable(error);
-        showMessage(requestList, 'As solicitações aparecerão quando a API social estiver ativa.', true);
+        requestsError = requestsResult.reason;
       }
 
       if (Array.isArray(snapshot.notifications) || Array.isArray(snapshot.requests)) {
+        renderNotifications(snapshot.notifications || [], snapshot.requests || []);
+        if (notificationsError) appendLoadNotice(socialApiUnavailable(notificationsError));
+        if (requestsError) {
+          appendLoadNotice('Não foi possível carregar os pedidos de acompanhamento: '
+            + socialApiUnavailable(requestsError));
+        }
         window.TicoSessionCache?.write('notifications', apiBase(), snapshot);
+      } else {
+        showMessage(list, socialApiUnavailable(notificationsError || requestsError), true);
       }
     })().finally(() => {
       if (sequence === refreshSequence) {
         list.setAttribute('aria-busy', 'false');
-        requestList.setAttribute('aria-busy', 'false');
         refreshPromise = null;
         refreshToken = null;
       }
@@ -571,8 +598,15 @@
   async function handleRequestAction(button) {
     const identifier = button.dataset.identifier;
     const action = button.dataset.action;
-    if (!identifier || !['accept', 'reject'].includes(action)) return;
-    button.disabled = true;
+    if (!identifier || !['accept', 'reject'].includes(action) || button.disabled) return;
+    const controls = button.closest('.notification-request-actions');
+    const card = button.closest('.notification-item');
+    const buttons = [...(controls?.querySelectorAll('button') || [button])];
+    for (const control of buttons) {
+      control.disabled = true;
+      control.textContent = 'Aguarde...';
+    }
+
     try {
       await request('/user/follow-requests/' + encodeURIComponent(identifier), {
         method: 'PATCH',
@@ -581,8 +615,14 @@
       window.dispatchEvent(new Event('tico-social-refresh'));
       await refresh({ force: true });
     } catch (error) {
-      requestsStatus.textContent = error.message || 'Não foi possível atualizar a solicitação.';
-      button.disabled = false;
+      const feedback = document.createElement('p');
+      feedback.className = 'notification-item-feedback';
+      feedback.textContent = error.message || 'Não foi possível atualizar a solicitação.';
+      card?.querySelector('.notification-item-content')?.append(feedback);
+      for (const control of buttons) {
+        control.disabled = false;
+        control.textContent = control.dataset.action === 'accept' ? 'Aceitar' : 'Recusar';
+      }
     }
   }
 
@@ -681,9 +721,9 @@
       showMessage(list, error.message || 'Não foi possível marcar as notificações.', true);
     }
   });
-  requestList.addEventListener('click', event => {
-    const button = event.target.closest('button[data-action]');
-    if (button) handleRequestAction(button);
+  list.addEventListener('click', event => {
+    const button = event.target.closest('button[data-action][data-identifier]');
+    if (button) void handleRequestAction(button);
   });
 
   window.addEventListener('tico-auth-state-change', event => applyAuthState(event.detail));

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#0b0b0b" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="description" content="Encontre participantes e abra os perfis da comunidade Tico Bot." />
@@ -23,7 +23,8 @@
   <link rel="stylesheet" href="assets/css/pages/profile-note-reader.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-note-composer-card.css?v=20261212-compose-card" />
   <link rel="stylesheet" href="assets/css/pages/ticobox-stories.css?v=20261212-story-mobile-navigation" />
-  <link rel="stylesheet" href="assets/css/pages/ticobox-story-actions.css?v=20261212-story-gestures" />
+  <link rel="stylesheet" href="assets/css/pages/ticobox-story-actions.css?v=20261213-story-comments" />
+  <link rel="stylesheet" href="assets/css/pages/ticobox-story-comments.css?v=20261213-instagram-story-comments" />
   <link rel="stylesheet" href="assets/css/pages/ticobox-story-insights.css?v=20261212-story-insights-palette" />
   <script src="assets/js/core/auth-pending.js"></script>
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
@@ -153,13 +154,20 @@
       </header>
       <div id="ticobox-story-content" class="ticobox-story-content"></div>
       <p id="ticobox-story-caption" class="ticobox-story-caption"></p>
-      <div id="ticobox-story-like-wrap" class="ticobox-story-like-wrap" hidden>
-        <button id="ticobox-story-like" class="ticobox-story-like" type="button" aria-pressed="false">
-          <svg class="ticobox-story-like-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
-          </svg>
-          <span id="ticobox-story-like-label">Curtir</span>
-          <span id="ticobox-story-like-count" class="ticobox-story-like-count">0</span>
+      <div class="ticobox-story-social-bar">
+        <div id="ticobox-story-like-wrap" class="ticobox-story-like-wrap" hidden>
+          <button id="ticobox-story-like" class="ticobox-story-like" type="button" aria-pressed="false">
+            <svg class="ticobox-story-like-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+            </svg>
+            <span id="ticobox-story-like-label" class="ticobox-story-like-label">Curtir</span>
+            <span id="ticobox-story-like-count" class="ticobox-story-like-count">0</span>
+          </button>
+        </div>
+        <button id="ticobox-story-comments-open" class="ticobox-story-comment-entry" type="button"
+          aria-label="0 comentÃ¡rios. Abrir comentÃ¡rios." aria-expanded="false">
+          <span>Adicionar comentÃ¡rio...</span>
+          <small id="ticobox-story-comments-count">0</small>
         </button>
       </div>
       <div id="ticobox-story-insights-wrap" class="ticobox-story-insights-wrap" hidden>
@@ -188,6 +196,34 @@
         </div>
         <div id="ticobox-story-insights-list" class="ticobox-story-insights-list" role="list"></div>
         <p id="ticobox-story-insights-empty" class="ticobox-story-insights-empty" role="status" aria-live="polite" hidden></p>
+      </section>
+      <div id="ticobox-story-comments-backdrop" class="ticobox-story-comments-backdrop" hidden></div>
+      <section id="ticobox-story-comments-panel" class="ticobox-story-comments-panel"
+        role="dialog" aria-label="ComentÃ¡rios do Story" aria-modal="false" hidden>
+        <button id="ticobox-story-comments-dismiss" class="ticobox-story-comments-handle" type="button"
+          aria-label="Fechar comentários" title="Fechar comentários"></button>
+        <header class="ticobox-story-comments-heading">
+          <strong>ComentÃ¡rios</strong>
+          <button id="ticobox-story-comments-close" type="button" aria-label="Fechar comentÃ¡rios">Ã—</button>
+        </header>
+        <div id="ticobox-story-comments-list" class="ticobox-story-comments-list" role="list" aria-live="polite"></div>
+        <div id="ticobox-story-comments-suggestions" class="ticobox-story-comments-suggestions" role="listbox" hidden></div>
+        <form id="ticobox-story-comments-form" class="ticobox-story-comments-form">
+          <span id="ticobox-story-comments-avatar" class="ticobox-story-comments-avatar" aria-hidden="true">T</span>
+          <div class="ticobox-story-comments-field">
+            <div style="width:100%;min-width:0">
+              <div id="ticobox-story-comments-replying" class="ticobox-story-comments-replying" hidden>
+                <span id="ticobox-story-comments-replying-text"></span>
+                <button id="ticobox-story-comments-cancel-reply" type="button" aria-label="Cancelar resposta">Ã—</button>
+              </div>
+              <textarea id="ticobox-story-comments-input" rows="1" maxlength="60"
+                placeholder="Adicionar comentÃ¡rio..." aria-label="Escreva um comentÃ¡rio"></textarea>
+            </div>
+          </div>
+          <button id="ticobox-story-comments-send" class="ticobox-story-comments-send" type="submit"
+            aria-label="Enviar comentÃ¡rio" disabled>âž¤</button>
+          <span id="ticobox-story-comments-counter" hidden>0/60</span>
+        </form>
       </section>
       <p id="ticobox-story-feedback" class="ticobox-story-feedback" role="status" aria-live="polite"></p>
       <button id="ticobox-story-prev" class="ticobox-story-nav ticobox-story-nav--prev" type="button" aria-label="Story anterior">‹</button>
@@ -297,14 +333,15 @@
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/pages/social-updates.js?v=20261212-single-content-open" defer></script>
   <script src="assets/js/pages/ticobox-story-likes.js?v=20261212-story-like-visibility" defer></script>
+  <script src="assets/js/pages/ticobox-story-comments.js?v=20261213-instagram-story-comments" defer></script>
   <script src="assets/js/pages/ticobox-story-insights.js?v=20261212-story-insights-contrast" defer></script>
   <script src="assets/js/pages/ticobox-story-gestures.js?v=20261212-story-gestures" defer></script>
   <script src="assets/js/core/story-image-cache.js?v=20261212-story-image-cache" defer></script>
   <script src="assets/js/core/background-preloader.js?v=20261212-background-preload" defer></script>
-  <script src="assets/js/pages/ticobox-stories.js?v=20261212-background-preload" defer></script>
+  <script src="assets/js/pages/ticobox-stories.js?v=20261213-story-comments" defer></script>
   <script src="assets/js/pages/profile-note-likes.js" defer></script>
   <script src="assets/js/core/auth-guard.js?v=20261212-auth-shared-profile" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261212-session-load-cache" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>
   <script src="assets/js/pages/profile-search.js?v=20261212-search-session-cache" defer></script>
   <script src="assets/js/pages/profile-note-prompts.js" defer></script>
   <script src="assets/js/pages/profile-note-mentions.js?v=20261212-api-routing" defer></script>

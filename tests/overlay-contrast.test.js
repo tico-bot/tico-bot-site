@@ -76,7 +76,7 @@ test('janela de notificações escapa das camadas do cabeçalho e acompanha o bo
   assert.match(js, /window\.addEventListener\('scroll'/u);
   assert.match(css, /\.profile-notifications-panel\s*\{\s*position:\s*fixed;\s*z-index:\s*1602;/u);
   assert.match(css, /@media \(max-width: 600px\)[\s\S]*?\.profile-notifications-panel\s*\{\s*max-height:\s*calc\(100dvh - 82px\);/u);
-  assert.match(css, /\.notification-follow-requests \.social-requests-heading\s*\{\s*display:\s*flex;/u);
-  assert.match(css, /\.notification-follow-requests \.social-requests-heading span\s*\{[^}]*white-space:\s*nowrap;/u);
-  assert.match(css, /\.notification-follow-requests \.follow-request-row\s*\{\s*display:\s*flex;/u);
+  assert.match(css, /\.notification-request-actions\s*\{\s*display:\s*flex;/u);
+  assert.match(css, /\.notification-item-action \.notification-request-actions button\[data-action="accept"\]/u);
+  assert.doesNotMatch(css, /\.notification-follow-requests/u);
 });

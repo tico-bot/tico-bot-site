@@ -5,7 +5,11 @@
   const dashboard = window.TicoBoxDashboard;
   if (!dashboard) return;
   const { api, apiBase, readToken, element, setStatus, formatDate, createButton } = dashboard;
-  const state = { file: null, previewUrl: null, storiesRequest: null };
+  const state = {
+    file: null,
+    previewUrl: null,
+    storiesRequest: null,
+  };
 
   async function createTextStory(event) {
     event.preventDefault();
@@ -128,8 +132,9 @@
         }).catch(() => {});
       }
       const time = element('small', '', 'Expira ' + formatDate(story.expiresAt));
+      card.append(preview, time);
       const remove = createButton('Excluir Story', 'delete-story', story.id);
-      card.append(preview, time, remove);
+      card.append(remove);
       list.append(card);
     });
   }

@@ -17,6 +17,22 @@ test('notificações usam a foto do autor e preservam iniciais quando não há i
   assert.ok(js.includes('notificationAvatar(item.actor) || marker'));
 });
 
+test('pedidos de acompanhamento aparecem na lista principal com ações de aceitar e recusar', () => {
+  const js = read('assets/js/core/notifications.js');
+  const css = read('assets/css/shared/notifications.css');
+  assert.ok(js.includes('function renderNotifications(items, requests = [])'));
+  assert.ok(js.includes("title: 'Novo pedido para acompanhar você'"));
+  assert.ok(js.includes("message: actor.name + ' deseja acompanhar seu perfil.'"));
+  assert.ok(js.includes('button.dataset.identifier = item.requestIdentifier'));
+  assert.ok(js.includes("request('/user/follow-requests/' + encodeURIComponent(identifier)"));
+  assert.ok(js.includes("list.addEventListener('click'"));
+  assert.ok(css.includes('.notification-request-actions'));
+  assert.ok(!css.includes('.notification-follow-requests'));
+  assert.ok(!js.includes('notification-follow-requests'));
+  assert.ok(!js.includes('Solicitações de acompanhamento'));
+  assert.ok(!js.includes('Pedidos recebidos'));
+});
+
 test('cartões de notificação reservam espaço para o avatar e adaptam o layout no mobile', () => {
   const css = read('assets/css/shared/notifications.css');
   assert.ok(css.includes('grid-template-columns: 36px minmax(0, 1fr) auto;'));

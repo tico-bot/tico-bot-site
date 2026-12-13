@@ -829,7 +829,7 @@
         stats.hidden = ocultar;
         button.setAttribute?.('aria-expanded', String(!ocultar));
         if (label) label.textContent = ocultar ? 'Mostrar estatísticas' : 'Ocultar estatísticas';
-        if (icon) icon.setAttribute('href', `/assets/icons/tico.svg#${ocultar ? 'eye' : 'eye-off'}`);
+        if (icon && window.TICO_SPRITE_URL) icon.setAttribute('href', window.TICO_SPRITE_URL + (ocultar ? 'eye' : 'eye-off'));
       };
 
       let ocultarInicialmente = false;

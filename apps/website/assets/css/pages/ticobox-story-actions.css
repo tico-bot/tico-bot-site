@@ -249,3 +249,17 @@
   .ticobox-story-viewer.is-dismissing { transition-duration: .01ms; }
   .ticobox-story-heart-burst.is-visible { animation-duration: .01ms; }
 }
+
+.ticobox-story-progress span.is-active.is-paused::after { animation-play-state: paused; }
+.ticobox-story-progress span.is-active.is-timed::after {
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: ticobox-story-progress-fill var(--story-duration, 10s) linear forwards;
+}
+@keyframes ticobox-story-progress-fill {
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticobox-story-progress span.is-active.is-paused::after { animation-play-state: paused; }
+.ticobox-story-progress span.is-active.is-timed::after { animation-duration: 0s; }
+}

@@ -288,6 +288,7 @@
     }
 
     const home = homeResult.value;
+    window.TicoBackgroundPreloader?.cachePPPStats?.(home);
     state.profiles = Array.isArray(home.profiles) ? home.profiles : [];
     state.matches = matchResult.status === 'fulfilled' && Array.isArray(matchResult.value.matches)
       ? matchResult.value.matches : [];
@@ -351,6 +352,15 @@
       notify('Entre com sua conta do painel para acessar os perfis PPP.', 'warning', true);
       render.renderSafetyState(null);
       return;
+    }
+
+    const cachedPPP = window.TicoBackgroundPreloader?.getPPPStats?.();
+    if (cachedPPP) {
+      $('ppp-metric-profiles').textContent = String(cachedPPP.profiles);
+      $('ppp-metric-groups').textContent = cachedPPP.reach;
+      $('ppp-metric-matches').textContent = String(cachedPPP.matches);
+      $('ppp-metric-safety').textContent = cachedPPP.ageBands.join(' / ');
+      render.renderSafetyState(cachedPPP.safety);
     }
 
     try {

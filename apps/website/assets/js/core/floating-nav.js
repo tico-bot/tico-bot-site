@@ -7,7 +7,7 @@
     if (window.__ticoNotificationsScriptRequested) return;
     window.__ticoNotificationsScriptRequested = true;
     const notificationsScript = document.createElement('script');
-    notificationsScript.src = new URL('notifications.js?v=20261212-background-preload', currentScriptUrl).href;
+    notificationsScript.src = new URL('notifications.js?v=20261212-inline-follow-requests', currentScriptUrl).href;
     notificationsScript.defer = true;
     document.head.append(notificationsScript);
   }

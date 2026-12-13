@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="assets/css/pages/social-profile.css" />
   <link rel="stylesheet" href="assets/css/pages/social-profile-tiktok.css" />
   <link rel="stylesheet" href="assets/css/pages/social-profile-tiktok-responsive.css" />
+  <link rel="stylesheet" href="assets/css/pages/social-profile-updates.css?v=20261213-profile-story-note" />
 </head>
 <body class="profile-body social-profile-body">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
@@ -64,7 +65,12 @@
         </div>
       </div>
       <div class="social-profile-head">
-        <div class="social-avatar" id="social-avatar" aria-hidden="true">—</div>
+        <div class="social-profile-avatar-stage">
+          <a id="social-story-link" class="social-profile-story-link" aria-label="Foto de perfil">
+            <div class="social-avatar" id="social-avatar" aria-hidden="true">—</div>
+          </a>
+          <a id="social-note-bubble" class="social-updates-note-bubble" hidden aria-label="Abrir Nota deste perfil"></a>
+        </div>
         <div class="social-profile-identity">
           <h1 id="social-name">—</h1>
           <p id="social-username">@usuario</p>
@@ -191,7 +197,8 @@
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/core/story-image-cache.js?v=20261212-story-image-cache" defer></script>
   <script src="assets/js/core/background-preloader.js?v=20261212-background-preload" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261212-session-load-cache" defer></script>
-  <script src="assets/js/pages/social-profile.js?v=20261212-social-profile-session-cache" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>
+  <script src="assets/js/pages/social-profile-updates.js?v=20261213-profile-story-note" defer></script>
+  <script src="assets/js/pages/social-profile.js?v=20261213-profile-story-note" defer></script>
 </body>
 </html>

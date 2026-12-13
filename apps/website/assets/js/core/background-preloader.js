@@ -18,6 +18,16 @@
       || window.TICO_API_BASE || 'https://tico-media-api.onrender.com/api';
   }
 
+  function socialApiBase() {
+    return window.TICO_API_BASE || window.TICO_SITE_API_BASE
+      || window.TICO_MEDIA_API_BASE || apiBase();
+  }
+
+  function mediaApiBase() {
+    return window.TICO_MEDIA_API_BASE || window.TICO_SITE_API_BASE
+      || window.TICO_API_BASE || apiBase();
+  }
+
   function readToken() {
     try {
       const legacy = localStorage.getItem('jwt');
@@ -37,10 +47,11 @@
     return (hash >>> 0).toString(36);
   }
 
-  function getJSON(path, { force = false } = {}) {
+  function getJSON(path, { force = false, base = apiBase() } = {}) {
     const token = readToken();
     if (!token) return Promise.reject(new Error('Sessão não disponível.'));
-    const key = apiBase() + '|' + tokenKey(token) + '|' + path;
+    const requestBase = String(base || apiBase());
+    const key = requestBase + '|' + tokenKey(token) + '|' + path;
     const cached = responses.get(key);
     if (!force && cached && Date.now() - cached.savedAt <= REQUEST_DEDUPE_MS) {
       return Promise.resolve(cached.data);
@@ -48,7 +59,7 @@
     if (requests.has(key)) return requests.get(key);
 
     const request = (async () => {
-      const response = await fetch(apiBase() + path, {
+      const response = await fetch(requestBase + path, {
         headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
         cache: 'no-store',
         credentials: 'omit',
@@ -136,6 +147,62 @@
       cacheWrite('notifications', snapshot);
     }
     return snapshot;
+  }
+
+  async function loadProfileStats({ force = false } = {}) {
+    const scope = socialApiBase() + '|' + mediaApiBase() + '|' + tokenKey(readToken() || '');
+    const cached = cacheRead('profile-social-stats', scope, 2 * 60 * 1000);
+    if (!force && cached && cached.age <= DATA_REFRESH_MS && cached.data?.social) {
+      return cached.data;
+    }
+
+    const [socialResult, viewsResult] = await Promise.allSettled([
+      getJSON('/user/social/me', { force, base: socialApiBase() }),
+      getJSON('/user/profile-views', { force, base: mediaApiBase() }),
+    ]);
+    const snapshot = {
+      social: socialResult.status === 'fulfilled' ? socialResult.value : null,
+      views: viewsResult.status === 'fulfilled' ? viewsResult.value : null,
+      socialError: socialResult.status === 'rejected' ? {
+        status: Number(socialResult.reason?.status) || 0,
+        message: String(socialResult.reason?.message || 'Não foi possível carregar os dados sociais.'),
+      } : null,
+    };
+    if (snapshot.social) cacheWrite('profile-social-stats', snapshot, scope);
+    return snapshot;
+  }
+
+  function cachePPPStats(home) {
+    const safety = home?.safety || {};
+    const ageBands = Array.isArray(safety.ageBands)
+      ? safety.ageBands.filter(band => band === '13-17' || band === '18+') : [];
+    const matches = Number(home?.summary?.matches);
+    const verifiedSafety = {
+      ageBands,
+      ageIsSelfDeclared: safety.ageIsSelfDeclared === true,
+      adultFieldsRestricted: safety.adultFieldsRestricted === true,
+      contactRequiresMutualAdultMatch: safety.contactRequiresMutualAdultMatch === true,
+      universalProfile: safety.universalProfile === true,
+      profileScope: String(safety.profileScope || ''),
+    };
+    const stats = {
+      profiles: Array.isArray(home?.profiles) && home.profiles.length ? 1 : 0,
+      matches: Number.isSafeInteger(matches) && matches >= 0 ? matches : 0,
+      reach: verifiedSafety.universalProfile && verifiedSafety.profileScope === 'global' ? 'Global' : 'Indisponível',
+      ageBands,
+      safety: verifiedSafety,
+    };
+    cacheWrite('ppp-summary', stats, socialApiBase());
+    return stats;
+  }
+
+  async function loadPPPStats({ force = false } = {}) {
+    const home = await getJSON('/ppp', { force, base: socialApiBase() });
+    return { home, stats: cachePPPStats(home) };
+  }
+
+  function getPPPStats() {
+    return cacheRead('ppp-summary', socialApiBase(), 2 * 60 * 1000)?.data || null;
   }
 
   function addAvatarCandidate(list, seen, person) {
@@ -242,7 +309,12 @@
     lastRunAt = Date.now();
 
     try {
-      const [storiesResult, notesResult] = await Promise.allSettled([loadStories(), loadNotes()]);
+      const [storiesResult, notesResult] = await Promise.allSettled([
+        loadStories(),
+        loadNotes(),
+        loadProfileStats(),
+        loadPPPStats({ force }),
+      ]);
       const stories = storiesResult.status === 'fulfilled' ? storiesResult.value : null;
       const notes = notesResult.status === 'fulfilled' ? notesResult.value : null;
 
@@ -300,6 +372,14 @@
     if (started && !isDataLimited()) runPreload({ force: true });
   });
 
-  window.TicoBackgroundPreloader = Object.freeze({ getJSON, start, refresh: runPreload });
+  window.TicoBackgroundPreloader = Object.freeze({
+    getJSON,
+    loadProfileStats,
+    loadPPPStats,
+    getPPPStats,
+    cachePPPStats,
+    start,
+    refresh: runPreload,
+  });
   if (window.TICO_AUTH_STATE?.member === true && window.TICO_AUTH_STATE.verifying !== true) start();
 })();

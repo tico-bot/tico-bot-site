@@ -27,6 +27,9 @@ test('perfil social público tem página própria, ligação ao Ranking e estado
 
   assert.ok(html.includes('assets/js/pages/social-profile.js'));
   assert.ok(html.includes('social-profile.css'));
+  assert.ok(html.includes('social-profile-updates.css'));
+  assert.ok(html.includes('id="social-story-link"'));
+  assert.ok(html.includes('id="social-note-bubble"'));
   assert.match(js, /\/user\/profile\//);
   assert.match(js, /\/user\/follow\//);
   assert.match(js, /profilePrivate/);
@@ -124,7 +127,7 @@ test('perfil próprio usa cabeçalho social e concentra edições num modal Edit
   assert.match(html, /Editar Perfil/);
   const dashboardStart = html.indexOf('<div class="profile-dashboard-grid">', modalStart);
   assert.ok(modalStart >= 0 && dashboardStart > modalStart);
-  assert.ok(read('assets/js/core/notifications.js').includes('social-requests-title'));
+  assert.ok(read('assets/js/core/notifications.js').includes('function renderNotifications(items, requests = [])'));
   const modal = html.slice(modalStart, dashboardStart);
   for (const id of [
     'username-input', 'display-name-input', 'bio-input',
@@ -215,8 +218,7 @@ test('global notification center is session-gated across website areas', () => {
   for (const id of [
     'toggle-notifications', 'notifications-panel', 'notifications-unread-badge',
     'notifications-list', 'notifications-mark-read', 'close-notifications',
-    'social-requests-title', 'follow-request-total', 'social-requests-status',
-    'follow-request-list', 'tico-notification-account',
+    'tico-notification-account',
     'tico-notification-account-avatar', 'tico-notification-account-name',
     'tico-notification-account-username',
   ]) assert.ok(js.includes('id="' + id + '"'), 'campo ausente no componente global: ' + id);
@@ -298,6 +300,25 @@ test('navegação fixa Buscar na mesma posição e oferece conexões e moderaç�
   assert.match(api, /router\.post\('\/user\/block\//);
   assert.match(api, /router\.post\('\/user\/report\//);
   assert.match(api, /blockStatus/);
+});
+
+test('perfil público mostra o Story e a Nota atuais com o mesmo anel e balão da Busca', () => {
+  const html = read('usuario.html');
+  const script = read('assets/js/pages/social-profile-updates.js');
+  const controller = read('assets/js/pages/social-profile.js');
+  const css = read('assets/css/pages/social-profile-updates.css');
+  assert.match(script, /readFeed\('\/ticobox\/stories\/feed'\)/);
+  assert.match(script, /readFeed\('\/user\/notes\/feed'\)/);
+  assert.match(script, /matchesProfile\(group\.owner, profile\)/);
+  assert.match(script, /matchesProfile\(item, profile\)/);
+  assert.match(script, /url\.searchParams\.set\('story', latestStory\.id\)/);
+  assert.match(script, /url\.searchParams\.set\('notes', 'tagged'\)/);
+  assert.match(script, /url\.searchParams\.set\('note', note\.id\)/);
+  assert.match(controller, /TicoSocialProfileUpdates\?\.load/);
+  assert.match(html, /social-profile-updates\.js/);
+  assert.match(css, /conic-gradient\(#feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75\)/);
+  assert.match(css, /social-updates-note-bubble/);
+  assert.match(html, /social-profile-avatar-stage/);
 });
 
 test('perfil público usa a organização inspirada no TikTok e mantém ações sociais reais', () => {

@@ -39,7 +39,7 @@ test('a página PPP apresenta as cinco áreas e os formulários de operação', 
     'ppp-create-contact', 'ppp-create-photo-type', 'ppp-create-photo-file',
     'ppp-edit-sex', 'ppp-edit-gender-other', 'ppp-edit-photo-type',
   ]) assert.match(html, new RegExp('id="' + id + '"'));
-  assert.ok(html.includes('assets/js/ppp/ppp-form.js'));
+  assert.ok(html.includes('assets/js/ppp/ppp-form.js?v=20261213-create-profile-null-guards'));
   const liveCss = read('assets/css/pages/ppp-live.css');
   assert.match(liveCss, /\.ppp-discovery-controls\s*\{[^}]*display:\s*grid/s);
   assert.match(liveCss, /\.ppp-discovery-controls\s*>\s*\.ppp-button\s*\{[^}]*justify-self:\s*end/s);
@@ -137,6 +137,42 @@ test('o formulário monta os campos opcionais e mantém dados adultos condiciona
   );
 });
 
+test('a criação PPP não quebra quando campos opcionais não estão montados', () => {
+  const source = read('assets/js/ppp/ppp-form.js');
+  const values = {
+    'create-name': { value: 'Alex' },
+    'create-age': { value: '24' },
+  };
+  const window = {};
+  const document = { getElementById: id => values[id] || null };
+  vm.runInNewContext(source, { window, document });
+
+  const result = window.TicoPPPForm.collect('create', { creating: true });
+  assert.equal(result.body.nome, 'Alex');
+  assert.equal(result.body.idade, 24);
+  assert.equal(result.body.bio, '');
+  assert.equal(result.body.sexo, null);
+  assert.equal(result.body.genero, null);
+  assert.equal(result.body.preferenciaGenero, 'todos');
+  assert.equal(result.body.fotoTipo, 'whatsapp');
+  assert.equal(result.body.orientacaoSexual, null);
+  assert.equal(result.body.permitirContato, false);
+
+  values['create-age'].value = '16';
+  const minor = window.TicoPPPForm.collect('create', { creating: true }).body;
+  assert.equal(minor.idade, 16);
+  assert.equal(minor.idadeBuscaMin, null);
+  assert.equal(minor.idadeBuscaMax, null);
+  assert.equal(Object.hasOwn(minor, 'orientacaoSexual'), false);
+  assert.equal(Object.hasOwn(minor, 'permitirContato'), false);
+
+  delete values['create-name'];
+  assert.throws(
+    () => window.TicoPPPForm.collect('create', { creating: true }),
+    /campo do formulário não foi carregado \(name\)/
+  );
+});
+
 test('o formulário do PPP aproveita os campos existentes no Tico e respeita as restrições etárias', () => {
   const form = read('assets/js/ppp/ppp-form.js');
   const page = read('assets/js/pages/ppp.js');
@@ -195,6 +231,19 @@ test('os cartões escapam dados dinâmicos e não expõem identificadores privad
   assert.match(page, /state\.api\.action/);
   assert.match(page, /state\.api\.report/);
   assert.match(page, /state\.api\.block/);
+});
+
+test('Tico Inteligente pré-carrega e reutiliza os indicadores seguros do PPP', () => {
+  const preloader = read('assets/js/core/background-preloader.js');
+  const state = read('assets/js/ppp/ppp-state.js');
+  const page = read('assets/js/pages/ppp.js');
+  assert.match(preloader, /getJSON\('\/ppp', \{ force, base: socialApiBase\(\) \}\)/);
+  assert.match(preloader, /cacheWrite\('ppp-summary', stats, socialApiBase\(\)\)/);
+  assert.match(state, /TicoBackgroundPreloader\?\.getJSON/);
+  assert.match(page, /TicoBackgroundPreloader\?\.getPPPStats\?\./);
+  assert.match(page, /cachedPPP\.profiles/);
+  assert.match(page, /cachedPPP\.matches/);
+  assert.match(page, /cachedPPP\.ageBands\.join/);
 });
 
 test('a navegação continua acessível por teclado e com áreas de segurança', () => {

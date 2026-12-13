@@ -8,6 +8,25 @@
     none: 'Sem foto',
   };
 
+  function getField(prefix, suffix) {
+    return $(prefix + '-' + suffix);
+  }
+
+  function readValue(prefix, suffix, fallback = '') {
+    const field = getField(prefix, suffix);
+    return field && field.value !== undefined && field.value !== null
+      ? String(field.value)
+      : fallback;
+  }
+
+  function requireField(prefix, suffix) {
+    const field = getField(prefix, suffix);
+    if (!field) {
+      throw new Error('Um campo do formulário não foi carregado (' + suffix + '). Atualize a página e tente novamente.');
+    }
+    return field;
+  }
+
   function syncAgeFields(prefix) {
     const age = Number($(prefix + '-age')?.value);
     const adult = Number.isInteger(age) && age >= 18;
@@ -36,12 +55,12 @@
   }
 
   function collect(prefix, { creating = false, currentPhotoType = 'whatsapp' } = {}) {
-    const age = Number($(prefix + '-age').value);
+    const age = Number(requireField(prefix, 'age').value);
     if (!Number.isInteger(age) || age < 13 || age > 100) {
       throw new Error('Informe uma idade inteira entre 13 e 100 anos.');
     }
-    const minRaw = $(prefix + '-age-min').value.trim();
-    const maxRaw = $(prefix + '-age-max').value.trim();
+    const minRaw = readValue(prefix, 'age-min').trim();
+    const maxRaw = readValue(prefix, 'age-max').trim();
     if ((minRaw && !maxRaw) || (!minRaw && maxRaw)) {
       throw new Error('Preencha a idade mínima e máxima procurada, ou deixe os dois campos vazios.');
     }
@@ -56,27 +75,27 @@
       }
     }
 
-    const gender = $(prefix + '-gender').value || null;
-    const genderOther = $(prefix + '-gender-other').value.trim();
+    const gender = readValue(prefix, 'gender') || null;
+    const genderOther = readValue(prefix, 'gender-other').trim();
     if (gender === 'outro' && !genderOther) {
       throw new Error('Descreva brevemente sua identidade de gênero.');
     }
 
-    const photoType = $(prefix + '-photo-type').value || 'whatsapp';
-    const selectedPhoto = $(prefix + '-photo-file')?.files?.[0] || null;
+    const photoType = readValue(prefix, 'photo-type', 'whatsapp') || 'whatsapp';
+    const selectedPhoto = getField(prefix, 'photo-file')?.files?.[0] || null;
     const photoFile = photoType === 'custom' ? selectedPhoto : null;
     if (photoType === 'custom' && !photoFile && currentPhotoType !== 'custom') {
       throw new Error('Escolha uma imagem para usar uma foto personalizada.');
     }
 
     const body = {
-      nome: $(prefix + '-name').value.trim(),
+      nome: requireField(prefix, 'name').value.trim(),
       idade: age,
-      bio: $(prefix + '-bio').value,
-      sexo: $(prefix + '-sex').value || null,
+      bio: readValue(prefix, 'bio'),
+      sexo: readValue(prefix, 'sex') || null,
       genero: gender,
       generoOutro: gender === 'outro' ? genderOther : '',
-      preferenciaGenero: $(prefix + '-preference').value || 'todos',
+      preferenciaGenero: readValue(prefix, 'preference', 'todos') || 'todos',
       idadeBuscaMin: minRaw ? Number(minRaw) : null,
       idadeBuscaMax: maxRaw ? Number(maxRaw) : null,
       fotoTipo: photoType === 'custom'
@@ -84,8 +103,8 @@
         : photoType,
     };
     if (age >= 18) {
-      body.orientacaoSexual = $(prefix + '-orientation').value || null;
-      body.permitirContato = $(prefix + '-contact').checked;
+      body.orientacaoSexual = readValue(prefix, 'orientation') || null;
+      body.permitirContato = getField(prefix, 'contact')?.checked === true;
     }
     return { body, photoFile, photoType };
   }

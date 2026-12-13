@@ -77,8 +77,17 @@ test('os caminhos do sprite respeitam o subcaminho do GitHub Pages em todas as p
   const helper = fs.readFileSync(path.join(website, 'assets/js/core/icons.js'), 'utf8');
   const pppRenderer = fs.readFileSync(path.join(website, 'assets/js/ppp/ppp-render.js'), 'utf8');
   const adminPart = fs.readFileSync(path.join(website, 'assets/js/admin/page/06-panel-part.js'), 'utf8');
+  const profile = fs.readFileSync(path.join(website, 'assets/js/pages/profile.js'), 'utf8');
   assert.ok(helper.includes("new URL('../../icons/tico.svg#'"), 'o helper deriva o sprite da URL do próprio script');
   assert.ok(helper.includes('window.TICO_SPRITE_URL'), 'o helper expõe o caminho para ícones dinâmicos');
   assert.equal(pppRenderer.includes('/assets/icons/tico.svg#'), false, 'o renderer PPP usa o caminho central');
   assert.equal(adminPart.includes('/assets/icons/tico.svg#'), false, 'o painel Admin usa o caminho central');
+  assert.match(profile, /window\.TICO_SPRITE_URL\s*\+\s*\(ocultar\s*\?/,
+    'o botão de estatísticas do perfil usa o caminho central, sem apontar à raiz do domínio');
+  assert.equal(profile.includes('/assets/icons/tico.svg#'), false, 'o perfil não gera URLs absolutas para o sprite');
+  assert.match(
+    fs.readFileSync(path.join(website, 'perfil.html'), 'utf8'),
+    /profile\.js\?v=20261213-profile-sprite-path/,
+    'a alteração do módulo de perfil invalida o cache do navegador',
+  );
 });

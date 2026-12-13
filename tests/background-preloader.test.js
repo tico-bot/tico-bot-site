@@ -29,12 +29,26 @@ test('o pré-carregador prepara feeds sociais, notificações, fotos e avatares'
     '/user/notes/replies',
     '/user/notifications',
     '/user/follow-requests',
+    '/user/social/me',
+    '/user/profile-views',
+    '/ppp',
     '/ticobox/me',
     '/ticobox/inbox?view=active',
   ]) assert.ok(source.includes(endpoint), 'endpoint preparado: ' + endpoint);
   assert.match(source, /TicoStoryImageCache\.load/);
   assert.match(source, /TicoProfileAvatar\.url/);
   assert.match(source, /TicoSessionCache/);
+  assert.match(source, /loadProfileStats/);
+  assert.match(source, /base: socialApiBase\(\)/);
+  assert.match(source, /base: mediaApiBase\(\)/);
+  assert.match(source, /cacheWrite\('profile-social-stats'/);
+  assert.match(source, /loadPPPStats/);
+  assert.match(source, /getPPPStats/);
+  assert.match(source, /cacheWrite\('ppp-summary', stats, socialApiBase\(\)\)/);
+  assert.match(source, /cachePPPStats\(home\)/);
+  assert.match(source, /ageIsSelfDeclared/);
+  assert.match(source, /contactRequiresMutualAdultMatch/);
+  assert.match(source, /profileScope/);
   assert.match(source, /requestIdleCallback/);
   assert.match(source, /saveData/);
   assert.match(source, /effectiveType/);
@@ -51,6 +65,15 @@ test('as telas compartilham as requisições em segundo plano em vez de duplicá
   for (const module of modules) {
     assert.match(read(module), /TicoBackgroundPreloader\?\.getJSON/);
   }
+});
+
+test('a área pessoal reutiliza os contadores preparados pelo Tico Inteligente', () => {
+  const html = read('apps/website/perfil.html');
+  const ownProfile = read('apps/website/assets/js/pages/profile-social.js');
+  assert.match(html, /background-preloader\.js\?v=20261213-profile-social-prefetch/);
+  assert.match(ownProfile, /TicoBackgroundPreloader\?\.loadProfileStats/);
+  assert.match(ownProfile, /renderProfileViewsSummary\(stats\.views\)/);
+  assert.match(ownProfile, /loadProfileStats\(\{ force: true \}\)/);
 });
 
 test('os módulos do pré-carregamento continuam pequenos e independentes', () => {

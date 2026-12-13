@@ -45,6 +45,8 @@ test('TicoBox aceita somente texto, foto e cartão de pergunta nos Stories', () 
   const model = readApi('src/models/TicoBoxStory.js');
   const routes = [
     'src/routes/api.ticobox-stories.js',
+    'src/routes/api.ticobox-story-comments.js',
+    'src/routes/api.ticobox-story-music.js',
     'src/routes/api.ticobox-story-insights.js',
     'src/routes/api.ticobox-public.js',
     'src/routes/api.ticobox.js',
@@ -52,8 +54,14 @@ test('TicoBox aceita somente texto, foto e cartão de pergunta nos Stories', () 
   const mainApi = readApi('src/routes/api.js');
   const dashboard = readWebsite('ticobox.html');
   const viewer = readWebsite('assets/js/pages/ticobox-stories.js');
+  const comments = readWebsite('assets/js/pages/ticobox-story-comments.js');
+  const commentsCss = readWebsite('assets/css/pages/ticobox-story-comments.css');
 
   assert.match(model, /enum: \['text', 'photo', 'question'\]/);
+  assert.match(model, /comments: \{ type: \[commentSchema\], default: \[\] \}/);
+  assert.match(routes, /router\.get\('\/stories\/:id\/comments'/);
+  assert.match(routes, /router\.post\('\/stories\/:id\/comments'/);
+  assert.match(comments, /searchProfiles/);
   assert.match(model, /likes: \{ type: \[String\], default: \[\] \}/);
   assert.match(model, /views: \{ type: \[String\], default: \[\] \}/);
   assert.match(routes, /router\.post\('\/stories\/:id\/like'/);
@@ -64,7 +72,40 @@ test('TicoBox aceita somente texto, foto e cartão de pergunta nos Stories', () 
   assert.match(dashboard, /Story de texto/);
   assert.match(dashboard, /Story com foto/);
   assert.match(viewer, /story\.type === 'question'/);
-  assert.doesNotMatch(routes + dashboard + viewer, /video|audio|voice|reel/i);
+  assert.doesNotMatch(routes + dashboard + viewer, /video|voice|reel/i);
+});
+
+test('infraestrutura musical permanece no backend, mas sem integração no frontend', () => {
+  const frontend = [
+    readWebsite('ticobox.html'),
+    readWebsite('buscar.html'),
+    readWebsite('assets/js/pages/ticobox.js'),
+    readWebsite('assets/js/pages/ticobox-stories-manager.js'),
+    readWebsite('assets/js/pages/ticobox-stories.js'),
+  ].join('\n');
+  const route = readApi('src/routes/api.ticobox-stories.js');
+  const musicRoutes = readApi('src/routes/api.ticobox-story-music.js');
+  const model = readApi('src/models/TicoBoxStory.js');
+  const musicContract = readApi('src/services/ticobox-story-music.js');
+  const musicLibrary = readApi('src/services/ticobox-music-library.js');
+  const viewer = readWebsite('assets/js/pages/ticobox-stories.js');
+
+  assert.doesNotMatch(frontend, /TicoBoxMusicPicker|ticobox-music|musicTrackId|musicStartSeconds|music\/catalog|X-TicoBox-Music|TicoStoryPlayback|fetchMusicPreview/i);
+  assert.ok(!fs.existsSync(path.join(WEBSITE, 'assets/js/pages/ticobox-music-picker.js')));
+  assert.ok(!fs.existsSync(path.join(WEBSITE, 'assets/js/pages/ticobox-story-playback.js')));
+  assert.ok(!fs.existsSync(path.join(WEBSITE, 'assets/css/pages/ticobox-music.css')));
+  assert.match(viewer, /function startStoryTimer/);
+  assert.match(viewer, /Math\.min\(10/);
+
+  assert.ok(model.includes('musicTrackId: { type: String'));
+  assert.ok(model.includes('musicStartSeconds: { type: Number'));
+  assert.ok(musicRoutes.includes("router.get('/stories/music/catalog'"));
+  assert.ok(musicRoutes.includes("router.get('/stories/music/:trackId/preview'"));
+  assert.ok(route.includes('durationSeconds: STORY_MAX_SECONDS'));
+  assert.ok(musicContract.includes('parseStoryMusicTrackId'));
+  assert.ok(musicLibrary.includes('musicStartSeconds'));
+  assert.ok(musicLibrary.includes('Cache'));
+  assert.ok(musicLibrary.includes("'-t', String(STORY_MAX_SECONDS)"));
 });
 
 test('imagens TicoBox têm limite validado no navegador e novamente no servidor', () => {
@@ -121,6 +162,7 @@ test('módulos de frontend e backend TicoBox permanecem organizados em arquivos 
     'assets/js/pages/ticobox-public.js',
     'assets/js/pages/ticobox-stories.js',
     'assets/js/pages/ticobox-story-likes.js',
+    'assets/js/pages/ticobox-story-comments.js',
     'assets/js/pages/ticobox-story-insights.js',
     'assets/js/pages/ticobox-story-gestures.js',
     'assets/js/pages/social-updates.js',
@@ -128,6 +170,7 @@ test('módulos de frontend e backend TicoBox permanecem organizados em arquivos 
     'assets/css/pages/ticobox-public.css',
     'assets/css/pages/ticobox-stories.css',
     'assets/css/pages/ticobox-story-actions.css',
+    'assets/css/pages/ticobox-story-comments.css',
     'assets/css/pages/ticobox-story-insights.css',
   ];
   for (const file of files) {
@@ -138,8 +181,11 @@ test('módulos de frontend e backend TicoBox permanecem organizados em arquivos 
   for (const file of [
     'src/routes/api.ticobox.js',
     'src/routes/api.ticobox-stories.js',
+    'src/routes/api.ticobox-story-music.js',
     'src/routes/api.ticobox-story-insights.js',
     'src/routes/api.ticobox-public.js',
+    'src/services/ticobox-story-music.js',
+    'src/services/ticobox-music-library.js',
     'src/services/ticobox-store.js',
   ]) {
     const lines = readApi(file).split(/\r?\n/).length;
@@ -156,6 +202,8 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
   const storyLikes = readWebsite('assets/js/pages/ticobox-story-likes.js');
   const storiesCss = readWebsite('assets/css/pages/ticobox-stories.css');
   const storyActionsCss = readWebsite('assets/css/pages/ticobox-story-actions.css');
+  const comments = readWebsite('assets/js/pages/ticobox-story-comments.js');
+  const commentsCss = readWebsite('assets/css/pages/ticobox-story-comments.css');
 
   assert.match(profile, /<div class="profile-avatar-wrap">\s*<div class="avatar profile-avatar" id="avatar-iniciais" aria-hidden="true">-<\/div>\s*<a class="profile-ticobox-trigger" href="ticobox\.html" aria-label="Abrir TicoBox"/);
   assert.match(profile, /profile-ticobox-trigger[^>]*>[\s\S]*?<span aria-hidden="true">\+<\/span>/);
@@ -182,8 +230,16 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
     'ticobox-story-menu-toggle', 'ticobox-story-menu', 'ticobox-story-close',
     'ticobox-story-report-form', 'ticobox-story-report-reason', 'ticobox-story-feedback',
     'ticobox-story-like-wrap', 'ticobox-story-like', 'ticobox-story-like-label', 'ticobox-story-like-count',
+    'ticobox-story-comments-open', 'ticobox-story-comments-count', 'ticobox-story-comments-panel',
+    'ticobox-story-comments-dismiss', 'ticobox-story-comments-list', 'ticobox-story-comments-form', 'ticobox-story-comments-input',
+    'ticobox-story-comments-send', 'ticobox-story-comments-suggestions',
   ]) assert.ok(search.includes('id="' + id + '"'), 'ação ausente no visualizador: ' + id);
-  assert.ok(search.includes('ticobox-story-actions.css?v=20261212-story-gestures'));
+  assert.ok(search.includes('ticobox-story-actions.css?v=20261213-story-comments'));
+  assert.ok(search.includes('ticobox-story-comments.css?v=20261213-instagram-story-comments'));
+  assert.ok(search.includes('ticobox-story-comments.js?v=20261213-instagram-story-comments'));
+  assert.match(comments, /bindDismissGesture/);
+  assert.match(commentsCss, /rgba\(103, 105, 111, \.82\)/);
+  assert.match(commentsCss, /ticobox-story-comments-handle::after/);
   assert.ok(search.includes('ticobox-story-insights.css?v=20261212-story-insights-palette'));
   assert.ok(search.includes('ticobox-stories.css?v=20261212-story-mobile-navigation'));
   assert.ok(search.includes('ticobox-story-likes.js?v=20261212-story-like-visibility'));
