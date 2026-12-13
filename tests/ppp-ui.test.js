@@ -111,8 +111,20 @@ test('a descoberta usa uma tela dedicada e apresenta apenas um perfil por vez', 
   assert.match(page, /data-discovery-retry/);
   assert.doesNotMatch(page, /notify\(error\.message, 'error'\);\s*render\.renderDiscoveryMessage/);
   assert.match(page, /state\.discovery = state\.discovery\.filter/);
+  assert.match(page, /if \(result\.match\?\.confirmed\)[\s\S]*await window\.TicoPPPMatchCelebration\?\.show\?\.\(result\.match\.name\)/);
+  assert.match(html, /id="ppp-match-celebration"/);
+  assert.match(html, /id="ppp-create-contact"[\s\S]*?quando os dois perfis autorizarem/);
+  assert.match(html, /id="ppp-edit-contact"[\s\S]*?quando os dois perfis autorizarem/);
+  assert.doesNotMatch(html, /Permitir partilha do meu contacto com um Match adulto/);
+  assert.match(render, /Conhecer perfil completo/);
+  assert.match(html, /ppp-match-celebration\.js\?v=20261213-match-animation/);
   const css = read('assets/css/pages/ppp-live.css');
+  assert.match(css, /\.ppp-match-celebration-card\s*\{[\s\S]*?background:\s*#0b0b0b/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.ppp-match-heart/);
   assert.match(css, /#ppp-discovery-screen:not\(\[hidden\]\)[\s\S]*position:\s*fixed !important/);
+  assert.match(css, /background:\s*rgba\(5,\s*5,\s*5,\s*\.88\) !important/);
+  assert.match(css, /backdrop-filter:\s*blur\(14px\)/);
+  assert.match(css, /\.ppp-discovery-shell\s*\{[\s\S]*?background:\s*#0b0b0b !important/);
   assert.match(css, /ppp-discovery-open \.tico-floating-nav/);
 });
 
@@ -207,7 +219,7 @@ test('o formulário monta os campos opcionais e mantém dados adultos condiciona
   assert.equal(values['ppp-create-age-max'].max, '17');
   const minor = window.TicoPPPForm.collect('create', { creating: true }).body;
   assert.equal(Object.hasOwn(minor, 'orientacaoSexual'), false);
-  assert.equal(Object.hasOwn(minor, 'permitirContato'), false);
+  assert.equal(minor.permitirContato, true);
   values['ppp-create-age-min'].value = '15';
   values['ppp-create-age-max'].value = '18';
   assert.throws(
@@ -244,7 +256,7 @@ test('a criação PPP não quebra quando campos opcionais não estão montados',
   assert.equal(minor.idadeBuscaMin, null);
   assert.equal(minor.idadeBuscaMax, null);
   assert.equal(Object.hasOwn(minor, 'orientacaoSexual'), false);
-  assert.equal(Object.hasOwn(minor, 'permitirContato'), false);
+  assert.equal(minor.permitirContato, false);
 
   delete values['ppp-create-name'];
   assert.throws(

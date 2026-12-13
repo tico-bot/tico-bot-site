@@ -222,14 +222,14 @@
     try {
       const result = await state.api.action({ sourceCode, targetCode, choice });
       if (result.match?.confirmed) {
-        notify('Match confirmado! A conexão está disponível na sua área privada.', 'success');
+        await window.TicoPPPMatchCelebration?.show?.(result.match.name);
         await loadMatches();
       } else {
         notify(choice === 'pega' ? 'Interesse registrado.' : choice === 'pensa' ? 'PENSO registrado.' : 'Perfil passado.', 'success');
       }
       state.discovery = state.discovery.filter(profile => profile.code !== targetCode);
       render.renderDiscovery(state);
-      if (state.discovery.length) await loadPhotoImages([state.discovery[0]]);
+      if (state.discovery.length) { await loadPhotoImages([state.discovery[0]]); if (result.match?.confirmed) $('ppp-discovery-list').querySelector('[data-ppp-choice]')?.focus(); }
       else await loadDiscovery(sourceCode);
     } catch (error) {
       render.renderDiscoveryMessage(error.message);

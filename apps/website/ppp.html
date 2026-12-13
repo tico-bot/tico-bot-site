@@ -18,7 +18,8 @@
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
   <link rel="stylesheet" href="assets/css/pages/ppp.css" />
   <link rel="stylesheet" href="assets/css/pages/ppp-sections.css" />
-  <link rel="stylesheet" href="assets/css/pages/ppp-live.css?v=20261213-discovery-screen-repair" />
+  <link rel="stylesheet" href="assets/css/pages/ppp-live.css?v=20261213-match-animation" />
+  <link rel="stylesheet" href="assets/css/pages/ppp-match-profiles.css?v=20261213-match-profiles" />
   <link rel="stylesheet" href="assets/css/shared/image-cropper.css?v=20261213-image-crop-editor" />
   <script src="assets/js/core/icons.js" defer></script>
 
@@ -176,8 +177,8 @@
 
           <div class="ppp-adult-fields ppp-field-wide" id="ppp-create-adult-fields" hidden>
             <label class="ppp-field"><span>Orientação sexual (opcional · somente 18+)</span><select id="ppp-create-orientation"><option value="">Não informar</option><option value="heterossexual">Heterossexual</option><option value="homossexual">Homossexual</option><option value="bissexual">Bissexual</option><option value="pansexual">Pansexual</option><option value="assexual">Assexual</option><option value="demissexual">Demissexual</option><option value="queer">Queer</option><option value="outro">Outro</option></select></label>
-            <label class="ppp-consent-field"><input id="ppp-create-contact" type="checkbox" /><span>Permitir partilha do meu contacto com um Match adulto, somente com autorização mútua. Esta opção fica desligada por padrão.</span></label>
           </div>
+          <label class="ppp-consent-field ppp-field-wide"><input id="ppp-create-contact" type="checkbox" /><span>Permitir partilha do meu número de WhatsApp com um Match. O número só será mostrado quando os dois perfis autorizarem. Desativado por padrão.</span></label>
           <div class="ppp-form-actions ppp-field-wide"><button class="ppp-button" type="submit" id="ppp-create-submit">Criar perfil</button><span class="ppp-inline-feedback" id="ppp-create-feedback" role="status" aria-live="polite"></span></div>
         </form>
       </article>
@@ -204,8 +205,8 @@
           <label class="ppp-field" id="ppp-edit-photo-file-wrap" hidden><span>Enviar / substituir foto</span><input id="ppp-edit-photo-file" type="file" accept="image/jpeg,image/png,image/webp,image/*" /><small>Depois de escolher, arraste a foto e ajuste o zoom para definir o enquadramento.</small></label>
           <div class="ppp-adult-fields ppp-field-wide" id="ppp-edit-adult-fields" hidden>
             <label class="ppp-field"><span>Orientação sexual (somente 18+)</span><select id="ppp-edit-orientation"><option value="">Não informar</option><option value="heterossexual">Heterossexual</option><option value="homossexual">Homossexual</option><option value="bissexual">Bissexual</option><option value="pansexual">Pansexual</option><option value="assexual">Assexual</option><option value="demissexual">Demissexual</option><option value="queer">Queer</option><option value="outro">Outro</option></select></label>
-            <label class="ppp-consent-field"><input id="ppp-edit-contact" type="checkbox" /><span>Permitir partilha do meu contacto com um Match adulto, mediante autorização mútua.</span></label>
           </div>
+          <label class="ppp-consent-field ppp-field-wide"><input id="ppp-edit-contact" type="checkbox" /><span>Permitir partilha do meu número de WhatsApp com um Match. O número só será mostrado quando os dois perfis autorizarem.</span></label>
           <div class="ppp-form-actions ppp-field-wide"><button class="ppp-button" type="submit" id="ppp-edit-submit">Salvar alterações</button><button class="ppp-button ppp-button-secondary" type="button" id="ppp-edit-cancel">Cancelar</button><span class="ppp-inline-feedback" id="ppp-edit-feedback" role="status" aria-live="polite"></span></div>
         </form>
       </article>
@@ -232,7 +233,7 @@
     <section class="ppp-view" id="ppp-view-safety" role="tabpanel" aria-labelledby="ppp-tab-safety" data-view-panel="safety" hidden>
       <div class="ppp-safety-grid">
         <article class="ppp-card ppp-safety-card"><span class="ppp-safety-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><h3>Faixas separadas</h3><p>Perfis de 13–17 e de 18+ não podem ser misturados na descoberta.</p></article>
-        <article class="ppp-card ppp-safety-card"><span class="ppp-safety-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#eye-off"></use></svg></span><h3>Contacto protegido</h3><p>O número só é fornecido em Match adulto, com consentimento dos dois participantes.</p></article>
+        <article class="ppp-card ppp-safety-card"><span class="ppp-safety-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#eye-off"></use></svg></span><h3>Contacto protegido</h3><p>O número só é fornecido após um Match ativo e com autorização individual dos dois perfis. As faixas etárias continuam separadas.</p></article>
         <article class="ppp-card ppp-safety-card"><span class="ppp-safety-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#alert-triangle"></use></svg></span><h3>Idade declarada</h3><p>A idade é autodeclarada e não é verificada pelo Tico.</p></article>
       </div>
       <div class="ppp-safety-actions-grid">
@@ -273,6 +274,27 @@
       <div class="ppp-discovery-list" id="ppp-discovery-list"><div class="ppp-empty-inline">Buscando perfis compatíveis…</div></div>
       <p class="ppp-discovery-screen-footnote">Cada perfil é apresentado individualmente. Suas escolhas são registradas na Rede PPP.</p>
     </div>
+    <div class="ppp-match-celebration" id="ppp-match-celebration" hidden aria-labelledby="ppp-match-celebration-title">
+      <div class="ppp-match-celebration-card">
+        <div class="ppp-match-art" aria-hidden="true">
+          <span class="ppp-match-orbit"></span>
+          <span class="ppp-match-spark ppp-match-spark-one"></span>
+          <span class="ppp-match-spark ppp-match-spark-two"></span>
+          <span class="ppp-match-spark ppp-match-spark-three"></span>
+          <svg class="ppp-match-heart" viewBox="0 0 120 120" fill="none">
+            <path d="M60 101.5 17.8 60.7C-3.2 39.8 10.8 10 36.2 10c11 0 19.1 5.7 23.8 15.1C64.7 15.7 72.8 10 83.8 10c25.4 0 39.4 29.8 18.4 50.7L60 101.5Z" fill="currentColor"/>
+            <path d="m34 48 15 15 35-34" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".78"/>
+          </svg>
+        </div>
+        <span class="ppp-match-kicker">CONEXÃO RECÍPROCA</span>
+        <h2 id="ppp-match-celebration-title">É um Match!</h2>
+        <p class="ppp-match-message" role="status" aria-live="assertive">
+          Você e <strong id="ppp-match-celebration-name">essa pessoa</strong> escolheram PEGO. O interesse foi confirmado dos dois lados.
+        </p>
+        <p class="ppp-match-hint">Seu novo Match já está disponível na sua área PPP.</p>
+        <button class="ppp-button ppp-match-continue" id="ppp-match-celebration-continue" type="button">Continuar descoberta</button>
+      </div>
+    </div>
   </section>
 
   <script src="assets/js/core/api-config.js" defer></script>
@@ -288,6 +310,7 @@
   <script src="assets/js/ppp/ppp-ui.js?v=20261213-discovery-screen-repair" defer></script>
   <script src="assets/js/ppp/ppp-form.js?v=20261213-create-profile-field-prefix" defer></script>
   <script src="assets/js/ppp/ppp-render.js?v=20261213-discovery-screen-repair" defer></script>
-  <script src="assets/js/pages/ppp.js?v=20261213-discovery-screen-repair" defer></script>
+  <script src="assets/js/ppp/ppp-match-celebration.js?v=20261213-match-animation" defer></script>
+  <script src="assets/js/pages/ppp.js?v=20261213-match-celebration" defer></script>
 </body>
 </html>

@@ -204,6 +204,7 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
   const storyLikes = readWebsite('assets/js/pages/ticobox-story-likes.js');
   const storiesCss = readWebsite('assets/css/pages/ticobox-stories.css');
   const storyActionsCss = readWebsite('assets/css/pages/ticobox-story-actions.css');
+  const deleteDialog = readWebsite('assets/js/pages/ticobox-story-delete-dialog.js');
   const comments = readWebsite('assets/js/pages/ticobox-story-comments.js');
   const commentsPanel = readWebsite('assets/js/pages/ticobox-story-comments-panel.js');
   const commentsCache = readWebsite('assets/js/core/story-comments-cache.js');
@@ -239,7 +240,7 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
     'ticobox-story-comments-dismiss', 'ticobox-story-comments-list', 'ticobox-story-comments-form', 'ticobox-story-comments-input',
     'ticobox-story-comments-send', 'ticobox-story-comments-suggestions',
   ]) assert.ok(search.includes('id="' + id + '"'), 'ação ausente no visualizador: ' + id);
-  assert.ok(search.includes('ticobox-story-actions.css?v=20261213-story-comments'));
+  assert.ok(search.includes('ticobox-story-actions.css?v=20261213-story-delete-dialog'));
   const storyMarkupStart = search.indexOf('<section id="ticobox-story-viewer"');
   const storyMarkupEnd = search.indexOf('<script src="assets/js/pages/ticobox-story-likes.js');
   const storyMarkup = search.slice(storyMarkupStart, storyMarkupEnd);
@@ -253,8 +254,8 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
     assert.equal(comments.includes(marker), false, 'Story comments script contains corrupted text.');
     assert.equal(commentsApi.includes(marker), false, 'Story comments API contains corrupted text.');
   }
-  assert.ok(search.includes('ticobox-story-comments.css?v=20261213-story-comment-profile-links'));
-  assert.ok(search.includes('ticobox-story-comments-panel.js?v=20261213-story-comments-drag'));
+  assert.ok(search.includes('ticobox-story-comments.css?v=20261213-story-comments-window-drag'));
+  assert.ok(search.includes('ticobox-story-comments-panel.js?v=20261213-story-comments-window-drag'));
   assert.ok(search.includes('ticobox-story-comments.js?v=20261213-story-comment-profile-links'));
   assert.ok(search.indexOf('story-comments-cache.js') < search.indexOf('background-preloader.js'));
   assert.ok(search.indexOf('ticobox-story-comments-panel.js') < search.indexOf('ticobox-story-comments.js'));
@@ -268,6 +269,10 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
   assert.match(commentsCss, /\.ticobox-story-comment-avatar-link/);
   assert.match(commentsCss, /\.ticobox-story-comment-profile-link/);
   assert.match(commentsPanel, /pointermove/);
+  assert.match(commentsPanel, /panel\.querySelector\('\.ticobox-story-comments-heading'\)/);
+  assert.match(commentsPanel, /event\.target\.closest\?\.\('button, a, input, textarea, select, \[role="button"\]'\)/);
+  assert.match(commentsPanel, /panel\.style\.transform = 'translate3d\(0,' \+ offset \+ 'px,0\)'/);
+  assert.match(commentsCss, /\.ticobox-story-comments-heading\s*\{[^}]*cursor:\s*grab/s);
   assert.match(commentsPanel, /panel\.classList\.add\('is-expanded'\)/);
   assert.match(commentsPanel, /ArrowDown/);
   assert.match(commentsCache, /PREFETCH_LIMIT = 6/);
@@ -319,6 +324,19 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
   assert.match(search, /data-story-action="share"/);
   assert.match(search, /data-story-action="delete"/);
   assert.match(search, /data-story-action="report"/);
+  assert.match(search, /<dialog id="ticobox-story-delete-dialog"/);
+  assert.match(search, /id="ticobox-story-delete-title"/);
+  assert.match(search, /id="ticobox-story-delete-cancel"/);
+  assert.match(stories, /await window\.TicoStoryDeleteDialog\?\.confirm\?\.\(\)/);
+  assert.match(deleteDialog, /window\.TicoStoryDeleteDialog = \{ init, confirm \}/);
+  assert.match(deleteDialog, /dialog\.showModal\(\)/);
+  assert.ok(search.includes('ticobox-story-delete-dialog.js?v=20261213-story-delete-dialog'));
+  assert.doesNotMatch(stories, /window\.confirm\(['"]Deseja excluir este Story/);
+  assert.match(stories, /method: 'DELETE'/);
+  assert.match(storyActionsCss, /\.ticobox-story-delete-dialog::backdrop/);
+  assert.match(storyActionsCss, /\.ticobox-story-delete-primary/);
+  assert.ok(search.includes('ticobox-story-actions.css?v=20261213-story-delete-dialog'));
+  assert.ok(search.includes('ticobox-stories.js?v=20261213-story-delete-dialog'));
   assert.match(search, /ticobox-stories\.js/);
   assert.match(search, /social-updates\.js/);
   const updatesStart = search.indexOf('<section class="social-updates-panel"');

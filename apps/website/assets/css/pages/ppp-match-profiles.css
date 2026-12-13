@@ -1,0 +1,21 @@
+.ppp-match-handle {
+  display: block;
+  margin-top: 5px;
+  color: #bdbdbd;
+  font: 600 11px "IBM Plex Mono", monospace;
+  letter-spacing: .01em;
+}
+.ppp-match-profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ppp-match-profile-link::after { content: "↗"; color: #999; }
+.ppp-match-profile-link:hover { color: #cfcfcf; text-decoration: underline; }
+.ppp-match-profile-link:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 3px; }
+.ppp-match-profile-unavailable { display: block; margin-top: 8px; color: #777; font-size: 10px; }

@@ -174,3 +174,20 @@
   .ticobox-story-comments-backdrop, .ticobox-story-comments-panel { animation: none; transition: none; }
   .ticobox-story-comment-entry, .ticobox-story-comments-send { transition: none; }
 }
+/* A barra superior também funciona como área de arraste do painel. */
+.ticobox-story-comments-panel { will-change: transform; }
+.ticobox-story-comments-panel.is-dragging {
+  transition: none !important;
+  box-shadow: 0 -25px 75px #000a, inset 0 1px 0 #ffffff30;
+}
+.ticobox-story-comments-heading {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ticobox-story-comments-heading:active { cursor: grabbing; }
+.ticobox-story-comments-heading button {
+  cursor: pointer;
+  touch-action: manipulation;
+}

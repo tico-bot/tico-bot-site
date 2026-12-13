@@ -102,10 +102,8 @@
         ? (currentPhotoType === 'custom' && !photoFile ? 'custom' : 'whatsapp')
         : photoType,
     };
-    if (age >= 18) {
-      body.orientacaoSexual = readValue(prefix, 'orientation') || null;
-      body.permitirContato = getField(prefix, 'contact')?.checked === true;
-    }
+    if (age >= 18) body.orientacaoSexual = readValue(prefix, 'orientation') || null;
+    body.permitirContato = getField(prefix, 'contact')?.checked === true;
     return { body, photoFile, photoType };
   }
 

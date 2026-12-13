@@ -45,7 +45,7 @@
     const min = Number.isInteger(profile.ageFilterMin) ? profile.ageFilterMin : null;
     const max = Number.isInteger(profile.ageFilterMax) ? profile.ageFilterMax : null;
     if (min !== null && max !== null) details.push('Busca: ' + min + '–' + max + ' anos');
-    details.push('Contacto: ' + (profile.contactEnabled ? 'autorizado para Match adulto' : 'não autorizado'));
+    details.push('Contacto: ' + (profile.contactEnabled ? 'autorizado para Match' : 'não autorizado'));
     return details;
   }
 
@@ -192,17 +192,26 @@
       list.innerHTML = '<div class="ppp-empty-inline">Você ainda não possui Matches ativos na Rede PPP. Continue participando da descoberta global.</div>';
       return;
     }
-    list.innerHTML = state.matches.map(match =>
-      '<article class="ppp-match-row" data-match-code="' + escapeHtml(match.code) + '">' +
-        '<span class="ppp-match-mark" aria-hidden="true">♥</span><div class="ppp-match-content"><strong>' +
+    list.innerHTML = state.matches.map(match => {
+      const identifier = match.username
+        ? 'u=' + encodeURIComponent(match.username)
+        : (match.profileId ? 'id=' + encodeURIComponent(match.profileId) : '');
+      const profileHref = identifier ? 'usuario.html?' + identifier : '';
+      const handle = match.username ? '@' + match.username : 'Arroba não cadastrado';
+      return '<article class="ppp-match-row" data-match-code="' + escapeHtml(match.code) + '">' +
+        '<span class="ppp-match-mark" aria-hidden="true">💘</span><div class="ppp-match-content"><strong>' +
         escapeHtml(match.name) + '</strong><small>' + escapeHtml(match.age) + ' anos · código ' +
-        escapeHtml(match.code) + '</small><p>' + escapeHtml(match.bio || 'Sem apresentação.') + '</p>' +
+        escapeHtml(match.code) + '</small><span class="ppp-match-handle">' + escapeHtml(handle) + '</span>' +
+        (profileHref
+          ? '<a class="ppp-match-profile-link" href="' + escapeHtml(profileHref) + '">Conhecer perfil completo</a>'
+          : '<span class="ppp-match-profile-unavailable">Perfil social não disponível</span>') +
+        '<p>' + escapeHtml(match.bio || 'Sem apresentação.') + '</p>' +
         '<span class="ppp-inline-feedback" data-contact-result></span></div>' +
         (match.contactAvailable ? '<button class="ppp-button ppp-button-secondary" type="button" data-contact-code="' +
-          escapeHtml(match.code) + '">Solicitar contacto</button>' :
-          '<span class="ppp-chip">Contacto indisponível</span>') +
-      '</article>'
-    ).join('');
+          escapeHtml(match.code) + '">Ver telefone</button>' :
+          '<span class="ppp-chip">Telefone não autorizado pelos dois perfis</span>') +
+      '</article>';
+    }).join('');
   }
 
   function renderSafetyState(safety) {
@@ -214,11 +223,11 @@
       && safety.ageBands.includes('13-17')
       && safety.ageBands.includes('18+')
       && safety.adultFieldsRestricted === true
-      && safety.contactRequiresMutualAdultMatch === true
+      && safety.contactRequiresMutualConsent === true
       && safety.universalProfile === true
       && safety.profileScope === 'global';
     description.textContent = safe
-      ? 'O sistema confirma o perfil em toda a Rede PPP, mantém as faixas 13–17 e 18+ separadas, restringe campos adultos e condiciona a partilha de contacto a um Match com consentimento mútuo.'
+      ? 'O sistema confirma o perfil em toda a Rede PPP, mantém as faixas 13–17 e 18+ separadas, restringe campos adultos e só permite partilhar o telefone após Match e autorização dos dois perfis.'
       : 'Não foi possível confirmar todas as regras de segurança do perfil. As áreas sensíveis permanecem indisponíveis.';
     badge.textContent = safe ? 'Regras confirmadas' : 'Verificação pendente';
     banner.dataset.state = safe ? 'ready' : 'warning';

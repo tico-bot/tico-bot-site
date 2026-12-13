@@ -138,16 +138,18 @@
   z-index: 2147483000 !important;
   inset: 0 !important;
   display: flex !important;
-  align-items: stretch;
+  align-items: center;
   justify-content: center;
   width: 100vw;
   height: 100vh;
   height: 100dvh;
+  padding: 24px;
   overflow-x: hidden;
   overflow-y: auto;
   isolation: isolate;
-  background: #0b0b0b;
-  background: radial-gradient(ellipse at 50% 0, #202020 0, #101010 48%, #090909 100%);
+  background: rgba(5, 5, 5, .88) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   color: #f5f5f5;
   overscroll-behavior: contain;
 }
@@ -155,13 +157,20 @@
 .ppp-discovery-open .tico-floating-nav { display: none !important; pointer-events: none !important; }
 .ppp-discovery-shell {
   display: flex;
-  flex: 1 0 auto;
+  flex: 0 1 auto;
   flex-direction: column;
-  width: min(100%, 1080px);
+  width: min(100%, 800px);
   min-width: 0;
-  min-height: 100%;
-  margin: 0 auto;
+  min-height: 0;
+  max-height: min(820px, calc(100dvh - 48px));
+  margin: auto;
   padding: 26px 28px 20px;
+  border: 1px solid #343434;
+  border-radius: 24px;
+  background: #0b0b0b !important;
+  box-shadow: 0 32px 100px rgba(0, 0, 0, .78);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 #ppp-discovery-screen[aria-busy="true"] .ppp-discovery-count { color: #ddd; }
 .ppp-discovery-screen-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 15px; width: 100%; }
@@ -210,7 +219,7 @@
   .ppp-safety-actions-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .ppp-discovery-shell { padding: 15px 14px 16px; }
+  .ppp-discovery-shell { max-height: calc(100dvh - 24px); padding: 15px 14px 16px; border-radius: 18px; }
   .ppp-discovery-screen-header { grid-template-columns: 1fr auto; gap: 10px; }
   .ppp-discovery-screen-heading { grid-column: 1 / -1; grid-row: 1; text-align: left; }
   .ppp-discovery-back { grid-column: 1; grid-row: 2; min-height: 36px; }
@@ -241,4 +250,149 @@
   .ppp-row-actions { width: 100%; }
   .ppp-row-actions .ppp-button { flex: 1 1 110px; }
   .ppp-match-row > .ppp-button { width: 100%; }
+}
+
+/* PPP reciprocal-match celebration */
+.ppp-match-celebration[hidden] { display: none !important; }
+.ppp-match-celebration {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  overflow-y: auto;
+  background: rgba(3, 3, 3, .94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.ppp-match-celebration-card {
+  width: min(100%, 440px);
+  padding: 34px 30px 30px;
+  border: 1px solid #3e3e3e;
+  border-radius: 25px;
+  background: #0b0b0b;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, .78), 0 0 55px rgba(255, 255, 255, .045);
+  text-align: center;
+  animation: ppp-match-card-entry .58s cubic-bezier(.2, .8, .2, 1) both;
+}
+.ppp-match-art {
+  position: relative;
+  display: grid;
+  width: 146px;
+  height: 146px;
+  place-items: center;
+  margin: 0 auto 17px;
+}
+.ppp-match-orbit {
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 50%;
+  box-shadow: 0 0 30px rgba(255, 255, 255, .08), inset 0 0 25px rgba(255, 255, 255, .04);
+  animation: ppp-match-orbit 2.8s ease-out infinite;
+}
+.ppp-match-orbit::before,
+.ppp-match-orbit::after {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: inherit;
+  content: "";
+}
+.ppp-match-orbit::after { inset: 25px; }
+.ppp-match-heart {
+  position: relative;
+  z-index: 1;
+  width: 83px;
+  height: 83px;
+  overflow: visible;
+  color: #f4f4f4;
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, .3));
+  animation: ppp-match-heart-pop .9s cubic-bezier(.16, 1.25, .35, 1) both, ppp-match-heart-beat 1.7s 1s ease-in-out infinite;
+}
+.ppp-match-spark {
+  position: absolute;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: ppp-match-sparkle 1.7s ease-in-out infinite;
+}
+.ppp-match-spark-one { top: 17px; right: 24px; }
+.ppp-match-spark-two { bottom: 25px; left: 17px; width: 9px; height: 9px; animation-delay: .45s; }
+.ppp-match-spark-three { top: 54px; left: 7px; width: 7px; height: 7px; animation-delay: .8s; }
+.ppp-match-kicker {
+  display: block;
+  color: #aaa;
+  font: 600 10px "IBM Plex Mono", monospace;
+  letter-spacing: .18em;
+}
+.ppp-match-celebration-card h2 {
+  margin: 9px 0 11px;
+  color: #fff;
+  font: 700 clamp(30px, 7vw, 39px) "Space Grotesk", sans-serif;
+  letter-spacing: -.055em;
+}
+.ppp-match-message {
+  max-width: 340px;
+  margin: 0 auto;
+  color: #c9c9c9;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.ppp-match-message strong { color: #fff; font-weight: 700; }
+.ppp-match-hint {
+  margin: 12px 0 23px;
+  color: #777;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.ppp-match-continue {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  background: #f1f1f1;
+  color: #101010;
+  font-weight: 750;
+}
+.ppp-match-continue:hover { background: #fff; transform: translateY(-1px); }
+.ppp-match-continue:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+@keyframes ppp-match-card-entry {
+  from { opacity: 0; transform: translateY(18px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ppp-match-heart-pop {
+  0% { opacity: 0; transform: scale(.2) rotate(-22deg); }
+  72% { opacity: 1; transform: scale(1.13) rotate(5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes ppp-match-heart-beat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.09); }
+  24% { transform: scale(1); }
+  36% { transform: scale(1.06); }
+  48% { transform: scale(1); }
+}
+@keyframes ppp-match-orbit {
+  0% { opacity: .2; transform: scale(.72) rotate(0); }
+  55% { opacity: .8; transform: scale(1.04) rotate(135deg); }
+  100% { opacity: .2; transform: scale(.72) rotate(270deg); }
+}
+@keyframes ppp-match-sparkle {
+  0%, 100% { opacity: .25; transform: scale(.65) rotate(0); }
+  50% { opacity: 1; transform: scale(1.35) rotate(45deg); }
+}
+@media (max-width: 560px) {
+  .ppp-match-celebration { padding: 14px; }
+  .ppp-match-celebration-card { padding: 27px 20px 22px; border-radius: 20px; }
+  .ppp-match-art { width: 126px; height: 126px; }
+  .ppp-match-heart { width: 72px; height: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ppp-match-celebration-card,
+  .ppp-match-orbit,
+  .ppp-match-heart,
+  .ppp-match-spark { animation: none !important; }
 }

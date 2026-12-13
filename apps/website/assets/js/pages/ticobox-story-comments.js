@@ -7,7 +7,6 @@
     searchProfiles: null, getCurrentProfile: null, loadComments: null, cacheComments: null,
     onPause: null, onResume: null, searchTimer: null, searchRequest: 0, closeTimer: null,
   };
-
   function initials(name) {
     const words = String(name || 'T').trim().split(/\s+/).filter(Boolean);
     return (words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] || 'T').slice(0, 2)).toUpperCase();
@@ -246,6 +245,7 @@
       if (state.currentProfile) renderAvatar($('ticobox-story-comments-avatar'), state.currentProfile);
     } catch { /* Mantém a inicial como alternativa. */ }
   }
+
   function open() {
     if (state.open || !state.story?.id) return;
     clearTimeout(state.closeTimer);

@@ -23,8 +23,8 @@
   <link rel="stylesheet" href="assets/css/pages/profile-note-reader.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-note-composer-card.css?v=20261212-compose-card" />
   <link rel="stylesheet" href="assets/css/pages/ticobox-stories.css?v=20261212-story-mobile-navigation" />
-  <link rel="stylesheet" href="assets/css/pages/ticobox-story-actions.css?v=20261213-story-comments" />
-  <link rel="stylesheet" href="assets/css/pages/ticobox-story-comments.css?v=20261213-story-comment-profile-links" />
+  <link rel="stylesheet" href="assets/css/pages/ticobox-story-actions.css?v=20261213-story-delete-dialog" />
+  <link rel="stylesheet" href="assets/css/pages/ticobox-story-comments.css?v=20261213-story-comments-window-drag" />
   <link rel="stylesheet" href="assets/css/pages/ticobox-story-insights.css?v=20261212-story-insights-palette" />
   <script src="assets/js/core/auth-pending.js"></script>
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
@@ -327,21 +327,56 @@
     </section>
   </div>
 
+  <dialog id="ticobox-story-delete-dialog" class="ticobox-story-delete-dialog"
+    aria-labelledby="ticobox-story-delete-title" aria-describedby="ticobox-story-delete-description">
+    <div class="ticobox-story-delete-card">
+      <span class="ticobox-story-delete-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" focusable="false">
+          <path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+        </svg>
+      </span>
+      <span class="ticobox-story-delete-kicker">Ação permanente</span>
+      <h2 id="ticobox-story-delete-title">Excluir este Story?</h2>
+      <p id="ticobox-story-delete-description">
+        Ele será removido e deixará de ficar disponível para quem acompanha você.
+      </p>
+      <div class="ticobox-story-delete-warning">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v5m0 3h.01" />
+        </svg>
+        <span>Essa ação não pode ser desfeita.</span>
+      </div>
+      <div class="ticobox-story-delete-actions">
+        <button id="ticobox-story-delete-cancel" class="ticobox-story-delete-secondary" type="button">
+          Cancelar
+        </button>
+        <button id="ticobox-story-delete-confirm" class="ticobox-story-delete-primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+          </svg>
+          Excluir Story
+        </button>
+      </div>
+    </div>
+  </dialog>
+
   <script src="assets/js/core/icons.js" defer></script>
   <script src="assets/js/core/api-config.js?v=20261212-media-unification" defer></script>
   <script src="assets/js/core/session-cache.js?v=20261212-session-cache" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/pages/social-updates.js?v=20261212-single-content-open" defer></script>
   <script src="assets/js/pages/ticobox-story-likes.js?v=20261213-story-utf8-copy" defer></script>
-  <script src="assets/js/pages/ticobox-story-comments-panel.js?v=20261213-story-comments-drag" defer></script>
+  <script src="assets/js/pages/ticobox-story-comments-panel.js?v=20261213-story-comments-window-drag" defer></script>
   <script src="assets/js/pages/ticobox-story-comments.js?v=20261213-story-comment-profile-links" defer></script>
   <script src="assets/js/pages/ticobox-story-insights.js?v=20261213-story-utf8-copy" defer></script>
   <script src="assets/js/pages/ticobox-story-gestures.js?v=20261212-story-gestures" defer></script>
+  <script src="assets/js/pages/ticobox-story-delete-dialog.js?v=20261213-story-delete-dialog" defer></script>
   <script src="assets/js/core/story-image-cache.js?v=20261212-story-image-cache" defer></script>
   <script src="assets/js/core/story-comments-cache.js?v=20261213-story-comments-prefetch" defer></script>
   <script src="assets/js/core/ppp-photo-cache.js?v=20261213-ppp-photo-prefetch" defer></script>
   <script src="assets/js/core/background-preloader.js?v=20261213-ppp-photo-prefetch" defer></script>
-  <script src="assets/js/pages/ticobox-stories.js?v=20261213-story-comments-prefetch" defer></script>
+  <script src="assets/js/pages/ticobox-stories.js?v=20261213-story-delete-dialog" defer></script>
   <script src="assets/js/pages/profile-note-likes.js" defer></script>
   <script src="assets/js/core/auth-guard.js?v=20261212-auth-shared-profile" defer></script>
   <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>

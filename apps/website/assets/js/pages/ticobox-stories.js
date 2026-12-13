@@ -288,8 +288,9 @@
     const story = activeStory();
     const group = activeGroup();
     if (!story?.id || group?.owner?.isMine !== true) return;
-    if (!window.confirm('Deseja excluir este Story? Esta ação não pode ser desfeita.')) return;
+    if (!(await window.TicoStoryDeleteDialog?.confirm?.())) return;
     const button = $('ticobox-story-menu').querySelector('[data-story-action="delete"]');
+    closeStoryMenu();
     button.disabled = true;
     try {
       await api('/ticobox/stories/' + encodeURIComponent(story.id), { method: 'DELETE' });
@@ -347,8 +348,8 @@
     openViewer(authorIndex, storyIndex);
   }
   function bindEvents() {
-    $('ticobox-story-close').addEventListener('click', closeViewer);
-    $('ticobox-story-menu-toggle').addEventListener('click', toggleStoryMenu);
+    window.TicoStoryDeleteDialog?.init();
+    $('ticobox-story-close').addEventListener('click', closeViewer); $('ticobox-story-menu-toggle').addEventListener('click', toggleStoryMenu);
     $('ticobox-story-menu').addEventListener('click', event => {
       const action = event.target.closest('[data-story-action]')?.dataset.storyAction;
       if (!action) return;
@@ -367,7 +368,7 @@
       if (event.target === $('ticobox-story-overlay')) closeViewer();
     });
     document.addEventListener('keydown', event => {
-      if ($('ticobox-story-overlay').hidden) return;
+      if ($('ticobox-story-delete-dialog').open || $('ticobox-story-overlay').hidden) return;
       if (window.TicoStoryComments?.isOpen()) { if (event.key === 'Escape') { event.preventDefault(); window.TicoStoryComments.close(); } return; }
       if (event.key === 'Escape' && state.menuOpen) {
         event.preventDefault();
@@ -393,6 +394,5 @@
     });
     loadFeed();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-  else init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();
