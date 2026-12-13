@@ -128,6 +128,7 @@
   }
 
   function accountAvatarUrl(profileId, version) {
+    if (window.TicoProfileAvatar?.url) return window.TicoProfileAvatar.url(profileId, version);
     const id = String(profileId || '').toLowerCase();
     const base = mediaApiBase();
     if (!/^[a-f0-9]{24}$/.test(id) || !base) return null;
@@ -143,7 +144,11 @@
       .slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'U';
     accountAvatar.replaceChildren(fallback);
 
-    const source = removed ? null : accountAvatarUrl(profile.profileId, version);
+    const activeVersion = version || profile.avatarVersion || profile.avatarUpdatedAt || null;
+    const cachedSource = profile.avatarUrl
+      && String(profile.avatarUrlVersion || '') === String(activeVersion || '')
+      ? profile.avatarUrl : null;
+    const source = removed ? null : cachedSource || accountAvatarUrl(profile.profileId, activeVersion);
     if (!source) return;
     const image = document.createElement('img');
     image.className = 'tico-notification-account-image';
@@ -161,7 +166,7 @@
     currentAccount = { ...(currentAccount || {}), ...profile };
     const name = String(currentAccount.displayName || currentAccount.nome
       || currentAccount.username || 'Minha conta').trim();
-    const username = String(currentAccount.username || '').trim();
+    const username = String(currentAccount.username || '').trim().replace(/^@+/, '');
     const prefix = window.location.pathname.toLowerCase().includes('/jogos/') ? '../' : '';
     accountName.textContent = name || 'Minha conta';
     accountUsername.textContent = username ? '@' + username : 'Conta Tico Bot';
@@ -196,7 +201,20 @@
 
     const sequence = ++accountRequestSequence;
     try {
-      // Compartilha a chamada de autenticação já feita pelo auth-guard.
+      // O Tico Inteligente compartilha a sessão autenticada e prepara o avatar em segundo plano.
+      const centralProfilePromise = window.TicoInteligente?.getAccountIdentity?.()
+        || window.TicoInteligente?.getUserProfile?.();
+      const centralProfile = centralProfilePromise
+        ? await centralProfilePromise.catch(() => null)
+        : null;
+      if (sequence !== accountRequestSequence || !memberAuthenticated || token !== readToken()) return;
+      if (centralProfile && typeof centralProfile === 'object') {
+        accountToken = token;
+        accountLoadedAt = Date.now();
+        renderAccount(centralProfile, centralProfile.avatarVersion);
+        return;
+      }
+
       const verified = await window.TICO_USER_PROFILE_PROMISE?.catch(() => null);
       if (sequence !== accountRequestSequence || !memberAuthenticated || token !== readToken()) return;
       const profile = verified?.valid && verified.token === token ? verified.profile : null;
@@ -465,7 +483,7 @@
     refreshToken = token;
     list.setAttribute('aria-busy', 'true');
     refreshPromise = (async () => {
-      const read = path => window.TicoBackgroundPreloader?.getJSON(path, { force }) || request(path);
+      const read = path => window.TicoInteligente?.getJSON(path, { force }) || request(path);
       const [notificationsResult, requestsResult] = await Promise.allSettled([
         read('/user/notifications'),
         read('/user/follow-requests'),

@@ -60,8 +60,8 @@
     await Promise.allSettled(codes.map(async code => {
       let url = state.photoUrls.get(code);
       if (!url) {
-        const blob = window.TicoBackgroundPreloader?.loadPPPPhoto
-          ? await window.TicoBackgroundPreloader.loadPPPPhoto(code)
+        const blob = window.TicoInteligente?.loadPPPPhoto
+          ? await window.TicoInteligente.loadPPPPhoto(code)
           : await state.api.photo(code);
         url = URL.createObjectURL(blob);
         state.photoUrls.set(code, url);
@@ -308,7 +308,7 @@
     }
 
     const home = homeResult.value;
-    window.TicoBackgroundPreloader?.cachePPPStats?.(home);
+    window.TicoInteligente?.cachePPPStats?.(home);
     state.profiles = Array.isArray(home.profiles) ? home.profiles : [];
     state.matches = matchResult.status === 'fulfilled' && Array.isArray(matchResult.value.matches)
       ? matchResult.value.matches : [];
@@ -374,7 +374,7 @@
       return;
     }
 
-    const cachedPPP = window.TicoBackgroundPreloader?.getPPPStats?.();
+    const cachedPPP = window.TicoInteligente?.getPPPStats?.();
     if (cachedPPP) {
       $('ppp-metric-profiles').textContent = String(cachedPPP.profiles);
       $('ppp-metric-groups').textContent = cachedPPP.reach;

@@ -77,8 +77,8 @@
     }
 
     try {
-      const stats = window.TicoBackgroundPreloader?.loadProfileStats
-        ? await window.TicoBackgroundPreloader.loadProfileStats({ force })
+      const stats = window.TicoInteligente?.loadProfileStats
+        ? await window.TicoInteligente.loadProfileStats({ force })
         : await Promise.all([
           request('/user/social/me'),
           requestMedia('/user/profile-views').catch(() => null),
@@ -126,8 +126,8 @@
 
   async function loadProfileViewsSummary() {
     try {
-      const stats = window.TicoBackgroundPreloader?.loadProfileStats
-        ? await window.TicoBackgroundPreloader.loadProfileStats({ force: true })
+      const stats = window.TicoInteligente?.loadProfileStats
+        ? await window.TicoInteligente.loadProfileStats({ force: true })
         : { views: await requestMedia('/user/profile-views') };
       renderProfileViewsSummary(stats.views);
     } catch {

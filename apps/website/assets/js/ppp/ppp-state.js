@@ -110,8 +110,8 @@
   }
 
   const api = Object.freeze({
-    bootstrap: () => window.TicoBackgroundPreloader?.getJSON
-      ? window.TicoBackgroundPreloader.getJSON('/ppp', { base: getApiBase() })
+    bootstrap: () => window.TicoInteligente?.getJSON
+      ? window.TicoInteligente.getJSON('/ppp', { base: getApiBase() })
       : request('/ppp'),
     profiles: () => request('/ppp/profiles'),
     createProfile: body => request('/ppp/profiles', { method: 'POST', body }),

@@ -50,7 +50,7 @@
     return (words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] || 'T').slice(0, 2)).toUpperCase();
   }
   function readApi(path) {
-    return window.TicoBackgroundPreloader?.getJSON(path) || api(path);
+    return window.TicoInteligente?.getJSON(path) || api(path);
   }
   async function loadFeed() {
     const cached = readFeedCache();
@@ -77,7 +77,7 @@
   }
   function activeGroup() { return state.feed[state.authorIndex] || null; } function activeStory() { return activeGroup()?.stories?.[state.storyIndex] || null; }
   function releaseImage() {
-    window.TicoStoryImageCache?.release(state.imageUrl);
+    window.TicoInteligente?.releaseStoryImage?.(state.imageUrl);
     state.imageUrl = null;
   }
   function renderProgress() {
@@ -137,7 +137,7 @@
       image.fetchPriority = 'high';
       content.append(image);
       try {
-        const data = await window.TicoStoryImageCache.load(story.imagePath);
+        const data = await window.TicoInteligente.loadStoryImage(story.imagePath);
         if (renderId !== state.renderId || !content.contains(image)) return;
         state.imageUrl = data;
         image.src = data;
@@ -294,7 +294,7 @@
     button.disabled = true;
     try {
       await api('/ticobox/stories/' + encodeURIComponent(story.id), { method: 'DELETE' });
-      if (story.imagePath) window.TicoStoryImageCache?.remove(story.imagePath);
+      if (story.imagePath) window.TicoInteligente?.removeStoryImage?.(story.imagePath);
       group.stories.splice(state.storyIndex, 1);
       if (!group.stories.length) state.feed.splice(state.authorIndex, 1);
       writeFeedCache(state.feed);
@@ -387,7 +387,7 @@
       request: storyId => api('/ticobox/stories/' + encodeURIComponent(storyId) + '/like', { method: 'POST' }),
       onFeedback: showStoryFeedback,
     });
-    window.TicoStoryComments?.init({request:api,loadComments:id=>window.TicoBackgroundPreloader?.loadStoryComments?.(id,{base:apiBase()})??api('/ticobox/stories/'+encodeURIComponent(id)+'/comments'),cacheComments:(id,data)=>window.TicoBackgroundPreloader?.cacheStoryComments?.(id,data,{base:apiBase()}),searchProfiles:q=>api('/user/search?q='+encodeURIComponent(q)),getCurrentProfile:()=>api('/ticobox/me'),onPause:()=>{stopStoryTimer();$('ticobox-story-progress').querySelector('.is-active')?.classList.add('is-paused');},onResume:()=>{const bar=$('ticobox-story-progress').querySelector('.is-active');if(bar){bar.classList.remove('is-timed','is-paused');void bar.offsetWidth;}if(!$('ticobox-story-overlay').hidden&&activeStory())startStoryTimer(activeStory(),state.renderId);}});
+    window.TicoStoryComments?.init({request:api,loadComments:id=>window.TicoInteligente?.loadStoryComments?.(id,{base:apiBase()})??api('/ticobox/stories/'+encodeURIComponent(id)+'/comments'),cacheComments:(id,data)=>window.TicoInteligente?.cacheStoryComments?.(id,data,{base:apiBase()}),searchProfiles:q=>api('/user/search?q='+encodeURIComponent(q)),getCurrentProfile:()=>api('/ticobox/me'),onPause:()=>{stopStoryTimer();$('ticobox-story-progress').querySelector('.is-active')?.classList.add('is-paused');},onResume:()=>{const bar=$('ticobox-story-progress').querySelector('.is-active');if(bar){bar.classList.remove('is-timed','is-paused');void bar.offsetWidth;}if(!$('ticobox-story-overlay').hidden&&activeStory())startStoryTimer(activeStory(),state.renderId);}});
     window.TicoStoryInsights?.init({
       request: storyId => api('/ticobox/stories/' + encodeURIComponent(storyId) + '/insights'),
       onFeedback: showStoryFeedback,

@@ -232,6 +232,9 @@ test('global notification center is session-gated across website areas', () => {
   assert.ok(js.includes('tico-profile-loaded'));
   assert.ok(js.includes('tico-avatar-updated'));
   assert.ok(js.includes('tico-profile-username-updated'));
+  assert.match(js, /const username = String\(currentAccount\.username \|\| ''\)/);
+  assert.match(js, /accountUsername\.textContent = username \? '@' \+ username : 'Conta Tico Bot'/);
+  assert.match(js, /renderAccount\(\{ \.\.\.currentAccount, username: event\.detail\.username \}\)/);
   assert.ok(js.includes('perfil.html'));
   assert.match(read('assets/js/pages/profile.js'), /tico-profile-username-updated/);
   assert.match(js, /payload\?\.tokenType !== 'profile'/);

@@ -129,7 +129,7 @@
   }
 
   function readApi(path, options = {}) {
-    return window.TicoBackgroundPreloader?.getJSON(path, options) || api(path);
+    return window.TicoInteligente?.getJSON(path, options) || api(path);
   }
 
   async function loadReplyCount({ force = false } = {}) {

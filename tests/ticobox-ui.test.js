@@ -164,7 +164,6 @@ test('módulos de frontend e backend TicoBox permanecem organizados em arquivos 
     'assets/js/pages/ticobox-story-likes.js',
     'assets/js/pages/ticobox-story-comments.js',
     'assets/js/pages/ticobox-story-comments-panel.js',
-    'assets/js/core/story-comments-cache.js',
     'assets/js/pages/ticobox-story-insights.js',
     'assets/js/pages/ticobox-story-gestures.js',
     'assets/js/pages/social-updates.js',
@@ -207,7 +206,7 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
   const deleteDialog = readWebsite('assets/js/pages/ticobox-story-delete-dialog.js');
   const comments = readWebsite('assets/js/pages/ticobox-story-comments.js');
   const commentsPanel = readWebsite('assets/js/pages/ticobox-story-comments-panel.js');
-  const commentsCache = readWebsite('assets/js/core/story-comments-cache.js');
+  const commentsCache = readWebsite('assets/js/core/tico-inteligente.js');
   const commentsCss = readWebsite('assets/css/pages/ticobox-story-comments.css');
   const commentsApi = readApi('src/routes/api.ticobox-story-comments.js');
 
@@ -257,7 +256,9 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
   assert.ok(search.includes('ticobox-story-comments.css?v=20261213-story-comments-window-drag'));
   assert.ok(search.includes('ticobox-story-comments-panel.js?v=20261213-story-comments-window-drag'));
   assert.ok(search.includes('ticobox-story-comments.js?v=20261213-story-comment-profile-links'));
-  assert.ok(search.indexOf('story-comments-cache.js') < search.indexOf('background-preloader.js'));
+  assert.ok(search.indexOf('tico-inteligente.js') < search.indexOf('ticobox-stories.js'));
+  assert.ok(!search.includes('story-comments-cache.js'));
+  assert.ok(!search.includes('background-preloader.js'));
   assert.ok(search.indexOf('ticobox-story-comments-panel.js') < search.indexOf('ticobox-story-comments.js'));
   assert.match(comments, /TicoStoryCommentsPanel\?\.bind/);
   assert.match(comments, /function profileUrl\(profile\)/);

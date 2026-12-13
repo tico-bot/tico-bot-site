@@ -85,7 +85,7 @@ test('a área pessoal apresenta a foto personalizada do perfil PPP ativo', () =>
   assert.match(overview, /ppp-overview-avatar-image/);
   assert.match(overview, /data-profile-photo="3FFA01BD"/);
   assert.match(overview, /alt="Foto PPP de Felipe"/);
-  assert.match(page, /TicoBackgroundPreloader\?\.loadPPPPhoto/);
+  assert.match(page, /TicoInteligente\?\.loadPPPPhoto/);
   assert.match(page, /\['custom', 'whatsapp'\]\.includes\(profile\?\.photoType\)/);
   assert.match(page, /querySelectorAll\('img\[data-profile-photo=/);
   assert.match(css, /\.ppp-overview-avatar-image[\s\S]*object-fit:\s*cover/);
@@ -326,13 +326,13 @@ test('os cartões escapam dados dinâmicos e não expõem identificadores privad
 });
 
 test('Tico Inteligente pré-carrega e reutiliza os indicadores seguros do PPP', () => {
-  const preloader = read('assets/js/core/background-preloader.js');
+  const preloader = read('assets/js/core/tico-inteligente.js');
   const state = read('assets/js/ppp/ppp-state.js');
   const page = read('assets/js/pages/ppp.js');
   assert.match(preloader, /getJSON\('\/ppp', \{ force, base: socialApiBase\(\) \}\)/);
   assert.match(preloader, /cacheWrite\('ppp-summary', stats, socialApiBase\(\)\)/);
-  assert.match(state, /TicoBackgroundPreloader\?\.getJSON/);
-  assert.match(page, /TicoBackgroundPreloader\?\.getPPPStats\?\./);
+  assert.match(state, /TicoInteligente\?\.getJSON/);
+  assert.match(page, /TicoInteligente\?\.getPPPStats\?\./);
   assert.match(page, /cachedPPP\.profiles/);
   assert.match(page, /cachedPPP\.matches/);
   assert.match(page, /cachedPPP\.ageBands\.join/);

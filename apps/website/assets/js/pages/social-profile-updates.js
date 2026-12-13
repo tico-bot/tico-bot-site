@@ -35,7 +35,7 @@
   }
 
   function readFeed(path) {
-    const loader = window.TicoBackgroundPreloader?.getJSON;
+    const loader = window.TicoInteligente?.getJSON;
     if (!loader) return Promise.reject(new Error('Pré-carregador indisponível.'));
     return loader(path, { base: apiBase() });
   }
