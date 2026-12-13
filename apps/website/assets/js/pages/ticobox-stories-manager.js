@@ -134,6 +134,10 @@
     });
   }
 
+  function readApi(path, options = {}) {
+    return window.TicoBackgroundPreloader?.getJSON(path, options) || api(path);
+  }
+
   async function loadOwnStories({ force = false } = {}) {
     const cacheScope = apiBase() + ':own';
     const cached = window.TicoSessionCache?.read('ticobox-own-stories', cacheScope, 3 * 60 * 1000);
@@ -146,7 +150,7 @@
     if (state.storiesRequest) return state.storiesRequest;
     state.storiesRequest = (async () => {
       try {
-        const data = await api('/ticobox/stories/feed');
+        const data = await readApi('/ticobox/stories/feed', { force });
         const own = Array.isArray(data.feed)
           ? (data.feed.find(item => item.owner?.isMine)?.stories || [])
           : [];

@@ -442,9 +442,10 @@
     list.setAttribute('aria-busy', 'true');
     requestList.setAttribute('aria-busy', 'true');
     refreshPromise = (async () => {
+      const read = path => window.TicoBackgroundPreloader?.getJSON(path, { force }) || request(path);
       const [notificationsResult, requestsResult] = await Promise.allSettled([
-        request('/user/notifications'),
-        request('/user/follow-requests'),
+        read('/user/notifications'),
+        read('/user/follow-requests'),
       ]);
       if (sequence !== refreshSequence || !memberAuthenticated) return;
 

@@ -10,7 +10,7 @@
   const ownText = $('note-text');
   const replyText = $('note-reply-text');
   const NOTES_CACHE_MAX_AGE_MS = 5 * 60 * 1000;
-  const NOTES_CACHE_FRESH_MS = 15 * 1000;
+  const NOTES_CACHE_FRESH_MS = 45 * 1000;
   const state = { notes: [], ownNote: null, ownProfile: null, activeNote: null, busy: false, replyCount: null };
 
   function apiBase() {
@@ -128,9 +128,13 @@
     showStatus('');
   }
 
-  async function loadReplyCount() {
+  function readApi(path, options = {}) {
+    return window.TicoBackgroundPreloader?.getJSON(path, options) || api(path);
+  }
+
+  async function loadReplyCount({ force = false } = {}) {
     try {
-      const data = await api('/user/notes/replies');
+      const data = await readApi('/user/notes/replies', { force });
       const count = Number(data.total) || 0;
       setReplyCount(count);
       return count;
@@ -152,8 +156,8 @@
       // Feed e contador não dependem um do outro: carregá-los em paralelo
       // remove uma ida sequencial ao servidor a cada abertura da página.
       const [data, replyCount] = await Promise.all([
-        api('/user/notes/feed'),
-        loadReplyCount(),
+        readApi('/user/notes/feed', { force: !useCache }),
+        loadReplyCount({ force: !useCache }),
       ]);
       const notes = Array.isArray(data.notes) ? [...data.notes] : [];
       if (fallbackOwnNote && !notes.some(note => note.isMine === true)) notes.unshift(fallbackOwnNote);

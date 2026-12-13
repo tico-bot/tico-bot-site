@@ -71,8 +71,14 @@
     return button;
   }
 
+  function readApi(path, options = {}) {
+    return window.TicoBackgroundPreloader?.getJSON(path, options) || api(path);
+  }
+
   async function loadSettings() {
-    const data = await api('/ticobox/me');
+    const cached = window.TicoSessionCache?.read('ticobox-settings', apiBase(), 5 * 60 * 1000);
+    const data = cached?.data || await readApi('/ticobox/me');
+    if (!cached) window.TicoSessionCache?.write('ticobox-settings', apiBase(), data);
     const link = new URL(data.publicPath, window.location.href);
     $('ticobox-public-link').value = link.href;
     $('ticobox-copy-link').disabled = false;
@@ -207,7 +213,7 @@
     if (state.inboxRequests.has(view)) return state.inboxRequests.get(view);
     const request = (async () => {
       try {
-        const data = await api('/ticobox/inbox?view=' + encodeURIComponent(view));
+        const data = await readApi('/ticobox/inbox?view=' + encodeURIComponent(view), { force });
         if (!Array.isArray(data.questions)) throw new Error('A API retornou uma caixa de entrada inválida.');
         window.TicoSessionCache?.write('ticobox-inbox', cacheScope, data);
         renderInbox(data, view);

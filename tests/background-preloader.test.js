@@ -1,0 +1,65 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
+
+test('o pré-carregador central está nas principais páginas autenticadas após as dependências', () => {
+  const pages = ['index.html', 'buscar.html', 'perfil.html', 'ticobox.html', 'usuario.html', 'ppp.html'];
+  for (const page of pages) {
+    const html = read('apps/website/' + page);
+    const cache = html.indexOf('assets/js/core/session-cache.js');
+    const media = html.indexOf('assets/js/core/story-image-cache.js');
+    const loader = html.indexOf('assets/js/core/background-preloader.js');
+    assert.ok(cache >= 0, page + ' carrega o cache de sessão');
+    assert.ok(media > cache, page + ' carrega o cache de mídia após o cache de sessão');
+    assert.ok(loader > media, page + ' carrega o pré-carregador após suas dependências');
+  }
+});
+
+test('o pré-carregador prepara feeds sociais, notificações, fotos e avatares', () => {
+  const source = read('apps/website/assets/js/core/background-preloader.js');
+  for (const endpoint of [
+    '/ticobox/stories/feed',
+    '/user/notes/feed',
+    '/user/notes/replies',
+    '/user/notifications',
+    '/user/follow-requests',
+    '/ticobox/me',
+    '/ticobox/inbox?view=active',
+  ]) assert.ok(source.includes(endpoint), 'endpoint preparado: ' + endpoint);
+  assert.match(source, /TicoStoryImageCache\.load/);
+  assert.match(source, /TicoProfileAvatar\.url/);
+  assert.match(source, /TicoSessionCache/);
+  assert.match(source, /requestIdleCallback/);
+  assert.match(source, /saveData/);
+  assert.match(source, /effectiveType/);
+  assert.match(source, /90 \* 1000/);
+});
+
+test('as telas compartilham as requisições em segundo plano em vez de duplicá-las', () => {
+  const modules = [
+    'apps/website/assets/js/pages/ticobox-stories.js',
+    'apps/website/assets/js/pages/ticobox-stories-manager.js',
+    'apps/website/assets/js/pages/profile-notes.js',
+    'apps/website/assets/js/core/notifications.js',
+  ];
+  for (const module of modules) {
+    assert.match(read(module), /TicoBackgroundPreloader\?\.getJSON/);
+  }
+});
+
+test('os módulos do pré-carregamento continuam pequenos e independentes', () => {
+  for (const relative of [
+    'apps/website/assets/js/core/background-preloader.js',
+    'apps/website/assets/js/core/story-image-cache.js',
+    'apps/website/assets/js/pages/ticobox-stories.js',
+  ]) {
+    const lines = read(relative).split(/\r?\n/).length;
+    assert.ok(lines < 400, relative + ' contém ' + lines + ' linhas.');
+  }
+});

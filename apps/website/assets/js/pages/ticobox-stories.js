@@ -2,8 +2,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const FEED_CACHE_MAX_AGE_MS = 5 * 60 * 1000;
-  const FEED_CACHE_FRESH_MS = 15 * 1000;
-  const state = { feed: [], authorIndex: 0, storyIndex: 0, imageUrl: null, previousFocus: null, menuOpen: false };
+  const FEED_CACHE_FRESH_MS = 45 * 1000;
+  const state = { feed: [], authorIndex: 0, storyIndex: 0, imageUrl: null, previousFocus: null, menuOpen: false, renderId: 0 };
   function apiBase() {
     return window.TICO_SITE_API_BASE || 'https://tico-media-api.onrender.com/api';
   }
@@ -51,6 +51,9 @@
     const words = String(name || 'T').trim().split(/\s+/).filter(Boolean);
     return (words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] || 'T').slice(0, 2)).toUpperCase();
   }
+  function readApi(path) {
+    return window.TicoBackgroundPreloader?.getJSON(path) || api(path);
+  }
   async function loadFeed() {
     const cached = readFeedCache();
     if (cached) {
@@ -60,7 +63,7 @@
       openSharedStoryFromUrl(false);
     }
     try {
-      const data = await api('/ticobox/stories/feed');
+      const data = await readApi('/ticobox/stories/feed');
       applyFeed(data.feed);
       writeFeedCache(state.feed);
       openSharedStoryFromUrl(true);
@@ -77,7 +80,7 @@
   function activeGroup() { return state.feed[state.authorIndex] || null; }
   function activeStory() { return activeGroup()?.stories?.[state.storyIndex] || null; }
   function releaseImage() {
-    if (state.imageUrl) URL.revokeObjectURL(state.imageUrl);
+    window.TicoStoryImageCache?.release(state.imageUrl);
     state.imageUrl = null;
   }
   function renderProgress() {
@@ -92,6 +95,7 @@
     });
   }
   async function renderStory() {
+    const renderId = ++state.renderId;
     releaseImage();
     const group = activeGroup();
     const story = activeStory();
@@ -127,13 +131,16 @@
       const image = document.createElement('img');
       image.className = 'ticobox-story-image';
       image.alt = story.caption || 'Foto publicada em um Story';
-      image.src = '';
+      image.decoding = 'async';
+      image.fetchPriority = 'high';
       content.append(image);
       try {
-        const data = await apiImage(story.imagePath);
+        const data = await window.TicoStoryImageCache.load(story.imagePath);
+        if (renderId !== state.renderId || !content.contains(image)) return;
         state.imageUrl = data;
         image.src = data;
       } catch {
+        if (renderId !== state.renderId || !content.contains(image)) return;
         image.alt = 'Imagem indisponível';
         image.removeAttribute('src');
         content.append(createMessage('Imagem temporariamente indisponível.'));
@@ -159,16 +166,6 @@
   }
   function createLabel(text) { const label = document.createElement('span'); label.textContent = text; return label; }
   function createMessage(text) { const node = document.createElement('p'); node.className = 'ticobox-story-text'; node.textContent = text; return node; }
-  async function apiImage(path) {
-    const response = await fetch(apiBase() + path, {
-      headers: { Authorization: 'Bearer ' + readToken(), Accept: 'image/webp' },
-      cache: 'no-store',
-      credentials: 'omit',
-      ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
-    });
-    if (!response.ok) throw new Error('Imagem indisponível.');
-    return URL.createObjectURL(await response.blob());
-  }
   function openViewer(authorIndex, storyIndex = 0) {
     state.previousFocus = document.activeElement;
     state.authorIndex = authorIndex;
@@ -191,6 +188,7 @@
   }
   window.TicoBoxStories = Object.freeze({ openFor });
   function closeViewer() {
+    state.renderId += 1;
     closeStoryMenu();
     releaseImage();
     $('ticobox-story-overlay').hidden = true;
@@ -295,6 +293,7 @@
     button.disabled = true;
     try {
       await api('/ticobox/stories/' + encodeURIComponent(story.id), { method: 'DELETE' });
+      if (story.imagePath) window.TicoStoryImageCache?.remove(story.imagePath);
       group.stories.splice(state.storyIndex, 1);
       if (!group.stories.length) state.feed.splice(state.authorIndex, 1);
       writeFeedCache(state.feed);

@@ -7,7 +7,7 @@
     if (window.__ticoNotificationsScriptRequested) return;
     window.__ticoNotificationsScriptRequested = true;
     const notificationsScript = document.createElement('script');
-    notificationsScript.src = new URL('notifications.js?v=20261212-session-refresh-cache', currentScriptUrl).href;
+    notificationsScript.src = new URL('notifications.js?v=20261212-background-preload', currentScriptUrl).href;
     notificationsScript.defer = true;
     document.head.append(notificationsScript);
   }
@@ -66,6 +66,19 @@
     const anchor = event.target.closest?.('a[href]');
     if (anchor && nav.contains(anchor)) prefetchPage(anchor);
   }, { passive: true });
+
+  // Deixa até duas páginas vizinhas prontas sem competir com o primeiro ecrã.
+  if (!networkIsLimited) {
+    const nearbyPages = [...nav.querySelectorAll('a[href]')].filter(anchor => (
+      !anchor.target && !anchor.hasAttribute('download')
+    ));
+    const prefetchNearbyPages = () => nearbyPages.slice(0, 2).forEach(prefetchPage);
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(prefetchNearbyPages, { timeout: 5000 });
+    } else {
+      window.setTimeout(prefetchNearbyPages, 1400);
+    }
+  }
 
   // Mantém Buscar sempre na mesma posição, independentemente da página atual.
   const searchLink = [...nav.querySelectorAll('.tico-floating-nav__item')]
