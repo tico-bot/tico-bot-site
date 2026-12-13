@@ -6,7 +6,7 @@
     view: 'active',
     questions: new Map(),
     settingsBusy: false,
-    busy: false,
+    inboxRequests: new Map(),
   };
 
   function apiBase() {
@@ -175,30 +175,50 @@
     return card;
   }
 
-  async function loadInbox() {
-    if (state.busy) return;
-    state.busy = true;
-    setStatus($('ticobox-inbox-status'), 'Carregando perguntas...');
-    try {
-      const data = await api('/ticobox/inbox?view=' + encodeURIComponent(state.view));
-      state.questions = new Map(data.questions.map(item => [item.id, item]));
-      $('ticobox-inbox-count').textContent = String(data.total);
-      const list = $('ticobox-question-list');
-      list.replaceChildren();
-      if (!data.questions.length) {
-        list.append(element('div', 'ticobox-question-card', 'Nenhuma pergunta nesta seção.'));
-        setStatus($('ticobox-inbox-status'), state.view === 'archived'
-          ? 'As perguntas arquivadas aparecerão aqui.'
-          : 'Quando alguém enviar uma pergunta pelo seu link, ela aparecerá aqui.');
-      } else {
-        data.questions.forEach(question => list.append(renderQuestion(question)));
-        setStatus($('ticobox-inbox-status'), '');
-      }
-    } catch (error) {
-      setStatus($('ticobox-inbox-status'), error.message, true);
-    } finally {
-      state.busy = false;
+  function renderInbox(data, view) {
+    if (state.view !== view) return;
+    const questions = Array.isArray(data.questions) ? data.questions : [];
+    state.questions = new Map(questions.map(item => [item.id, item]));
+    $('ticobox-inbox-count').textContent = String(data.total ?? questions.length);
+    const list = $('ticobox-question-list');
+    list.replaceChildren();
+    if (!questions.length) {
+      list.append(element('div', 'ticobox-question-card', 'Nenhuma pergunta nesta seção.'));
+      setStatus($('ticobox-inbox-status'), view === 'archived'
+        ? 'As perguntas arquivadas aparecerão aqui.'
+        : 'Quando alguém enviar uma pergunta pelo seu link, ela aparecerá aqui.');
+    } else {
+      questions.forEach(question => list.append(renderQuestion(question)));
+      setStatus($('ticobox-inbox-status'), '');
     }
+  }
+
+  async function loadInbox({ force = false } = {}) {
+    const view = state.view;
+    const cacheScope = apiBase() + ':' + view;
+    const cached = window.TicoSessionCache?.read('ticobox-inbox', cacheScope, 5 * 60 * 1000);
+    if (cached?.data && Array.isArray(cached.data.questions)) {
+      renderInbox(cached.data, view);
+      if (!force && cached.age <= 20 * 1000) return;
+    } else {
+      setStatus($('ticobox-inbox-status'), 'Carregando perguntas...');
+    }
+
+    if (state.inboxRequests.has(view)) return state.inboxRequests.get(view);
+    const request = (async () => {
+      try {
+        const data = await api('/ticobox/inbox?view=' + encodeURIComponent(view));
+        if (!Array.isArray(data.questions)) throw new Error('A API retornou uma caixa de entrada inválida.');
+        window.TicoSessionCache?.write('ticobox-inbox', cacheScope, data);
+        renderInbox(data, view);
+      } catch (error) {
+        if (!cached?.data) setStatus($('ticobox-inbox-status'), error.message, true);
+      } finally {
+        state.inboxRequests.delete(view);
+      }
+    })();
+    state.inboxRequests.set(view, request);
+    return request;
   }
 
   async function handleQuestionAction(button) {
@@ -227,7 +247,7 @@
           json: { reason: 'other', details: '' },
         });
       }
-      await loadInbox();
+      await loadInbox({ force: true });
     } catch (error) {
       button.disabled = false;
       setStatus($('ticobox-inbox-status'), error.message, true);
@@ -262,8 +282,9 @@
   async function init() {
     bindEvents();
     try {
-      await loadSettings();
-      await loadInbox();
+      const results = await Promise.allSettled([loadSettings(), loadInbox()]);
+      const failure = results.find(result => result.status === 'rejected');
+      if (failure) throw failure.reason;
     } catch (error) {
       setStatus($('ticobox-share-feedback'), error.message, true);
       setStatus($('ticobox-inbox-status'), error.message, true);

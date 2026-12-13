@@ -302,13 +302,15 @@ test('todas as páginas que consomem a API carregam a configuração central', (
     const pageSource = fs.readFileSync(sourcePath, 'utf8');
     assert.ok(html.includes('src="' + configPath + '"'), page + ' deve carregar api-config');
     const normalizedPagePath = pagePath.replace(/^\.\//, '');
-    assert.ok(
-      html.includes('src="' + pagePath + '"') || html.includes('src="./' + normalizedPagePath + '"'),
-      page + ' deve carregar o script próprio',
+    const scriptPathPattern = new RegExp(
+      'src="(?:\\./)?' + normalizedPagePath.replace(/\\./g, '\\\\.') + '(?:\\?[^"]*)?"',
     );
+    assert.match(html, scriptPathPattern, page + ' deve carregar o script próprio');
     if (page === 'perfil.html' || page === 'admin.html') {
       assert.match(pageSource, /window\.TICO_API_BASE/);
       assert.doesNotMatch(pageSource, /127\.0\.0\.1:3000\/api/, page + ' não deve contornar a API central');
+    } else if (page === 'index.html') {
+      assert.match(pageSource, /const API = window\.TICO_MEDIA_API_BASE \|\| window\.TICO_API_BASE/);
     } else {
       assert.match(pageSource, /const API = window\.TICO_API_BASE/);
     }

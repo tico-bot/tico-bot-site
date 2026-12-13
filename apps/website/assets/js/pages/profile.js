@@ -1,5 +1,6 @@
     // A API base é escolhida centralmente entre Render e o backend local unificado.
     const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+    const PROFILE_CACHE_MAX_AGE = 2 * 60 * 1000;
 
     const $    = id => document.getElementById(id);
     let ownProfilePublicUrl = '';
@@ -633,6 +634,8 @@
 
       show('tela-loading');
 
+      let cachedProfileAvailable = false;
+
       try {
         // ── Limpa o token da URL antes de qualquer fetch
         if (tokenParam) {
@@ -656,14 +659,40 @@
           window.dispatchEvent?.(new Event('tico-auth-session-changed'));
         }
 
-        // ── Busca dados do usuário
-        const meRes  = await fetch(`${API}/user/me`, {
-          headers: { 'Authorization': `Bearer ${jwtSalvo}` },
-        });
-        const meData = await meRes.json().catch(() => ({}));
+        // Exibe o perfil da mesma sessão imediatamente enquanto confirma os dados atuais.
+        // Tokens temporários de login nunca reutilizam o cache de uma sessão anterior.
+        if (!tokenParam) {
+          const cached = window.TicoSessionCache?.read('profile-me', API, PROFILE_CACHE_MAX_AGE);
+          const profile = cached?.data;
+          if (profile && typeof profile === 'object' && !Array.isArray(profile)
+              && Number.isFinite(profile.xp) && Number.isFinite(profile.level)) {
+            cachedProfileAvailable = true;
+            hide('tela-loading');
+            show('painel');
+            preencherPerfil(profile);
+            const navCassino = document.getElementById('nav-cassino');
+            if (navCassino) navCassino.style.display = 'flex';
+          }
+        }
 
-        if (!meRes.ok) {
-          if (meRes.status === 401) {
+        // Reutiliza a validação do auth-guard quando ela já está em andamento.
+        // Isso evita duas chamadas idênticas a /user/me na mesma navegação.
+        let meData = null;
+        let meRes = null;
+        const sharedSession = await window.TICO_USER_PROFILE_PROMISE?.catch(() => null);
+        if (sharedSession?.valid && sharedSession.profile && sharedSession.token === jwtSalvo) {
+          meData = sharedSession.profile;
+        }
+
+        if (!meData) {
+          meRes = await fetch(`${API}/user/me`, {
+            headers: { 'Authorization': `Bearer ${jwtSalvo}` },
+          });
+          meData = await meRes.json().catch(() => ({}));
+        }
+
+        if (meRes && !meRes.ok) {
+          if (meRes.status === 401 || meRes.status === 403) {
             // Limpa ambos os storages e redireciona pro login
             sessionStorage.removeItem('piro_jwt');
             sessionStorage.removeItem('piro_admin_token');
@@ -682,6 +711,7 @@
 
         // Só memoriza a origem temporária depois de a autenticação e o perfil serem aceites.
         window.confirmarApiLocalTico?.();
+        window.TicoSessionCache?.write('profile-me', API, meData);
 
         // ── Renderiza
         hide('tela-loading');
@@ -692,6 +722,11 @@
         if (navCassino) navCassino.style.display = 'flex';
 
       } catch (err) {
+        if (cachedProfileAvailable) {
+          hide('tela-loading');
+          show('painel');
+          return;
+        }
         hide('tela-loading');
         $('erro-msg').textContent = err.message || 'Erro desconhecido.';
         show('tela-erro');

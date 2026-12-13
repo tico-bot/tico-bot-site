@@ -3,10 +3,25 @@
 (() => {
   const currentScriptUrl = document.currentScript?.src
     || new URL('assets/js/core/floating-nav.js', window.location.href).href;
-  const notificationsScript = document.createElement('script');
-  notificationsScript.src = new URL('notifications.js', currentScriptUrl).href;
-  notificationsScript.defer = true;
-  document.head.append(notificationsScript);
+  function loadNotificationsModule() {
+    if (window.__ticoNotificationsScriptRequested) return;
+    window.__ticoNotificationsScriptRequested = true;
+    const notificationsScript = document.createElement('script');
+    notificationsScript.src = new URL('notifications.js?v=20261212-session-refresh-cache', currentScriptUrl).href;
+    notificationsScript.defer = true;
+    document.head.append(notificationsScript);
+  }
+
+  // A camada de cache de sessão também é usada pela central de notificações.
+  // Páginas antigas que ainda não a declaram carregam o helper antes dela.
+  if (window.TicoSessionCache) loadNotificationsModule();
+  else {
+    const cacheScript = document.createElement('script');
+    cacheScript.src = new URL('session-cache.js?v=20261212-session-cache', currentScriptUrl).href;
+    cacheScript.onload = loadNotificationsModule;
+    cacheScript.onerror = loadNotificationsModule;
+    document.head.append(cacheScript);
+  }
 
   const nav = document.querySelector('.tico-floating-nav');
   if (!nav) return;
@@ -279,7 +294,9 @@
   window.addEventListener('tico-admin-session-changed', () => verificarSessoes(true));
   window.addEventListener('pageshow', () => verificarSessoes(false));
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) verificarSessoes(true);
+    // A verificação inicial e o temporizador de expiração já validam o JWT.
+    // Focar a aba não deve disparar outra chamada /user/me sem necessidade.
+    if (!document.hidden) verificarSessoes(false);
   });
 
   if (window.TICO_AUTH_STATE) aplicarEstadoAutenticacao(window.TICO_AUTH_STATE);

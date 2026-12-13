@@ -9,10 +9,12 @@
   const repliesPanel = $('note-replies-panel');
   const ownText = $('note-text');
   const replyText = $('note-reply-text');
-  const state = { notes: [], ownNote: null, ownProfile: null, activeNote: null, busy: false };
+  const NOTES_CACHE_MAX_AGE_MS = 5 * 60 * 1000;
+  const NOTES_CACHE_FRESH_MS = 15 * 1000;
+  const state = { notes: [], ownNote: null, ownProfile: null, activeNote: null, busy: false, replyCount: null };
 
   function apiBase() {
-    return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+    return window.TICO_MEDIA_API_BASE || window.TICO_API_BASE || 'https://tico-media-api.onrender.com/api';
   }
 
   function readToken() {
@@ -22,6 +24,36 @@
       if (legacy) localStorage.removeItem('jwt');
       return sessionStorage.getItem('piro_jwt');
     } catch { return null; }
+  }
+
+  function readNotesCache() {
+    if (!readToken()) return null;
+    return window.TicoSessionCache?.read('notes-feed', apiBase(), NOTES_CACHE_MAX_AGE_MS) || null;
+  }
+  function writeNotesCache(notes = state.notes, viewer = state.ownProfile, replyCount = state.replyCount) {
+    if (readToken() && Array.isArray(notes)) {
+      window.TicoSessionCache?.write('notes-feed', apiBase(), { notes, viewer: viewer || {}, replyCount });
+    }
+  }
+  function setReplyCount(value) {
+    if (!Number.isFinite(Number(value))) return;
+    const count = Math.max(0, Number(value));
+    state.replyCount = count;
+    const button = $('notes-replies-button');
+    $('notes-reply-count').textContent = count > 99 ? '99+' : (count ? String(count) : '');
+    button.hidden = count === 0;
+    button.setAttribute('aria-label', count + ' respostas privadas às suas Notas');
+  }
+  function openNotesLink() {
+    const params = new URLSearchParams(location.search);
+    if (params.get('notes') === 'replies') {
+      openReplies();
+    } else if (params.get('notes') === 'tagged') {
+      const noteId = params.get('note') || '';
+      const note = state.notes.find(item => item.id === noteId);
+      if (note) openReader(note);
+      else showStatus('Esta Nota não está mais disponível ou você não pode acessá-la.');
+    }
   }
 
   async function api(path, options = {}) {
@@ -100,39 +132,43 @@
     try {
       const data = await api('/user/notes/replies');
       const count = Number(data.total) || 0;
-      const button = $('notes-replies-button');
-      $('notes-reply-count').textContent = count > 99 ? '99+' : (count ? String(count) : '');
-      button.hidden = count === 0;
-      button.setAttribute('aria-label', count + ' respostas privadas às suas Notas');
+      setReplyCount(count);
+      return count;
     } catch {
-      $('notes-replies-button').hidden = true;
-      $('notes-reply-count').textContent = '';
+      return null;
     }
   }
 
-  async function loadFeed(fallbackOwnNote = null) {
+  async function loadFeed(fallbackOwnNote = null, { useCache = true } = {}) {
+    const cached = useCache && !fallbackOwnNote ? readNotesCache() : null;
+    if (cached) {
+      renderFeed(cached.data.notes, cached.data.viewer);
+      if (cached.data.replyCount !== null && cached.data.replyCount !== undefined) setReplyCount(cached.data.replyCount);
+      openNotesLink();
+      if (cached.age <= NOTES_CACHE_FRESH_MS && !new URLSearchParams(location.search).has('notes')) return;
+    }
+
     try {
-      const data = await api('/user/notes/feed');
+      // Feed e contador não dependem um do outro: carregá-los em paralelo
+      // remove uma ida sequencial ao servidor a cada abertura da página.
+      const [data, replyCount] = await Promise.all([
+        api('/user/notes/feed'),
+        loadReplyCount(),
+      ]);
       const notes = Array.isArray(data.notes) ? [...data.notes] : [];
-      if (fallbackOwnNote && !notes.some(note => note.isMine === true)) {
-        notes.unshift(fallbackOwnNote);
-      }
+      if (fallbackOwnNote && !notes.some(note => note.isMine === true)) notes.unshift(fallbackOwnNote);
       renderFeed(notes, data.viewer);
-      await loadReplyCount();
-      const params = new URLSearchParams(location.search);
-      if (params.get('notes') === 'replies') {
-        openReplies();
-      } else if (params.get('notes') === 'tagged') {
-        const noteId = params.get('note') || '';
-        const note = state.notes.find(item => item.id === noteId);
-        if (note) openReader(note);
-        else showStatus('Esta Nota não está mais disponível ou você não pode acessá-la.');
-      }
+      writeNotesCache(notes, data.viewer, replyCount);
+      openNotesLink();
     } catch (error) {
-      renderFeed(fallbackOwnNote ? [fallbackOwnNote] : []);
-      showStatus(error.message || 'Não foi possível carregar as Notas.', true);
-      $('notes-replies-button').disabled = true;
-      $('notes-replies-button').hidden = true;
+      if (!cached) {
+        renderFeed(fallbackOwnNote ? [fallbackOwnNote] : []);
+        showStatus(error.message || 'Não foi possível carregar as Notas.', true);
+        $('notes-replies-button').disabled = true;
+        $('notes-replies-button').hidden = true;
+      } else {
+        showStatus('Não foi possível atualizar as Notas agora. Exibindo os dados recentes.', true);
+      }
     }
   }
 
@@ -196,7 +232,7 @@
 
   function openReader(note) {
     state.activeNote = note;
-    if (window.TicoProfileAvatar) window.TicoProfileAvatar.render($('note-author-avatar'), note.name, note.profileId);
+    if (window.TicoProfileAvatar) window.TicoProfileAvatar.render($('note-author-avatar'), note.name, note.profileId, note.avatarVersion);
     else $('note-author-avatar').textContent = initials(note.name);
     $('note-author-name').textContent = note.name || 'Participante';
     $('note-author-handle').textContent = note.username ? '@' + note.username : 'Comunidade Tico Bot';
@@ -331,10 +367,11 @@
       };
       state.ownNote = savedOwnNote;
       state.notes = [savedOwnNote, ...state.notes.filter(note => !note.isMine)];
+      writeNotesCache(state.notes, state.ownProfile || {});
       window.TicoSocialUpdates?.setNotes(state.notes, state.ownProfile || {});
       closeModal();
       window.dispatchEvent(new Event('tico-social-refresh'));
-      await loadFeed(savedOwnNote);
+      await loadFeed(savedOwnNote, { useCache: false });
     } catch (error) {
       $('notes-feedback').textContent = error.message || 'Não foi possível publicar sua Nota.';
       $('notes-feedback').classList.add('is-error');
@@ -349,8 +386,11 @@
     try {
       await api('/user/notes/me', { method: 'DELETE' });
       state.ownNote = null;
+      state.notes = state.notes.filter(note => !note.isMine);
+      renderFeed(state.notes, state.ownProfile || {});
+      writeNotesCache(state.notes, state.ownProfile || {});
       closeModal();
-      await loadFeed();
+      await loadFeed(null, { useCache: false });
     } catch (error) {
       $('notes-feedback').textContent = error.message || 'Não foi possível apagar sua Nota.';
       $('notes-feedback').classList.add('is-error');
@@ -367,7 +407,7 @@
       const result = await api('/user/notes/' + encodeURIComponent(note.id) + '/likes', {
         method: 'POST',
       });
-      await loadFeed();
+      await loadFeed(null, { useCache: false });
       state.activeNote = state.notes.find(item => item.id === note.id) || {
         ...note, likedByMe: result.liked, likesCount: result.likesCount,
       };
@@ -400,6 +440,8 @@
       });
       $('notes-feedback').textContent = 'Resposta enviada em privado.';
       replyText.value = '';
+      const replyCount = await loadReplyCount();
+      if (replyCount !== null) writeNotesCache();
     } catch (error) {
       $('notes-feedback').textContent = error.message || 'Não foi possível enviar sua resposta.';
       $('notes-feedback').classList.add('is-error');

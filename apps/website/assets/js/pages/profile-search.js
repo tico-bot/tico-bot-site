@@ -60,7 +60,7 @@
 
     const avatar = document.createElement('span');
     avatar.className = 'profile-search-avatar';
-    if (window.TicoProfileAvatar) window.TicoProfileAvatar.render(avatar, profile.name || profile.username, profile.profileId);
+    if (window.TicoProfileAvatar) window.TicoProfileAvatar.render(avatar, profile.name || profile.username, profile.profileId, profile.avatarVersion);
     else avatar.textContent = initials(profile.name || profile.username);
 
     const person = document.createElement('span');
@@ -99,7 +99,7 @@
     }
   }
 
-  async function searchProfiles() {
+  async function searchProfiles({ force = false } = {}) {
     const query = input.value.trim().replace(/^@/, '');
     clearButton.hidden = !input.value;
 
@@ -110,10 +110,18 @@
       return;
     }
 
+    const cacheScope = apiBase() + ':' + query.toLocaleLowerCase('pt-BR');
+    const cached = window.TicoSessionCache?.read('profile-search', cacheScope, 3 * 60 * 1000);
+    if (cached?.data && Array.isArray(cached.data.profiles)) {
+      renderProfiles(cached.data.profiles, query);
+      if (!force && cached.age <= 30 * 1000) return;
+    } else {
+      setState('Buscando perfis…', 'Estamos procurando participantes na comunidade.', 'loading');
+    }
+
     const sequence = ++requestSequence;
     activeRequest?.abort();
     activeRequest = new AbortController();
-    setState('Buscando perfis…', 'Estamos procurando participantes na comunidade.', 'loading');
 
     try {
       const jwt = readToken();
@@ -131,10 +139,12 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Não foi possível pesquisar perfis.');
       if (sequence !== requestSequence) return;
-      renderProfiles(Array.isArray(data.profiles) ? data.profiles : [], query);
+      const profiles = Array.isArray(data.profiles) ? data.profiles : [];
+      window.TicoSessionCache?.write('profile-search', cacheScope, { profiles }, 600_000);
+      renderProfiles(profiles, query);
     } catch (error) {
       if (error.name === 'AbortError' || sequence !== requestSequence) return;
-      setState('Busca indisponível', error.message || 'Verifique sua conexão e tente novamente.', 'error');
+      if (!cached?.data) setState('Busca indisponível', error.message || 'Verifique sua conexão e tente novamente.', 'error');
     }
   }
 

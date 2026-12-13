@@ -76,6 +76,7 @@
       return;
     }
 
+    const viewsSummaryPromise = loadProfileViewsSummary();
     try {
       const social = await request('/user/social/me');
       $('profile-private-toggle').disabled = false;
@@ -90,7 +91,7 @@
       $('own-followers-count').textContent = new Intl.NumberFormat('pt-BR').format(social.followersCount || 0);
       $('own-following-count').textContent = new Intl.NumberFormat('pt-BR').format(social.followingCount || 0);
       $('own-pending-count').textContent = new Intl.NumberFormat('pt-BR').format(social.pendingCount || 0);
-      await loadProfileViewsSummary();
+      await viewsSummaryPromise;
       setMessage(social.profilePrivate
         ? 'Sua conta está privada. Novas pessoas precisam da sua aprovação.'
         : 'Sua conta está pública e qualquer pessoa pode seguir você.');
@@ -165,7 +166,7 @@
       : 'id=' + encodeURIComponent(person.profileId || '');
     const name = escapeHtml(person.name || person.username || 'Participante');
     const handle = person.username ? '@' + escapeHtml(person.username) : 'Participante da comunidade';
-    const source = window.TicoProfileAvatar?.url(person.profileId);
+    const source = window.TicoProfileAvatar?.url(person.profileId, person.avatarVersion);
     const avatar = source
       ? '<span class="connection-avatar has-profile-avatar"><img class="tico-profile-avatar-image" src="' + escapeHtml(source) + '" alt="" loading="lazy" decoding="async"></span>'
       : '<span class="connection-avatar">' + escapeHtml(String(person.name || 'U').trim().slice(0, 2).toUpperCase()) + '</span>';
@@ -287,7 +288,7 @@
 
   function connectionAvatarHtml(person) {
     const name = escapeHtml(String(person.name || 'U').trim().slice(0, 2).toUpperCase());
-    const source = window.TicoProfileAvatar?.url(person.profileId);
+    const source = window.TicoProfileAvatar?.url(person.profileId, person.avatarVersion);
     const image = source
       ? '<img class="tico-profile-avatar-image" src="' + escapeHtml(source) + '" alt="" loading="lazy" decoding="async">'
       : name;

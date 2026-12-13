@@ -68,17 +68,23 @@
   }
 
   async function verifyMember(token) {
-    if (!token) return { valid: false, verified: true };
+    if (!token) return { valid: false, verified: true, profile: null, token: null };
     try {
       const response = await window.fetch(apiBase() + '/user/me', fetchOptions(token));
       const rejected = response.status === 401 || response.status === 403;
       if (!response.ok && rejected) removeToken('piro_jwt');
+      const profile = response.ok ? await response.json().catch(() => null) : null;
+      if (profile && typeof profile === 'object' && !Array.isArray(profile)) {
+        window.TicoSessionCache?.write('profile-me', apiBase(), profile);
+      }
       return {
         valid: response.ok,
         verified: response.ok || rejected,
+        profile,
+        token,
       };
     } catch {
-      return { valid: false, verified: false };
+      return { valid: false, verified: false, profile: null, token };
     }
   }
 
@@ -138,15 +144,17 @@
     const optimisticMember = Boolean(
       tokens.user && Number(jwtExpiresAt(tokens.user)) > Date.now(),
     );
+    const userSessionPromise = verifyMember(tokens.user);
+    window.TICO_USER_PROFILE_PROMISE = userSessionPromise;
+
     if (optimisticMember) {
       root.classList.remove('auth-pending');
       publishAuthState(true, false, true);
     } else {
       publishAuthState(false, false, true);
     }
-
     const [userSession, adminSession] = await Promise.all([
-      verifyMember(tokens.user),
+      userSessionPromise,
       verifyAdmin(tokens.admin),
     ]);
 

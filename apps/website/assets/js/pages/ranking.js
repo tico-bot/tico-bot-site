@@ -1,12 +1,14 @@
 (function () {
   'use strict';
 
-  const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+  const API = window.TICO_MEDIA_API_BASE || window.TICO_API_BASE || 'https://tico-media-api.onrender.com/api';
   const View = window.TicoRankingView;
   const F = window.TicoRankingFormat;
   const $ = id => document.getElementById(id);
   const PAGE_LIMIT = 200;
   const PAGE_STEP = 25;
+  const RANKING_CACHE_FRESH_MS = 30 * 1000;
+  const RANKING_CACHE_MAX_AGE_MS = 10 * 60 * 1000;
 
   const state = {
     ranking: [],
@@ -20,6 +22,29 @@
 
   let requestController = null;
   let requestSequence = 0;
+
+  function readRankingCache(sortBy) {
+    const cached = window.TicoSessionCache?.read('ranking', API + ':' + sortBy, RANKING_CACHE_MAX_AGE_MS);
+    return cached?.data?.ranking ? cached : null;
+  }
+
+  function writeRankingCache(sortBy, data) {
+    window.TicoSessionCache?.write('ranking', API + ':' + sortBy, data);
+  }
+
+  function applyRankingData(data) {
+    state.ranking = F.sortRanking(data.ranking, state.sortBy);
+    state.total = Number(data.total) || state.ranking.length;
+    state.totalMensagens = Number(data.totalMensagens) || 0;
+    state.atualizadoEm = data.atualizadoEm || new Date().toISOString();
+    state.visibleCount = PAGE_STEP;
+    View.updateStats({
+      total: state.total,
+      totalMensagens: state.totalMensagens,
+      atualizadoEm: state.atualizadoEm,
+    });
+    render();
+  }
 
   function migrateLegacySession() {
     const legacyToken = localStorage.getItem('jwt');
@@ -70,7 +95,17 @@
     });
   }
 
-  async function loadRanking({ notify = false, preserve = false } = {}) {
+  async function loadRanking({ notify = false, preserve = false, force = false } = {}) {
+    const cached = readRankingCache(state.sortBy);
+    if (cached && (!state.ranking.length || preserve)) {
+      applyRankingData(cached.data);
+      preserve = true;
+    }
+    if (!force && !notify && cached && cached.age <= RANKING_CACHE_FRESH_MS) {
+      View.setLoading(false);
+      return;
+    }
+
     const sequence = ++requestSequence;
     if (requestController) requestController.abort();
     requestController = new AbortController();
@@ -99,18 +134,8 @@
 
       // Reordena o conjunto recebido para cobrir bots ainda em execução com a API antiga,
       // que aceita `sort` mas não o aplica. O backend novo usa a mesma regra.
-      state.ranking = F.sortRanking(data.ranking, state.sortBy);
-      state.total = Number(data.total) || state.ranking.length;
-      state.totalMensagens = Number(data.totalMensagens) || 0;
-      state.atualizadoEm = data.atualizadoEm || new Date().toISOString();
-      state.visibleCount = PAGE_STEP;
-
-      View.updateStats({
-        total: state.total,
-        totalMensagens: state.totalMensagens,
-        atualizadoEm: state.atualizadoEm,
-      });
-      render();
+      writeRankingCache(state.sortBy, data);
+      applyRankingData(data);
       if (notify) View.showToast('Classificação atualizada.');
     } catch (error) {
       if (error.name === 'AbortError' || sequence !== requestSequence) return;
@@ -134,7 +159,7 @@
   }
 
   function bindEvents() {
-    $('refresh-global')?.addEventListener('click', () => loadRanking({ notify: true, preserve: true }));
+    $('refresh-global')?.addEventListener('click', () => loadRanking({ notify: true, preserve: true, force: true }));
 
     $('search-global')?.addEventListener('input', event => updateSearch(event.target.value));
     $('clear-search')?.addEventListener('click', () => {
@@ -207,7 +232,9 @@
     setSortSelection();
     showLoggedInShortcut();
     exchangeMagicToken();
-    loadRanking();
+    const cached = readRankingCache(state.sortBy);
+    if (cached) applyRankingData(cached.data);
+    loadRanking({ preserve: Boolean(cached) });
     window.setInterval(() => {
       if (state.atualizadoEm && $('stat-updated')) {
         $('stat-updated').textContent = F.timeAgo(state.atualizadoEm);

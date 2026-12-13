@@ -36,8 +36,10 @@
     image.className = 'tico-profile-avatar-image';
     image.alt = '';
     image.setAttribute('aria-hidden', 'true');
-    image.loading = 'lazy';
+    const isPrimaryProfileAvatar = element.id === 'profile-avatar-preview' || element.id === 'social-avatar';
+    image.loading = isPrimaryProfileAvatar ? 'eager' : 'lazy';
     image.decoding = 'async';
+    if (isPrimaryProfileAvatar) image.fetchPriority = 'high';
     image.addEventListener('load', () => {
       fallback.hidden = true;
       element.classList.add('has-profile-photo');

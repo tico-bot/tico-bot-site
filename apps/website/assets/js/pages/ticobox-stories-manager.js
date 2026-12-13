@@ -5,7 +5,7 @@
   const dashboard = window.TicoBoxDashboard;
   if (!dashboard) return;
   const { api, apiBase, readToken, element, setStatus, formatDate, createButton } = dashboard;
-  const state = { file: null, previewUrl: null };
+  const state = { file: null, previewUrl: null, storiesRequest: null };
 
   async function createTextStory(event) {
     event.preventDefault();
@@ -19,7 +19,7 @@
       $('ticobox-story-text').value = '';
       $('ticobox-story-count').textContent = '0 / 500';
       setStatus($('ticobox-own-stories-status'), 'Story publicado. Ele ficará disponível por 24 horas.');
-      await loadOwnStories();
+      await loadOwnStories({ force: true });
     } catch (error) {
       setStatus($('ticobox-own-stories-status'), error.message, true);
     } finally {
@@ -85,7 +85,7 @@
       $('ticobox-photo-label').textContent = 'Escolher imagem';
       clearPhotoPreview();
       setStatus($('ticobox-own-stories-status'), 'Foto publicada. O Story expira em 24 horas.');
-      await loadOwnStories();
+      await loadOwnStories({ force: true });
     } catch (error) {
       setStatus($('ticobox-own-stories-status'), error.message, true);
       button.disabled = !state.file;
@@ -104,41 +104,61 @@
     return URL.createObjectURL(await response.blob());
   }
 
-  async function loadOwnStories() {
-    setStatus($('ticobox-own-stories-status'), 'Carregando seus Stories...');
-    try {
-      const data = await api('/ticobox/stories/feed');
-      const own = data.feed.find(item => item.owner.isMine)?.stories || [];
-      const list = $('ticobox-own-stories-list');
-      list.replaceChildren();
-      if (!own.length) {
-        setStatus($('ticobox-own-stories-status'), 'Você ainda não publicou Stories.');
-        return;
-      }
-      setStatus($('ticobox-own-stories-status'), '');
-      own.slice().reverse().forEach(story => {
-        const card = element('article', 'ticobox-own-story-card');
-        const preview = element('div', 'ticobox-own-story-preview');
-        const label = story.type === 'question' ? story.question
-          : story.type === 'text' ? story.text : story.caption || 'Foto publicada';
-        preview.append(element('span', '', label));
-        if (story.type === 'photo') {
-          fetchStoryImage(story.id).then(url => {
-            const image = document.createElement('img');
-            image.src = url;
-            image.alt = 'Foto publicada no Story';
-            image.onload = () => URL.revokeObjectURL(url);
-            preview.replaceChildren(image);
-          }).catch(() => {});
-        }
-        const time = element('small', '', 'Expira ' + formatDate(story.expiresAt));
-        const remove = createButton('Excluir Story', 'delete-story', story.id);
-        card.append(preview, time, remove);
-        list.append(card);
-      });
-    } catch (error) {
-      setStatus($('ticobox-own-stories-status'), error.message, true);
+  function renderOwnStories(own) {
+    const list = $('ticobox-own-stories-list');
+    list.replaceChildren();
+    if (!own.length) {
+      setStatus($('ticobox-own-stories-status'), 'Você ainda não publicou Stories.');
+      return;
     }
+    setStatus($('ticobox-own-stories-status'), '');
+    own.slice().reverse().forEach(story => {
+      const card = element('article', 'ticobox-own-story-card');
+      const preview = element('div', 'ticobox-own-story-preview');
+      const label = story.type === 'question' ? story.question
+        : story.type === 'text' ? story.text : story.caption || 'Foto publicada';
+      preview.append(element('span', '', label));
+      if (story.type === 'photo') {
+        fetchStoryImage(story.id).then(url => {
+          const image = document.createElement('img');
+          image.src = url;
+          image.alt = 'Foto publicada no Story';
+          image.onload = () => URL.revokeObjectURL(url);
+          preview.replaceChildren(image);
+        }).catch(() => {});
+      }
+      const time = element('small', '', 'Expira ' + formatDate(story.expiresAt));
+      const remove = createButton('Excluir Story', 'delete-story', story.id);
+      card.append(preview, time, remove);
+      list.append(card);
+    });
+  }
+
+  async function loadOwnStories({ force = false } = {}) {
+    const cacheScope = apiBase() + ':own';
+    const cached = window.TicoSessionCache?.read('ticobox-own-stories', cacheScope, 3 * 60 * 1000);
+    if (cached?.data && Array.isArray(cached.data.stories)) {
+      renderOwnStories(cached.data.stories);
+      if (!force && cached.age <= 20 * 1000) return;
+    } else {
+      setStatus($('ticobox-own-stories-status'), 'Carregando seus Stories...');
+    }
+    if (state.storiesRequest) return state.storiesRequest;
+    state.storiesRequest = (async () => {
+      try {
+        const data = await api('/ticobox/stories/feed');
+        const own = Array.isArray(data.feed)
+          ? (data.feed.find(item => item.owner?.isMine)?.stories || [])
+          : [];
+        window.TicoSessionCache?.write('ticobox-own-stories', cacheScope, { stories: own });
+        renderOwnStories(own);
+      } catch (error) {
+        if (!cached?.data) setStatus($('ticobox-own-stories-status'), error.message, true);
+      } finally {
+        state.storiesRequest = null;
+      }
+    })();
+    return state.storiesRequest;
   }
 
   async function deleteStory(id, button) {
@@ -146,7 +166,7 @@
     button.disabled = true;
     try {
       await api('/ticobox/stories/' + id, { method: 'DELETE' });
-      await loadOwnStories();
+      await loadOwnStories({ force: true });
     } catch (error) {
       button.disabled = false;
       setStatus($('ticobox-own-stories-status'), error.message, true);
@@ -165,7 +185,7 @@
       const button = event.target.closest('[data-action="delete-story"]');
       if (button) deleteStory(button.dataset.id, button);
     });
-    $('ticobox-refresh-stories').addEventListener('click', loadOwnStories);
+    $('ticobox-refresh-stories').addEventListener('click', () => loadOwnStories({ force: true }));
     window.addEventListener('pagehide', clearPhotoPreview);
   }
 

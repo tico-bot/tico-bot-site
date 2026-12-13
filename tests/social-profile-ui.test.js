@@ -385,10 +385,10 @@ test('Notas aparecem na página Buscar com editor, respostas e integração priv
   assert.match(html, /Sua Nota será compartilhada automaticamente com todos os seus seguidores/);
   assert.match(html, /profile-search-brand-group/);
   assert.match(js, /\/user\/notes\/feed/);
-  assert.match(js, /loadFeed\(fallbackOwnNote = null\)/);
+  assert.match(js, /loadFeed\(fallbackOwnNote = null, \{ useCache = true \} = \{\}\)/);
   assert.match(js, /state\.ownNote = savedOwnNote/);
   assert.match(js, /TicoSocialUpdates\?\.setNotes\(state\.notes/);
-  assert.match(js, /await loadFeed\(savedOwnNote\)/);
+  assert.match(js, /await loadFeed\(savedOwnNote, \{ useCache: false \}\)/);
   assert.match(js, /notes\.unshift\(fallbackOwnNote\)/);
   assert.match(js, /\/user\/notes\/replies/);
   assert.match(js, /\/user\/notes\/me/);

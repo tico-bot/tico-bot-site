@@ -2,7 +2,7 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const state = { identifier: '', profile: null, loading: false };
+  const state = { identifier: '', profile: null, loading: false, loadSequence: 0, connectionsRequests: new Map() };
 
   function apiBase(path = '') {
     const recordsProfileView = /^\/user\/profile\/[^/]+\/view$/.test(path);
@@ -236,7 +236,7 @@
     }
   }
 
-  async function loadProfile() {
+  async function loadProfile({ force = false } = {}) {
     const params = new URLSearchParams(window.location.search);
     const byUsername = String(params.get('u') || '').trim().replace(/^@/, '').toLowerCase();
     const byId = String(params.get('id') || '').trim().toLowerCase();
@@ -245,9 +245,19 @@
       showError('Informe um perfil válido para abrir.');
       return;
     }
+    const cacheScope = apiBase() + ':' + state.identifier;
+    const cached = window.TicoSessionCache?.read('social-profile', cacheScope, 2 * 60 * 1000);
+    if (cached?.data?.profile) {
+      renderProfile(cached.data.profile);
+      if (!force && cached.age <= 20 * 1000) return;
+    }
+
+    const sequence = ++state.loadSequence;
     try {
       const data = await api('/user/profile/' + encodeURIComponent(state.identifier));
+      if (sequence !== state.loadSequence) return;
       if (!data.profile) throw new Error('Perfil não encontrado.');
+      window.TicoSessionCache?.write('social-profile', cacheScope, { profile: data.profile });
       renderProfile(data.profile);
 
       // A API só persiste a visita quando as duas contas aderiram ao recurso.
@@ -258,6 +268,7 @@
         }).catch(() => {});
       }
     } catch (error) {
+      if (sequence !== state.loadSequence || cached?.data?.profile) return;
       showError(error.message || 'Não foi possível carregar este perfil.');
     }
   }
@@ -283,7 +294,8 @@
         const result = await api('/user/follow/' + encodeURIComponent(state.identifier), { method: 'POST' });
         showToast(result.status === 'pending' ? 'Solicitação enviada.' : 'Você está seguindo este perfil.');
       }
-      await loadProfile();
+      await loadProfile({ force: true });
+      window.dispatchEvent(new Event('tico-social-refresh'));
     } catch (error) {
       showToast(error.message || 'Não foi possível atualizar o acompanhamento.');
       button.disabled = false;
@@ -316,7 +328,8 @@
         method: blockedByYou ? 'DELETE' : 'POST',
       });
       showToast(blockedByYou ? 'Perfil desbloqueado.' : 'Perfil bloqueado.');
-      await loadProfile();
+      await loadProfile({ force: true });
+      window.dispatchEvent(new Event('tico-social-refresh'));
     } catch (error) {
       showToast(error.message || 'Não foi possível atualizar o bloqueio.');
     } finally {
@@ -369,35 +382,63 @@
   }
 
   function connectionAvatarHtml(person) {
-    const source = window.TicoProfileAvatar?.url(person.profileId);
+    const source = window.TicoProfileAvatar?.url(person.profileId, person.avatarVersion);
     if (!source) return '<span class="connection-avatar">' + escapeHtml(initials(person.name)) + '</span>';
     return '<span class="connection-avatar has-profile-avatar"><img class="tico-profile-avatar-image" src="' + escapeHtml(source) + '" alt="" loading="lazy" decoding="async"></span>';
   }
 
+  function renderConnections(data) {
+    const people = Array.isArray(data.connections) ? data.connections : [];
+    if (!people.length) {
+      $('connections-list').innerHTML = '<p>Ainda não há contas nesta lista.</p>';
+      return;
+    }
+    $('connections-list').innerHTML = people.map(person => {
+      const name = escapeHtml(person.name || person.username || 'Participante');
+      const handle = person.username ? '@' + escapeHtml(person.username) : 'Participante da comunidade';
+      const query = person.username
+        ? 'u=' + encodeURIComponent(person.username)
+        : 'id=' + encodeURIComponent(person.profileId || '');
+      return '<a class="connection-row" href="usuario.html?' + query + '">' +
+        connectionAvatarHtml(person) +
+        '<span><strong>' + name + '</strong><small>' + handle + '</small></span></a>';
+    }).join('');
+  }
+
   async function openConnections(type) {
     const overlay = $('connections-overlay');
+    const identifier = state.identifier;
+    const cacheScope = apiBase() + ':' + identifier + ':' + type;
+    const cached = window.TicoSessionCache?.read('social-connections', cacheScope, 2 * 60 * 1000);
     $('connections-title').textContent = type === 'followers' ? 'Seguidores' : 'Seguindo';
-    $('connections-list').innerHTML = '<p>Carregando conexões...</p>';
     overlay.hidden = false;
-    try {
-      const data = await api('/user/profile/' + encodeURIComponent(state.identifier) + '/connections?type=' + type);
-      if (!data.connections?.length) {
-        $('connections-list').innerHTML = '<p>Ainda não há contas nesta lista.</p>';
-        return;
-      }
-      $('connections-list').innerHTML = data.connections.map(person => {
-        const name = escapeHtml(person.name || person.username || 'Participante');
-        const handle = person.username ? '@' + escapeHtml(person.username) : 'Participante da comunidade';
-        const query = person.username
-          ? 'u=' + encodeURIComponent(person.username)
-          : 'id=' + encodeURIComponent(person.profileId || '');
-        return '<a class="connection-row" href="usuario.html?' + query + '">' +
-          connectionAvatarHtml(person) +
-          '<span><strong>' + name + '</strong><small>' + handle + '</small></span></a>';
-      }).join('');
-    } catch (error) {
-      $('connections-list').innerHTML = '<p>' + escapeHtml(error.message || 'Lista indisponível.') + '</p>';
+    if (cached?.data && Array.isArray(cached.data.connections)) {
+      renderConnections(cached.data);
+      if (cached.age <= 20 * 1000) return;
+    } else {
+      $('connections-list').innerHTML = '<p>Carregando conexões...</p>';
     }
+
+    const requestKey = identifier + ':' + type;
+    if (state.connectionsRequests.has(requestKey)) return state.connectionsRequests.get(requestKey);
+    const request = (async () => {
+      try {
+        const data = await api('/user/profile/' + encodeURIComponent(identifier) + '/connections?type=' + type);
+        if (identifier !== state.identifier || overlay.hidden
+            || $('connections-title').textContent !== (type === 'followers' ? 'Seguidores' : 'Seguindo')) return;
+        if (!Array.isArray(data.connections)) throw new Error('A API retornou uma lista inválida.');
+        window.TicoSessionCache?.write('social-connections', cacheScope, data);
+        renderConnections(data);
+      } catch (error) {
+        if (!cached?.data && identifier === state.identifier && !overlay.hidden) {
+          $('connections-list').innerHTML = '<p>' + escapeHtml(error.message || 'Lista indisponível.') + '</p>';
+        }
+      } finally {
+        state.connectionsRequests.delete(requestKey);
+      }
+    })();
+    state.connectionsRequests.set(requestKey, request);
+    return request;
   }
 
   $('social-follow-action').addEventListener('click', toggleFollow);

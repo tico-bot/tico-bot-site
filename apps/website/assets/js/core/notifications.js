@@ -71,7 +71,12 @@
   let accountRequestSequence = 0;
   let accountToken = null;
   let currentAccount = null;
+  let accountLoadedAt = 0;
   let closeTimer = null;
+  let refreshPromise = null;
+  let refreshToken = null;
+  const NOTIFICATION_CACHE_MAX_AGE_MS = 2 * 60 * 1000;
+  const NOTIFICATION_CACHE_FRESH_MS = 12 * 1000;
 
   function readToken() {
     try {
@@ -173,11 +178,13 @@
     accountLink.setAttribute('aria-label', 'Abrir o perfil de ' + (name || 'Minha conta'));
     accountLink.hidden = false;
     renderAccountAvatar(currentAccount, version || currentAccount.avatarVersion);
+    window.TicoSessionCache?.write('notification-account', apiBase(), currentAccount);
   }
 
   function clearAccount() {
     currentAccount = null;
     accountToken = null;
+    accountLoadedAt = 0;
     accountLink.hidden = true;
     accountAvatar.replaceChildren();
     accountRequestSequence += 1;
@@ -186,14 +193,36 @@
   async function loadAccount() {
     const token = readToken();
     if (!memberAuthenticated || !token) return;
+    if (currentAccount && accountToken === token && Date.now() - accountLoadedAt < 60 * 1000) return;
+
+    const cached = window.TicoSessionCache?.read('notification-account', apiBase(), 5 * 60 * 1000);
+    if (cached?.data && typeof cached.data === 'object') {
+      accountToken = token;
+      accountLoadedAt = Date.now();
+      renderAccount(cached.data, cached.data.avatarVersion);
+      if (cached.age <= 60 * 1000) return;
+    }
+
     const sequence = ++accountRequestSequence;
     try {
-      const profile = await request('/user/me');
+      // Compartilha a chamada de autenticação já feita pelo auth-guard.
+      const verified = await window.TICO_USER_PROFILE_PROMISE?.catch(() => null);
+      if (sequence !== accountRequestSequence || !memberAuthenticated || token !== readToken()) return;
+      const profile = verified?.valid && verified.token === token ? verified.profile : null;
+      if (profile && typeof profile === 'object') {
+        accountToken = token;
+        accountLoadedAt = Date.now();
+        renderAccount(profile, profile.avatarVersion);
+        return;
+      }
+      if (currentAccount && accountToken === token) return;
+      const freshProfile = await request('/user/me');
       if (sequence !== accountRequestSequence || !memberAuthenticated || token !== readToken()) return;
       accountToken = token;
-      renderAccount(profile, profile.avatarVersion);
+      accountLoadedAt = Date.now();
+      renderAccount(freshProfile, freshProfile.avatarVersion);
     } catch {
-      if (sequence === accountRequestSequence) accountLink.hidden = true;
+      if (sequence === accountRequestSequence && !currentAccount) accountLink.hidden = true;
     }
   }
 
@@ -390,36 +419,74 @@
     return error.message || 'Não foi possível carregar os recursos sociais.';
   }
 
-  async function refresh() {
-    if (!memberAuthenticated || !readToken()) return;
-    const sequence = ++refreshSequence;
-    list.setAttribute('aria-busy', 'true');
-    requestList.setAttribute('aria-busy', 'true');
-    try {
-      const data = await request('/user/notifications');
-      if (sequence !== refreshSequence || !memberAuthenticated) return;
+  function applyNotificationSnapshot(data = {}) {
+    if (Array.isArray(data.notifications)) {
       setBadge(data.unreadCount);
       renderNotifications(data.notifications);
-    } catch (error) {
-      if (sequence !== refreshSequence) return;
-      setBadge(0);
-      showMessage(list, socialApiUnavailable(error), true);
-    } finally {
-      if (sequence === refreshSequence) list.setAttribute('aria-busy', 'false');
     }
+    if (Array.isArray(data.requests)) renderRequests(data.requests);
+  }
 
-    try {
-      const data = await request('/user/follow-requests');
+  async function refresh({ force = false } = {}) {
+    if (!memberAuthenticated || !readToken()) return;
+    const token = readToken();
+    const cached = window.TicoSessionCache?.read(
+      'notifications', apiBase(), NOTIFICATION_CACHE_MAX_AGE_MS,
+    );
+    if (cached?.data) applyNotificationSnapshot(cached.data);
+    if (refreshPromise && refreshToken === token) return refreshPromise;
+    if (!force && cached && cached.age <= NOTIFICATION_CACHE_FRESH_MS) return;
+
+    const sequence = ++refreshSequence;
+    refreshToken = token;
+    list.setAttribute('aria-busy', 'true');
+    requestList.setAttribute('aria-busy', 'true');
+    refreshPromise = (async () => {
+      const [notificationsResult, requestsResult] = await Promise.allSettled([
+        request('/user/notifications'),
+        request('/user/follow-requests'),
+      ]);
       if (sequence !== refreshSequence || !memberAuthenticated) return;
-      renderRequests(data.requests);
-    } catch (error) {
-      if (sequence !== refreshSequence) return;
-      requestTotal.textContent = 'Indisponível';
-      requestsStatus.textContent = socialApiUnavailable(error);
-      showMessage(requestList, 'As solicitações aparecerão quando a API social estiver ativa.', true);
-    } finally {
-      if (sequence === refreshSequence) requestList.setAttribute('aria-busy', 'false');
-    }
+
+      const snapshot = { ...(cached?.data || {}) };
+      if (notificationsResult.status === 'fulfilled') {
+        const data = notificationsResult.value;
+        snapshot.notifications = Array.isArray(data.notifications) ? data.notifications : [];
+        snapshot.unreadCount = data.unreadCount;
+        setBadge(snapshot.unreadCount);
+        renderNotifications(snapshot.notifications);
+      } else if (!Array.isArray(snapshot.notifications)) {
+        const error = notificationsResult.reason;
+        if (error?.status === 401 || error?.status === 403) {
+          window.TicoSessionCache?.remove('notifications', apiBase());
+          setBadge(0);
+        }
+        showMessage(list, socialApiUnavailable(error), true);
+      }
+
+      if (requestsResult.status === 'fulfilled') {
+        const data = requestsResult.value;
+        snapshot.requests = Array.isArray(data.requests) ? data.requests : [];
+        renderRequests(snapshot.requests);
+      } else if (!Array.isArray(snapshot.requests)) {
+        const error = requestsResult.reason;
+        requestTotal.textContent = 'Indisponível';
+        requestsStatus.textContent = socialApiUnavailable(error);
+        showMessage(requestList, 'As solicitações aparecerão quando a API social estiver ativa.', true);
+      }
+
+      if (Array.isArray(snapshot.notifications) || Array.isArray(snapshot.requests)) {
+        window.TicoSessionCache?.write('notifications', apiBase(), snapshot);
+      }
+    })().finally(() => {
+      if (sequence === refreshSequence) {
+        list.setAttribute('aria-busy', 'false');
+        requestList.setAttribute('aria-busy', 'false');
+        refreshPromise = null;
+        refreshToken = null;
+      }
+    });
+    return refreshPromise;
   }
 
   function finishPanelClose() {
@@ -511,7 +578,7 @@
         body: JSON.stringify({ action }),
       });
       window.dispatchEvent(new Event('tico-social-refresh'));
-      await refresh();
+      await refresh({ force: true });
     } catch (error) {
       requestsStatus.textContent = error.message || 'Não foi possível atualizar a solicitação.';
       button.disabled = false;
@@ -524,24 +591,50 @@
     host.hidden = !authenticated;
     if (!authenticated) {
       refreshSequence += 1;
+      refreshPromise = null;
+      refreshToken = null;
       closePanel(false, true);
       clearAccount();
       setBadge(0);
       return;
     }
     const token = readToken();
-    if (token && token !== accountToken) loadAccount();
+    if (token && token !== accountToken) {
+      refreshSequence += 1;
+      refreshPromise = null;
+      refreshToken = null;
+      clearAccount();
+      // A página do próprio perfil já consulta /user/me; usa o evento
+      // emitido pelo renderizador para alimentar o sino sem outra consulta.
+      if (window.location.pathname.toLowerCase().endsWith('/perfil.html')) {
+        const profileCache = window.TicoSessionCache?.read('profile-me', apiBase(), 2 * 60 * 1000);
+        if (profileCache?.data?.profileId) {
+          accountToken = token;
+          accountLoadedAt = Date.now();
+          renderAccount(profileCache.data, profileCache.data.avatarVersion);
+        } else {
+          accountToken = token;
+        }
+      } else {
+        loadAccount();
+      }
+      refresh({ force: true });
+      return;
+    }
     refresh();
   }
 
   window.addEventListener('tico-profile-loaded', event => {
     const detail = event.detail || {};
-    if (!currentAccount || (detail.profileId && detail.profileId !== currentAccount.profileId)) return;
+    if (!detail.profileId || (currentAccount && detail.profileId !== currentAccount.profileId)) return;
+    const previous = currentAccount || {};
+    accountToken = readToken();
+    accountLoadedAt = Date.now();
     renderAccount({
-      ...currentAccount,
-      profileId: detail.profileId || currentAccount.profileId,
-      displayName: detail.name || detail.displayName || currentAccount.displayName,
-      avatarVersion: detail.version || currentAccount.avatarVersion,
+      ...previous,
+      profileId: detail.profileId,
+      displayName: detail.name || detail.displayName || previous.displayName || 'Minha conta',
+      avatarVersion: detail.version || previous.avatarVersion,
     }, detail.version);
   });
   window.addEventListener('tico-avatar-updated', event => {
@@ -582,7 +675,7 @@
     try {
       await request('/user/notifications/read', { method: 'PATCH' });
       setBadge(0);
-      await refresh();
+      await refresh({ force: true });
     } catch (error) {
       showMessage(list, error.message || 'Não foi possível marcar as notificações.', true);
     }
@@ -597,8 +690,8 @@
   window.addEventListener('tico-auth-session-changed', () => {
     applyAuthState(window.TICO_AUTH_STATE);
   });
-  window.addEventListener('tico-notifications-refresh', refresh);
-  window.addEventListener('tico-social-refresh', refresh);
+  window.addEventListener('tico-notifications-refresh', () => refresh({ force: true }));
+  window.addEventListener('tico-social-refresh', () => refresh({ force: true }));
   window.addEventListener('pageshow', () => {
     if (memberAuthenticated) refresh();
   });
