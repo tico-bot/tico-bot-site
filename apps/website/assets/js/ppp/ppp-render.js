@@ -143,25 +143,39 @@
 
   function renderDiscovery(state) {
     const list = $('ppp-discovery-list');
-    if (!state.discovery.length) {
-      list.innerHTML = '<div class="ppp-empty-inline">Não há novos perfis compatíveis disponíveis na Rede PPP agora. Você pode já ter avaliado os perfis compatíveis.</div>';
+    const count = $('ppp-discovery-count');
+    const profile = state.discovery[0];
+    if (count) count.textContent = state.discovery.length
+      ? state.discovery.length + (state.discovery.length === 1 ? ' perfil disponível' : ' perfis disponíveis')
+      : 'Fim da busca';
+    if (!profile) {
+      list.innerHTML = '<div class="ppp-discovery-empty"><span class="ppp-discovery-empty-icon" aria-hidden="true">✓</span><strong>Você viu todos os perfis disponíveis.</strong><p>Não há novos perfis compatíveis para mostrar agora. Volte ao PPP e tente novamente mais tarde.</p><button class="ppp-button ppp-button-secondary" type="button" data-discovery-close>Voltar ao PPP</button></div>';
       return;
     }
-    list.innerHTML = state.discovery.map(profile =>
+    list.innerHTML =
       '<article class="ppp-discovery-card"><div class="ppp-discovery-card-top">' +
-      '<span class="ppp-profile-code">' + escapeHtml(profile.code) + '</span>' +
+      '<span class="ppp-section-kicker">PERFIL PARA CONHECER</span>' +
       '<span class="ppp-chip">' + escapeHtml(profile.ageBand) + '</span></div>' +
+      '<div class="ppp-discovery-photo-wrap">' +
       (profile.photoType === 'custom'
         ? '<img class="ppp-discovery-photo" data-profile-photo="' + escapeHtml(profile.code) + '" alt="Foto de ' + escapeHtml(profile.name) + '" hidden />'
-        : '') +
-      '<h3>' + escapeHtml(profile.name) + '</h3><p class="ppp-discovery-age">' + escapeHtml(profile.age) +
-      ' anos · idade autodeclarada · perfil</p><p class="ppp-discovery-bio">' + escapeHtml(profile.bio || 'Sem apresentação.') +
-      '</p><small class="ppp-profile-details">' + escapeHtml(publicDetails(profile).join(' · ')) + '</small>' +
+        : '<div class="ppp-discovery-photo-placeholder" aria-hidden="true"><span>' + escapeHtml(String(profile.name || '?').trim().charAt(0).toUpperCase()) + '</span></div>') +
+      '</div><div class="ppp-discovery-identity"><h2>' + escapeHtml(profile.name) + '</h2><p class="ppp-discovery-age">' + escapeHtml(profile.age) +
+      ' anos · idade autodeclarada</p><p class="ppp-discovery-bio">' + escapeHtml(profile.bio || 'Sem apresentação.') +
+      '</p><small class="ppp-profile-details">' + escapeHtml(publicDetails(profile).join(' · ')) + '</small></div>' +
       '<div class="ppp-discovery-actions"><button class="ppp-button" type="button" data-ppp-choice="pega" data-target-code="' +
       escapeHtml(profile.code) + '">PEGO</button><button class="ppp-button ppp-button-secondary" type="button" data-ppp-choice="pensa" data-target-code="' +
       escapeHtml(profile.code) + '">PENSO</button><button class="ppp-button ppp-button-secondary" type="button" data-ppp-choice="passa" data-target-code="' +
-      escapeHtml(profile.code) + '">PASSO</button></div></article>'
-    ).join('');
+      escapeHtml(profile.code) + '">PASSO</button></div></article>';
+  }
+
+  function renderDiscoveryMessage(message) {
+    const list = $('ppp-discovery-list');
+    const count = $('ppp-discovery-count');
+    if (count) count.textContent = 'Busca indisponível';
+    if (list) list.innerHTML = '<div class="ppp-discovery-empty"><strong>Não foi possível carregar os perfis.</strong><p>' +
+      escapeHtml(message || 'Tente novamente em instantes.') +
+      '</p><button class="ppp-button ppp-button-secondary" type="button" data-discovery-close>Voltar ao PPP</button></div>';
   }
 
   function renderMatches(state) {
@@ -208,6 +222,7 @@
     renderProfiles,
     openEditor,
     renderDiscovery,
+    renderDiscoveryMessage,
     renderMatches,
     renderSafetyState,
   });

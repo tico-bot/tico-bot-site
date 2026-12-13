@@ -32,6 +32,9 @@ test('editor de foto de perfil está ligado ao Social-Tico e às páginas sociai
   assert.match(editor, /MIME|image\/webp|image\/png|image\/jpeg/);
   assert.match(editor, /8 \* 1024 \* 1024/);
   assert.match(editor, /createImageBitmap/);
+  assert.match(editor, /TicoImageCropper\.open/);
+  assert.match(ownHtml, /assets\/js\/core\/image-cropper\.js/);
+  assert.match(ownHtml, /assets\/css\/shared\/image-cropper\.css/);
   assert.match(editor, /\/user\/avatar/);
   assert.match(editor, /tico-avatar-updated/);
   assert.match(avatar, /\/user\/avatar\//);

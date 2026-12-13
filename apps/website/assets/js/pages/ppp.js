@@ -80,6 +80,7 @@
 
   async function loadDiscovery(code) {
     if (!code) {
+      window.TicoPPPUI.closeDiscovery();
       notify('Crie seu perfil antes de iniciar a descoberta.', 'warning');
       return;
     }
@@ -90,16 +91,16 @@
       const result = await state.api.discovery(code);
       state.discovery = Array.isArray(result.profiles) ? result.profiles : [];
       render.renderDiscovery(state);
-      await loadPhotoImages([...state.profiles, ...state.discovery]);
+      await loadPhotoImages(state.discovery.length ? [state.discovery[0]] : []);
       if (!state.discovery.length) notify('Nenhum perfil novo e compatível foi encontrado para este perfil.', 'info');
       else notify(state.discovery.length + ' perfis compatíveis carregados.', 'success');
     } catch (error) {
       notify(error.message, 'error');
+      render.renderDiscoveryMessage(error.message);
     } finally {
       setBusy(button, false);
     }
   }
-
   async function handleCreateProfile(event) {
     event.preventDefault();
     const button = $('ppp-create-submit');
@@ -113,20 +114,26 @@
     }
     setBusy(button, true, 'Criando…');
     try {
-      const result = await state.api.createProfile(collected.body);
-      let code = result.profile?.code;
-      await reloadData();
       if (collected.photoFile) {
-        if (!code) code = state.profiles[0]?.code;
-        if (!code) throw new Error('Perfil criado, mas não consegui identificar o código para guardar a foto.');
-        const image = await window.TicoPPPForm.imageToDataUrl(collected.photoFile);
-        await state.api.uploadPhoto(code, image);
-        await reloadData();
+        const cropped = await window.TicoImageCropper.open(collected.photoFile);
+        if (!cropped) {
+          setFeedback('ppp-create-feedback', 'Recorte cancelado. Ajuste a foto para criar o perfil.', 'error');
+          return;
+        }
+        collected.photoFile = cropped;
       }
+      if (collected.photoType === 'custom') {
+        if (!collected.photoFile) throw new Error('Escolha uma foto para concluir o cadastro.');
+        collected.body.fotoTipo = 'custom';
+        collected.body.image = await window.TicoPPPForm.imageToDataUrl(collected.photoFile);
+      }
+      await state.api.createProfile(collected.body);
+      await reloadData();
       $('ppp-create-form').reset();
       notify('Seu perfil PPP foi criado e salvo com sucesso.', 'success');
     } catch (error) {
       await reloadData().catch(() => {});
+      setFeedback('ppp-create-feedback', error.message, 'error');
       notify(error.message, 'error');
     } finally {
       setBusy(button, false);
@@ -152,6 +159,14 @@
     setFeedback('ppp-edit-feedback', '');
     setBusy(button, true, 'Salvando…');
     try {
+      if (collected.photoFile) {
+        const cropped = await window.TicoImageCropper.open(collected.photoFile);
+        if (!cropped) {
+          setFeedback('ppp-edit-feedback', 'Recorte cancelado. Ajuste a foto para salvar as alterações.', 'error');
+          return;
+        }
+        collected.photoFile = cropped;
+      }
       await state.api.updateProfile(code, collected.body);
       if (collected.photoFile) {
         const image = await window.TicoPPPForm.imageToDataUrl(collected.photoFile);
@@ -210,7 +225,10 @@
       } else {
         notify(choice === 'pega' ? 'Interesse registrado.' : choice === 'pensa' ? 'PENSO registrado.' : 'Perfil passado.', 'success');
       }
-      await loadDiscovery(sourceCode);
+      state.discovery = state.discovery.filter(profile => profile.code !== targetCode);
+      render.renderDiscovery(state);
+      if (state.discovery.length) await loadPhotoImages([state.discovery[0]]);
+      else await loadDiscovery(sourceCode);
     } catch (error) {
       notify(error.message, 'error');
       setBusy(button, false);
@@ -325,7 +343,7 @@
     $('ppp-edit-form')?.addEventListener('submit', handleEditProfile);
     $('ppp-profile-list')?.addEventListener('click', handleProfileListClick);
     $('ppp-edit-cancel')?.addEventListener('click', () => { $('ppp-edit-card').hidden = true; });
-    $('ppp-discovery-load')?.addEventListener('click', () => loadDiscovery(state.profiles[0]?.code));
+    $('ppp-discovery-load')?.addEventListener('click', () => { window.TicoPPPUI.openDiscovery(); void loadDiscovery(state.profiles[0]?.code); });
     $('ppp-discovery-list')?.addEventListener('click', handleDiscoveryClick);
     $('ppp-match-list')?.addEventListener('click', handleMatchClick);
     $('ppp-matches-refresh')?.addEventListener('click', async event => {

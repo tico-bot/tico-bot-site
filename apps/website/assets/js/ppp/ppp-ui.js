@@ -3,7 +3,53 @@
 
   const VIEWS = Object.freeze(['overview', 'profile', 'discovery', 'matches', 'safety']);
 
+  function openDiscovery() {
+    const screen = document.getElementById('ppp-discovery-screen');
+    if (!screen) return;
+    screen.hidden = false;
+    document.body.classList.add('ppp-discovery-open');
+    const app = document.querySelector('main');
+    if (app) app.inert = true;
+    document.getElementById('ppp-discovery-back')?.focus();
+  }
+
+  function closeDiscovery() {
+    const screen = document.getElementById('ppp-discovery-screen');
+    if (!screen || screen.hidden) return;
+    screen.hidden = true;
+    document.body.classList.remove('ppp-discovery-open');
+    const app = document.querySelector('main');
+    if (app) app.inert = false;
+    document.getElementById('ppp-discovery-load')?.focus();
+  }
+
   function init() {
+    const screen = document.getElementById('ppp-discovery-screen');
+    document.getElementById('ppp-discovery-back')?.addEventListener('click', closeDiscovery);
+    screen?.addEventListener('click', event => {
+      if (event.target.closest('[data-discovery-close]')) closeDiscovery();
+    });
+    document.addEventListener('keydown', event => {
+      if (!screen || screen.hidden) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeDiscovery();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = [...screen.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), [tabindex]:not([tabindex="-1"])')];
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
     const tabs = [...document.querySelectorAll('[data-view-target]')];
     const panels = [...document.querySelectorAll('[data-view-panel]')];
     if (!tabs.length || !panels.length) return;
@@ -55,5 +101,5 @@
     selectView('overview');
   }
 
-  window.TicoPPPUI = Object.freeze({ init });
+  window.TicoPPPUI = Object.freeze({ init, openDiscovery, closeDiscovery });
 })();

@@ -40,6 +40,12 @@ test('a página PPP apresenta as cinco áreas e os formulários de operação', 
     'ppp-edit-sex', 'ppp-edit-gender-other', 'ppp-edit-photo-type',
   ]) assert.match(html, new RegExp('id="' + id + '"'));
   assert.ok(html.includes('assets/js/ppp/ppp-form.js?v=20261213-create-profile-field-prefix'));
+  assert.match(html, /assets\/js\/core\/image-cropper\.js/);
+  assert.match(html, /assets\/css\/shared\/image-cropper\.css/);
+  assert.match(read('assets/js/pages/ppp.js'), /TicoImageCropper\.open\(collected\.photoFile\)/);
+  assert.match(html, /id="ppp-discovery-screen"/);
+  assert.match(html, /id="ppp-discovery-back"/);
+  assert.match(html, /aria-modal="true"/);
   assert.match(html, /id="ppp-create-age"/);
   assert.match(html, /id="ppp-edit-age"/);
   assert.match(read('assets/js/ppp/ppp-form.js'), /return \$\('ppp-' \+ prefix \+ '-' \+ suffix\)/);
@@ -47,6 +53,23 @@ test('a página PPP apresenta as cinco áreas e os formulários de operação', 
   assert.match(liveCss, /\.ppp-discovery-controls\s*\{[^}]*display:\s*grid/s);
   assert.match(liveCss, /\.ppp-discovery-controls\s*>\s*\.ppp-button\s*\{[^}]*justify-self:\s*end/s);
   assert.match(liveCss, /@media\s*\(max-width:\s*560px\)[\s\S]*\.ppp-discovery-controls\s*>\s*\.ppp-button\s*\{[^}]*width:\s*100%/);
+});
+
+test('a descoberta usa uma tela dedicada e apresenta apenas um perfil por vez', () => {
+  const render = read('assets/js/ppp/ppp-render.js');
+  const ui = read('assets/js/ppp/ppp-ui.js');
+  const page = read('assets/js/pages/ppp.js');
+  assert.match(render, /const profile = state\.discovery\[0\]/);
+  assert.doesNotMatch(render, /state\.discovery\.map/);
+  assert.match(render, /function renderDiscoveryMessage/);
+  assert.match(page, /loadPhotoImages\(state\.discovery\.length \? \[state\.discovery\[0\]\] : \[\]\)/);
+  assert.match(render, /data-ppp-choice="pega"/);
+  assert.match(render, /data-ppp-choice="pensa"/);
+  assert.match(render, /data-ppp-choice="passa"/);
+  assert.match(ui, /function openDiscovery/);
+  assert.match(ui, /function closeDiscovery/);
+  assert.match(ui, /aria/);
+  assert.match(page, /state\.discovery = state\.discovery\.filter/);
 });
 
 test('a camada de estado usa a API principal local, token Bearer e endpoints PPP', async () => {

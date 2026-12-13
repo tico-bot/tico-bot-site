@@ -1,0 +1,86 @@
+.tico-image-cropper[hidden] { display: none !important; }
+.tico-image-cropper {
+  position: fixed;
+  z-index: 100000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(0,0,0,.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.tico-image-cropper-open { overflow: hidden; }
+.tico-image-cropper__dialog {
+  display: grid;
+  gap: 15px;
+  width: min(100%, 470px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 22px;
+  border: 1px solid #383838;
+  border-radius: 20px;
+  background: #111;
+  color: #f5f5f5;
+  box-shadow: 0 28px 100px rgba(0,0,0,.6);
+}
+.tico-image-cropper__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tico-image-cropper__eyebrow { color: #888; font-size: 9px; font-weight: 750; letter-spacing: .16em; }
+.tico-image-cropper__header h2 { margin: 5px 0 0; color: #fff; font-size: 19px; font-weight: 700; letter-spacing: -.035em; }
+.tico-image-cropper__close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border: 1px solid #393939;
+  border-radius: 50%;
+  background: #1b1b1b;
+  color: #ddd;
+  font-size: 23px;
+  cursor: pointer;
+}
+.tico-image-cropper__help { margin: 0; color: #929292; font-size: 12px; line-height: 1.5; }
+.tico-image-cropper__canvas {
+  display: block;
+  width: min(100%, 360px);
+  height: auto;
+  aspect-ratio: 1;
+  justify-self: center;
+  border: 1px solid #353535;
+  border-radius: 15px;
+  background: #080808;
+  cursor: grab;
+  touch-action: none;
+}
+.tico-image-cropper__canvas.is-dragging { cursor: grabbing; }
+.tico-image-cropper__zoom { display: grid; grid-template-columns: auto minmax(0,1fr) 48px; align-items: center; gap: 12px; color: #cfcfcf; font-size: 11px; font-weight: 650; }
+.tico-image-cropper__zoom input { width: 100%; accent-color: #fff; cursor: pointer; }
+.tico-image-cropper__zoom output { color: #aaa; font: 600 11px "IBM Plex Mono", monospace; text-align: right; }
+.tico-image-cropper__actions { display: flex; justify-content: flex-end; gap: 9px; padding-top: 4px; }
+.tico-image-cropper__actions button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #454545;
+  border-radius: 10px;
+  background: #202020;
+  color: #eee;
+  font: 650 11px Inter, sans-serif;
+  cursor: pointer;
+  transition: background .16s, transform .16s;
+}
+.tico-image-cropper__confirm { border-color: #f2f2f2 !important; background: #f2f2f2 !important; color: #111 !important; }
+.tico-image-cropper__actions button:hover { transform: translateY(-1px); }
+.tico-image-cropper__actions button:disabled { opacity: .55; cursor: wait; transform: none; }
+.tico-image-cropper button:focus-visible,
+.tico-image-cropper input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (max-width: 520px) {
+  .tico-image-cropper { padding: 10px; align-items: center; }
+  .tico-image-cropper__dialog { gap: 12px; max-height: calc(100dvh - 20px); padding: 17px; border-radius: 17px; }
+  .tico-image-cropper__canvas { width: min(100%, 330px); }
+  .tico-image-cropper__actions button { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tico-image-cropper__actions button { transition: none; }
+}

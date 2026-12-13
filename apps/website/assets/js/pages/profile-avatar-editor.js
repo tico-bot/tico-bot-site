@@ -169,9 +169,17 @@
   });
 
   choose.addEventListener('click', () => input.click());
-  input.addEventListener('change', () => {
+  input.addEventListener('change', async () => {
     const file = input.files?.[0];
-    if (file) void upload(file);
+    if (!file) return;
+    try {
+      const cropped = await window.TicoImageCropper.open(file);
+      if (cropped) await upload(cropped);
+      else input.value = '';
+    } catch (error) {
+      input.value = '';
+      setFeedback(error.message || 'Não foi possível preparar a foto.', true);
+    }
   });
   remove.addEventListener('click', () => void deletePhoto());
 })();
