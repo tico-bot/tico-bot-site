@@ -549,8 +549,8 @@
       $('username-input').value = u.username || '';
       $('username-msg').textContent = '';
       const emailConta = String(u.email ?? '').trim();
-      $('account-email-value').textContent = emailConta || 'N?o cadastrado';
-      $('account-username-value').textContent = u.username ? '@' + u.username : 'N?o definido';
+      $('account-email-value').textContent = emailConta || 'Não cadastrado';
+      $('account-username-value').textContent = u.username ? '@' + u.username : 'Não definido';
       $('display-name-input').value = u.displayName || '';
       $('bio-input').value = u.bio || '';
       $('bio-char-count').textContent = (u.bio || '').length + ' / 150';
@@ -562,7 +562,7 @@
       const telefoneConta = telefone && telefone !== '?' && telefone !== 'N/D'
         ? (telefone.startsWith('+') ? telefone : '+' + telefone)
         : '';
-      $('account-phone-value').textContent = telefoneConta || 'N?o cadastrado';
+      $('account-phone-value').textContent = telefoneConta || 'Não cadastrado';
       $('perfil-numero').textContent = telefone
         ? (telefone.startsWith('+') ? telefone : `+${telefone}`)
         : '—';

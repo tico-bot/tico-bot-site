@@ -62,6 +62,7 @@ test('modal Editar Perfil separa personaliza??o e dados privados em abas', () =>
   assert.ok(modalJs.includes("closest('[hidden]')"), 'controles da aba oculta n?o podem entrar no foco modal');
   assert.ok(css.includes('.profile-edit-tab[aria-selected="true"]'));
   assert.ok(profileJs.includes('u.email'));
+  assert.ok(profileJs.includes("'Não cadastrado'"));
   assert.ok(profileJs.includes('account-phone-value'));
   assert.ok(api.includes('username email telefone'));
   assert.ok(api.includes('email:       usuario.email'));

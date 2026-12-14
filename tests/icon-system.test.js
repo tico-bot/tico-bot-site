@@ -87,7 +87,7 @@ test('os caminhos do sprite respeitam o subcaminho do GitHub Pages em todas as p
   assert.equal(profile.includes('/assets/icons/tico.svg#'), false, 'o perfil não gera URLs absolutas para o sprite');
   assert.match(
     fs.readFileSync(path.join(website, 'perfil.html'), 'utf8'),
-    /profile\.js\?v=20261213-profile-sprite-path/,
+    /profile\.js\?v=20261213-account-email/,
     'a alteração do módulo de perfil invalida o cache do navegador',
   );
 });

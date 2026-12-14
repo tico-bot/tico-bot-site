@@ -49,6 +49,8 @@
     const words = String(name || 'T').trim().split(/\s+/).filter(Boolean);
     return (words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] || 'T').slice(0, 2)).toUpperCase();
   }
+  function profileUrl(profile) { const username = String(profile?.username || '').replace(/^@/, '').trim(); return profile?.profileId ? 'usuario.html?id=' + encodeURIComponent(profile.profileId) : username ? 'usuario.html?u=' + encodeURIComponent(username) : ''; }
+  function setProfileLink(link, profile, label) { const url = profileUrl(profile); if (url) { link.href = url; link.removeAttribute('aria-disabled'); link.tabIndex = 0; link.setAttribute('aria-label', label); } else { link.removeAttribute('href'); link.setAttribute('aria-disabled', 'true'); link.tabIndex = -1; } }
   function readApi(path) {
     return window.TicoInteligente?.getJSON(path) || api(path);
   }
@@ -113,8 +115,7 @@
     if (owner.isMine !== true && story.id) {
       api('/ticobox/stories/' + encodeURIComponent(story.id) + '/view', { method: 'POST' }).catch(() => undefined);
     }
-    const ownerName = String(owner.name || owner.displayName || owner.username || 'Participante').trim() || 'Participante';
-    $('ticobox-story-viewer-name').textContent = ownerName;
+    const ownerName = String(owner.name || owner.displayName || owner.username || 'Participante').trim() || 'Participante'; $('ticobox-story-viewer-name').textContent = ownerName; setProfileLink($('ticobox-story-viewer-name-link'), owner, 'Abrir perfil de ' + ownerName); setProfileLink($('ticobox-story-viewer-avatar-link'), owner, 'Abrir perfil de ' + ownerName);
     $('ticobox-story-viewer-time').textContent = 'Publicado em ' + new Intl.DateTimeFormat('pt-BR', {
       hour: '2-digit', minute: '2-digit',
     }).format(new Date(story.createdAt)) + ' · até ' + Math.min(10, Number(story.durationSeconds) || 10) + ' s';

@@ -209,6 +209,9 @@ test('exibe o XP dentro do nível atual e calcula a barra corretamente', () => {
   assert.equal(elements.get('account-email-value').textContent, 'felipe@example.com');
   assert.equal(elements.get('account-phone-value').textContent, '+5511999999999');
   assert.equal(elements.get('account-username-value').textContent, '@felipe_123');
+  context.usuarioTeste.email = '';
+  vm.runInContext('preencherPerfil(usuarioTeste)', context);
+  assert.equal(elements.get('account-email-value').textContent, 'Não cadastrado');
   assert.equal(elements.get('act-quiz').textContent, '4');
 });
 

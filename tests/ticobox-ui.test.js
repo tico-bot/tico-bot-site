@@ -230,6 +230,13 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
   assert.match(search, /social-updates-chooser/);
   assert.match(search, /ticobox-story-overlay/);
   assert.match(search, /<section id="ticobox-story-viewer" class="ticobox-story-viewer"/);
+  assert.match(search, /id="ticobox-story-viewer-avatar-link"/);
+  assert.match(search, /id="ticobox-story-viewer-name-link"/);
+  assert.match(stories, /function profileUrl\(profile\)/);
+  assert.match(stories, /usuario\.html\?id=/);
+  assert.match(stories, /usuario\.html\?u=/);
+  assert.match(stories, /ticobox-story-viewer-avatar-link/);
+  assert.match(stories, /ticobox-story-viewer-name-link/);
   assert.match(stories, /\$\('ticobox-story-viewer'\)\?\.focus\(\)/);
   for (const id of [
     'ticobox-story-menu-toggle', 'ticobox-story-menu', 'ticobox-story-close',
@@ -285,7 +292,8 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
   assert.match(commentsCss, /ticobox-story-comments-panel\.is-expanded/);
   assert.match(commentsCss, /ticobox-story-comments-panel\.is-closing/);
   assert.ok(search.includes('ticobox-story-insights.css?v=20261212-story-insights-palette'));
-  assert.ok(search.includes('ticobox-stories.css?v=20261212-story-mobile-navigation'));
+  assert.ok(search.includes('ticobox-stories.css?v=20261213-story-profile-links'));
+  assert.ok(search.includes('ticobox-stories.js?v=20261213-story-profile-links'));
   assert.ok(search.includes('ticobox-story-likes.js?v=20261213-story-utf8-copy'));
   assert.ok(search.includes('ticobox-story-insights.js?v=20261213-story-utf8-copy'));
   assert.ok(search.includes('ticobox-story-gestures.js?v=20261212-story-gestures'));
@@ -337,7 +345,7 @@ test('TicoBox está integrado ao perfil, à navegação social e ao build estát
   assert.match(storyActionsCss, /\.ticobox-story-delete-dialog::backdrop/);
   assert.match(storyActionsCss, /\.ticobox-story-delete-primary/);
   assert.ok(search.includes('ticobox-story-actions.css?v=20261213-story-delete-dialog'));
-  assert.ok(search.includes('ticobox-stories.js?v=20261213-story-delete-dialog'));
+  assert.ok(search.includes('ticobox-stories.js?v=20261213-story-profile-links'));
   assert.match(search, /ticobox-stories\.js/);
   assert.match(search, /social-updates\.js/);
   const updatesStart = search.indexOf('<section class="social-updates-panel"');
