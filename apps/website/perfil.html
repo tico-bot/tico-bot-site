@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="assets/css/pages/ranking.css" />
   <link rel="stylesheet" href="assets/css/pages/profile.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-password.css" />
   <link rel="stylesheet" href="assets/css/shared/design-system.css" />
   <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
@@ -308,6 +309,39 @@
             <span aria-hidden="true">🔒</span>
             Estas informações são privadas e aparecem somente na sua área pessoal.
           </p>
+
+          <section class="profile-password-security" aria-labelledby="profile-password-title">
+            <div class="profile-password-security-heading">
+              <div>
+                <span class="profile-eyebrow">SEGURANÇA</span>
+                <h3 id="profile-password-title">Alterar senha</h3>
+                <p>Para confirmar sua identidade, solicite um código no WhatsApp privado do Tico usando <strong>/codigosenha</strong>.</p>
+              </div>
+              <span class="profile-password-security-icon" aria-hidden="true">🔐</span>
+            </div>
+            <div class="profile-password-form">
+              <label class="profile-password-field" for="password-change-code">
+                <span>Código de verificação</span>
+                <input id="password-change-code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                  maxlength="6" minlength="6" pattern="[0-9]{6}" placeholder="Digite os 6 dígitos" />
+              </label>
+              <label class="profile-password-field" for="password-change-new">
+                <span>Nova senha</span>
+                <input id="password-change-new" type="password" autocomplete="new-password"
+                  minlength="10" maxlength="72" placeholder="Mínimo de 10 caracteres" />
+              </label>
+              <label class="profile-password-field" for="password-change-confirm">
+                <span>Confirmar nova senha</span>
+                <input id="password-change-confirm" type="password" autocomplete="new-password"
+                  minlength="10" maxlength="72" placeholder="Digite a nova senha novamente" />
+              </label>
+              <div class="profile-password-form-footer">
+                <button id="password-change-submit" class="btn-profile-primary" type="button">Confirmar alteração</button>
+                <span id="password-change-message" class="profile-feedback" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+            <p class="profile-password-security-footnote">O código expira em 15 minutos, só pode ser usado uma vez e encerra as sessões anteriores após a troca da senha.</p>
+          </section>
         </section>
 
         <footer class="profile-edit-dialog-footer">
@@ -455,6 +489,7 @@
   <script src="assets/js/core/auth-guard.js?v=20261212-auth-shared-profile" defer></script>
   <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>
   <script src="./assets/js/pages/profile.js?v=20261213-account-email" defer></script>
+  <script src="./assets/js/pages/profile-password.js" defer></script>
   <script src="assets/js/pages/profile-social.js?v=20261213-magic-login-social-session" defer></script>
   <script src="assets/js/pages/profile-edit-modal.js" defer></script>
   <script src="assets/js/core/image-cropper.js?v=20261213-image-crop-editor" defer></script>
