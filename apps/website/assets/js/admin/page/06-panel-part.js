@@ -273,20 +273,6 @@
       }
     }
 
-    function renderContas(lista) {
-      hide('contas-loading');
-      const tbody = document.getElementById('contas-tbody');
-      if (!lista.length) { show('contas-vazio'); return; }
-      show('contas-tabela-wrap');
-      tbody.innerHTML = lista.map(c => `
-        <tr>
-          <td>${escapeHtml(c.nome || '—')}</td>
-          <td><code>${escapeHtml(c.username || '—')}</code></td>
-          <td>${c.telefone ? '+' + escapeHtml(c.telefone) : '—'}</td>
-          <td>${escapeHtml(c.email || '—')}</td>
-          <td>${c.createdAt ? new Date(c.createdAt).toLocaleDateString('pt-BR') : '—'}</td>
-        </tr>`).join('');
-    }
 
     document.getElementById('contas-busca')?.addEventListener('input', e => {
       const q = e.target.value.toLowerCase();
@@ -308,12 +294,14 @@
 
     document.getElementById('btn-contas-csv')?.addEventListener('click', () => {
       if (!contasCache.length) return;
-      const header = 'Nome,Usuário,Telefone,Email,Cadastrado em';
+      const header = 'Nome,Usuário,Telefone,Email,Cadastrado em,Conta no site,Uso do bot';
       const rows   = contasCache.map(c => [
         c.nome || '', c.username || '',
         c.telefone ? '+' + c.telefone : '',
         c.email || '',
-        c.createdAt ? new Date(c.createdAt).toLocaleDateString('pt-BR') : ''
+        c.createdAt ? new Date(c.createdAt).toLocaleDateString('pt-BR') : '',
+        c.contaBloqueada === true ? 'Bloqueada' : 'Ativa',
+        c.botBloqueado === true ? 'Bloqueado' : 'Liberado',
       ].map(valorCsvSeguro).join(','));
       const csv  = [header, ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv' });

@@ -1516,3 +1516,70 @@ body {
 .broadcast-speed-option.active .broadcast-speed-selected { border:3px solid #a8cbf3; background:#527eaf; box-shadow:0 0 0 3px rgba(111,160,218,.12); }
 .broadcast-speed-disclaimer { margin:.6rem 0 0; color:#788ba3; font-size:.61rem; line-height:1.5; }
 @media(max-width:720px) { .broadcast-speed-options { grid-template-columns:1fr; } .broadcast-speed-option { min-height:unset; align-items:center; } .broadcast-send-mode-heading { align-items:flex-start; flex-direction:column; gap:.25rem; } }
+
+/* ── Controles de bloqueio na lista de contas ── */
+.conta-control-stack {
+  display: flex;
+  min-width: 132px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .42rem;
+}
+.conta-status-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: .2rem .55rem;
+  border: 1px solid rgba(147,174,210,.16);
+  border-radius: 999px;
+  background: rgba(255,255,255,.035);
+  color: #b5c2d3;
+  font-size: .62rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.conta-status-pill.is-active {
+  border-color: rgba(67,190,137,.25);
+  background: rgba(57,151,101,.09);
+  color: #9bd7b4;
+}
+.conta-status-pill.is-blocked {
+  border-color: rgba(220,105,114,.28);
+  background: rgba(167,58,67,.1);
+  color: #f1a8ac;
+}
+.conta-control-btn {
+  min-height: 30px;
+  padding: .38rem .58rem;
+  border: 1px solid rgba(220,105,114,.22);
+  border-radius: 8px;
+  background: rgba(167,58,67,.08);
+  color: #f0b1b5;
+  font: inherit;
+  font-size: .63rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+  white-space: nowrap;
+}
+.conta-control-btn:hover:not(:disabled) {
+  border-color: rgba(220,105,114,.5);
+  background: rgba(167,58,67,.16);
+  color: #ffdadd;
+}
+.conta-control-btn.is-release {
+  border-color: rgba(67,190,137,.22);
+  background: rgba(57,151,101,.07);
+  color: #a7dabc;
+}
+.conta-control-btn.is-release:hover:not(:disabled) {
+  border-color: rgba(67,190,137,.48);
+  background: rgba(57,151,101,.15);
+  color: #d1f4df;
+}
+.conta-control-btn:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+#contas-tabela-wrap .tabela-warns { min-width: 1050px; }
