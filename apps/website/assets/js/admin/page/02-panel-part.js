@@ -27,6 +27,19 @@
                     <span class="toggle-status" aria-live="polite">${g.config?.boasVindas !== false ? 'Ligado' : 'Desligado'}</span>
                   </div>
                 </div>
+                <div class="grupo-filtros-heading">FILTROS DE MODERAÇÃO</div>
+                ${[
+                  ['antiLinkGp', 'Anti-Convites', '🔗'], ['antiPalavraAtivo', 'Anti-Palavrão', '🔤'],
+                  ['antiVideoAtivo', 'Anti-Vídeo', '🎥'], ['antiImgAtivo', 'Anti-Imagem', '🖼️'],
+                  ['antiAudioAtivo', 'Anti-Áudio', '🎧'], ['antiDocAtivo', 'Anti-Documento', '📄'],
+                  ['antiContatoAtivo', 'Anti-Contato', '👤'], ['antiStickerAtivo', 'Anti-Figurinha', '🎭'],
+                  ['antiLocAtivo', 'Anti-Localização', '📍'], ['antiCatalogoAtivo', 'Anti-Catálogo', '🛍️'],
+                  ['antiStatusGrupoAtivo', 'Anti-Status', '🟣'], ['slowModeAtivo', 'Slow Mode', '⏱️'],
+                  ['antiFloodAtivo', 'Anti-Flood', '🌊'],
+                ].map(([campo, label, emoji]) => {
+                  const ativo = g.config?.[campo] === true;
+                  return `<div class="toggle-wrap ${ativo ? 'is-active' : ''}"><div class="toggle-heading"><span class="toggle-icon" aria-hidden="true">${emoji}</span><span class="toggle-label">${label}</span></div><div class="toggle-control"><button type="button" class="toggle ${ativo ? 'on' : ''}" data-jid="${jidEsc}" data-campo="${campo}" data-label="${label}" aria-pressed="${ativo}" aria-label="${label}"></button><span class="toggle-status" aria-live="polite">${ativo ? 'Ligado' : 'Desligado'}</span></div></div>`;
+                }).join('')}
                 <div class="modo-interface-config">
                   <label for="modo-interface-${jidEsc.replace(/[^a-z0-9]/gi,'_')}">${TicoIcons.svg("sliders-horizontal")} Modo de interface</label>
                   <select
@@ -34,9 +47,17 @@
                     class="modo-interface-select"
                     data-jid="${jidEsc}"
                     aria-label="Modo de interface do grupo ${nomeEsc}">
-                    <option value="tradicional" ${g.config?.modoInterface !== 'interativo' ? 'selected' : ''}>Tradicional · mensagens em texto</option>
+                    ${window.TICO_API_MODE !== 'local' ? `<option value="tradicional" ${g.config?.modoInterface !== 'interativo' ? 'selected' : ''}>Tradicional · mensagens em texto</option>` : ''}
                     <option value="interativo" ${g.config?.modoInterface === 'interativo' ? 'selected' : ''}>Interativo · botões e listas</option>
                   </select>
+                </div>
+                <div class="grupo-plano-config">
+                  <label for="plano-acesso-${jidEsc.replace(/[^a-z0-9]/gi,'_')}">Plano de acesso</label>
+                  <select id="plano-acesso-${jidEsc.replace(/[^a-z0-9]/gi,'_')}" class="grupo-plano-select" data-jid="${jidEsc}" aria-label="Plano de acesso do grupo ${nomeEsc}">
+                    <option value="automatico" ${g.config?.planoAcessoManual !== 'vip' ? 'selected' : ''}>Automático · respeitar assinatura</option>
+                    <option value="vip" ${g.config?.planoAcessoManual === 'vip' ? 'selected' : ''}>VIP manual · acesso completo</option>
+                  </select>
+                  <small>VIP manual permanece ativo até voltar para Automático. Não altera a cobrança.</small>
                 </div>
               </div>
             </div>
@@ -74,6 +95,9 @@
       });
       lista.querySelectorAll('.modo-interface-select').forEach(select => {
         select.addEventListener('change', () => salvarModoInterface(select));
+      });
+      lista.querySelectorAll('.grupo-plano-select').forEach(select => {
+        select.addEventListener('change', () => salvarPlanoGrupo(select));
       });
       lista.querySelectorAll('.btn-renomear').forEach(btn => {
         btn.addEventListener('click', () => abrirModalRenomear(btn.dataset.jid, btn.dataset.nome));
@@ -285,14 +309,15 @@
           headers: adminHeaders(),
           body: JSON.stringify({ [campo]: novoValor })
         });
-        if (!res.ok) throw new Error();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Falha ao salvar configuração (HTTP ${res.status}).`);
         const grupo = gruposCache.find(g => g.idGrupo === jid);
         if (grupo) grupo.config = { ...grupo.config, [campo]: novoValor };
         atualizarDashboard();
         toast('Configuração salva.');
-      } catch {
+      } catch (error) {
         atualizarVisualToggle(btn, !novoValor);
-        toast('Erro ao salvar configuração. Tente novamente.', 'erro');
+        toast(error?.message || 'Erro ao salvar configuração. Tente novamente.', 'erro');
       } finally {
         btn.disabled = false;
       }
@@ -328,8 +353,14 @@
 
     $('btn-refresh-grupos').addEventListener('click', carregarGrupos);
     $('btn-retry-grupos').addEventListener('click',   carregarGrupos);
-    $('btn-sync-grupos')?.addEventListener('click', async () => {
-      toast('Sincronizando e limpando grupos...', 'ok');
+    const botaoSyncGrupos = $('btn-sync-grupos');
+    botaoSyncGrupos?.addEventListener('click', async () => {
+      if (botaoSyncGrupos.disabled) return;
+      const htmlOriginal = botaoSyncGrupos.innerHTML;
+      botaoSyncGrupos.disabled = true;
+      botaoSyncGrupos.setAttribute('aria-busy', 'true');
+      botaoSyncGrupos.textContent = 'Verificando grupos...';
+      toast('Consultando o WhatsApp e sincronizando os registros...', 'ok');
       try {
         const res = await fetch(`${API}/admin/grupos/sincronizar`, {
           method: 'POST',

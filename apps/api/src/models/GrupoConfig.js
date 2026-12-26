@@ -18,14 +18,26 @@ const grupoConfigSchema = new mongoose.Schema(
 
     // ── Moderação ────────────────────────────────────────────────
     antiLink:          { type: Boolean, default: false },
+    antiLinkGp:        { type: Boolean, default: null },
+    antiPalavraAtivo:  { type: Boolean, default: false },
+    antiVideoAtivo:    { type: Boolean, default: false },
+    antiImgAtivo:      { type: Boolean, default: false },
+    antiAudioAtivo:    { type: Boolean, default: false },
+    antiDocAtivo:      { type: Boolean, default: false },
+    antiContatoAtivo:  { type: Boolean, default: false },
+    antiStickerAtivo:  { type: Boolean, default: false },
+    antiLocAtivo:      { type: Boolean, default: false },
+    antiCatalogoAtivo: { type: Boolean, default: false },
+    antiStatusGrupoAtivo: { type: Boolean, default: false },
+    planoAcessoManual: { type: String, enum: ['automatico', 'vip'], default: 'automatico' },
     linksPermitidos:   { type: [String], default: [] },
     admsPermissao:     { type: [String], default: [] },
     autoSticker:       { type: Boolean, default: false },
     slowModeAtivo:     { type: Boolean, default: false },
     slowModeSegundos:  { type: Number,  default: 30,  min: 1, max: 3600 },
     antiFloodAtivo:    { type: Boolean, default: false },
-    antiFloodLimite:   { type: Number,  default: 5,   min: 2, max: 50 },
-    antiFloodJanelaMs: { type: Number,  default: 10000, min: 2000, max: 86400000 },
+    antiFloodLimite:   { type: Number,  default: 5,   min: 5, max: 50 },
+    antiFloodJanelaMs: { type: Number,  default: 10000, min: 5000, max: 60000 },
 
     // ── Sistemas ─────────────────────────────────────────────────
     sistemaAniversario: { type: Boolean, default: false },

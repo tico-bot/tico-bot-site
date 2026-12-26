@@ -3,9 +3,39 @@
           toast(data.error || 'Erro ao sincronizar grupos.', 'erro');
         }
       } catch (err) {
-        toast('Erro ao conectar com o servidor.', 'erro');
+        toast(err?.message || 'Erro ao conectar com o servidor.', 'erro');
+      } finally {
+        botaoSyncGrupos.disabled = false;
+        botaoSyncGrupos.removeAttribute('aria-busy');
+        botaoSyncGrupos.innerHTML = htmlOriginal;
       }
     });
+
+    async function salvarPlanoGrupo(select) {
+      const jid = select.dataset.jid;
+      const plano = select.value;
+      if (!['automatico', 'vip'].includes(plano)) return;
+      const grupo = gruposCache.find(g => g.idGrupo === jid);
+      const planoAnterior = grupo?.config?.planoAcessoManual === 'vip' ? 'vip' : 'automatico';
+      select.disabled = true;
+      try {
+        const res = await fetch(`${API}/admin/grupo/${encodeURIComponent(jid)}/config`, {
+          method: 'PATCH', headers: adminHeaders(), body: JSON.stringify({ planoAcessoManual: plano })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Não foi possível alterar o plano do grupo.');
+        if (grupo) grupo.config = { ...grupo.config, planoAcessoManual: plano };
+        toast(plano === 'vip'
+          ? `Acesso VIP manual concedido a ${nomeGrupoPorJid(jid)}.`
+          : `Acesso automático restaurado para ${nomeGrupoPorJid(jid)}.`);
+      } catch (error) {
+        select.value = planoAnterior;
+        toast(error?.message || 'Não foi possível alterar o plano do grupo.', 'erro');
+      } finally {
+        select.disabled = false;
+      }
+    }
+
     $('grupos-busca').addEventListener('input', atualizarListaGrupos);
     $('grupos-sort').addEventListener('change', () => {
       grupoSortAtual = $('grupos-sort').value;

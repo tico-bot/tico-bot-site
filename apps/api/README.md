@@ -34,3 +34,14 @@ A URL pública atualmente configurada no frontend permanece apontando para a API
 ## Segurança da ponte
 
 As requisições internas usam HMAC-SHA256 sobre timestamp, nonce, método, caminho e hash do corpo. O bot rejeita assinaturas inválidas, requisições expiradas e nonces repetidos. A API não recebe o socket do WhatsApp nem carrega o código de inicialização do bot.
+
+## Painel administrativo de cobrança
+
+A rota `/api/admin/billing` disponibiliza os dados do sistema de planos e assinaturas exclusivamente a sessões validadas por `adminAuth`:
+
+- `POST /overview`: indicadores de pagamentos, assinaturas, vencimentos, VIP permanente e recebimentos do mês.
+- `POST /payments`: histórico paginado com filtros por estado, tipo e pesquisa.
+- `POST /subscriptions`: mensalidades activas/vencidas e grupos com VIP permanente.
+- `POST /payment-action`: aprovação ou recusa de um pedido em conferência manual.
+
+A API do Site encaminha estas operações para os endpoints `/internal/bot/billing/*` através da ponte HMAC. O serviço do bot consulta as colecções de cobrança já existentes e reutiliza o fluxo administrativo canónico para aprovar/recusar; não existe uma segunda fonte de assinaturas. A confirmação do PIX continua manual. A aprovação só é disponibilizada quando o processo do bot está online.

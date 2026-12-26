@@ -1,15 +1,13 @@
 /* Configuração central da API do Tico Bot.
- * O site pode usar a instância do Render ou o bot em execução neste computador.
+ * O site pode usar a API de produção ou o Tico Media API em execução local.
  * O acesso à API local é sempre iniciado por uma ação explícita do utilizador.
  */
 (() => {
   'use strict';
 
   const API_PRODUCAO = 'https://tico-bot-mt64.onrender.com/api';
-  // Recursos sociais do website e mídia são servidos pelo mesmo Tico Media API.
-  // O website usa a API própria na porta 3101. Ela conversa com o processo
-  // WhatsApp local pela ponte interna da porta 3000; a porta 3000 não expõe
-  // autenticação social nem deve ser usada directamente pelo frontend.
+  // Em desenvolvimento, o backend unificado do website e da mídia atende na porta 3101.
+  // O processo WhatsApp do Tico permanece separado e é acedido por uma ponte interna.
   const API_LOCAL = 'http://127.0.0.1:3101/api';
   const API_LOCAL_ROOT = 'http://127.0.0.1:3101/health';
   const API_MEDIA_LOCAL = API_LOCAL;
@@ -161,16 +159,16 @@
           targetAddressSpace: 'loopback',
         });
         const conteudo = await resposta.json().catch(() => ({}));
-        if (!resposta.ok || conteudo.status !== 'ok' || conteudo.service !== 'tico-media-api') {
+        if (!resposta.ok || conteudo?.status !== 'ok' || conteudo?.service !== 'tico-media-api') {
           return {
             ok: false,
-            error: 'O Tico Media API local não respondeu na porta 3101. Inicie o serviço e tente novamente.',
+            error: 'O Tico Media API não respondeu na porta 3101. Inicie a API local e tente novamente.',
           };
         }
       } catch {
         return {
           ok: false,
-          error: 'Não foi possível aceder ao Tico Media API local. Confirme se o serviço está ativo na porta 3101 e permita Rede de loopback nas permissões do site no navegador.',
+          error: 'Não foi possível aceder ao Tico Media API na porta 3101. Confirme se a API local está activa e permita Rede de loopback nas permissões do site no navegador.',
         };
       }
     }

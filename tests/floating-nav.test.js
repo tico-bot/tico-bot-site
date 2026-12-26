@@ -129,15 +129,11 @@ test("a barra flutuante é centralizada, arredondada, responsiva e respeita movi
 });
 
 
-test("a troca de seção possui transição entre páginas e animação do item ativo", () => {
+test("navigation uses the browser default and preserves the floating bar animation", () => {
   const css = fs.readFileSync(path.join(website, "assets/css/shared/floating-nav.css"), "utf8");
-  assert.match(css, /@view-transition\s*\{\s*navigation:\s*auto;/u, "ativa transições entre documentos do mesmo site");
-  assert.match(css, /::view-transition-old\(root\)/u, "a página atual tem animação de saída");
-  assert.match(css, /::view-transition-new\(root\)/u, "a próxima página tem animação de entrada");
-  assert.match(css, /tico-page-leave/u);
-  assert.match(css, /tico-page-enter/u);
-  assert.match(css, /\.tico-floating-nav__item\.is-active\s*\{\s*animation:/u, "o item selecionado entra com animação");
-  assert.match(css, /\.tico-floating-nav__icon\s*\{\s*animation:/u, "o ícone ativo também recebe movimento");
-  assert.match(css, /prefers-reduced-motion:\s*reduce/u, "respeita a preferência de movimento reduzido");
-  assert.match(css, /::view-transition-new\(root\)[\s\S]*?animation:\s*none !important/u, "desativa a transição de página quando solicitado");
+  assert.doesNotMatch(css, /@view-transition/u, "automatic page transitions stay disabled");
+  assert.doesNotMatch(css, /::view-transition-(old|new)\(root\)/u);
+  assert.match(css, /\.tico-floating-nav__item\.is-active\s*\{\s*animation:/u, "the active item keeps its animation");
+  assert.match(css, /\.tico-floating-nav__icon\s*\{\s*animation:/u, "the active icon keeps its animation");
+  assert.match(css, /prefers-reduced-motion:\s*reduce/u, "reduced motion remains supported");
 });

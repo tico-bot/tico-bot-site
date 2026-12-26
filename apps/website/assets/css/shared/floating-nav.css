@@ -79,39 +79,7 @@ body:has(.tico-floating-nav:not([hidden])) { padding-bottom: calc(108px + env(sa
 @media (prefers-reduced-motion: reduce) { .tico-floating-nav__item { transition: none; } }
 
 
-/* Transição entre seções: ativada pelo navegador nas navegações entre páginas do mesmo site. */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root) {
-  animation: tico-page-leave .18s cubic-bezier(.4, 0, 1, 1) both;
-}
-
-::view-transition-new(root) {
-  animation: tico-page-enter .28s cubic-bezier(.2, .75, .25, 1) both;
-}
-
-@keyframes tico-page-leave {
-  to {
-    opacity: 0;
-    transform: translateY(-5px) scale(.995);
-    filter: blur(2px);
-  }
-}
-
-@keyframes tico-page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(9px) scale(.992);
-    filter: blur(2px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
-}
+/* Page changes use the browser default navigation; automatic ViewTransition is disabled. */
 
 /* Realce tátil e entrada animada do item ativo da barra. */
 .tico-floating-nav__item {
@@ -147,12 +115,7 @@ body:has(.tico-floating-nav:not([hidden])) { padding-bottom: calc(108px + env(sa
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none !important;
-  }
-
-  .tico-floating-nav__item.is-active,
+.tico-floating-nav__item.is-active,
   .tico-floating-nav__item.is-active .tico-floating-nav__icon {
     animation: none !important;
   }

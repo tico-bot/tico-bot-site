@@ -29,6 +29,11 @@ test('os três modos de comunicado estão alinhados entre interface, API e model
   }
 
   assert.match(frontend, /sendingMode: broadcastSendingMode/);
+  assert.match(frontend, /const API_MENSAGENS = window\.TICO_MEDIA_API_BASE \|\| window\.TICO_SITE_API_BASE \|\| API;/);
+  assert.match(frontend, /\/admin\/messages\/broadcasts\/preview/);
+  assert.match(frontend, /textContent = data\.preview/);
+  assert.equal((frontend.match(/fetch\(API_MENSAGENS \+ '\/admin\/messages\/broadcasts/g) || []).length, 3);
+  assert.doesNotMatch(frontend, /fetch\(API \+ '\/admin\/messages\/broadcasts/);
   assert.match(api, /if \(!Object\.hasOwn\(BROADCAST_INTERVALS_MS, sendingMode\)\)/);
   assert.match(api, /sendingMode: job\.sendingMode \|\| 'seguro'/);
 });

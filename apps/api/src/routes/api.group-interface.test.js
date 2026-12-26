@@ -37,7 +37,7 @@ let configUpdates;
 let gruposAgregados;
 
 test.before(async () => {
-  configDoc = { idGrupo: groupId, modoInterface: 'tradicional' };
+  configDoc = { idGrupo: groupId, modoInterface: 'tradicional', planoAcessoManual: 'automatico', antiPalavraAtivo: false, antiFloodAtivo: false };
   Usuario.findOne = () => ({
     select() { return this; },
     lean: async () => ({ ...adminAccount }),
@@ -55,9 +55,7 @@ test.before(async () => {
     return { acknowledged: true, modifiedCount: 1 };
   };
   GrupoConfig.find = () => ({
-    lean: async () => [
-      { idGrupo: groupId, modoInterface: configDoc.modoInterface },
-    ],
+    lean: async () => [{ ...configDoc }],
   });
   GrupoConfig.findOneAndUpdate = async (filter, update, options) => {
     configUpdates.push({ filter, update, options });
@@ -97,13 +95,23 @@ async function patchConfig(body) {
 
 test('GET /grupos exposes the saved interface mode and defaults missing groups to traditional', async () => {
   configDoc.modoInterface = 'interativo';
+  configDoc.planoAcessoManual = 'vip';
+  configDoc.antiPalavraAtivo = true;
+  configDoc.antiFloodAtivo = true;
   const response = await fetch(`${baseUrl}/grupos`);
   assert.equal(response.status, 200);
   const { grupos } = await response.json();
 
   assert.equal(grupos[0].config.modoInterface, 'interativo');
+  assert.equal(grupos[0].config.planoAcessoManual, 'vip');
+  assert.equal(grupos[0].config.antiPalavraAtivo, true);
+  assert.equal(grupos[0].config.antiFloodAtivo, true);
   assert.equal(grupos[1].config.modoInterface, 'tradicional');
+  assert.equal(grupos[1].config.planoAcessoManual, 'automatico');
   configDoc.modoInterface = 'tradicional';
+  configDoc.planoAcessoManual = 'automatico';
+  configDoc.antiPalavraAtivo = false;
+  configDoc.antiFloodAtivo = false;
 });
 
 test('admin can activate interactive mode directly in GrupoConfig', async () => {
@@ -122,6 +130,38 @@ test('admin can return a group to traditional mode', async () => {
   assert.equal(response.status, 200);
   assert.equal(configDoc.modoInterface, 'tradicional');
   assert.deepEqual(configUpdates.at(-1).update, { $set: { modoInterface: 'tradicional' } });
+});
+
+test('admin can save message filters directly in GrupoConfig', async () => {
+  const response = await patchConfig({ antiPalavraAtivo: true, antiFloodAtivo: true, antiLinkGp: true });
+  assert.equal(response.status, 200);
+  assert.equal(configDoc.antiPalavraAtivo, true);
+  assert.equal(configDoc.antiFloodAtivo, true);
+  assert.equal(configDoc.antiLinkGp, true);
+  assert.deepEqual(configUpdates.at(-1).update, {
+    $set: { antiPalavraAtivo: true, antiFloodAtivo: true, antiLinkGp: true },
+  });
+  assert.equal(carteiraUpdates.length, 0, 'filtros são gravados apenas na configuração oficial do grupo');
+});
+
+test('admin can grant and revoke a manual VIP override without changing billing', async () => {
+  const vipResponse = await patchConfig({ planoAcessoManual: 'vip' });
+  assert.equal(vipResponse.status, 200);
+  assert.equal(configDoc.planoAcessoManual, 'vip');
+  assert.deepEqual(configUpdates.at(-1).update, { $set: { planoAcessoManual: 'vip' } });
+
+  const automaticResponse = await patchConfig({ planoAcessoManual: 'automatico' });
+  assert.equal(automaticResponse.status, 200);
+  assert.equal(configDoc.planoAcessoManual, 'automatico');
+});
+
+test('API rejects invalid manual access plans', async () => {
+  const before = configDoc.planoAcessoManual;
+  const countBefore = configUpdates.length;
+  const response = await patchConfig({ planoAcessoManual: 'premium-inventado' });
+  assert.equal(response.status, 400);
+  assert.equal(configDoc.planoAcessoManual, before);
+  assert.equal(configUpdates.length, countBefore);
 });
 
 test('API rejects unsupported interface modes without changing the saved preference', async () => {

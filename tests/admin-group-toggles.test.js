@@ -30,6 +30,41 @@ for (const [campo, nome] of [
   });
 }
 
+test('os filtros avançados aparecem como interruptores individuais por grupo', () => {
+  for (const [campo, nome] of [
+    ['antiLinkGp', 'Anti-Convites'], ['antiPalavraAtivo', 'Anti-Palavrão'],
+    ['antiVideoAtivo', 'Anti-Vídeo'], ['antiImgAtivo', 'Anti-Imagem'],
+    ['antiAudioAtivo', 'Anti-Áudio'], ['antiDocAtivo', 'Anti-Documento'],
+    ['antiContatoAtivo', 'Anti-Contato'], ['antiStickerAtivo', 'Anti-Figurinha'],
+    ['antiLocAtivo', 'Anti-Localização'], ['antiCatalogoAtivo', 'Anti-Catálogo'],
+    ['antiStatusGrupoAtivo', 'Anti-Status'], ['slowModeAtivo', 'Slow Mode'],
+    ['antiFloodAtivo', 'Anti-Flood'],
+  ]) {
+    assert.ok(script.includes(`['${campo}'`), `${nome} deve estar disponível no painel`);
+  }
+  assert.match(script, /grupo-filtros-heading/);
+  assert.match(script, /data-campo=\\?\"\$\{campo\}/);
+});
+
+test('a opção Tradicional só aparece quando a API do Render está selecionada', () => {
+  assert.match(script, /window\.TICO_API_MODE !== 'local'/);
+  assert.match(script, /value="tradicional"[\s\S]*?Tradicional/);
+  assert.match(script, /value="interativo"[\s\S]*?Interativo/);
+});
+
+test('o seletor oferece VIP manual e retorno ao plano automático', () => {
+  assert.match(script, /grupo-plano-select/);
+  assert.match(script, /planoAcessoManual/);
+  assert.match(script, /VIP manual · acesso completo/);
+  assert.match(script, /Automatico|automatico/);
+});
+
+test('o botão de sincronização deixa explícito que força uma nova verificação', () => {
+  assert.match(html, /Verificar Grupos Agora/);
+  assert.match(script, /aria-busy/);
+  assert.match(script, /Verificando grupos/);
+});
+
 test('o design system mantém foco visível e respeita movimento reduzido', () => {
   assert.match(designSystem, /focus-visible/);
   assert.match(designSystem, /prefers-reduced-motion: reduce/);

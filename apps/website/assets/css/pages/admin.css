@@ -1013,8 +1013,17 @@ textarea {
   }
 }
 
-/* Modo de interface por grupo */
-.modo-interface-config {
+/* Configurações avançadas por grupo */
+.grupo-filtros-heading {
+  grid-column: 1 / -1;
+  padding: .5rem .1rem .1rem;
+  color: var(--muted2);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.modo-interface-config,
+.grupo-plano-config {
   grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
@@ -1025,12 +1034,14 @@ textarea {
   border: 1px solid var(--border);
   border-radius: 10px;
 }
-.modo-interface-config label {
+.modo-interface-config label,
+.grupo-plano-config label {
   color: var(--muted2);
   font-size: .72rem;
   font-weight: 600;
 }
-.modo-interface-select {
+.modo-interface-select,
+.grupo-plano-config select {
   width: 100%;
   min-height: 38px;
   padding: .45rem .65rem;
@@ -1042,11 +1053,18 @@ textarea {
   font-size: .8rem;
   cursor: pointer;
 }
-.modo-interface-select:focus-visible {
+.modo-interface-select:focus-visible,
+.grupo-plano-config select:focus-visible {
   outline: 2px solid var(--roxo);
   outline-offset: 2px;
 }
-.modo-interface-select:disabled {
+.modo-interface-select:disabled,
+.grupo-plano-config select:disabled {
   cursor: wait;
   opacity: .65;
+}
+.grupo-plano-config small {
+  color: var(--muted);
+  font-size: .68rem;
+  line-height: 1.45;
 }

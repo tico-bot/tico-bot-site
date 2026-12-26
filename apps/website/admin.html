@@ -10,6 +10,8 @@
   <link rel="icon" href="favicon.png" type="image/png" />
   <title>Admin — Tico Bot</title>
   <link rel="stylesheet" href="assets/css/pages/admin.css" />
+  <link rel="stylesheet" href="assets/css/pages/anti-link-audit.css" />
+  <link rel="stylesheet" href="assets/css/pages/admin-billing.css" />
   <link rel="stylesheet" href="./assets/css/pages/admin-extensions.css" />
   <link rel="stylesheet" href="assets/css/pages/admin-ppp.css" />
   <link rel="stylesheet" href="assets/css/shared/design-system.css" />
@@ -71,6 +73,7 @@
 
         <span class="sidebar-section-label">GESTÃO</span>
         <a href="#grupos" class="nav-item" data-aba="grupos"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#users-round"></use></svg></span><span>Grupos</span></a>
+        <a href="#cobranca" class="nav-item" data-aba="cobranca"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#wallet"></use></svg></span><span>Cobrança</span></a>
         <a href="#mensagens" class="nav-item" data-aba="mensagens"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg></span><span>Mensagens</span></a>
         <a href="#usuarios" class="nav-item" data-aba="usuarios"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span>Usuários</span></a>
         <a href="#economia" class="nav-item" data-aba="economia"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#wallet"></use></svg></span><span>Economia</span></a>
@@ -79,6 +82,7 @@
         <a href="#warns" class="nav-item" data-aba="warns"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-alert"></use></svg></span><span>Warns e bans</span></a>
         <a href="#ppp" class="nav-item" data-aba="ppp"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart-handshake"></use></svg></span><span>Moderação PPP</span></a>
         <a href="#logs" class="nav-item" data-aba="logs"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#clipboard-list"></use></svg></span><span>Logs do sistema</span></a>
+        <a href="#auditoria" class="nav-item" data-aba="auditoria"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span>Auditoria Anti-Link</span></a>
         <a href="#contas" class="nav-item" data-aba="contas"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#key-round"></use></svg></span><span>Contas</span></a>
       </nav>
       <div class="sidebar-footer">
@@ -110,12 +114,14 @@
       <div class="abas-mobile">
         <button class="aba active" data-aba="dashboard"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg> Painel</button>
         <button class="aba" data-aba="grupos"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#users-round"></use></svg> Grupos</button>
+        <button class="aba" data-aba="cobranca"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#wallet"></use></svg> Cobrança</button>
         <button class="aba" data-aba="mensagens"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg> Msgs</button>
         <button class="aba" data-aba="warns"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-alert"></use></svg> Warns</button>
         <button class="aba" data-aba="ppp"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart-handshake"></use></svg> PPP</button>
         <button class="aba" data-aba="usuarios"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg> Users</button>
         <button class="aba" data-aba="economia"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#wallet"></use></svg> Eco</button>
         <button class="aba" data-aba="logs"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#clipboard-list"></use></svg> Logs</button>
+        <button class="aba" data-aba="auditoria"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg> Auditoria</button>
         <button class="aba" data-aba="contas"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#key-round"></use></svg> Contas</button>
       </div>
 
@@ -202,7 +208,7 @@
         <div class="secao-header">
           <h2>Gerenciador de Grupos <span class="contagem-badge" id="grupos-contagem"></span></h2>
           <div style="display:flex;gap:0.5rem;align-items:center;">
-            <button class="btn-primary" id="btn-sync-grupos" title="Sincronizar e limpar grupos antigos" style="padding:0.4rem 0.8rem;font-size:0.8rem;"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg> Sincronizar Grupos</button>
+            <button class="btn-primary" id="btn-sync-grupos" title="Forçar uma nova consulta dos grupos no WhatsApp e sincronizar os registros" style="padding:0.4rem 0.8rem;font-size:0.8rem;"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg> Verificar Grupos Agora</button>
             <button class="btn-icon" id="btn-refresh-grupos" title="Recarregar"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg></button>
           </div>
         </div>
@@ -322,6 +328,156 @@
         <div id="grupos-erro"    class="estado-erro hidden">Erro ao carregar grupos. <button class="link-btn" id="btn-retry-grupos">Tentar novamente</button></div>
         <div id="grupos-vazio"   class="estado-vazio hidden"></div>
         <div id="grupos-lista"   class="grupos-lista hidden"></div>
+      </section>
+
+      <!-- ===== ABA: COBRANÇA ===== -->
+      <section id="aba-cobranca" class="aba-conteudo hidden billing-page">
+        <header class="billing-heading">
+          <div>
+            <span class="billing-kicker">TICO BOT / GESTÃO COMERCIAL</span>
+            <h2>Cobrança e assinaturas</h2>
+            <p>Controle pedidos, pagamentos, planos, mensalidades e acessos VIP num só lugar.</p>
+          </div>
+          <button class="billing-refresh" id="billing-refresh" type="button">
+            <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg>
+            Atualizar dados
+          </button>
+        </header>
+
+        <div id="billing-loading" class="estado-loading"><div class="spinner"></div> Consultando o sistema de cobrança do Tico...</div>
+        <div id="billing-error" class="estado-erro hidden" role="alert"></div>
+        <div id="billing-content" class="hidden">
+          <div class="billing-stats">
+            <article class="billing-stat billing-stat--attention">
+              <span>Pagamentos para conferir</span>
+              <strong id="billing-stat-pending">0</strong>
+              <small>Informados pelos clientes</small>
+            </article>
+            <article class="billing-stat">
+              <span>Assinaturas activas</span>
+              <strong id="billing-stat-active">0</strong>
+              <small>Inclui acessos permanentes</small>
+            </article>
+            <article class="billing-stat billing-stat--vip">
+              <span>Grupos Tico VIP</span>
+              <strong id="billing-stat-vip">0</strong>
+              <small>Pagos ou incluídos</small>
+            </article>
+            <article class="billing-stat billing-stat--soon">
+              <span>Vencem em 7 dias</span>
+              <strong id="billing-stat-expiring">0</strong>
+              <small>Assinaturas a acompanhar</small>
+            </article>
+            <article class="billing-stat">
+              <span>Recebido no mês</span>
+              <strong id="billing-stat-revenue">R$ 0,00</strong>
+              <small>Pagamentos aprovados no mês</small>
+            </article>
+          </div>
+
+          <section class="billing-workspace" aria-label="Gestão de pagamentos e mensalidades">
+            <div class="billing-workspace-heading">
+              <div>
+                <span class="billing-kicker">GESTÃO DE ACESSO</span>
+                <h3>Pedidos e assinaturas</h3>
+              </div>
+              <div class="billing-view-switch" role="group" aria-label="Escolher registos">
+                <button type="button" class="active" data-billing-view="payments" aria-pressed="true">Pagamentos</button>
+                <button type="button" data-billing-view="subscriptions" aria-pressed="false">Mensalidades</button>
+              </div>
+            </div>
+
+            <div id="billing-payments-view">
+              <div class="billing-toolbar">
+                <label class="billing-search">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg>
+                  <input id="billing-payment-search" type="search" maxlength="100" placeholder="Buscar código, cliente, telefone ou grupo..." />
+                </label>
+                <label class="billing-filter">
+                  <span>ESTADO</span>
+                  <select id="billing-payment-status">
+                    <option value="all">Todos os estados</option>
+                    <option value="awaiting_payment">Aguardando pagamento</option>
+                    <option value="pending_review">Aguardando conferência</option>
+                    <option value="processing">Em processamento</option>
+                    <option value="approved">Aprovado</option>
+                    <option value="rejected">Recusado</option>
+                    <option value="cancelled">Cancelado</option>
+                  </select>
+                </label>
+                <label class="billing-filter">
+                  <span>TIPO</span>
+                  <select id="billing-payment-kind">
+                    <option value="all">Todos</option>
+                    <option value="new">Nova contratação</option>
+                    <option value="renewal">Renovação</option>
+                    <option value="transfer">Transferência</option>
+                  </select>
+                </label>
+              </div>
+              <div class="billing-table-status" id="billing-payment-count">A carregar pagamentos...</div>
+              <div class="billing-table-wrap">
+                <table class="billing-table">
+                  <thead>
+                    <tr>
+                      <th>Pedido</th><th>Cliente</th><th>Plano / Serviço</th><th>Valor</th><th>Estado</th><th>Grupo</th><th>Data</th><th>Acções</th>
+                    </tr>
+                  </thead>
+                  <tbody id="billing-payment-rows"></tbody>
+                </table>
+              </div>
+              <div id="billing-payment-empty" class="billing-empty hidden">Não foram encontrados pedidos com estes filtros.</div>
+              <div class="billing-pagination">
+                <span id="billing-payment-page-info">Página 1</span>
+                <div><button id="billing-payment-prev" type="button" disabled>Anterior</button><button id="billing-payment-next" type="button" disabled>Seguinte</button></div>
+              </div>
+            </div>
+
+            <div id="billing-subscriptions-view" class="hidden">
+              <div class="billing-toolbar">
+                <label class="billing-search">
+                  <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg>
+                  <input id="billing-subscription-search" type="search" maxlength="100" placeholder="Buscar grupo, responsável ou ID..." />
+                </label>
+                <label class="billing-filter">
+                  <span>ESTADO</span>
+                  <select id="billing-subscription-status">
+                    <option value="all">Todos os estados</option>
+                    <option value="active">Activas</option>
+                    <option value="expired">Vencidas</option>
+                  </select>
+                </label>
+                <label class="billing-filter">
+                  <span>PLANO</span>
+                  <select id="billing-subscription-plan">
+                    <option value="all">Todos</option>
+                    <option value="basic">Básico</option>
+                    <option value="support">Tico VIP</option>
+                  </select>
+                </label>
+              </div>
+              <div class="billing-table-status" id="billing-subscription-count">A carregar mensalidades...</div>
+              <div class="billing-table-wrap">
+                <table class="billing-table">
+                  <thead>
+                    <tr><th>Grupo</th><th>Responsável</th><th>Plano</th><th>Valor</th><th>Estado</th><th>Vencimento</th><th>Tipo de acesso</th></tr>
+                  </thead>
+                  <tbody id="billing-subscription-rows"></tbody>
+                </table>
+              </div>
+              <div id="billing-subscription-empty" class="billing-empty hidden">Não foram encontradas mensalidades com estes filtros.</div>
+              <div class="billing-pagination">
+                <span id="billing-subscription-page-info">Página 1</span>
+                <div><button id="billing-subscription-prev" type="button" disabled>Anterior</button><button id="billing-subscription-next" type="button" disabled>Seguinte</button></div>
+              </div>
+              <div class="billing-included">
+                <div><strong>Acessos VIP permanentes</strong><small>Grupos incluídos sem mensalidade ou vencimento.</small></div>
+                <div id="billing-included-groups" class="billing-included-list">A carregar...</div>
+              </div>
+            </div>
+          </section>
+          <p class="billing-footnote">A aprovação confirma o pagamento e executa o fluxo de entrada/activação do Tico. A conferência do PIX continua manual; não são efectuadas cobranças automáticas.</p>
+        </div>
       </section>
 
       <!-- ===== ABA: MENSAGENS ===== -->
@@ -827,6 +983,133 @@
           <span id="logs-pagina-info">Página 1</span>
           <button id="logs-next" type="button">Próxima →</button>
         </div>
+      </section>
+
+      <!-- ===== ABA: AUDITORIA ANTI-LINK ===== -->
+      <section id="aba-auditoria" class="aba-conteudo hidden anti-audit-page">
+        <header class="anti-audit-heading">
+          <div class="anti-audit-heading-copy">
+            <span class="anti-audit-kicker">SEGURANÇA <span aria-hidden="true">/</span> OBSERVABILIDADE</span>
+            <h2>Auditoria Anti-Link</h2>
+            <p>Rastreie a recepção, a análise e as consequências de segurança, incluindo os eventos observados pela Sentinela.</p>
+          </div>
+          <div class="anti-audit-heading-actions">
+            <span class="anti-audit-readonly"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#eye"></use></svg> Somente leitura</span>
+            <button class="btn-icon" id="btn-anti-audit-refresh" type="button" title="Atualizar auditoria" aria-label="Atualizar auditoria">
+              <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="anti-audit-flow-note">
+          <span class="anti-audit-flow-icon" aria-hidden="true"><svg class="tico-icon" viewBox="0 0 24 24"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span>
+          <div>
+            <strong>Fluxo de observação e moderação</strong>
+            <p>A Sentinela é observadora: recebe e encaminha eventos. O Tico principal executa os filtros e é responsável pelas decisões de moderação.</p>
+          </div>
+        </div>
+
+        <section class="anti-audit-filter-panel" aria-label="Filtros da auditoria">
+          <div class="anti-audit-filter-heading">
+            <div><span class="anti-audit-section-kicker">CONSULTA</span><h3>Filtrar incidentes</h3></div>
+            <span class="anti-audit-filter-hint">Os filtros são aplicados no servidor.</span>
+          </div>
+          <div class="anti-audit-filters">
+            <label class="anti-audit-field"><span>Data inicial</span><input id="anti-audit-inicio" type="date" /></label>
+            <label class="anti-audit-field"><span>Data final</span><input id="anti-audit-fim" type="date" /></label>
+            <label class="anti-audit-field"><span>Etapa</span>
+              <select id="anti-audit-etapa">
+                <option value="">Todas as etapas</option>
+                <option value="recepcao">Recepção</option><option value="deduplicacao">Deduplicação</option>
+                <option value="encaminhamento">Encaminhamento</option><option value="analise">Análise</option>
+                <option value="extracao">Extração</option><option value="deteccao">Detecção</option>
+                <option value="configuracao">Configuração</option><option value="identidade">Identidade</option>
+                <option value="decisao">Decisão</option><option value="exclusao">Exclusão</option>
+                <option value="remocao">Remoção</option><option value="notificacao">Notificação</option>
+                <option value="erro">Erro</option>
+              </select>
+            </label>
+            <label class="anti-audit-field"><span>Resultado</span>
+              <select id="anti-audit-resultado">
+                <option value="">Todos os resultados</option>
+                <option value="iniciado">Iniciado</option><option value="sucesso">Sucesso</option>
+                <option value="falha">Falha</option><option value="ignorado">Ignorado</option>
+                <option value="nao-confirmado">Não confirmado</option><option value="indeterminado">Indeterminado</option>
+              </select>
+            </label>
+            <label class="anti-audit-field"><span>Origem do socket</span>
+              <select id="anti-audit-origem">
+                <option value="">Todas as origens</option>
+                <option value="sentinela">Sentinela (observadora)</option>
+                <option value="tico-principal">Tico principal</option>
+              </select>
+            </label>
+            <label class="anti-audit-field"><span>Modo Anti-Link</span>
+              <select id="anti-audit-modo">
+                <option value="">Todos os modos</option>
+                <option value="del">Apagar</option><option value="adv">Advertir</option>
+                <option value="ban">Remover</option><option value="adv_del">Advertir + apagar</option>
+              </select>
+            </label>
+            <label class="anti-audit-field anti-audit-field-wide"><span>Grupo</span>
+              <select id="anti-audit-grupo"><option value="">Todos os grupos</option></select>
+            </label>
+            <label class="anti-audit-field anti-audit-field-wide"><span>Consequência final</span>
+              <select id="anti-audit-consequencia">
+                <option value="">Todas as consequências</option>
+                <option value="participante-removido-mensagem-apagada">Participante removido e mensagem apagada</option>
+                <option value="participante-removido-mensagem-nao-apagada">Participante removido; mensagem não apagada</option>
+                <option value="mensagem-apagada-e-advertencia-enviada">Mensagem apagada e advertência enviada</option>
+                <option value="mensagem-apagada">Mensagem apagada</option>
+                <option value="advertencia-enviada">Advertência enviada</option>
+                <option value="mensagem-apagada-sem-advertencia-confirmada">Mensagem apagada; advertência não confirmada</option>
+                <option value="advertencia-enviada-sem-exclusao-confirmada">Advertência enviada; exclusão não confirmada</option>
+                <option value="remocao-nao-confirmada">Remoção não confirmada</option>
+                <option value="falha">Falha</option><option value="nenhuma">Nenhuma</option>
+              </select>
+            </label>
+          </div>
+          <div class="anti-audit-filter-actions">
+            <button class="btn-primary" id="btn-anti-audit-apply" type="button">Aplicar filtros</button>
+            <button class="btn-ghost" id="btn-anti-audit-reset" type="button">Limpar filtros</button>
+          </div>
+        </section>
+
+        <div class="anti-audit-list-heading">
+          <div><span class="anti-audit-section-kicker">REGISTROS</span><h3>Incidentes identificados</h3></div>
+          <span id="anti-audit-count" class="anti-audit-count">—</span>
+        </div>
+        <div id="anti-audit-loading" class="estado-loading hidden"><div class="spinner"></div> Consultando a auditoria...</div>
+        <div id="anti-audit-error" class="estado-erro hidden" role="alert" aria-live="assertive">
+          <span id="anti-audit-error-message">Não foi possível consultar a auditoria.</span>
+          <button class="link-btn" id="btn-anti-audit-retry" type="button">Tentar novamente</button>
+        </div>
+        <div id="anti-audit-empty" class="estado-vazio hidden">
+          <span class="logs-empty-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span>
+          <strong>Nenhum incidente encontrado</strong>
+          <span>Altere os filtros ou consulte outro período. Registros novos dependem da ativação do modo de auditoria no backend.</span>
+        </div>
+        <div id="anti-audit-list" class="anti-audit-list hidden"></div>
+        <div id="anti-audit-pagination" class="anti-audit-pagination hidden">
+          <button id="anti-audit-prev" type="button" disabled>← Anterior</button>
+          <span id="anti-audit-page-info">Página 1</span>
+          <button id="anti-audit-next" type="button" disabled>Próxima →</button>
+        </div>
+
+        <section id="anti-audit-timeline-panel" class="anti-audit-timeline-panel hidden" aria-labelledby="anti-audit-timeline-title">
+          <header class="anti-audit-timeline-heading">
+            <div><span class="anti-audit-section-kicker">RASTREABILIDADE</span><h3 id="anti-audit-timeline-title">Linha temporal</h3><p id="anti-audit-timeline-subtitle">Eventos cronológicos do incidente.</p></div>
+            <button class="btn-ghost" id="btn-anti-audit-close-timeline" type="button">Fechar linha temporal</button>
+          </header>
+          <div id="anti-audit-timeline-loading" class="estado-loading hidden"><div class="spinner"></div> Carregando eventos...</div>
+          <div id="anti-audit-timeline-error" class="estado-erro hidden" role="alert"></div>
+          <div id="anti-audit-timeline-empty" class="estado-vazio hidden">Nenhum evento disponível para esta consulta.</div>
+          <div id="anti-audit-timeline-list" class="anti-audit-timeline-list hidden"></div>
+          <div id="anti-audit-timeline-more" class="anti-audit-timeline-more hidden">
+            <span id="anti-audit-timeline-limit"></span>
+            <button class="anti-audit-action" id="btn-anti-audit-timeline-more" type="button">Carregar eventos anteriores</button>
+          </div>
+        </section>
       </section>
 
     <!-- ── CONTAS ── -->

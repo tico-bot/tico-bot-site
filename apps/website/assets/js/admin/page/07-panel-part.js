@@ -1,4 +1,5 @@
     /* ===== COMUNICADOS PARA GRUPOS ===== */
+    const API_MENSAGENS = window.TICO_MEDIA_API_BASE || window.TICO_SITE_API_BASE || API;
     let broadcastMode = 'all';
     let broadcastSendingMode = 'seguro';
     const BROADCAST_SEND_MODES = Object.freeze({
@@ -110,14 +111,34 @@
       hide('broadcast-feedback');
     });
 
-    $('btn-preview-broadcast').addEventListener('click', () => {
+    $('btn-preview-broadcast').addEventListener('click', async () => {
       const texto = $('msg-comunicado').value.trim();
       if (!texto) {
         toast('Escreva a mensagem antes de pré-visualizar.', 'erro');
         return;
       }
-      $('broadcast-preview-text').textContent = texto;
-      show('broadcast-preview');
+
+      const button = $('btn-preview-broadcast');
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      try {
+        const res = await fetch(API_MENSAGENS + '/admin/messages/broadcasts/preview', {
+          method: 'POST',
+          headers: adminHeaders(),
+          body: JSON.stringify({ message: texto }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || typeof data.preview !== 'string') {
+          throw new Error(data.error || 'Não foi possível pré-visualizar o comunicado.');
+        }
+        $('broadcast-preview-text').textContent = data.preview;
+        show('broadcast-preview');
+      } catch (error) {
+        toast(error?.message || 'Não foi possível pré-visualizar o comunicado.', 'erro');
+      } finally {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+      }
     });
 
     function renderBroadcastProgress(job) {
@@ -167,7 +188,7 @@
       if (broadcastPollBusy) return;
       broadcastPollBusy = true;
       try {
-        const res = await fetch(API + '/admin/messages/broadcasts/' + encodeURIComponent(id), {
+        const res = await fetch(API_MENSAGENS + '/admin/messages/broadcasts/' + encodeURIComponent(id), {
           headers: adminHeaders(),
         });
         const data = await res.json().catch(() => ({}));
@@ -230,7 +251,7 @@
           hide('broadcast-feedback');
 
           try {
-            const res = await fetch(API + '/admin/messages/broadcasts', {
+            const res = await fetch(API_MENSAGENS + '/admin/messages/broadcasts', {
               method: 'POST',
               headers: adminHeaders(),
               body: JSON.stringify({ message, allGroups, groupJids, sendingMode: broadcastSendingMode }),

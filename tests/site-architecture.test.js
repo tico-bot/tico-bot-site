@@ -19,6 +19,9 @@ const ADMIN_PARTS = [
   'assets/js/admin/page/06a-account-blocking-part.js',
   'assets/js/admin/page/06a-ppp-moderation-part.js',
   'assets/js/admin/page/07-panel-part.js',
+  'assets/js/admin/page/08-billing-part.js',
+  'assets/js/admin/page/09-anti-link-audit-part.js',
+  'assets/js/admin/page/10-anti-link-audit-timeline-part.js',
 ];
 
 function readWebsite(relativePath) {
