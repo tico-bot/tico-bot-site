@@ -1,0 +1,325 @@
+'use strict';
+
+(() => {
+  const { request, group } = window.TicoGroupPanelApi;
+  const $ = id => document.getElementById(id);
+  const section = $('gp-section');
+  const heading = $('gp-heading');
+  const select = $('gp-group');
+  const status = $('gp-status');
+  const tabs = [...document.querySelectorAll('.gp-tabs button')];
+  const state = { groups: [], id: null, tab: 'overview', controller: null, generation: 0, busy: false };
+  const roles = { owner: 'Proprietário', admin: 'Administrador', moderator: 'Moderador Tico', member: 'Membro' };
+  const labels = {
+    overview: ['Visão geral', 'Acompanhe os principais números e o estado do Tico no seu grupo.'],
+    security: ['Segurança', 'Controle quais mensagens podem circular e a consequência de cada infração.'],
+    settings: ['Configurações', 'Personalize a experiência, mensagens e atividade do seu grupo.'],
+    members: ['Membros', 'Consulte os participantes atuais e as ações disponíveis.'],
+    activity: ['Atividade semanal', 'Acompanhe a participação no ciclo semanal vigente.'],
+    audit: ['Auditoria Anti-Link', 'Consulte incidentes recentes e os eventos associados.'],
+  };
+  const modes = { del: 'Apagar', adv: 'Advertir', ban: 'Remover', adv_del: 'Advertir e apagar' };
+  const auditStages = { recepcao: 'Recepção', deduplicacao: 'Deduplicação', encaminhamento: 'Encaminhamento', analise: 'Análise', extracao: 'Extração', deteccao: 'Detecção', configuracao: 'Configuração', identidade: 'Identidade', decisao: 'Decisão', exclusao: 'Exclusão', remocao: 'Remoção', notificacao: 'Notificação', erro: 'Erro' };
+  const auditLabels = { configuracao: 'Configurações alteradas', 'remover-participante': 'Remoção de participante', concluida: 'Confirmada', falha: 'Não confirmada' };
+  const format = n => Number(n || 0).toLocaleString('pt-BR');
+  const date = value => value ? new Date(value).toLocaleString('pt-BR') : '—';
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = String(text);
+    return node;
+  }
+  function message(text, kind = '') {
+    status.textContent = text || '';
+    status.dataset.state = kind;
+  }
+  function button(text, handler, secondary = false, danger = false) {
+    const node = el('button', 'gp-button' + (secondary ? ' gp-secondary' : '') + (danger ? ' gp-danger' : ''), text);
+    node.type = 'button';
+    node.addEventListener('click', handler);
+    return node;
+  }
+  function card(title, description) {
+    const node = el('article', 'gp-card');
+    if (title) node.append(el('h3', '', title));
+    if (description) node.append(el('p', '', description));
+    return node;
+  }
+  function row(label, detail, right) {
+    const node = el('div', 'gp-row');
+    const left = el('div');
+    left.append(el('strong', '', label));
+    if (detail) left.append(el('small', '', detail));
+    node.append(left);
+    if (right) node.append(right);
+    return node;
+  }
+  function badge(text) { return el('span', 'gp-badge', text); }
+  function stat(label, value) {
+    const node = el('article', 'gp-card gp-stat');
+    node.append(el('span', '', label), el('strong', '', value));
+    return node;
+  }
+  function grid(...items) {
+    const node = el('div', 'gp-grid');
+    node.append(...items);
+    return node;
+  }
+  function noRows(target, text) { target.append(el('p', 'gp-note', text)); }
+  function setBusy(busy) {
+    state.busy = busy;
+    select.disabled = busy;
+    $('gp-refresh').disabled = busy;
+    tabs.forEach(tab => { tab.disabled = busy; });
+    if (busy) section.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)').forEach(node => { node.dataset.gpBusy = 'true'; node.disabled = true; });
+    else section.querySelectorAll('[data-gp-busy]').forEach(node => { node.disabled = false; delete node.dataset.gpBusy; });
+  }
+  function contextError(error) {
+    if (error?.name === 'AbortError') return;
+    if (error.status === 401 || error.status === 403) {
+      section.replaceChildren();
+      message(error.message + ' Atualize os grupos ou entre novamente.', 'error');
+      return;
+    }
+    message(error.message || 'Não foi possível carregar esta seção. Tente novamente.', 'error');
+  }
+  function selected() { return state.groups.find(item => item.id === state.id); }
+  async function save(patch) {
+    if (state.busy) return;
+    const id = state.id;
+    setBusy(true);
+    message('Salvando alterações...');
+    try {
+      const data = await request(group(id) + '/config', { method: 'PATCH', body: patch });
+      if (state.id !== id) return;
+      await openSection(state.tab, true);
+      message(data.auditSaved === false ? 'Configurações salvas, mas o registro de auditoria está indisponível.' : 'Configurações salvas.', 'success');
+    } catch (error) { contextError(error); }
+    finally { setBusy(false); }
+  }
+  function switchField(label, description, value, onChange) {
+    const input = el('input', 'gp-toggle'); input.type = 'checkbox'; input.checked = !!value;
+    input.setAttribute('aria-label', label);
+    input.addEventListener('change', () => onChange(input.checked));
+    return row(label, description, input);
+  }
+  function inputField(label, value, type = 'text', options = {}) {
+    const wrap = el('div', 'gp-field');
+    const field = type === 'textarea' ? el('textarea', 'gp-textarea') : el('input', 'gp-input');
+    if (type !== 'textarea') field.type = type;
+    field.value = value ?? '';
+    field.setAttribute('aria-label', label);
+    for (const [key, val] of Object.entries(options)) field.setAttribute(key, val);
+    wrap.append(el('label', 'gp-label', label), field);
+    return { wrap, field };
+  }
+  function actions(node, handler, text = 'Salvar alterações') {
+    const bar = el('div', 'gp-actions');
+    bar.append(button(text, handler)); node.append(bar);
+  }
+  async function renderOverview(signal) {
+    const data = await request(group(state.id) + '/overview', { signal });
+    const permission = card('Status do Tico', data.botAdmin
+      ? 'O Tico está presente e possui permissão administrativa para moderar o grupo.'
+      : 'O Tico está presente, mas não é administrador. Ações de moderação podem ficar indisponíveis.');
+    permission.append(row('Seu cargo', 'Permissão verificada no WhatsApp', badge(roles[data.role] || data.role)));
+    permission.append(row('Acesso do grupo', 'Recursos do plano atual', badge(data.plan === 'full' ? 'Completo' : data.plan === 'limited' ? 'Limitado' : 'Não confirmado')));
+    return [grid(stat('Participantes', format(data.members)), stat('Administradores', format(data.admins)),
+      stat('Filtros ativos', format(data.activeFilters))), permission,
+      card('Atividade semanal', data.weeklyActivity ? 'Fiscalização semanal ativa.' : 'Fiscalização semanal desativada.')];
+  }
+  function renderSecurity(data) {
+    if (data.plan !== 'full') return [card('Recursos de segurança', data.plan === 'limited' ? 'Os filtros de segurança exigem acesso completo do Tico neste grupo.' : 'Não foi possível confirmar o plano deste grupo. Atualize e tente novamente.')];
+    const cfg = data.config, pending = {};
+    const filters = card('Filtros de mensagens', 'Selecione os filtros e a ação correspondente. As mudanças serão aplicadas ao salvar.');
+    for (const filter of data.filters) {
+      const ctrl = el('div', 'gp-control');
+      const toggle = el('input', 'gp-toggle');
+      toggle.type = 'checkbox'; toggle.checked = !!cfg[filter.active];
+      toggle.setAttribute('aria-label', 'Ativar ' + filter.title);
+      const mode = el('select', 'gp-select');
+      mode.setAttribute('aria-label', 'Consequência de ' + filter.title);
+      for (const [value, label] of Object.entries(modes)) {
+        const option = el('option', '', label); option.value = value; mode.append(option);
+      }
+      mode.value = cfg[filter.mode];
+      toggle.addEventListener('change', () => { pending[filter.active] = toggle.checked; });
+      mode.addEventListener('change', () => { pending[filter.mode] = mode.value; });
+      ctrl.append(toggle, mode); filters.append(row(filter.title, null, ctrl));
+    }
+    actions(filters, () => {
+      if (Object.keys(pending).length) save(pending); else message('Nenhuma alteração pendente.');
+    });
+    const words = card('Palavras proibidas', 'Configure até 100 expressões para o Anti-Palavrão, uma por linha.');
+    const input = inputField('Lista de palavras', cfg.antiPalavrasProibidas.join('\n'), 'textarea');
+    words.append(input.wrap);
+    actions(words, () => save({ antiPalavrasProibidas: input.field.value.split('\n').map(x => x.trim()).filter(Boolean) }));
+    const rate = card('Ritmo de mensagens', 'Limites gerais para reduzir mensagens repetitivas e excesso de envios.');
+    rate.append(switchField('Slow mode', 'Limita a frequência de mensagens.', cfg.slowModeAtivo,
+      v => save({ slowModeAtivo: v })));
+    rate.append(switchField('Anti-Flood', cfg.atividadeSemanalAtiva ? 'A atividade semanal tem regras próprias de Anti-Flood.' : 'Controla o volume de mensagens.', cfg.antiFloodAtivo,
+      v => save({ antiFloodAtivo: v })));
+    const delay = inputField('Intervalo do slow mode (segundos)', cfg.slowModeSegundos, 'number', { min: 1, max: 3600 });
+    const max = inputField('Mensagens por janela', cfg.antiFloodLimite, 'number', { min: 5, max: 50 });
+    const windowTime = inputField('Janela do Anti-Flood (segundos)', cfg.antiFloodJanelaMs / 1000, 'number', { min: 5, max: 60 });
+    rate.append(delay.wrap, max.wrap, windowTime.wrap);
+    actions(rate, () => save({ slowModeSegundos: Number(delay.field.value), antiFloodLimite: Number(max.field.value),
+      antiFloodJanelaMs: Number(windowTime.field.value) * 1000 }));
+    return [filters, words, rate];
+  }
+  function renderSettings(data) {
+    const cfg = data.config;
+    const general = card('Preferências gerais');
+    const prefix = inputField('Prefixo dos comandos', cfg.prefixo, 'text', { maxlength: 2 });
+    general.append(prefix.wrap);
+    actions(general, () => save({ prefixo: prefix.field.value }), 'Salvar prefixo');
+    if (data.plan !== 'full') return [general, card('Outras configurações', data.plan === 'limited' ? 'As demais configurações exigem acesso completo do Tico.' : 'Não foi possível confirmar o plano. O prefixo permanece disponível.')];
+    general.append(switchField('Experiência (XP)', 'Permite progressão de níveis neste grupo.', cfg.xpAtivo, v => save({ xpAtivo: v })));
+    const welcome = card('Boas-vindas e regras', 'Personalize a apresentação para novos participantes.');
+    const text = inputField('Mensagem de boas-vindas em texto', cfg.boasVindasTextoMensagem, 'textarea', { maxlength: 5000 });
+    const photo = inputField('Legenda de boas-vindas com imagem', cfg.boasVindasFotoMensagem, 'textarea', { maxlength: 5000 });
+    const rules = inputField('Regras do grupo', cfg.regras, 'textarea', { maxlength: 5000 });
+    const welcomeMode = el('select', 'gp-select');
+    welcomeMode.setAttribute('aria-label', 'Formato das boas-vindas');
+    for (const [value, label] of Object.entries({ off: 'Desativado', texto: 'Texto / padrão', foto: 'Mídia personalizada' })) {
+      const option = el('option', '', label); option.value = value; welcomeMode.append(option);
+    }
+    welcomeMode.value = cfg.boasVindasModo;
+    welcome.append(row('Formato das boas-vindas', 'Escolha um formato ou desative o sistema.', welcomeMode), text.wrap, photo.wrap, rules.wrap);
+    actions(welcome, () => save({ boasVindasModo: welcomeMode.value, boasVindasTextoMensagem: text.field.value, boasVindasFotoMensagem: photo.field.value, regras: rules.field.value }));
+    const activity = card('Atividade semanal', 'O ciclo semanal e as regras Anti-Flood continuam sendo gerenciados pelo Tico.');
+    activity.append(switchField('Fiscalização semanal', '', cfg.atividadeSemanalAtiva, v => save({ atividadeSemanalAtiva: v })));
+    const goal = inputField('Meta mínima de mensagens', cfg.atividadeMinimaSemanal, 'number', { min: 1, max: 10000 });
+    activity.append(goal.wrap); actions(activity, () => save({ atividadeMinimaSemanal: Number(goal.field.value) }));
+    return [general, welcome, activity];
+  }
+  async function loadMembers(signal, page = 1, query = '') {
+    const groupId = state.id;
+    const result = await request(group(groupId) + '/members?page=' + page + '&q=' + encodeURIComponent(query), { signal });
+    const node = card('Participantes', format(result.total) + ' encontrados');
+    const toolbar = el('div', 'gp-toolbar');
+    const search = el('input', 'gp-input');
+    search.type = 'search'; search.placeholder = 'Buscar por nome'; search.value = query; search.setAttribute('aria-label', 'Buscar participante');
+    const go = () => reloadMembers(1, search.value);
+    search.addEventListener('keydown', event => { if (event.key === 'Enter') go(); });
+    toolbar.append(search, button('Buscar', go, true)); node.append(toolbar);
+    for (const item of result.members) {
+      const ctrl = el('div', 'gp-control'); ctrl.append(badge(roles[item.role] || 'Membro'));
+      if (item.canRemove) ctrl.append(button('Remover', async () => {
+        if (state.busy || state.id !== groupId || !window.confirm('Remover ' + item.name + ' deste grupo?')) return;
+        setBusy(true); message('Enviando solicitação ao WhatsApp...');
+        try {
+          const data = await request(group(groupId) + '/members/' + encodeURIComponent(item.ref) + '/remove', { method: 'POST' });
+          await reloadMembers(page, query, true);
+          message(data.auditSaved === false ? 'Remoção confirmada, mas o registro de auditoria falhou.' : 'Remoção confirmada pelo WhatsApp.', 'success');
+        } catch (error) { contextError(error); }
+        finally { setBusy(false); }
+      }, false, true));
+      node.append(row(item.name || 'Participante', null, ctrl));
+    }
+    if (!result.members.length) noRows(node, 'Nenhum participante encontrado.');
+    const controls = el('div', 'gp-pagination');
+    const prev = button('Anterior', () => reloadMembers(page - 1, query), true); prev.disabled = page <= 1;
+    const next = button('Próxima', () => reloadMembers(page + 1, query), true); next.disabled = page * result.pageSize >= result.total;
+    controls.append(prev, badge('Página ' + page), next); node.append(controls);
+    return [node];
+  }
+  async function reloadMembers(page, q, force = false) {
+    if (state.busy && !force) return;
+    await openSection('members', force, { page, q });
+  }
+  async function renderActivity(signal) {
+    const data = await request(group(state.id) + '/activity', { signal });
+    const list = card('Participação individual', 'Ciclo: ' + date(data.week.inicio) + ' a ' + date(data.week.fim));
+    for (const item of data.rows) list.append(row(item.name, format(item.violations) + ' violações Anti-Flood', badge(format(item.messages) + ' mensagens')));
+    if (!data.rows.length) noRows(list, 'Ainda não há registros para o ciclo atual.');
+    return [grid(stat('Fiscalização', data.enabled ? 'Ativa' : 'Inativa'), stat('Meta individual', format(data.goal)),
+      stat('Mensagens', format(data.totalMessages))), list];
+  }
+  async function renderAudit(signal, page = 1) {
+    const groupId = state.id;
+    const data = await request(group(groupId) + '/audit?pagina=' + page, { signal });
+    const node = card('Incidentes do grupo', format(data.total) + ' ocorrências registradas.');
+    for (const item of data.incidentes) {
+      const detail = button('Ver detalhes', async () => {
+        const generation = state.generation;
+        detail.disabled = true;
+        try {
+          const events = await request(group(groupId) + '/audit/' + encodeURIComponent(item.id), { signal: state.controller.signal });
+          if (generation !== state.generation) return;
+          const timeline = card('Linha do tempo', 'Eventos recentes deste incidente.');
+          for (const event of events.events) timeline.append(row(auditStages[event.stage] || 'Evento', date(event.timestamp), badge(auditLabels[event.result] || String(event.result || '—').replaceAll('-', ' '))));
+          if (events.nextCursor) timeline.append(el('p', 'gp-note', 'Existem eventos anteriores neste incidente.'));
+          detail.closest('.gp-row').after(timeline);
+          detail.remove();
+        } catch (error) { contextError(error); detail.disabled = false; }
+      }, true);
+      node.append(row('Ocorrência Anti-Link', date(item.last) + ' · ' + format(item.count) + ' eventos', detail));
+    }
+    if (!data.incidentes.length) noRows(node, 'Nenhum incidente registrado.');
+    const controls = el('div', 'gp-pagination');
+    const prev = button('Anterior', () => openSection('audit', false, { page: page - 1 }), true); prev.disabled = page <= 1;
+    const next = button('Próxima', () => openSection('audit', false, { page: page + 1 }), true); next.disabled = page >= data.paginas;
+    controls.append(prev, badge('Página ' + page), next); node.append(controls);
+    const history = card('Histórico do painel', 'Últimas 30 ações realizadas neste grupo pelo painel web.');
+    for (const item of data.changes || []) history.append(row(auditLabels[item.command] || 'Ação administrativa', date(item.timestamp), badge(auditLabels[item.status] || '—')));
+    if (!data.changes?.length) noRows(history, 'Ainda não há alterações registradas pelo painel.');
+    return [node, history];
+  }
+  async function openSection(tab, force = false, options = {}) {
+    if (!state.id || (state.busy && !force)) return;
+    const generation = ++state.generation;
+    state.controller?.abort(); const controller = new AbortController(); state.controller = controller;
+    state.tab = tab;
+    tabs.forEach(btn => btn.dataset.section === tab ? btn.setAttribute('aria-current', 'page') : btn.removeAttribute('aria-current'));
+    heading.replaceChildren(el('h2', '', labels[tab][0]), el('p', '', labels[tab][1]));
+    section.replaceChildren(el('p', 'gp-note', 'Carregando informações...'));
+    message('');
+    try {
+      let nodes;
+      if (tab === 'overview') nodes = await renderOverview(controller.signal);
+      else if (tab === 'security' || tab === 'settings') {
+        const data = await request(group(state.id) + '/config', { signal: controller.signal });
+        nodes = tab === 'security' ? renderSecurity(data) : renderSettings(data);
+      } else if (tab === 'members') nodes = await loadMembers(controller.signal, options.page || 1, options.q || '');
+      else if (tab === 'activity') nodes = await renderActivity(controller.signal);
+      else nodes = await renderAudit(controller.signal, options.page || 1);
+      if (generation === state.generation) section.replaceChildren(...nodes);
+    } catch (error) {
+      if (generation === state.generation) { section.replaceChildren(); contextError(error); }
+    }
+  }
+  function choose(id) {
+    if (state.busy) return;
+    state.id = id; const current = selected();
+    if (!current) return;
+    $('gp-role').textContent = roles[current.role] || 'Permissão limitada';
+    for (const tab of tabs) tab.hidden = !current.canConfigure && ['security', 'settings'].includes(tab.dataset.section);
+    openSection('overview');
+  }
+  async function refresh() {
+    if (state.busy) return;
+    state.controller?.abort(); const generation = ++state.generation;
+    state.controller = new AbortController();
+    const oldId = state.id; state.id = null; section.replaceChildren();
+    $('gp-workspace').hidden = true; $('gp-empty').hidden = true;
+    message('Consultando seus grupos...');
+    try {
+      const data = await request('/groups', { signal: state.controller.signal });
+      if (generation !== state.generation) return;
+      state.groups = data.groups || [];
+      select.replaceChildren();
+      if (!state.groups.length) { $('gp-empty').hidden = false; message(''); return; }
+      for (const item of state.groups) { const option = el('option', '', item.name); option.value = item.id; select.append(option); }
+      select.value = state.groups.some(item => item.id === oldId) ? oldId : state.groups[0].id;
+      $('gp-workspace').hidden = false; message(''); choose(select.value);
+    } catch (error) { if (generation === state.generation) contextError(error); }
+  }
+
+  select.addEventListener('change', () => choose(select.value));
+  tabs.forEach(tab => tab.addEventListener('click', () => openSection(tab.dataset.section)));
+  $('gp-refresh').addEventListener('click', refresh);
+  $('gp-empty-refresh').addEventListener('click', refresh);
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+  refresh();
+})();

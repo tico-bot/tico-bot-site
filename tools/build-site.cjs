@@ -8,7 +8,7 @@ const WEBSITE = path.join(ROOT, 'apps', 'website');
 const DIST = path.join(ROOT, 'dist');
 
 const ROOT_PAGES = [
-  'index.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html',
+  'index.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html', 'grupos.html',
   'login.html', 'cadastro.html', 'recuperar.html', 'ticobox.html', 'perguntas.html',
   'cassino.html', 'corrida.html',
 ];
@@ -18,6 +18,8 @@ const ADMIN_PARTS = [
   'assets/js/admin/page/02-panel-part.js',
   'assets/js/admin/page/03-panel-part.js',
   'assets/js/admin/page/04-panel-part.js',
+  'assets/js/admin/page/04a-user-directory-part.js',
+  'assets/js/admin/page/04b-user-profile-part.js',
   'assets/js/admin/page/05-panel-part.js',
   'assets/js/admin/page/06-panel-part.js',
   'assets/js/admin/page/06a-account-blocking-part.js',

@@ -99,6 +99,20 @@
   const adminLink = [...nav.querySelectorAll('.tico-floating-nav__item')]
     .find(link => link.querySelector('.tico-floating-nav__label')?.textContent.trim() === 'Admin');
 
+  // A gestão de grupos usa a sessão comum; a administração global continua isolada.
+  let groupLink = [...nav.querySelectorAll('.tico-floating-nav__item')]
+    .find(link => link.querySelector('.tico-floating-nav__label')?.textContent.trim() === 'Grupos');
+  if (!groupLink && adminLink && typeof adminLink.cloneNode === 'function') {
+    groupLink = adminLink.cloneNode(true);
+    groupLink.href = adminLink.href.replace(/admin\.html(?:[?#].*)?$/i, 'grupos.html');
+    groupLink.classList.remove('is-active');
+    groupLink.removeAttribute('aria-current');
+    groupLink.querySelector('.tico-floating-nav__label').textContent = 'Grupos';
+    const icon = groupLink.querySelector('use');
+    if (icon) icon.setAttribute('href', (icon.getAttribute('href') || '').replace(/#.*$/, '#users-round'));
+    nav.insertBefore(groupLink, adminLink);
+  }
+  if (groupLink) groupLink.hidden = true;
   // A barra começa oculta no HTML. Só é revelada depois de a API confirmar
   // uma sessão de membro ou uma sessão administrativa válida.
   nav.hidden = true;
@@ -216,6 +230,7 @@
     const admin = Boolean(state.admin);
     nav.hidden = !(member || admin);
     if (adminLink) adminLink.hidden = !admin;
+    if (groupLink) groupLink.hidden = !member;
 
     authStateResolved = true;
     lastConfirmedAuthState = { member, admin };
@@ -289,6 +304,7 @@
 
     nav.hidden = !(memberAuthenticated || adminAuthenticated);
     if (adminLink) adminLink.hidden = !adminAuthenticated;
+    if (groupLink) groupLink.hidden = !memberAuthenticated;
     publishAuthState(memberAuthenticated, adminAuthenticated);
 
     const expiracoes = [];

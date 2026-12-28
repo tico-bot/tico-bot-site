@@ -14,6 +14,8 @@ const ADMIN_PARTS = [
   'assets/js/admin/page/02-panel-part.js',
   'assets/js/admin/page/03-panel-part.js',
   'assets/js/admin/page/04-panel-part.js',
+  'assets/js/admin/page/04a-user-directory-part.js',
+  'assets/js/admin/page/04b-user-profile-part.js',
   'assets/js/admin/page/05-panel-part.js',
   'assets/js/admin/page/06-panel-part.js',
   'assets/js/admin/page/06a-account-blocking-part.js',

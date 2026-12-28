@@ -12,7 +12,7 @@ const source = fs.readFileSync(path.join(website, 'assets/js/core/api-config.js'
 const PROD = 'https://tico-bot-mt64.onrender.com/api';
 const SITE_PROD = 'https://tico-media-api.onrender.com/api';
 const MEDIA_PROD = 'https://tico-media-api.onrender.com/api';
-const LOCAL = 'http://127.0.0.1:3101/api';
+const LOCAL = 'http://127.0.0.1:3000/api';
 
 function runConfig(options = {}) {
   const pathname = options.pathname || '/perfil.html';
@@ -45,7 +45,8 @@ function runConfig(options = {}) {
     fetch: options.fetch || (async () => ({
       ok: true,
       status: 200,
-      json: async () => ({ status: 'ok', service: 'tico-media-api' }),
+      json: async () => ({ status: 'ok' }),
+      text: async () => 'Bot Online!',
     })),
   };
   vm.runInNewContext(source, {
@@ -135,26 +136,26 @@ test('um único host configurado serve o TicoBox e os recursos de mídia', () =>
   assert.equal(result.window.TICO_SITE_API_PRODUCTION, media);
 });
 
-test('usa a API do website na porta 3101 quando o ambiente é local', () => {
+test('usa a API do próprio Tico Bot na porta 3000 quando o ambiente é local', () => {
   const result = runConfig({ pathname: '/perfil.html', hostname: 'localhost' });
   assert.equal(result.window.TICO_API_BASE, LOCAL);
-  assert.equal(result.window.TICO_SITE_API_BASE, LOCAL);
+  assert.equal(result.window.TICO_SITE_API_BASE, SITE_PROD);
   assert.equal(result.window.TICO_API_MODE, 'local');
-  assert.equal(result.window.TICO_MEDIA_API_BASE, 'http://127.0.0.1:3101/api');
+  assert.equal(result.window.TICO_MEDIA_API_BASE, MEDIA_PROD);
 });
 
-test('a prévia local mantém a API de fotos na porta 3101 mesmo com a API principal em modo Render', () => {
+test('a prévia local mantém a API de mídia publicada quando a API do bot usa Render', () => {
   const result = runConfig({ pathname: '/index.html', hostname: '127.0.0.1', mode: 'render' });
   assert.equal(result.window.TICO_API_BASE, PROD);
-  assert.equal(result.window.TICO_SITE_API_BASE, LOCAL);
+  assert.equal(result.window.TICO_SITE_API_BASE, SITE_PROD);
   assert.equal(result.window.TICO_API_MODE, 'render');
-  assert.equal(result.window.TICO_MEDIA_API_BASE, 'http://127.0.0.1:3101/api');
+  assert.equal(result.window.TICO_MEDIA_API_BASE, MEDIA_PROD);
 });
 
 test('permite guardar a preferência pela instância local no domínio público', () => {
   const result = runConfig({ pathname: '/tico-bot-site/index.html', mode: 'local' });
   assert.equal(result.window.TICO_API_BASE, LOCAL);
-  assert.equal(result.window.TICO_SITE_API_BASE, LOCAL);
+  assert.equal(result.window.TICO_SITE_API_BASE, SITE_PROD);
   assert.equal(result.window.TICO_API_MODE, 'local');
 });
 
@@ -167,12 +168,12 @@ test('permite voltar à API do Render e persistir a escolha', async () => {
   assert.equal(result.localValues.get('tico_api_mode'), 'render');
 });
 
-test('prévia local mantém a API social na porta 3101 mesmo quando a API geral volta ao Render', async () => {
+test('prévia local mantém a API social publicada quando a API do bot volta ao Render', async () => {
   const result = runConfig({ pathname: '/admin.html', hostname: 'localhost', mode: 'local' });
   const changed = await result.window.alterarModoApiTico('render');
   assert.equal(changed.ok, true);
   assert.equal(result.window.TICO_API_BASE, PROD);
-  assert.equal(result.window.TICO_SITE_API_BASE, LOCAL);
+  assert.equal(result.window.TICO_SITE_API_BASE, SITE_PROD);
 });
 
 test('só selecciona a API local depois de confirmar que o Tico responde', async () => {
@@ -180,15 +181,15 @@ test('só selecciona a API local depois de confirmar que o Tico responde', async
   const result = runConfig({
     fetch: async (url, options) => {
       requested = { url, options };
-      return { ok: true, status: 200, json: async () => ({ status: 'ok', service: 'tico-media-api' }) };
+      return { ok: true, status: 200, text: async () => 'Bot Online!' };
     },
   });
 
   const changed = await result.window.alterarModoApiTico('local');
   assert.equal(changed.ok, true);
   assert.equal(changed.api, LOCAL);
-  assert.equal(result.window.TICO_SITE_API_BASE, LOCAL);
-  assert.equal(requested.url, 'http://127.0.0.1:3101/health');
+  assert.equal(result.window.TICO_SITE_API_BASE, SITE_PROD);
+  assert.equal(requested.url, 'http://127.0.0.1:3000/');
   assert.equal(requested.options.targetAddressSpace, 'loopback');
   assert.equal(result.localValues.get('tico_api_mode'), 'local');
 });
@@ -203,7 +204,7 @@ test('declara loopback automaticamente em todas as chamadas à API local', async
     },
   });
 
-  await result.window.fetch('http://127.0.0.1:3101/api/user/me', { method: 'GET' });
+  await result.window.fetch('http://127.0.0.1:3000/api/admin/login', { method: 'POST' });
   assert.equal(requested.options.targetAddressSpace, 'loopback');
 
   await result.window.fetch('https://example.com/resource', { method: 'GET' });
@@ -212,7 +213,7 @@ test('declara loopback automaticamente em todas as chamadas à API local', async
 
 test('não activa a API local quando a API do site não responde', async () => {
   const result = runConfig({
-    fetch: async () => ({ ok: false, status: 503, json: async () => ({ status: 'unavailable' }) }),
+    fetch: async () => ({ ok: false, status: 503, text: async () => 'unavailable' }),
   });
 
   const changed = await result.window.alterarModoApiTico('local');

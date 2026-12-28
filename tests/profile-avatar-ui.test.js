@@ -73,6 +73,7 @@ test('API de fotos mantém o armazenamento separado e protege upload e remoção
   assert.match(store, /profileAvatars/);
   assert.match(server, /profileAvatarStore\.close/);
   assert.match(envExample, /^MONGODB_SOCIAL_URI=/m);
-  assert.match(config, /127\.0\.0\.1:3101\/api/);
+  assert.match(config, /https:\/\/tico-media-api\.onrender\.com\/api/);
+  assert.doesNotMatch(config, /127\.0\.0\.1:3101\/api/);
   assert.doesNotMatch(store, /process\.env\.MONGO_URI/);
 });

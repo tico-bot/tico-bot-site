@@ -1,21 +1,23 @@
-/* Configuração central da API do Tico Bot.
- * O site pode usar a API de produção ou o Tico Media API em execução local.
- * O acesso à API local é sempre iniciado por uma ação explícita do utilizador.
+/* Configuração central das APIs do site.
+ * O painel e as operações próprias do bot usam a API do Tico Bot (Render ou bot local).
+ * Os recursos de mídia mantêm a origem dedicada já publicada; não iniciam outro backend local.
  */
 (() => {
   'use strict';
 
   const API_PRODUCAO = 'https://tico-bot-mt64.onrender.com/api';
-  // Em desenvolvimento, o backend unificado do website e da mídia atende na porta 3101.
-  // O processo WhatsApp do Tico permanece separado e é acedido por uma ponte interna.
-  const API_LOCAL = 'http://127.0.0.1:3101/api';
-  const API_LOCAL_ROOT = 'http://127.0.0.1:3101/health';
-  const API_MEDIA_LOCAL = API_LOCAL;
+  // O processo principal do Tico serve a API e mantém o socket WhatsApp no mesmo runtime.
+
+  const API_LOCAL = 'http://127.0.0.1:3000/api';
+  const API_LOCAL_ROOT = 'http://127.0.0.1:3000/';
+  // A API própria do bot não substitui os endpoints específicos de mídia.
+
   // Fotos e histórico de visualizações usam a API dedicada que compartilha o banco
   // principal do Tico e mantém as imagens no cluster Social-Tico.
   const API_MEDIA_PRODUCAO_CONFIGURADA = String(window.TICO_MEDIA_API_PRODUCTION || '').trim();
   const API_MEDIA_PRODUCAO = API_MEDIA_PRODUCAO_CONFIGURADA
     || 'https://tico-media-api.onrender.com/api';
+  const API_MEDIA_LOCAL = API_MEDIA_PRODUCAO;
   const CHAVE_API = 'tico_api_base';
   const CHAVE_MODO = 'tico_api_mode';
 
@@ -158,17 +160,17 @@
           credentials: 'omit',
           targetAddressSpace: 'loopback',
         });
-        const conteudo = await resposta.json().catch(() => ({}));
-        if (!resposta.ok || conteudo?.status !== 'ok' || conteudo?.service !== 'tico-media-api') {
+        const conteudo = await resposta.text().catch(() => '');
+        if (!resposta.ok || !conteudo.includes('Bot Online!')) {
           return {
             ok: false,
-            error: 'O Tico Media API não respondeu na porta 3101. Inicie a API local e tente novamente.',
+            error: 'A API local do Tico Bot não respondeu na porta 3000. Confirme se o processo principal do bot está em execução.',
           };
         }
       } catch {
         return {
           ok: false,
-          error: 'Não foi possível aceder ao Tico Media API na porta 3101. Confirme se a API local está activa e permita Rede de loopback nas permissões do site no navegador.',
+          error: 'Não foi possível aceder à API do Tico Bot na porta 3000. Confirme se o bot está em execução e permita Rede de loopback nas permissões do site no navegador.',
         };
       }
     }
@@ -215,7 +217,7 @@
       button.textContent = usandoLocal ? 'Voltar ao Render' : 'Conectar Tico local';
       button.setAttribute('aria-label', usandoLocal
         ? 'Voltar a utilizar a API do Render'
-        : 'Conectar este site ao Tico em execução neste computador');
+        : 'Conectar este site à API do Tico Bot em execução neste computador');
       container.dataset.mode = usandoLocal ? 'local' : 'render';
     }
 
@@ -226,7 +228,7 @@
 
       const novoModo = window.TICO_API_MODE === 'local' ? 'render' : 'local';
       status.textContent = novoModo === 'local'
-        ? 'A verificar a API local do site. O navegador poderá pedir permissão para aceder à rede local.'
+        ? 'A verificar a API do Tico Bot na porta 3000. O navegador poderá pedir permissão para aceder à rede local.'
         : 'A mudar para o Render…';
 
       const resultado = await window.alterarModoApiTico(novoModo);

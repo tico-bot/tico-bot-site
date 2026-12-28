@@ -1,3 +1,5 @@
+    async function setLevelXp() {
+  if (!usuarioAtual) { toast('Nenhum usuário selecionado.', 'erro'); return; }
   const jid   = $('usr-level-grupo').value;
   const level = parseInt($('usr-level-novo').value, 10);
   const xp    = parseInt($('usr-xp-novo').value,    10);
@@ -14,12 +16,12 @@
   // Caso 1 — XP abaixo do mínimo para o level digitado:
   // corrige silenciosamente para o mínimo e aplica direto com aviso no modal.
   if (xp < xpMinDoLevel) {
-    abrirModal(
+    confirmarAcaoUsuario(
       'Alterar Level / XP',
       `O XP digitado (${formatNum(xp)}) é menor que o mínimo para Level ${level} ` +
       `(${formatNum(xpMinDoLevel)}). O XP será corrigido automaticamente para ${formatNum(xpMinDoLevel)}.\n\n` +
       `Aplicar Level ${level} + ${formatNum(xpMinDoLevel)} XP para ${nomeU} em "${nomeG}"?`,
-      () => _aplicarLevelXp(jid, level, xpMinDoLevel)
+      alvo => _aplicarLevelXp(alvo, jid, level, xpMinDoLevel)
     );
     return;
   }
@@ -27,30 +29,30 @@
   // Caso 2 — XP acima do mínimo mas gera um level diferente do digitado:
   // oferece duas opções via modal descritivo.
   if (levelDoXp !== level) {
-    abrirModal(
+    confirmarAcaoUsuario(
       '⚠️ Level e XP inconsistentes',
       `O XP ${formatNum(xp)} corresponde ao Level ${levelDoXp}, não ao Level ${level}.\n\n` +
       `• Clique em Confirmar para usar Level ${level} com XP corrigido para ${formatNum(xpMinDoLevel)} (mínimo do level).\n` +
       `• Clique em Cancelar e ajuste os valores manualmente.`,
-      () => _aplicarLevelXp(jid, level, xpMinDoLevel)
+      alvo => _aplicarLevelXp(alvo, jid, level, xpMinDoLevel)
     );
     return;
   }
 
   // Caso 3 — tudo consistente, aplica normalmente.
-  abrirModal(
+  confirmarAcaoUsuario(
     'Alterar Level / XP',
     `Definir Level ${level} e ${formatNum(xp)} XP para ${nomeU} em "${nomeG}"?`,
-    () => _aplicarLevelXp(jid, level, xp)
+    alvo => _aplicarLevelXp(alvo, jid, level, xp)
   );
 }
 
-    async function _aplicarLevelXp(jid, level, xp) {
+    async function _aplicarLevelXp(alvo, jid, level, xp) {
   const btnAplicar = $('btn-set-level');
   btnAplicar.disabled = true;
   try {
     const res = await fetch(
-      `${API}/admin/usuario/${encodeURIComponent(usuarioAtual.idWhatsApp)}/level`,
+      `${API}/admin/usuario/${encodeURIComponent(alvo)}/level`,
       {
         method: 'PATCH',
         headers: adminHeaders(),
@@ -59,10 +61,12 @@
     );
     if (!res.ok) throw new Error();
     toast(`✅ Level ${level} e ${formatNum(xp)} XP aplicados com sucesso.`);
-    $('usr-level-novo').value = '';
-    $('usr-xp-novo').value    = '';
-    $('usr-level-atual-info').classList.add('hidden');
-    buscarUsuario();
+    if (usuarioAtual?.idWhatsApp === alvo) {
+      $('usr-level-novo').value = '';
+      $('usr-xp-novo').value = '';
+      $('usr-level-atual-info').classList.add('hidden');
+      atualizarUsuarioSelecionado(alvo);
+    }
   } catch {
     toast(`Erro ao aplicar Level ${level}. Verifique o backend.`, 'erro');
   } finally {
@@ -75,26 +79,32 @@
 
     /* ===== INVENTÁRIO ===== */
     let invAtual = [];
+    let invBuscaVersao = 0;
 
     async function carregarInventario() {
       if (!usuarioAtual) { toast('Nenhum usuário selecionado.', 'erro'); return; }
       const jid = $('usr-inv-grupo').value;
       if (!jid) { toast('Selecione um grupo ou o inventário global.', 'erro'); return; }
 
+      const alvo = usuarioAtual.idWhatsApp;
+      const versao = detalheUsuarioVersao;
+      const inventarioVersao = ++invBuscaVersao;
       const listaEl = $('usr-inv-lista');
       listaEl.innerHTML = '<div class="inv-vazio"><div class="spinner" style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:.4rem;border-width:2px;"></div> Carregando...</div>';
       listaEl.classList.remove('hidden');
 
       try {
         const res = await fetch(
-          `${API}/admin/usuario/${encodeURIComponent(usuarioAtual.idWhatsApp)}/inventario?idGrupo=${encodeURIComponent(jid)}`,
+          `${API}/admin/usuario/${encodeURIComponent(alvo)}/inventario?idGrupo=${encodeURIComponent(jid)}`,
           { headers: adminHeaders() }
         );
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || `Falha HTTP ${res.status}.`);
+        if (detalheUsuarioVersao !== versao || invBuscaVersao !== inventarioVersao || $('usr-inv-grupo').value !== jid) return;
         invAtual = Array.isArray(data.inventario) ? data.inventario : [];
         renderInventario(invAtual, jid);
       } catch (error) {
+        if (detalheUsuarioVersao !== versao || invBuscaVersao !== inventarioVersao || $('usr-inv-grupo').value !== jid) return;
         invAtual = [];
         listaEl.innerHTML = `<div class="estado-erro" style="font-size:.8rem;padding:.5rem .75rem;">${escapeHtml(error.message || 'Erro ao carregar inventário.')}</div>`;
       }
@@ -133,19 +143,19 @@
           const jidGrupo = btn.dataset.jid;
           const escopo = btn.dataset.scope;
           const nomeDestino = escopo === 'global' ? 'inventário global' : nomeGrupoPorJid(jidGrupo);
-          abrirModal(
+          confirmarAcaoUsuario(
             'Remover item',
             `Remover "${nomeItem}" do ${nomeDestino}?`,
-            () => removerItemInventario(jidGrupo, btn.dataset.item, btn.dataset.area, escopo)
+            alvo => removerItemInventario(alvo, jidGrupo, btn.dataset.item, btn.dataset.area, escopo)
           );
         });
       });
     }
 
-    async function removerItemInventario(jid, itemKey, area, escopo) {
+    async function removerItemInventario(alvo, jid, itemKey, area, escopo) {
       try {
         const res = await fetch(
-          `${API}/admin/usuario/${encodeURIComponent(usuarioAtual.idWhatsApp)}/inventario`,
+          `${API}/admin/usuario/${encodeURIComponent(alvo)}/inventario`,
           {
             method: 'DELETE',
             headers: adminHeaders(),
@@ -159,7 +169,7 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || `Falha HTTP ${res.status}.`);
         toast('✅ Item removido do inventário.');
-        await carregarInventario();
+        if (usuarioAtual?.idWhatsApp === alvo) await carregarInventario();
       } catch (error) {
         toast(error.message || 'Erro ao remover item.', 'erro');
       }
@@ -266,15 +276,15 @@
       const nomeG = eGlobal ? 'Inventário global' : ($('usr-inv-grupo').selectedOptions[0]?.text || jidSelecionado);
       const botao = $('btn-inv-adicionar');
 
-      abrirModal(
+      confirmarAcaoUsuario(
         'Adicionar item',
         `Adicionar ${qtd}x "${nomeItem}" ao inventário de ${nomeU} em "${nomeG}"?`,
-        async () => {
+        async (alvo) => {
           if (botao.disabled) return;
           botao.disabled = true;
           try {
             const res = await fetch(
-              `${API}/admin/usuario/${encodeURIComponent(usuarioAtual.idWhatsApp)}/inventario`,
+              `${API}/admin/usuario/${encodeURIComponent(alvo)}/inventario`,
               {
                 method: 'POST',
                 headers: adminHeaders(),
@@ -290,6 +300,7 @@
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.error || `Falha HTTP ${res.status}.`);
             toast(`✅ ${qtd}x ${nomeItem} adicionado ao ${eGlobal ? 'inventário global' : 'inventário do grupo'}.`);
+            if (usuarioAtual?.idWhatsApp !== alvo) return;
             if (areaId === '__personalizado__') {
               $('usr-inv-item-personalizado').value = '';
             } else {
@@ -307,6 +318,7 @@
     }
 
     inicializarCatalogoInventario();
+    $('usr-inv-grupo').addEventListener('change', () => { invBuscaVersao++; hide('usr-inv-lista'); $('usr-inv-lista').replaceChildren(); invAtual = []; });
     $('btn-carregar-inv').addEventListener('click',  carregarInventario);
     $('btn-inv-adicionar').addEventListener('click', adicionarItemInventario);
 

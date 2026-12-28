@@ -27,128 +27,7 @@
       carregarWarnUsers();
     });
 
-    /* ===== USUÁRIOS ===== */
-    let usuarioAtual = null;
-
-    async function buscarUsuario() {
-      const termo = $('usuarios-busca-input').value.trim();
-      if (!termo) { toast('Digite um número ou JID.', 'erro'); return; }
-
-      hide('usuarios-resultado');
-      hide('usuarios-vazio');
-      hide('usuarios-erro');
-      show('usuarios-loading');
-
-      try {
-        const res = await fetch(`${API}/admin/usuario/${encodeURIComponent(termo)}`, {
-          headers: adminHeaders()
-        });
-        if (res.status === 404) {
-          hide('usuarios-loading');
-          show('usuarios-vazio');
-          return;
-        }
-        if (!res.ok) throw new Error();
-        const { usuario } = await res.json();
-        usuarioAtual = usuario;
-        renderUsuario(usuario);
-      } catch {
-        hide('usuarios-loading');
-        show('usuarios-erro');
-      }
-    }
-
-    function renderUsuario(u) {
-      hide('usuarios-loading');
-
-      $('usr-nome').textContent         = u.nome || '(sem nome)';
-      $('usr-jid').textContent          = u.idWhatsApp || '—';
-      $('usr-jid-copiar').dataset.jid   = u.idWhatsApp || '';
-      $('usr-xp-global').textContent    = formatNum(u.xp    || 0);
-      $('usr-level-global').textContent = u.level || 1;
-      $('usr-gold-global').textContent  = formatNum(u.gold  || 0);
-      $('usr-msgs-global').textContent  = formatNum(u.mensagens || 0);
-
-      const grupos   = u.grupos || [];
-      const listaEl  = $('usr-grupos-lista');
-      const selectEl = $('usr-acao-grupo');
-      const selectOr = $('transfer-grupo-origem');
-
-      if (!grupos.length) {
-        listaEl.innerHTML = '<p class="dash-vazio">Nenhum grupo ativo encontrado.</p>';
-        selectEl.innerHTML  = '<option value="">Nenhum grupo</option>';
-        selectOr.innerHTML  = '<option value="">Nenhum grupo</option>';
-      } else {
-        listaEl.innerHTML = grupos.map(g => {
-          const levelRaw = Number(g.level);
-          const level = Number.isFinite(levelRaw) ? Math.max(1, Math.floor(levelRaw)) : 1;
-          return `
-          <div class="usr-grupo-item">
-            <span class="usr-grupo-nome">${escapeHtml(g.nomeGrupo || g.idGrupo)}</span>
-            <div class="usr-grupo-tags">
-              <span class="usr-tag gold">${TicoIcons.svg("coins")} ${formatNum(g.gold || 0)}</span>
-              <span class="usr-tag xp">${TicoIcons.svg("zap")} ${formatNum(g.xp || 0)} XP</span>
-              <span class="usr-tag lv">Lv ${level}</span>
-              ${g.empregoAtual ? `<span class="usr-tag">${escapeHtml(g.empregoAtual)}</span>` : ''}
-            </div>
-          </div>`;
-        }).join('');
-
-        const optGrupos = grupos.map(g =>
-          `<option value="${escapeHtml(g.idGrupo)}">${escapeHtml(g.nomeGrupo || g.idGrupo)}</option>`
-        ).join('');
-        selectEl.innerHTML = optGrupos;
-        selectOr.innerHTML = optGrupos;
-      }
-
-      // Popula selects de level e inventário
-      const selectLevel = $('usr-level-grupo');
-      const selectInv   = $('usr-inv-grupo');
-      const optGruposStr = grupos.length
-        ? grupos.map(g =>
-            `<option value="${escapeHtml(g.idGrupo)}">${escapeHtml(g.nomeGrupo || g.idGrupo)}</option>`
-          ).join('')
-        : '<option value="">Nenhum grupo</option>';
-      selectLevel.innerHTML = optGruposStr;
-      selectInv.innerHTML   = optGruposStr;
-      selectInv.add(new Option('🌐 Inventário global (todos os grupos)', 'global'));
-
-      // Limpa estado anterior
-      $('usr-level-novo').value    = '';
-      $('usr-xp-novo').value       = '';
-      $('usr-inv-lista').innerHTML = '';
-      $('usr-inv-lista').classList.add('hidden');
-      $('usr-inv-item-nome').value = '';
-      $('usr-inv-item-qtd').value  = '1';
-      invAtual = [];
-
-      show('usuarios-resultado');
-    }
-
-    $('usr-jid-copiar').addEventListener('click', async () => {
-      const jid = $('usr-jid-copiar').dataset.jid;
-      if (!jid) return;
-      try {
-        await navigator.clipboard.writeText(jid);
-        toast('JID copiado.');
-      } catch {
-        toast('Não foi possível copiar.', 'erro');
-      }
-    });
-
-    $('btn-buscar-usuario').addEventListener('click', buscarUsuario);
-    $('usuarios-busca-input').addEventListener('keydown', e => {
-      if (e.key === 'Enter') buscarUsuario();
-    });
-
-    $('btn-refresh-usuarios').addEventListener('click', () => {
-      $('usuarios-busca-input').value = '';
-      usuarioAtual = null;
-      hide('usuarios-resultado');
-      hide('usuarios-vazio');
-      hide('usuarios-erro');
-    });
-
+    /* ===== ECONOMIA DO USUÁRIO ===== */
     async function ajustarGold(operacao) {
       if (!usuarioAtual) return;
       const jid   = $('usr-acao-grupo').value;
@@ -160,21 +39,21 @@
       const nomeU = usuarioAtual.nome || usuarioAtual.idWhatsApp;
       const nomeG = $('usr-acao-grupo').selectedOptions[0]?.text || jid;
 
-      abrirModal(
+      confirmarAcaoUsuario(
         operacao === 'dar' ? 'Dar Prata' : 'Remover Prata',
         operacao === 'dar'
           ? `Dar ${formatNum(valor)} de Prata para ${nomeU} em "${nomeG}"?`
           : `Remover ${formatNum(valor)} de Prata de ${nomeU} em "${nomeG}"?`,
-        async () => {
+        async (alvo) => {
           try {
-            const res = await fetch(`${API}/admin/usuario/${encodeURIComponent(usuarioAtual.idWhatsApp)}/gold`, {
+            const res = await fetch(`${API}/admin/usuario/${encodeURIComponent(alvo)}/gold`, {
               method: 'PATCH',
               headers: adminHeaders(),
               body: JSON.stringify({ idGrupo: jid, valor, operacao })
             });
             if (!res.ok) throw new Error();
             toast(`✅ Saldo em Prata ${operacao === 'dar' ? 'adicionado' : 'removido'} com sucesso.`);
-            buscarUsuario();
+            atualizarUsuarioSelecionado(alvo);
           } catch {
             toast('Erro ao ajustar saldo em Prata.', 'erro');
           }
@@ -188,17 +67,17 @@
     $('btn-resetar-gold-usuario').addEventListener('click', () => {
       if (!usuarioAtual) return;
       const nomeU = usuarioAtual.nome || usuarioAtual.idWhatsApp;
-      abrirModal(
+      confirmarAcaoUsuario(
         'Zerar Prata',
         `Zerar TODO o saldo em Prata de ${nomeU} em todos os grupos?`,
-        async () => {
+        async (alvo) => {
           try {
-            const res = await fetch(`${API}/admin/usuario/${encodeURIComponent(usuarioAtual.idWhatsApp)}/gold/reset`, {
+            const res = await fetch(`${API}/admin/usuario/${encodeURIComponent(alvo)}/gold/reset`, {
               method: 'DELETE', headers: adminHeaders()
             });
             if (!res.ok) throw new Error();
             toast('✅ Saldo em Prata zerado em todos os grupos.');
-            buscarUsuario();
+            atualizarUsuarioSelecionado(alvo);
           } catch {
             toast('Erro ao zerar saldo em Prata.', 'erro');
           }
@@ -220,26 +99,28 @@
       const nomeOrigem = usuarioAtual.nome || usuarioAtual.idWhatsApp;
       const nomeGrupo  = $('transfer-grupo-origem').selectedOptions[0]?.text || idGrupoOrigem;
 
-      abrirModal(
+      confirmarAcaoUsuario(
         'Transferir Prata',
         `Transferir ${formatNum(valor)} de Prata de ${nomeOrigem} para ${destino} no grupo "${nomeGrupo}"?`,
-        async () => {
+        async (alvo) => {
           try {
             const res = await fetch(`${API}/admin/gold/transferir`, {
               method: 'POST',
               headers: adminHeaders(),
               body: JSON.stringify({
                 idGrupo: idGrupoOrigem,
-                idOrigem: usuarioAtual.idWhatsApp,
+                idOrigem: alvo,
                 idDestino: jidDestino,
                 valor
               })
             });
             if (!res.ok) throw new Error();
             toast(`✅ Transferência de ${formatNum(valor)} Prata concluída com sucesso.`);
-            $('transfer-destino').value = '';
-            $('transfer-valor').value   = '';
-            buscarUsuario();
+            if (usuarioAtual?.idWhatsApp === alvo) {
+              $('transfer-destino').value = '';
+              $('transfer-valor').value = '';
+            }
+            atualizarUsuarioSelecionado(alvo);
           } catch {
             toast('Erro ao transferir saldo em Prata.', 'erro');
           }
@@ -334,6 +215,3 @@ $('btn-calc-xp-level').addEventListener('click', () => {
   $('usr-xp-novo').value = xpMin;
   toast(`⚡ XP mínimo para Level ${level}: ${formatNum(xpMin)}`);
 });
-
-    async function setLevelXp() {
-  if (!usuarioAtual) { toast('Nenhum usuário selecionado.', 'erro'); return; }

@@ -283,8 +283,8 @@ test('Cara ou Coroa tem página própria, animação, validações e integraçã
   const script = fs.readFileSync(path.join(WEBSITE, 'assets/js/games/coinflip.js'), 'utf8');
   const interfaceScript = fs.readFileSync(path.join(WEBSITE, 'assets/js/games/coinflip-interface.js'), 'utf8');
   const css = fs.readFileSync(path.join(WEBSITE, 'assets/css/pages/coinflip.css'), 'utf8');
-  const api = fs.readFileSync(path.join(BOT_REPO, 'src', 'routes', 'api.js'), 'utf8');
-  const model = fs.readFileSync(path.join(BOT_REPO, 'src', 'models', 'JogoRequest.js'), 'utf8');
+  const api = fs.readFileSync(path.join(BOT_REPO, 'src', 'routes', 'api', 'jogos.js'), 'utf8');
+  const model = fs.readFileSync(path.join(BOT_REPO, 'src', 'models', 'games', 'JogoRequest.js'), 'utf8');
 
   assert.match(html, /assets\/css\/pages\/coinflip\.css/);
   assert.match(html, /assets\/js\/games\/coinflip-interface\.js/);

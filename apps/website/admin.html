@@ -10,6 +10,7 @@
   <link rel="icon" href="favicon.png" type="image/png" />
   <title>Admin — Tico Bot</title>
   <link rel="stylesheet" href="assets/css/pages/admin.css" />
+  <link rel="stylesheet" href="assets/css/pages/admin-users.css" />
   <link rel="stylesheet" href="assets/css/pages/anti-link-audit.css" />
   <link rel="stylesheet" href="assets/css/pages/admin-billing.css" />
   <link rel="stylesheet" href="./assets/css/pages/admin-extensions.css" />
@@ -700,31 +701,42 @@
       <!-- ===== ABA: USUÁRIOS ===== -->
       <section id="aba-usuarios" class="aba-conteudo hidden">
         <div class="secao-header">
-          <h2>Buscar Usuário</h2>
-          <button class="btn-icon" id="btn-refresh-usuarios" title="Limpar busca">✕</button>
+          <div><h2>Usuários</h2><p class="usr-directory-subtitle">Localize e gerencie usuários do Tico.</p></div>
+          <button class="btn-icon" id="btn-refresh-usuarios" title="Limpar busca" aria-label="Limpar busca">✕</button>
         </div>
 
         <div class="usr-busca-row">
-          <input type="text" id="usuarios-busca-input" class="busca-input" placeholder="Número (5511999...) ou JID completo" style="margin-bottom:0;" />
+          <label class="usr-sr-only" for="usuarios-busca-input">Nome, telefone, JID, usuário ou UID</label>
+          <input type="search" id="usuarios-busca-input" class="busca-input" placeholder="Nome, telefone, JID, usuário ou UID" autocomplete="off" aria-describedby="usuarios-busca-status" />
           <button class="btn-primary" id="btn-buscar-usuario">Buscar</button>
         </div>
 
-        <div id="usuarios-loading" class="estado-loading hidden"><div class="spinner"></div> Buscando...</div>
+        <p id="usuarios-busca-status" class="usr-directory-subtitle" role="status" aria-live="polite">Digite pelo menos 2 caracteres para encontrar usuários.</p>
+        <div id="usuarios-loading" class="usr-skeleton hidden" aria-hidden="true"><div></div><div></div><div></div></div>
         <div id="usuarios-erro"    class="estado-erro hidden">Erro ao buscar. <button type="button" class="link-btn" data-action="retry-user-search">Tentar novamente</button></div>
         <div id="usuarios-vazio"   class="estado-vazio hidden">Usuário não encontrado.</div>
 
+        <div id="usuarios-lista-wrap" class="usr-directory-list hidden">
+          <ul id="usuarios-lista" class="usr-search-list" aria-label="Resultados da busca"></ul>
+          <nav class="usr-paginacao" aria-label="Paginação de usuários"><button type="button" id="usuarios-anterior" class="btn-ghost">Anterior</button><span id="usuarios-pagina"></span><button type="button" id="usuarios-proxima" class="btn-ghost">Próxima</button></nav>
+        </div>
+        <p id="usuarios-detalhe-estado" class="usr-directory-subtitle hidden" role="status" aria-live="polite"></p>
         <div id="usuarios-resultado" class="hidden">
           <div class="usr-card">
             <!-- Header do usuário -->
             <div class="usr-header">
               <div class="usr-avatar"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></div>
               <div class="usr-info">
-                <div class="usr-nome-display" id="usr-nome"></div>
+                <div class="usr-nome-display" id="usr-nome" tabindex="-1"></div>
+                <span id="usr-status" class="badge-ok"></span>
                 <div class="usr-jid-display">
                   <span id="usr-jid"></span>
-                  <button class="btn-copiar-jid" id="usr-jid-copiar" title="Copiar JID completo">copiar</button>
+                  <button class="btn-copiar-jid" id="usr-jid-copiar" title="Copiar JID completo">Copiar</button>
                 </div>
+                <p id="usr-identidade" class="usr-directory-subtitle"></p>
+                <p id="usr-aliases" class="usr-directory-subtitle"></p>
               </div>
+              <button type="button" id="usr-fechar-ficha" class="btn-ghost">Fechar ficha</button>
             </div>
 
             <!-- Stats globais -->
@@ -747,29 +759,28 @@
               </div>
             </div>
 
-            <!-- Grupos do usuário -->
-            <div>
-              <div class="usr-grupos-titulo">Grupos ativos</div>
-              <div id="usr-grupos-lista"></div>
-            </div>
+            <details class="usr-section" open><summary>Grupos ativos <span id="usr-grupos-contagem"></span></summary>
+              <div id="usr-grupos-lista" class="usr-section-content"></div>
+            </details>
 
             <!-- Ações -->
-<div>
-  <!-- ── Prata ── -->
+<div class="usr-sections">
+  <details class="usr-section" id="usr-secao-economia"><summary>Economia</summary><div class="usr-section-content">
   <div class="usr-acoes-titulo">Ajustar Prata</div>
+  <p class="usr-directory-subtitle">Saldo investido no banco: <strong id="usr-banco-global">0</strong></p>
   <div class="usr-acoes-grid">
     <div class="usr-acao-row">
       <div class="field">
-        <label>Grupo</label>
+        <label for="usr-acao-grupo">Grupo</label>
         <select id="usr-acao-grupo"></select>
       </div>
       <div class="field" style="max-width:120px;">
-        <label>Quantidade</label>
+        <label for="usr-gold-valor">Quantidade</label>
         <input type="number" id="usr-gold-valor" min="1" placeholder="500" />
       </div>
       <button class="btn-gold-dar" id="btn-dar-gold">+ Dar</button>
       <button class="btn-gold-rem" id="btn-remover-gold">− Remover</button>
-      <button class="btn-gold-reset" id="btn-resetar-gold-usuario"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#trash-2"></use></svg> Zerar tudo</button>
+      <button class="btn-gold-reset" id="btn-resetar-gold-usuario"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#trash-2"></use></svg> Zerar todo o saldo</button>
     </div>
 
     <!-- Transferência -->
@@ -778,15 +789,15 @@
       <div class="usr-transferencia" style="width:100%;">
         <div class="transfer-row">
           <div class="field">
-            <label>Grupo de origem</label>
+            <label for="transfer-grupo-origem">Grupo de origem</label>
             <select id="transfer-grupo-origem"></select>
           </div>
           <div class="field">
-            <label>Destino (número/JID)</label>
+            <label for="transfer-destino">Destino (número/JID)</label>
             <input type="text" id="transfer-destino" placeholder="5511999..." />
           </div>
           <div class="field" style="max-width:110px;">
-            <label>Quantidade</label>
+            <label for="transfer-valor">Quantidade</label>
             <input type="number" id="transfer-valor" min="1" placeholder="100" />
           </div>
           <button class="btn-gold-dar" id="btn-transferir-gold">Transferir</button>
@@ -795,16 +806,16 @@
     </div>
   </div>
 
-  <!-- ── Level / XP ── -->
-  <div class="usr-acoes-sep" style="margin-top:1rem;"></div>
-  <div class="usr-acoes-titulo" style="margin-top:0.85rem;">Alterar Level / XP</div>
+  </div></details>
+  <details class="usr-section"><summary>Nível / XP</summary><div class="usr-section-content">
+  <div class="usr-acoes-titulo">Alterar nível e experiência</div>
   <div class="usr-acoes-grid">
     <div class="usr-acao-row" style="flex-direction:column;align-items:stretch;gap:0.75rem;">
 
       <!-- Seletor de grupo + info atual -->
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:flex-end;">
         <div class="field" style="flex:1;min-width:160px;">
-          <label>Grupo</label>
+          <label for="usr-level-grupo">Grupo</label>
           <select id="usr-level-grupo"></select>
         </div>
         <button class="btn-ghost" id="btn-ver-level-atual" style="min-height:36px;padding:.4rem .9rem;font-size:.82rem;">Ver atual</button>
@@ -825,11 +836,11 @@
       <!-- Campos para alterar -->
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:flex-end;border-top:1px solid var(--border);padding-top:0.65rem;">
         <div class="field" style="max-width:110px;">
-          <label>Novo Level</label>
+          <label for="usr-level-novo">Novo Level</label>
           <input type="number" id="usr-level-novo" min="1" max="9999" placeholder="Ex: 5" />
         </div>
         <div class="field" style="max-width:130px;">
-          <label>Novo XP</label>
+          <label for="usr-xp-novo">Novo XP</label>
           <input type="number" id="usr-xp-novo" min="0" placeholder="Ex: 1200" />
         </div>
         <button class="btn-ghost" id="btn-calc-xp-level" style="min-height:36px;padding:.4rem .9rem;font-size:.82rem;" title="Calcula o XP mínimo para o level digitado"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#play"></use></svg> Calc XP</button>
@@ -844,16 +855,15 @@
     </div>
   </div>
 
-  <!-- ── Inventário ── -->
-  <div class="usr-acoes-sep" style="margin-top:1rem;"></div>
-  <div class="usr-acoes-titulo" style="margin-top:0.85rem;">Inventário</div>
+  </div></details>
+  <details class="usr-section"><summary>Inventário</summary><div class="usr-section-content">
   <div class="usr-acoes-grid">
     <div class="usr-acao-row" style="flex-direction:column;align-items:stretch;gap:0.75rem;">
 
       <!-- Grupo para ver/editar inventário -->
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:flex-end;">
         <div class="field" style="flex:1;min-width:160px;">
-          <label>Grupo</label>
+          <label for="usr-inv-grupo">Grupo</label>
           <select id="usr-inv-grupo"></select>
         </div>
         <button class="btn-ghost" id="btn-carregar-inv" style="min-height:36px;padding:.4rem .9rem;font-size:.82rem;">Ver inventário</button>
@@ -892,6 +902,12 @@
 
     </div>
   </div>
+  </div></details>
+  <details class="usr-section"><summary>Moderação</summary><div class="usr-section-content">
+    <p class="usr-directory-subtitle">Advertências: <strong id="usr-warns">0</strong></p>
+    <div id="usr-warns-grupos"></div>
+    <div class="usr-danger-actions"><p class="usr-directory-subtitle">Ações de moderação global. Confirme o usuário antes de prosseguir.</p><button type="button" class="btn-acao" id="usr-zerar-warns">Zerar advertências</button><button type="button" class="btn-acao btn-acao--ban" id="usr-banir">Banir usuário</button></div>
+  </div></details>
 </div>
           </div>
         </div>
