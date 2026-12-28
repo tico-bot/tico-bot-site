@@ -11,7 +11,7 @@ const apiCode = read('assets/js/core/group-panel-api.js');
 
 test('Meus grupos is a protected, separately built page with distinct navigation', () => {
   const html = read('grupos.html');
-  for (const section of ['overview', 'security', 'settings', 'members', 'activity', 'audit']) {
+  for (const section of ['overview', 'security', 'automation', 'settings', 'members', 'activity', 'audit']) {
     assert.match(html, new RegExp('data-section="' + section + '"'));
   }
   assert.match(html, /noindex, nofollow/);
@@ -53,4 +53,24 @@ test('dynamic content uses DOM text nodes rather than injecting participant mark
   assert.match(page, /state\.controller\?\.abort\(\)/);
   assert.match(page, /generation === state\.generation/);
   assert.match(page, /window\.confirm\(/);
+});
+
+test('global Admin preserves its own Grupos tools without embedding the member group panel', () => {
+  const admin = read('admin.html');
+  assert.match(admin, /id="aba-grupos"/);
+  assert.doesNotMatch(admin, /painel-grupo|group-panel-embed|iframe[^>]+grupos\.html/);
+  assert.doesNotMatch(read('assets/js/admin/page/01-panel-part.js'), /painel-grupo|TicoAdminGroupEmbed/);
+  assert.doesNotMatch(read('grupos.html'), /group-panel-embed/);
+});
+
+test('automation shares member API, uses form validation and hides from read-only moderators', () => {
+  const page = read('assets/js/pages/group-panel.js');
+  assert.match(page, /\/automation/);
+  assert.match(page, /\/triggers/);
+  assert.match(page, /\/schedules/);
+  assert.match(page, /autoFecharAtivo: enabled\.checked/);
+  assert.match(page, /\['security', 'settings', 'automation'\]/);
+  assert.match(page, /data\.scheduled\.available/);
+  assert.match(page, /\/moderate/);
+  assert.doesNotMatch(page, /admin_jwt|\/api\/admin/);
 });

@@ -25,11 +25,14 @@ test('Painel Admin oferece uma área de Cobrança no desktop e no mobile', () =>
   assert.match(html, /admin-billing\.css/);
 });
 
-test('o módulo de cobrança pesquisa, pagina e só oferece acções para pedidos pendentes', () => {
+test('o módulo de cobrança pesquisa, pagina, confirma Pix pendente e retoma ativação bloqueada', () => {
   const script = read(path.join(WEBSITE, 'assets/js/admin/page/08-billing-part.js'));
   assert.match(script, /\/admin\/billing\//);
   assert.match(script, /data-billing-action="approve"/);
   assert.match(script, /data-billing-action="reject"/);
+  assert.match(script, /data-billing-action="resume"/);
+  assert.match(script, /payment\.status === 'approved' && payment\.canRetryFulfillment === true/);
+  assert.match(script, /!payment\.freeTransfer && Number\(payment\.amountCents\) > 0/);
   assert.match(script, /payment\.status === 'pending_review'/);
   assert.match(script, /abrirModal\(/);
   assert.match(script, /billing-payment-next/);

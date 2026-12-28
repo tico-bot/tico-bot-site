@@ -18,22 +18,26 @@
     sortBy: 'xp',
     query: '',
     visibleCount: PAGE_STEP,
+    loadedSort: null,
+    loading: false,
   };
 
   let requestController = null;
   let requestSequence = 0;
 
   function readRankingCache(sortBy) {
-    const cached = window.TicoSessionCache?.read('ranking', API + ':' + sortBy, RANKING_CACHE_MAX_AGE_MS);
+    const cached = window.TicoSessionCache?.read('ranking-grupos-v2', API + ':' + sortBy, RANKING_CACHE_MAX_AGE_MS);
     return cached?.data?.ranking ? cached : null;
   }
 
   function writeRankingCache(sortBy, data) {
-    window.TicoSessionCache?.write('ranking', API + ':' + sortBy, data);
+    window.TicoSessionCache?.write('ranking-grupos-v2', API + ':' + sortBy, data);
   }
 
   function applyRankingData(data) {
+    if (!Array.isArray(data?.ranking)) throw new Error('O servidor não confirmou a classificação.');
     state.ranking = F.sortRanking(data.ranking, state.sortBy);
+    state.loadedSort = state.sortBy;
     state.total = Number(data.total) || state.ranking.length;
     state.totalMensagens = Number(data.totalMensagens) || 0;
     state.atualizadoEm = data.atualizadoEm || new Date().toISOString();
@@ -44,6 +48,7 @@
       atualizadoEm: state.atualizadoEm,
     });
     render();
+    window.TicoInteligente?.preloadProfileAvatars?.(state.ranking.filter(user => user.avatarAvailable === true));
   }
 
   function migrateLegacySession() {
@@ -78,6 +83,7 @@
   }
 
   function render() {
+    if (state.loading && state.loadedSort !== state.sortBy) return;
     View.render({
       ranking: state.ranking,
       total: state.total,
@@ -96,20 +102,27 @@
   }
 
   async function loadRanking({ notify = false, preserve = false, force = false } = {}) {
-    const cached = readRankingCache(state.sortBy);
-    if (cached && (!state.ranking.length || preserve)) {
+    const sequence = ++requestSequence;
+    if (requestController) requestController.abort();
+    requestController = null;
+    const sortBy = state.sortBy;
+    const cached = readRankingCache(sortBy);
+    if (cached && Array.isArray(cached.data?.ranking) && (!state.ranking.length || preserve || state.loadedSort !== sortBy)) {
+      state.loading = false;
       applyRankingData(cached.data);
       preserve = true;
     }
-    if (!force && !notify && cached && cached.age <= RANKING_CACHE_FRESH_MS) {
+    if (!force && !notify && cached && Array.isArray(cached.data?.ranking) && cached.age <= RANKING_CACHE_FRESH_MS) {
+      state.loading = false;
       View.setLoading(false);
       return;
     }
-
-    const sequence = ++requestSequence;
-    if (requestController) requestController.abort();
+    if (state.loadedSort !== sortBy) {
+      state.ranking = [];
+      preserve = false;
+    }
     requestController = new AbortController();
-
+    state.loading = true;
     View.setLoading(true, !preserve && state.ranking.length === 0);
     try {
       const params = new URLSearchParams({
@@ -134,19 +147,21 @@
 
       // Reordena o conjunto recebido para cobrir bots ainda em execução com a API antiga,
       // que aceita `sort` mas não o aplica. O backend novo usa a mesma regra.
-      writeRankingCache(state.sortBy, data);
+      if (!Array.isArray(data?.ranking)) throw new Error('O servidor não confirmou a classificação.');
+      writeRankingCache(sortBy, data);
+      state.loading = false;
       applyRankingData(data);
       if (notify) View.showToast('Classificação atualizada.');
     } catch (error) {
       if (error.name === 'AbortError' || sequence !== requestSequence) return;
       console.error('[Ranking] Falha ao carregar classificação:', error);
-      if (state.ranking.length && preserve) {
+      if (state.loadedSort === sortBy && state.ranking.length && preserve) {
         View.showToast('Não foi possível atualizar. Os dados anteriores foram mantidos.');
       } else {
         View.showError(error.message);
       }
     } finally {
-      if (sequence === requestSequence) View.setLoading(false);
+      if (sequence === requestSequence) { state.loading = false; View.setLoading(false); }
     }
   }
 

@@ -136,7 +136,7 @@
     list.innerHTML = state.profiles.map(profile =>
       '<article class="ppp-profile-row" data-profile-code="' + escapeHtml(profile.code) + '">' +
         '<div class="ppp-profile-photo-wrap">' +
-          (profile.photoType === 'custom'
+          (['custom','whatsapp'].includes(profile.photoType)
             ? '<img class="ppp-profile-photo" data-profile-photo="' + escapeHtml(profile.code) + '" alt="Foto de ' + escapeHtml(profile.name) + '" hidden />'
             : '<span class="ppp-profile-photo-placeholder">PPP</span>') +
         '</div>' +
@@ -251,17 +251,19 @@
     const banner = $('ppp-safety-banner');
     const description = $('ppp-safety-description');
     const badge = $('ppp-safety-state');
+    const title = $('ppp-safety-title');
     const safe = safety?.ageIsSelfDeclared === true
       && Array.isArray(safety?.ageBands)
       && safety.ageBands.includes('13-17')
       && safety.ageBands.includes('18+')
       && safety.adultFieldsRestricted === true
-      && safety.contactRequiresMutualConsent === true
+      && (safety.contactRequiresMutualConsent === true || safety.contactRequiresMutualAdultMatch === true)
       && safety.universalProfile === true
       && safety.profileScope === 'global';
     description.textContent = safe
-      ? 'O sistema confirma o perfil em toda a Rede PPP, mantém as faixas 13–17 e 18+ separadas, restringe campos adultos e só permite partilhar o telefone após Match e autorização dos dois perfis.'
-      : 'Não foi possível confirmar todas as regras de segurança do perfil. As áreas sensíveis permanecem indisponíveis.';
+      ? 'O servidor confirma a separação das faixas 13-17 e 18+, a restrição dos campos adultos e as regras de consentimento. A idade é autodeclarada, não verificada pelo Tico.'
+      : 'Não foi possível confirmar todas as regras de segurança do perfil. Atualize os dados antes de continuar.';
+    if (title) title.textContent = safe ? 'Regras de segurança confirmadas' : 'Segurança do PPP';
     badge.textContent = safe ? 'Regras confirmadas' : 'Verificação pendente';
     banner.dataset.state = safe ? 'ready' : 'warning';
   }

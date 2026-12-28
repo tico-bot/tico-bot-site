@@ -21,6 +21,11 @@
       .trim();
   }
 
+  function matchesParticipant(user, query) {
+    const term = normalize(query).replace(/^@/, '');
+    return !term || normalize(user?.nome || 'Participante').includes(term) || normalize(user?.username).replace(/^@/, '').includes(term);
+  }
+
   function initials(name) {
     const clean = String(name || 'Participante').trim().replace(/[^\p{L}\p{N}\s]/gu, '');
     const parts = clean.split(/\s+/).filter(Boolean);
@@ -93,6 +98,7 @@
   window.TicoRankingFormat = Object.freeze({
     escapeHtml,
     normalize,
+    matchesParticipant,
     initials,
     formatNumber,
     formatCompact,

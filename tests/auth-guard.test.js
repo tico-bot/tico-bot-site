@@ -57,8 +57,8 @@ test('o guard valida tokens na API, respeita a API local e preserva o link mági
   assert.match(guard, /piro_admin_token/u);
   assert.match(guard, /window\.location\.replace\(destination\.href\)/u);
   assert.match(guard, /login\.html/u);
-  assert.match(guard, /window\.TICO_API_MODE === 'local'/u);
-  assert.match(guard, /targetAddressSpace: 'loopback'/u);
+  assert.doesNotMatch(guard, /targetAddressSpace/u);
+  assert.match(read('assets/js/core/api-config.js'), /options\.targetAddressSpace = 'loopback'/u);
   assert.match(guard, /isMagicProfileLink/u);
   assert.match(guard, /URLSearchParams\(window\.location\.search\)\.has\('token'\)/u);
   assert.match(guard, /root\.classList\.remove\('auth-pending'\)/u);

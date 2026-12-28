@@ -72,3 +72,11 @@ A workflow .github/workflows/pages.yml executa npm run validate e envia somente 
 ## Regras para alterações estruturais
 
 Ao mover ficheiros, actualizar no mesmo conjunto de alterações os imports, referências HTML/CSS, scripts do package, build e testes. Não remover redireccionamentos públicos sem uma migração explícita das URLs.
+
+## Contagem de mensagens do ranking
+
+O ranking global soma apenas as estatísticas persistidas de grupos (carteiras com JID de grupo). Para aliases PN/LID oficialmente relacionados, usa o maior contador por grupo, conforme a política de consolidação existente de carteiras, e soma os grupos distintos. O total global é calculado do mesmo conjunto de participantes antes de aplicar o limite.
+
+O comando `/rankativo` ordena os membros atuais do grupo pela mesma contagem de mensagens. Os detalhes de texto, comandos, mídia e outras atividades permanecem separados, pois são histórico local da instância. O contador global de usuário, que pode incluir conversas privadas, não corrige nem substitui a contagem de grupos.
+
+A atualização web é sujeita ao cache do ranking e o horário de atualização deve ser considerado ao comparar os valores. Não foi realizada migração ou alteração dos dados históricos; registros legados não atribuíveis a um grupo não são redistribuídos.

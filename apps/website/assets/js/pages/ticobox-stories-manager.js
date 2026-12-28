@@ -9,17 +9,21 @@
     file: null,
     previewUrl: null,
     storiesRequest: null,
+    stories: new Map(),
   };
 
   async function createTextStory(event) {
     event.preventDefault();
+    const token = readToken();
     const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (!token || button.disabled) return;
     button.disabled = true;
     try {
       await api('/ticobox/stories/text', {
         method: 'POST',
         json: { text: $('ticobox-story-text').value },
       });
+      if (token !== readToken()) return;
       $('ticobox-story-text').value = '';
       $('ticobox-story-count').textContent = '0 / 500';
       setStatus($('ticobox-own-stories-status'), 'Story publicado. Ele ficará disponível por 24 horas.');
@@ -72,19 +76,25 @@
 
   async function createPhotoStory(event) {
     event.preventDefault();
-    if (!state.file) return;
-    const button = event.currentTarget.querySelector('button[type="submit"]');
-    button.disabled = true;
+    const token = readToken();
+    if (!state.file || !token) return;
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    if (button.disabled) return;
+    const file = state.file;
+    const input = $('ticobox-photo-input'), caption = $('ticobox-photo-caption');
+    button.disabled = input.disabled = caption.disabled = true;
     try {
       await api('/ticobox/stories/photo', {
         method: 'POST',
-        body: state.file,
+        body: file,
         headers: {
-          'Content-Type': state.file.type,
+          'Content-Type': file.type,
           'X-TicoBox-Caption': $('ticobox-photo-caption').value,
         },
       });
-      event.currentTarget.reset();
+      if (token !== readToken()) return;
+      form.reset();
       state.file = null;
       $('ticobox-photo-label').textContent = 'Escolher imagem';
       clearPhotoPreview();
@@ -93,23 +103,17 @@
     } catch (error) {
       setStatus($('ticobox-own-stories-status'), error.message, true);
       button.disabled = !state.file;
+    } finally {
+      input.disabled = caption.disabled = false;
     }
-  }
-
-  async function fetchStoryImage(id) {
-    const token = readToken();
-    const response = await fetch(apiBase() + '/ticobox/stories/' + id + '/image', {
-      headers: { Authorization: 'Bearer ' + token, Accept: 'image/webp' },
-      cache: 'no-store',
-      credentials: 'omit',
-      ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
-    });
-    if (!response.ok) throw new Error('A imagem deste Story não está disponível.');
-    return URL.createObjectURL(await response.blob());
   }
 
   function renderOwnStories(own) {
     const list = $('ticobox-own-stories-list');
+    const token = readToken();
+    const now = Date.now();
+    own = own.filter(story => !story.expiresAt || new Date(story.expiresAt).getTime() > now);
+    state.stories = new Map(own.map(story => [story.id, story]));
     list.replaceChildren();
     if (!own.length) {
       setStatus($('ticobox-own-stories-status'), 'Você ainda não publicou Stories.');
@@ -122,12 +126,15 @@
       const label = story.type === 'question' ? story.question
         : story.type === 'text' ? story.text : story.caption || 'Foto publicada';
       preview.append(element('span', '', label));
-      if (story.type === 'photo') {
-        fetchStoryImage(story.id).then(url => {
+      if (story.type === 'photo' && window.TicoInteligente?.loadStoryImage) {
+        const imagePath = story.imagePath || '/ticobox/stories/' + encodeURIComponent(story.id) + '/image';
+        window.TicoInteligente.loadStoryImage(imagePath).then(url => {
+          if (!preview.isConnected || token !== readToken()) { window.TicoInteligente.releaseStoryImage?.(url); return; }
           const image = document.createElement('img');
           image.src = url;
           image.alt = 'Foto publicada no Story';
-          image.onload = () => URL.revokeObjectURL(url);
+          image.loading = 'lazy';
+          image.decoding = 'async';
           preview.replaceChildren(image);
         }).catch(() => {});
       }
@@ -144,30 +151,36 @@
   }
 
   async function loadOwnStories({ force = false } = {}) {
+    const token = readToken();
     const cacheScope = apiBase() + ':own';
     const cached = window.TicoSessionCache?.read('ticobox-own-stories', cacheScope, 3 * 60 * 1000);
-    if (cached?.data && Array.isArray(cached.data.stories)) {
+    if (!force && cached?.data && Array.isArray(cached.data.stories)) {
       renderOwnStories(cached.data.stories);
-      if (!force && cached.age <= 20 * 1000) return;
+      if (cached.age <= 20 * 1000) return;
     } else {
-      setStatus($('ticobox-own-stories-status'), 'Carregando seus Stories...');
+      setStatus($('ticobox-own-stories-status'), 'Atualizando seus Stories...');
     }
-    if (state.storiesRequest) return state.storiesRequest;
-    state.storiesRequest = (async () => {
+    const previous = state.storiesRequest;
+    if (previous && !force) return previous;
+    const request = (async () => {
       try {
-        const data = await readApi('/ticobox/stories/feed', { force });
-        const own = Array.isArray(data.feed)
-          ? (data.feed.find(item => item.owner?.isMine)?.stories || [])
-          : [];
+        if (previous) await previous.catch(() => {});
+        if (token !== readToken()) return;
+        const data = force ? await api('/ticobox/stories/feed') : await readApi('/ticobox/stories/feed');
+        if (token !== readToken() || state.storiesRequest !== request) return;
+        if (!Array.isArray(data.feed)) throw new Error('Não foi possível carregar seus Stories.');
+        const own = data.feed.find(item => item.owner?.isMine)?.stories || [];
         window.TicoSessionCache?.write('ticobox-own-stories', cacheScope, { stories: own });
+        if (force) window.TicoSessionCache?.write('stories-feed', apiBase(), { feed: data.feed });
         renderOwnStories(own);
       } catch (error) {
-        if (!cached?.data) setStatus($('ticobox-own-stories-status'), error.message, true);
+        if (token === readToken() && state.storiesRequest === request) setStatus($('ticobox-own-stories-status'), error.message, true);
       } finally {
-        state.storiesRequest = null;
+        if (state.storiesRequest === request) state.storiesRequest = null;
       }
     })();
-    return state.storiesRequest;
+    state.storiesRequest = request;
+    return request;
   }
 
   async function deleteStory(id, button) {
@@ -175,6 +188,8 @@
     button.disabled = true;
     try {
       await api('/ticobox/stories/' + id, { method: 'DELETE' });
+      const story = state.stories.get(id);
+      if (story?.imagePath) window.TicoInteligente?.removeStoryImage?.(story.imagePath);
       await loadOwnStories({ force: true });
     } catch (error) {
       button.disabled = false;

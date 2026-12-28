@@ -8,64 +8,37 @@
     discovery: [],
     discoverySource: '',
     photoUrls: new Map(),
+    reloadSequence: 0,
+    photoEpoch: 0,
   };
 
   const $ = id => document.getElementById(id);
   let render = null;
-  function setFeedback(id, message, type = '') {
-    const element = $(id);
-    if (!element) return;
-    element.textContent = message || '';
-    element.dataset.state = type;
-  }
-
-  function setBusy(button, busy, busyText = 'Processando…') {
-    if (!button) return;
-    if (busy) {
-      button.dataset.originalText = button.textContent;
-      button.textContent = busyText;
-      button.disabled = true;
-    } else {
-      button.textContent = button.dataset.originalText || button.textContent;
-      button.disabled = false;
-    }
-  }
-
-  function notify(message, type = 'info', loginLink = false) {
-    const alert = $('ppp-page-alert');
-    if (!alert) return;
-    alert.replaceChildren();
-    alert.dataset.state = type;
-    const text = document.createElement('span');
-    text.textContent = message;
-    alert.append(text);
-    if (loginLink) {
-      const link = document.createElement('a');
-      link.href = 'login.html';
-      link.textContent = ' Fazer login';
-      alert.append(link);
-    }
-    alert.hidden = !message;
-  }
+  const { setFeedback, setBusy, notify } = window.TicoPPPUI || {};
 
   function clearPhotoUrls() {
     for (const url of state.photoUrls.values()) URL.revokeObjectURL(url);
     state.photoUrls.clear();
+    state.photoEpoch += 1;
   }
 
-  async function loadPhotoImages(profiles) {
+  async function loadPhotoImages(profiles, { force = false } = {}) {
+    const token = window.TicoPPPState.getSessionToken();
+    const epoch = state.photoEpoch;
     const codes = [...new Set(profiles
       .filter(profile => ['custom', 'whatsapp'].includes(profile?.photoType))
-      .map(profile => profile.code))];
+      .map(profile => profile.code).filter(code => /^[A-Fa-f0-9]{8}$/.test(code)))];
     await Promise.allSettled(codes.map(async code => {
       let url = state.photoUrls.get(code);
       if (!url) {
         const blob = window.TicoInteligente?.loadPPPPhoto
-          ? await window.TicoInteligente.loadPPPPhoto(code)
+          ? await window.TicoInteligente.loadPPPPhoto(code, { force })
           : await state.api.photo(code);
+        if (epoch !== state.photoEpoch || token !== window.TicoPPPState.getSessionToken() || !blob) return;
         url = URL.createObjectURL(blob);
         state.photoUrls.set(code, url);
       }
+      if (epoch !== state.photoEpoch || token !== window.TicoPPPState.getSessionToken()) return;
       document.querySelectorAll('img[data-profile-photo="' + code + '"]').forEach(image => {
         image.src = url;
         image.hidden = false;
@@ -295,34 +268,47 @@
     }
   }
 
-  async function reloadData() {
+  async function reloadData({ force = true } = {}) {
+    const token = window.TicoPPPState.getSessionToken();
+    const sequence = ++state.reloadSequence;
+    const refresh = $('ppp-reload');
+    setBusy(refresh, true, 'Atualizando…');
     notify('', '');
-    const [homeResult, matchResult] = await Promise.allSettled([
-      state.api.bootstrap(),
-      state.api.matches(),
-    ]);
-    if (homeResult.status === 'rejected') {
-      const error = homeResult.reason;
-      render.renderSafetyState(null);
-      notify(error.message, 'error', error.status === 401 || error.code === 'NO_SESSION');
-      throw error;
-    }
+    try {
+      const [homeResult, matchResult] = await Promise.allSettled([
+        state.api.bootstrap({ force }),
+        state.api.matches(),
+      ]);
+      if (sequence !== state.reloadSequence || token !== window.TicoPPPState.getSessionToken()) return;
+      if (homeResult.status === 'rejected') {
+        const error = homeResult.reason;
+        render.renderSafetyState(null);
+        $('ppp-overview-status').textContent = 'Não atualizado';
+        notify(error.message, 'error', error.status === 401 || error.code === 'NO_SESSION');
+        throw error;
+      }
 
-    const home = homeResult.value;
-    state.profiles = Array.isArray(home.profiles) ? home.profiles : [];
-    state.matches = matchResult.status === 'fulfilled' && Array.isArray(matchResult.value.matches)
-      ? matchResult.value.matches : [];
-    const stats = window.TicoInteligente?.cachePPPStats?.(home, matchResult.status === 'fulfilled' ? matchResult.value : null);
-    render.renderSafetyState(stats?.safety || home.safety);
-    render.updateProfileSelectors(state);
-    render.renderOverview(state);
-    render.renderProfiles(state);
-    render.renderMatches(state);
-    await loadPhotoImages([...state.profiles, ...state.discovery]);
-    $('ppp-metric-matches').textContent = String(stats?.matches ?? state.matches.length);
+      const home = homeResult.value;
+      state.profiles = Array.isArray(home.profiles) ? home.profiles : [];
+      if (force) clearPhotoUrls();
+      state.matches = matchResult.status === 'fulfilled' && Array.isArray(matchResult.value.matches)
+        ? matchResult.value.matches : [];
+      const stats = window.TicoInteligente?.cachePPPStats?.(home, matchResult.status === 'fulfilled' ? matchResult.value : null);
+      render.renderSafetyState(home.safety);
+      render.updateProfileSelectors(state);
+      render.renderOverview(state);
+      render.renderProfiles(state);
+      render.renderMatches(state);
+      await loadPhotoImages(state.profiles, { force });
+      if (sequence !== state.reloadSequence || token !== window.TicoPPPState.getSessionToken()) return;
+      $('ppp-metric-matches').textContent = matchResult.status === 'rejected' ? '—' : String(stats?.matches ?? state.matches.length);
 
-    if (matchResult.status === 'rejected') {
-      notify('Seu perfil foi carregado, mas os Matches não puderam ser atualizados: ' + matchResult.reason.message, 'warning');
+      if (matchResult.status === 'rejected') {
+        $('ppp-match-list').textContent = 'Não foi possível carregar os Matches. Utilize Atualizar.';
+        notify('Seu perfil foi carregado, mas os Matches não puderam ser atualizados: ' + matchResult.reason.message, 'warning');
+      }
+    } finally {
+      if (sequence === state.reloadSequence) setBusy(refresh, false);
     }
   }
 
@@ -341,6 +327,7 @@
       $(`ppp-${prefix}-photo-type`)?.addEventListener('change', () => syncProfileFields(prefix));
     }
     syncProfileFields('create');
+    $('ppp-reload')?.addEventListener('click', () => reloadData({ force: true }).catch(() => {}));
     $('ppp-create-form')?.addEventListener('submit', handleCreateProfile);
     $('ppp-edit-form')?.addEventListener('submit', handleEditProfile);
     $('ppp-profile-list')?.addEventListener('click', handleProfileListClick);
@@ -380,11 +367,11 @@
       $('ppp-metric-groups').textContent = cachedPPP.reach;
       $('ppp-metric-matches').textContent = String(cachedPPP.matches);
       $('ppp-metric-safety').textContent = cachedPPP.metrics?.ageBands?.value || cachedPPP.ageBands.join(' / ');
-      render.renderSafetyState(cachedPPP.safety);
+      // A confirmação das proteções só aparece após a leitura atual do servidor.
     }
 
     try {
-      await reloadData();
+      await reloadData({ force: false });
     } catch (error) {
       if (error.status === 401) return;
     }

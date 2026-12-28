@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080b12" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Minhas assinaturas | Tico Bot</title>
+  <link rel="icon" href="favicon.png" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/pages/checkout.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/pages/subscriptions.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
+  <script src="assets/js/core/auth-pending.js"></script>
+  <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
+  <script src="assets/js/core/session-cache.js" defer></script>
+  <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261228-account-preload" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote2" defer></script>
+  <script src="assets/js/core/group-panel-api.js" defer></script>
+  <script src="assets/js/pages/commercial-plans.js" defer></script>
+  <script src="assets/js/pages/checkout.js?v=20261228-nav-lote2" defer></script>
+  <script src="assets/js/pages/subscriptions.js" defer></script>
+</head>
+<body class="commercial-page checkout-page subscriptions-page" data-tico-preload="account">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal"></nav>
+  <a class="com-skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="com-header"><div class="com-container com-nav">
+    <a href="tico.html" class="com-brand" aria-label="Tico Bot, apresentação"><img src="favicon.png" alt="" width="34" height="34" /><span>Tico<span class="com-brand-muted"> Bot</span></span></a>
+    <nav class="com-nav-links" aria-label="Navegação comercial"><a href="planos.html">Planos</a><a href="assinaturas.html" aria-current="page">Assinaturas</a><a href="grupos.html">Meus grupos</a><a href="suporte.html">Suporte</a></nav>
+    <a class="com-btn com-btn--nav" href="perfil.html">Meu perfil</a>
+  </div></header>
+  <main id="conteudo" class="com-container checkout-main subs-main">
+    <nav class="customer-breadcrumb" aria-label="Localização"><a href="index.html">Ranking</a><span aria-hidden="true">/</span><span aria-current="page">Minhas assinaturas</span></nav>
+    <section class="subs-hero customer-hero"><div><span class="com-eyebrow">CENTRAL DO CLIENTE</span><h1>Minhas <span>assinaturas.</span></h1><p>Gerencie seus planos, consulte vencimentos e acompanhe seus pedidos em um só lugar.</p></div><a class="com-btn com-btn--primary" href="planos.html">Contratar um plano</a></section>
+    <div id="subs-notice" class="checkout-notice" role="status" aria-live="polite">Consultando sua conta...</div>
+    <div id="subs-retry" class="checkout-actions" hidden><button class="com-btn" type="button" id="retry-subscriptions">Tentar novamente</button><a class="com-btn com-btn--primary" id="subs-login" href="login.html" hidden>Entrar com minha conta</a></div>
+    <div id="subs-content" hidden>
+      <section class="subs-metrics" aria-label="Resumo de assinaturas">
+        <article><span class="customer-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#check-circle"></use></svg></span><span>ASSINATURAS ATIVAS</span><strong id="metric-active">0</strong><small>Planos em vigência</small></article>
+        <article><span class="customer-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#shield-check"></use></svg></span><span>ACESSO PERMANENTE</span><strong id="metric-permanent">0</strong><small>Benefícios sem cobrança</small></article>
+        <article><span class="customer-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#clock-3"></use></svg></span><span>VENCIDAS OU INATIVAS</span><strong id="metric-inactive">0</strong><small>Consulte suas opções</small></article>
+      </section>
+      <section class="subs-section" aria-labelledby="subs-title"><div class="subs-section-head"><div><span class="com-eyebrow">GERENCIAMENTO</span><h2 id="subs-title">Seus planos</h2><p>Detalhes e opções disponíveis para cada assinatura.</p></div><button type="button" class="com-btn" id="refresh-subscriptions">Atualizar</button></div>
+        <p id="community-warning" class="checkout-callout" hidden>Não foi possível consultar os planos Comunidade agora. Os demais planos continuam disponíveis; tente atualizar depois.</p>
+        <div class="subs-grid" id="subscriptions-list"></div>
+        <p class="checkout-card subs-empty" id="subs-empty" hidden>Você ainda não possui assinaturas registradas. <a href="planos.html">Conheça os planos</a> para grupos. A conversa privada continua gratuita.</p>
+      </section>
+      <section id="subscription-action" class="checkout-card subs-action" hidden aria-labelledby="action-title">
+        <div class="subs-section-head"><div><span class="com-eyebrow">SOLICITAÇÃO</span><h2 id="action-title" tabindex="-1">Revisar assinatura</h2><p id="action-target"></p></div><button type="button" class="com-btn" id="close-action">Fechar</button></div>
+        <form id="action-form">
+          <label id="action-period-wrap" for="action-period">Período<select id="action-period"></select></label>
+          <label id="action-invite-wrap" for="action-invite">Convite atualizado do grupo<input id="action-invite" type="url" maxlength="256" placeholder="https://chat.whatsapp.com/..." autocomplete="off" spellcheck="false" /></label>
+          <p id="action-help" class="checkout-small"></p>
+          <dl class="subs-breakdown"><div><dt>Subtotal</dt><dd id="action-subtotal">-</dd></div><div><dt>Desconto</dt><dd id="action-discount">-</dd></div></dl>
+          <div class="checkout-total"><span>Total estimado</span><strong id="action-total">-</strong></div>
+          <button class="com-btn com-btn--primary" type="submit" id="action-review">Revisar solicitação</button>
+        </form>
+        <div id="action-confirm" hidden><h3 tabindex="-1" id="action-confirm-title">Confira antes de continuar</h3><p id="action-review-summary"></p><p class="checkout-callout">Gerar o pedido não realiza um pagamento nem altera a assinatura. Apenas o recebimento do Pix é confirmado manualmente; o Tico processa a solicitação depois, conforme as condições do plano.</p><div class="checkout-actions"><button class="com-btn" type="button" id="action-edit">Editar</button><button class="com-btn com-btn--primary" type="button" id="action-send">Confirmar e gerar pedido</button></div></div>
+        <p id="action-error" class="checkout-notice" data-error="true" role="alert" hidden></p>
+      </section>
+      <section class="subs-section" aria-labelledby="history-title"><div class="subs-section-head"><div><span class="com-eyebrow">SEUS PEDIDOS</span><h2 id="history-title">Histórico de pagamentos</h2><p>Veja os pedidos feitos pelo site ou pelo WhatsApp.</p></div><label class="subs-filter" for="history-filter">Status<select id="history-filter"><option value="">Todos</option><option value="awaiting_payment">Aguardando pagamento</option><option value="pending_review">Aguardando conferência</option><option value="processing">Em processamento</option><option value="approved">Aprovados</option><option value="rejected">Recusados</option><option value="cancelled">Cancelados</option></select></label></div>
+        <div class="checkout-notice" id="history-notice" role="status" aria-live="polite">Consultando pedidos...</div>
+        <div id="history-list" class="subs-history"></div>
+        <div id="history-pagination" class="subs-pagination" hidden><button class="com-btn" type="button" id="history-prev">Anterior</button><span id="history-page" aria-live="polite"></span><button class="com-btn" type="button" id="history-next">Próxima</button></div>
+      </section>
+      <section class="checkout-card subs-support" aria-labelledby="support-title"><div><h2 id="support-title">Precisa de ajuda?</h2><p>Gerencie seus grupos ou abra um chamado na central de suporte.</p><p id="support-vip" hidden>Tem Tico VIP ativo? Envie <code>/suportevip</code> no privado para solicitar atendimento prioritário.</p></div><div class="com-actions"><a href="grupos.html" class="com-btn">Meus grupos</a><a href="suporte.html" class="com-btn com-btn--primary">Central de suporte</a></div></section>
+    </div>
+    <noscript><p>Ative JavaScript para acessar a central. No WhatsApp, envie <code>/minhamensalidade</code> para consultar seu plano.</p></noscript>
+  </main>
+  <footer class="com-footer"><div class="com-container com-footer-inner"><div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Contratação segura, sem pagamentos automáticos.</p></div><nav aria-label="Links úteis"><a href="planos.html">Planos</a><a href="grupos.html">Meus grupos</a><a href="suporte.html">Suporte</a><a href="planos.html#duvidas">Perguntas frequentes</a></nav></div></footer>
+</body>
+</html>

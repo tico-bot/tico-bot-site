@@ -29,6 +29,16 @@
   --tico-danger: #f4778d;
   --tico-info: #78baff;
 
+  /* Commercial identity, shared by new components without recoloring legacy modules. */
+  --tico-accent: #b8e9cc;
+  --tico-accent-ink: #072014;
+  --tico-accent-soft: #b8e9cc0d;
+  --tico-accent-border: #b8e9cc38;
+  --tico-ui-surface: #141414;
+  --tico-ui-border: #303030;
+  --tico-ui-input: #101010;
+  --tico-ui-text: #f7f7f7;
+  --tico-ui-muted: #b5b5b5;
   --tico-radius-sm: 10px;
   --tico-radius-md: 15px;
   --tico-radius-lg: 22px;
@@ -483,3 +493,21 @@ a {
     font-size: 10px;
   }
 }
+
+/* Primitives for the next page lots. Native semantics and existing JS
+   controllers remain authoritative; these are opt-in styles, not competing widgets. */
+.tico-ui-card { background:var(--tico-ui-surface); border:1px solid var(--tico-ui-border); border-radius:var(--tico-radius-md); padding:clamp(16px,3vw,24px); min-width:0; color:var(--tico-ui-text); }
+.tico-ui-heading { color:var(--tico-ui-text); font:700 clamp(1.8rem,4vw,3rem)/1.12 var(--tico-font-display); letter-spacing:-.04em; margin:0; }
+.tico-ui-button { display:inline-flex; justify-content:center; align-items:center; gap:8px; min-height:44px; padding:10px 15px; border:1px solid #454545; border-radius:11px; background:#171717; color:#f7f7f7; font:600 .9rem/1.35 var(--tico-font); text-decoration:none; cursor:pointer; }
+.tico-ui-button--primary { background:#f2f2f2; color:#0b0b0b; border-color:#f2f2f2; }
+.tico-ui-button--primary:hover:not(:disabled) { background:var(--tico-accent); border-color:var(--tico-accent); }
+.tico-ui-button:disabled { opacity:.55; cursor:not-allowed; }
+.tico-ui-field { width:100%; min-width:0; min-height:48px; padding:11px 13px; color:var(--tico-ui-text); background:var(--tico-ui-input); border:1px solid #414141; border-radius:11px; font:inherit; }
+.tico-ui-field[aria-invalid="true"] { border-color:#d78787 !important; }
+.tico-ui-button:focus-visible,.tico-ui-field:focus-visible,.tico-ui-card :focus-visible { outline:2px solid var(--tico-accent); outline-offset:3px; }
+.tico-ui-status { padding:13px 15px; border-radius:10px; border:1px solid var(--tico-ui-border); background:#191919; font-size:.86rem; color:var(--tico-ui-muted); line-height:1.55; }
+.tico-ui-status[data-state="success"] { border-color:#3c5f47; color:var(--tico-accent); background:#192b20; }
+.tico-ui-status[data-state="error"] { border-color:#674040; color:#f0b3b3; background:#2a1b1b; }
+.tico-ui-dialog { max-width:min(540px,calc(100vw - 24px)); max-height:calc(100dvh - 32px); overflow:auto; background:var(--tico-ui-surface); border:1px solid #3a3a3a; border-radius:var(--tico-radius-md); color:var(--tico-ui-text); }
+.tico-ui-skeleton { min-height:1.1em; background:#262626; border-radius:8px; }
+@media(prefers-reduced-motion:no-preference){.tico-ui-skeleton{animation:tico-ui-pulse 1.4s ease-in-out infinite alternate;}@keyframes tico-ui-pulse{to{opacity:.5;}}}

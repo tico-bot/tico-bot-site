@@ -270,3 +270,23 @@ body {
 .refresh-btn.is-loading .tico-icon { animation: ranking-spin .8s linear infinite; }
 @keyframes ranking-spin { to { transform: rotate(360deg); } }
 
+
+/* Entrada pública para a área comercial, sem modificar a navegação autenticada. */
+.rank-commercial-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 10px;
+  color: var(--rank-text);
+  border: 1px solid var(--rank-border-strong);
+  border-radius: 8px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rank-commercial-link:hover { text-decoration: underline; }
+.rank-commercial-link .tico-icon { width: 14px; height: 14px; }
+@media (max-width: 380px) {
+  .rank-commercial-link { font-size: 11px; padding-inline: 7px; }
+}

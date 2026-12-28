@@ -6,11 +6,12 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const WEBSITE = path.join(ROOT, 'apps', 'website');
 const DIST = path.join(ROOT, 'dist');
+const { ROUTES } = require('../apps/website/assets/js/core/checkout-navigation');
 
 const ROOT_PAGES = [
-  'index.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html', 'grupos.html',
+  'index.html', 'suporte.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html', 'grupos.html',
   'login.html', 'cadastro.html', 'recuperar.html', 'ticobox.html', 'perguntas.html',
-  'cassino.html', 'corrida.html',
+  'cassino.html', 'corrida.html', 'tico.html', 'funcionalidades.html', 'comandos.html', 'planos.html', 'contratar.html', 'assinaturas.html',
 ];
 const GAME_PAGES = ['Jogos/cassino.html', 'Jogos/slots.html', 'Jogos/corrida.html', 'Jogos/minas.html', 'Jogos/cara-ou-coroa.html'];
 const ADMIN_PARTS = [
@@ -73,6 +74,28 @@ function addGlobalSelectUI() {
   }
 }
 
+// Keep the static document navigable without JavaScript. The generated
+// public/checkout header uses the same route registry as the member menu.
+function canonicalizeCommercialHeaders() {
+  const publicPages = ['tico.html','funcionalidades.html','comandos.html','planos.html','login.html','cadastro.html','recuperar.html'];
+  const clientPages = ['contratar.html','assinaturas.html','suporte.html'];
+  for (const page of [...publicPages,...clientPages]) {
+    const file=path.join(DIST,page);
+    const html=fs.readFileSync(file,'utf8');
+    const keys=publicPages.includes(page)?['apresentacao','funcionalidades','comandos','planos']:['planos','assinaturas','grupos','suporte'];
+    const active=page==='contratar.html'?'planos.html':page;
+    const links=keys.map(key=>{
+      const route=ROUTES[key];
+      const label=key==='apresentacao'?'Apresentação':route.label;
+      return '<a href="'+route.href+'"'+(route.href===active?' aria-current="page"':'')+'>'+label+'</a>';
+    }).join('');
+    const markup='<nav class="com-nav-links" aria-label="Navegação comercial">'+links+'</nav>';
+    const matcher=/<nav class="com-nav-links"[^>]*>[\s\S]*?<\/nav>/;
+    if(!matcher.test(html))throw new Error('Cabeçalho comercial ausente: '+page);
+    fs.writeFileSync(file,html.replace(matcher,markup),'utf8');
+  }
+}
+
 function rewriteSpriteReferences() {
   for (const relativePath of [...ROOT_PAGES, ...GAME_PAGES]) {
     const file = path.join(DIST, relativePath);
@@ -106,6 +129,7 @@ function build() {
   });
 
   buildAdminBundle();
+  canonicalizeCommercialHeaders();
   rewriteSpriteReferences();
   addGlobalSelectUI();
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');

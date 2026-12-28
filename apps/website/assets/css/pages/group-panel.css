@@ -12,6 +12,7 @@
 .gp-intro p:not(.gp-eyebrow) { color: var(--tico-text-muted); margin: 9px 0 0; line-height: 1.6; }
 .gp-workspace { display: grid; grid-template-columns: 255px minmax(0, 1fr); gap: 24px; align-items: start; }
 .gp-sidebar, .gp-card { border: 1px solid var(--tico-border); background: var(--tico-surface); border-radius: var(--tico-radius-lg); box-shadow: var(--tico-shadow-sm); padding: 22px; }
+.gp-sidebar, .gp-content { min-width: 0; }
 .gp-sidebar { position: sticky; top: 24px; padding: 16px; }
 .gp-label { color: var(--tico-text-muted); font-size: 12px; font-weight: 700; display: block; margin-bottom: 8px; }
 .gp-select, .gp-input, .gp-textarea { width: 100%; box-sizing: border-box; background: var(--tico-bg-elevated); border: 1px solid var(--tico-border-strong); color: var(--tico-text); border-radius: var(--tico-radius-sm); padding: 12px; font: inherit; }
@@ -62,9 +63,9 @@
 .gp-focus:focus-visible, .group-panel :is(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--tico-primary); outline-offset: 3px; }
 @media (max-width: 800px) {
   .gp-main { padding: 24px 14px 112px; }
-  .gp-workspace { grid-template-columns: 1fr; gap: 18px; }
+  .gp-workspace { grid-template-columns: minmax(0,1fr); gap: 18px; }
   .gp-sidebar { position: static; padding: 14px; }
-  .gp-tabs { flex-direction: row; overflow-x: auto; padding-bottom: 5px; }
+  .gp-tabs { flex-direction: row; overflow-x: auto; padding-bottom: 5px; max-width: 100%; min-width: 0; }
   .gp-tabs button { white-space: nowrap; }
   .gp-privacy { display: none; }
 }
@@ -75,7 +76,24 @@
   .gp-stat { min-height: 88px; }
   .gp-stat strong { font-size: 24px; }
   .gp-row { gap: 10px; }
+  .gp-row > div { min-width: 0; overflow-wrap: anywhere; }
+  .gp-badge { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
   .gp-control { flex-direction: column; align-items: flex-end; }
   .gp-row .gp-select { max-width: 135px; padding: 8px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .gp-toggle::after { transition: none; } }
+
+/* Automation forms share the panel controls and visual tokens. */
+.gp-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:16px; }
+.gp-editor { padding:16px; background:var(--tico-bg-elevated); border:1px solid var(--tico-border); border-radius:var(--tico-radius-lg); margin:14px 0; }
+.gp-editor h4 { margin:0 0 14px; font-size:15px; }
+.gp-day-field { border:0; padding:0; margin:0 0 16px; display:flex; gap:8px; flex-wrap:wrap; }
+.gp-day { display:flex; align-items:center; gap:5px; padding:7px 10px; border:1px solid var(--tico-border); border-radius:var(--tico-radius-sm); cursor:pointer; font-size:13px; }
+.gp-day input { accent-color:var(--tico-primary-strong); }
+.gp-scheduled-entry { border:1px solid var(--tico-border); border-radius:var(--tico-radius-sm); padding:14px; margin-top:12px; }
+.gp-scheduled-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.gp-scheduled-text { white-space:pre-wrap; overflow-wrap:anywhere; margin:10px 0; }
+.gp-row > div:first-child { min-width:0; overflow-wrap:anywhere; }
+.gp-actions { flex-wrap:wrap; }
+@media (max-width:520px) { .gp-form-grid { grid-template-columns:1fr; gap:0; } .gp-editor { padding:12px; } .gp-toolbar { flex-wrap:wrap; } }
+@media (prefers-reduced-motion:no-preference) { #gp-section > .gp-card { animation:gp-enter .22s ease-out both; } @keyframes gp-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } } }

@@ -13,6 +13,7 @@
   const labels = {
     overview: ['Visão geral', 'Acompanhe os principais números e o estado do Tico no seu grupo.'],
     security: ['Segurança', 'Controle quais mensagens podem circular e a consequência de cada infração.'],
+    automation: ['Automações', 'Organize respostas automáticas, horários do grupo e mensagens programadas.'],
     settings: ['Configurações', 'Personalize a experiência, mensagens e atividade do seu grupo.'],
     members: ['Membros', 'Consulte os participantes atuais e as ações disponíveis.'],
     activity: ['Atividade semanal', 'Acompanhe a participação no ciclo semanal vigente.'],
@@ -20,7 +21,7 @@
   };
   const modes = { del: 'Apagar', adv: 'Advertir', ban: 'Remover', adv_del: 'Advertir e apagar' };
   const auditStages = { recepcao: 'Recepção', deduplicacao: 'Deduplicação', encaminhamento: 'Encaminhamento', analise: 'Análise', extracao: 'Extração', deteccao: 'Detecção', configuracao: 'Configuração', identidade: 'Identidade', decisao: 'Decisão', exclusao: 'Exclusão', remocao: 'Remoção', notificacao: 'Notificação', erro: 'Erro' };
-  const auditLabels = { configuracao: 'Configurações alteradas', 'remover-participante': 'Remoção de participante', concluida: 'Confirmada', falha: 'Não confirmada' };
+  const auditLabels = { configuracao: 'Configurações alteradas', 'remover-participante': 'Remoção de participante', 'gatilho-add': 'Gatilho adicionado', 'gatilho-edit': 'Gatilho editado', 'gatilho-remove': 'Gatilho removido', 'mensagem-programada-add': 'Mensagem programada criada', 'mensagem-programada-edit': 'Mensagem programada editada', 'mensagem-programada-pause': 'Mensagem pausada', 'mensagem-programada-resume': 'Mensagem retomada', 'mensagem-programada-cancel': 'Mensagem cancelada', mute: 'Participante silenciado', unmute: 'Silêncio removido', 'clear-warnings': 'Advertências zeradas', concluida: 'Confirmada', falha: 'Não confirmada' };
   const format = n => Number(n || 0).toLocaleString('pt-BR');
   const date = value => value ? new Date(value).toLocaleString('pt-BR') : '—';
   function el(tag, cls, text) {
@@ -96,6 +97,109 @@
       message(data.auditSaved === false ? 'Configurações salvas, mas o registro de auditoria está indisponível.' : 'Configurações salvas.', 'success');
     } catch (error) { contextError(error); }
     finally { setBusy(false); }
+  }
+  async function mutateAutomation(endpoint, body, success) {
+    if (state.busy) return;
+    const id = state.id;
+    setBusy(true); message('Salvando alterações...');
+    try {
+      const result = await request(group(id) + endpoint, { method: 'POST', body });
+      if (state.id !== id) return;
+      await openSection('automation', true);
+      message(result.auditSaved === false ? success + ' O registro de auditoria está indisponível.' : success, 'success');
+    } catch (error) { contextError(error); }
+    finally { setBusy(false); }
+  }
+  function automationForm(title, fields, submit, cancel) {
+    const form = el('form', 'gp-editor');
+    form.append(el('h4', '', title), ...fields.map(f => f.wrap));
+    const bar = el('div', 'gp-actions');
+    if (cancel) bar.append(button('Cancelar', cancel, true));
+    const submitBtn = el('button', 'gp-button', 'Salvar'); submitBtn.type = 'submit';
+    bar.append(submitBtn); form.append(bar);
+    form.addEventListener('submit', event => { event.preventDefault(); if (!state.busy) submit(); });
+    return form;
+  }
+  function triggerEditor(target, item = null) {
+    const phrase = inputField('Frase reconhecida', item?.phrase || '', 'text', { maxlength: 80, required: '' });
+    const response = inputField('Resposta automática', item?.response || '', 'textarea', { maxlength: 500, required: '' });
+    target.replaceChildren(automationForm(item ? 'Editar gatilho' : 'Novo gatilho', [phrase, response],
+      () => mutateAutomation('/triggers', { action: item ? 'edit' : 'add', phrase: phrase.field.value, response: response.field.value,
+        ...(item ? { previous: item.phrase } : {}) }, 'Gatilho salvo.'), () => target.replaceChildren()));
+    phrase.field.focus();
+  }
+  function scheduleEditor(target, item = null) {
+    const time = inputField('Horário (Brasília)', item?.time || '', 'time', { required: '' });
+    const text = inputField('Mensagem', item?.message || '', 'textarea', { maxlength: 1000, required: '' });
+    const days = el('fieldset', 'gp-day-field'); days.append(el('legend', 'gp-label', 'Dias da semana (nenhum selecionado = todos os dias)'));
+    const checks = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((name, i) => {
+      const label = el('label', 'gp-day'); const check = el('input'); check.type = 'checkbox'; check.value = i;
+      check.checked = (item?.weekdays || []).includes(i); label.append(check, el('span', '', name)); days.append(label); return check;
+    });
+    target.replaceChildren(automationForm(item ? 'Editar mensagem' : 'Nova mensagem programada',
+      [time, { wrap: days }, text], () => mutateAutomation('/schedules', { action: item ? 'edit' : 'add',
+        ...(item ? { id: item.id } : {}), time: time.field.value, weekdays: checks.filter(c => c.checked).map(c => Number(c.value)),
+        message: text.field.value }, 'Mensagem programada salva.'), () => target.replaceChildren()));
+    time.field.focus();
+  }
+  async function renderAutomation(signal) {
+    const data = await request(group(state.id) + '/automation', { signal });
+    if (data.plan !== 'full') return [card('Automações indisponíveis', data.plan === 'limited' ? 'O grupo precisa de acesso completo ao Tico.' : 'Não foi possível confirmar o plano.')];
+    const cfg = data.config;
+    const hours = card('Abertura e fechamento', 'Defina dois horários distintos. A programação é diária, no fuso ' + data.timeZone + '.');
+    const opening = inputField('Abertura do grupo', cfg.horaAbrir, 'time');
+    const closing = inputField('Fechamento do grupo', cfg.horaFechar, 'time');
+    const timeGrid = el('div', 'gp-form-grid'); timeGrid.append(opening.wrap, closing.wrap);
+    const enabled = el('input', 'gp-toggle'); enabled.type = 'checkbox'; enabled.checked = cfg.autoFecharAtivo;
+    enabled.setAttribute('aria-label', 'Ativar abertura e fechamento automáticos');
+    if (!data.botAdmin) {
+      enabled.disabled = !cfg.autoFecharAtivo;
+      hours.append(el('p', 'gp-note', 'O Tico precisa ser administrador para ativar a programação.'));
+    }
+    hours.append(row('Automação diária', 'Salve para aplicar os horários.', enabled), timeGrid);
+    actions(hours, () => {
+      if (enabled.checked && (!opening.field.value || !closing.field.value || opening.field.value === closing.field.value)) {
+        message('Informe dois horários diferentes para ativar a automação.', 'error'); return;
+      }
+      save({ autoFecharAtivo: enabled.checked, horaAbrir: opening.field.value, horaFechar: closing.field.value });
+    });
+    const triggers = card('Gatilhos e respostas', 'Uma resposta automática é enviada quando a frase cadastrada aparece em uma mensagem. Não diferencia acentos ou maiúsculas.');
+    triggers.append(switchField('Respostas automáticas', cfg.gatilhosAtivo ? 'Ativas' : 'Desativadas', cfg.gatilhosAtivo, v => save({ gatilhosAtivo: v })));
+    const triggerForm = el('div');
+    const triggerToolbar = el('div', 'gp-toolbar'); triggerToolbar.append(badge(data.triggers.length + ' / ' + data.triggerLimit + ' gatilhos'));
+    const addTrigger = button('Novo gatilho', () => triggerEditor(triggerForm)); addTrigger.disabled = data.triggers.length >= data.triggerLimit;
+    triggerToolbar.append(addTrigger); triggers.append(triggerToolbar, triggerForm);
+    for (const item of data.triggers) {
+      const control = el('div', 'gp-control');
+      control.append(button('Editar', () => triggerEditor(triggerForm, item), true), button('Remover', () => {
+        if (window.confirm('Remover esta resposta automática?')) mutateAutomation('/triggers', { action: 'remove', previous: item.phrase }, 'Gatilho removido.');
+      }, false, true));
+      triggers.append(row(item.phrase, item.response, control));
+    }
+    if (!data.triggers.length) noRows(triggers, 'Nenhum gatilho cadastrado. Crie uma resposta para começar.');
+    const scheduled = card('Mensagens programadas', 'Configure comunicados recorrentes no próprio grupo, sem alterar a assinatura ou o plano.');
+    if (!data.scheduled.available) scheduled.append(el('p', 'gp-note', data.scheduled.reason));
+    else {
+      const items = data.scheduled.items || [], scheduleForm = el('div');
+      const toolbar = el('div', 'gp-toolbar');
+      const active = items.filter(item => item.status === 'active').length;
+      const add = button('Nova mensagem', () => scheduleEditor(scheduleForm)); add.disabled = active >= 10;
+      toolbar.append(badge(active + ' / 10 ativas'), add); scheduled.append(toolbar, scheduleForm);
+      for (const item of items) {
+        const entry = el('article', 'gp-scheduled-entry');
+        const info = el('div', 'gp-scheduled-heading');
+        info.append(el('strong', '', item.time + ' · ' + ((item.weekdays || []).length ? item.weekdays.map(i => ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][i]).join(', ') : 'Todos os dias')),
+          badge(item.status === 'paused' ? 'Pausada' : 'Ativa'));
+        entry.append(info, el('p', 'gp-scheduled-text', item.message));
+        const bar = el('div', 'gp-actions');
+        bar.append(button('Editar', () => scheduleEditor(scheduleForm, item), true),
+          button(item.status === 'paused' ? 'Retomar' : 'Pausar', () => mutateAutomation('/schedules', { action: item.status === 'paused' ? 'resume' : 'pause', id: item.id }, 'Estado atualizado.'), true),
+          button('Cancelar envio', () => { if (window.confirm('Cancelar permanentemente esta mensagem programada?')) mutateAutomation('/schedules', { action: 'cancel', id: item.id }, 'Mensagem cancelada.'); }, false, true));
+        entry.append(bar); scheduled.append(entry);
+      }
+      if (!items.length) noRows(scheduled, 'Nenhuma mensagem programada neste grupo.');
+    }
+    return [hours, triggers, scheduled];
   }
   function switchField(label, description, value, onChange) {
     const input = el('input', 'gp-toggle'); input.type = 'checkbox'; input.checked = !!value;
@@ -205,6 +309,22 @@
     toolbar.append(search, button('Buscar', go, true)); node.append(toolbar);
     for (const item of result.members) {
       const ctrl = el('div', 'gp-control'); ctrl.append(badge(roles[item.role] || 'Membro'));
+      if (item.muted) ctrl.append(badge('Silenciado'));
+      const moderate = async (action, prompt, success) => {
+        if (state.busy || state.id !== groupId || !window.confirm(prompt)) return;
+        setBusy(true); message('Aplicando alteração...');
+        try {
+          const data = await request(group(groupId) + '/members/' + encodeURIComponent(item.ref) + '/moderate', { method: 'POST', body: { action } });
+          await reloadMembers(page, query, true);
+          message(data.auditSaved === false ? success + ' O registro de auditoria falhou.' : success, 'success');
+        } catch (error) { contextError(error); }
+        finally { setBusy(false); }
+      };
+      if (item.canMute) ctrl.append(button(item.muted ? 'Desmutar' : 'Silenciar', () => moderate(item.muted ? 'unmute' : 'mute',
+        item.muted ? 'Liberar ' + item.name + '?' : 'Silenciar ' + item.name + '? Se voltar a falar, o Tico poderá removê-lo.',
+        item.muted ? 'Participante liberado.' : 'Participante silenciado.'), true));
+      if (item.canClearWarnings) ctrl.append(button('Zerar advertências', () => moderate('clear-warnings',
+        'Zerar as advertências de ' + item.name + ' apenas neste grupo?', 'Advertências zeradas.'), true));
       if (item.canRemove) ctrl.append(button('Remover', async () => {
         if (state.busy || state.id !== groupId || !window.confirm('Remover ' + item.name + ' deste grupo?')) return;
         setBusy(true); message('Enviando solicitação ao WhatsApp...');
@@ -215,7 +335,7 @@
         } catch (error) { contextError(error); }
         finally { setBusy(false); }
       }, false, true));
-      node.append(row(item.name || 'Participante', null, ctrl));
+      node.append(row(item.name || 'Participante', Number(item.warnings) > 0 ? item.warnings + ' advertência(s) neste grupo' : null, ctrl));
     }
     if (!result.members.length) noRows(node, 'Nenhum participante encontrado.');
     const controls = el('div', 'gp-pagination');
@@ -281,7 +401,8 @@
       else if (tab === 'security' || tab === 'settings') {
         const data = await request(group(state.id) + '/config', { signal: controller.signal });
         nodes = tab === 'security' ? renderSecurity(data) : renderSettings(data);
-      } else if (tab === 'members') nodes = await loadMembers(controller.signal, options.page || 1, options.q || '');
+      } else if (tab === 'automation') nodes = await renderAutomation(controller.signal);
+      else if (tab === 'members') nodes = await loadMembers(controller.signal, options.page || 1, options.q || '');
       else if (tab === 'activity') nodes = await renderActivity(controller.signal);
       else nodes = await renderAudit(controller.signal, options.page || 1);
       if (generation === state.generation) section.replaceChildren(...nodes);
@@ -294,7 +415,7 @@
     state.id = id; const current = selected();
     if (!current) return;
     $('gp-role').textContent = roles[current.role] || 'Permissão limitada';
-    for (const tab of tabs) tab.hidden = !current.canConfigure && ['security', 'settings'].includes(tab.dataset.section);
+    for (const tab of tabs) tab.hidden = !current.canConfigure && ['security', 'settings', 'automation'].includes(tab.dataset.section);
     openSection('overview');
   }
   async function refresh() {

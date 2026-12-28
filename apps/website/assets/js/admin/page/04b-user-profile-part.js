@@ -52,7 +52,8 @@
       atualizarCatalogoInventario();
       $('usr-inv-item-qtd').value = '1';
       invAtual = [];
-      ['btn-dar-gold','btn-remover-gold','btn-transferir-gold','btn-ver-level-atual','btn-set-level'].forEach(id => { $(id).disabled = !grupos.length; });
+      if ($('usr-gold-motivo')) $('usr-gold-motivo').value = '';
+      ['btn-remover-gold','btn-transferir-gold','btn-ver-level-atual','btn-set-level'].forEach(id => { $(id).disabled = !grupos.length; });
       renderModeracaoUsuario(u);
       show('usuarios-resultado');
     }

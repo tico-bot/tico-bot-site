@@ -301,7 +301,7 @@ test('todas as páginas que consomem a API carregam a configuração central', (
       ? path.join(root, 'dist', pagePath)
       : path.resolve(path.dirname(path.join(website, page)), pagePath);
     const pageSource = fs.readFileSync(sourcePath, 'utf8');
-    assert.ok(html.includes('src="' + configPath + '"'), page + ' deve carregar api-config');
+    assert.ok(html.includes('src="' + configPath + '?v=20261228-api-routing"'), page + ' deve carregar a configuração atualizada');
     const normalizedPagePath = pagePath.replace(/^\.\//, '');
     const scriptPathPattern = new RegExp(
       'src="(?:\\./)?' + normalizedPagePath.replace(/\\./g, '\\\\.') + '(?:\\?[^"]*)?"',
@@ -316,4 +316,39 @@ test('todas as páginas que consomem a API carregam a configuração central', (
       assert.match(pageSource, /const API = window\.TICO_API_BASE/);
     }
   }
+});
+
+test('modo local não envia permissão de loopback ao Render, preservando método e credenciais', async () => {
+  const calls = [];
+  const { window } = runConfig({ mode:'local', fetch:async (resource, options)=>{ calls.push({resource, options}); return {status:401,ok:false}; } });
+  const original = { method:'GET', credentials:'omit', headers:{Authorization:'Bearer test'}, targetAddressSpace:'loopback' };
+  for (const base of [MEDIA_PROD, PROD, 'https://quiet-river.trycloudflare.com/api']) {
+    await window.fetch(base+'/user/me', original);
+    const request = calls.at(-1);
+    assert.equal(request.options.targetAddressSpace, undefined);
+    assert.equal(request.options.headers.Authorization, 'Bearer test');
+    assert.equal(request.options.credentials, 'omit');
+    assert.equal(request.options.method, 'GET');
+  }
+  assert.equal(original.targetAddressSpace,'loopback','não modifica as opções originais');
+  await window.fetch(new URL(LOCAL+'/user/me'),{method:'GET'});
+  assert.equal(calls.at(-1).options.targetAddressSpace,'loopback');
+  await window.fetch({url:MEDIA_PROD+'/ticobox/me'}, original);
+  assert.equal(calls.at(-1).options.targetAddressSpace,undefined);
+});
+test('falha real de rede recebe mensagem adequada sem transformar aborto ou resposta HTTP',async()=>{
+  const { window }=runConfig({mode:'local',fetch:async (url)=>{
+    if(url.includes('abort'))throw Object.assign(new Error('cancelado'),{name:'AbortError'});
+    if(url.includes('http-error'))return {status:503,ok:false};
+    throw new TypeError('Failed to fetch');
+  }});
+  await assert.rejects(window.fetch(MEDIA_PROD+'/ticobox/me'),/Render/);
+  await assert.rejects(window.fetch(LOCAL+'/user/me'),/API local/);
+  await assert.rejects(window.fetch(MEDIA_PROD+'/abort'),{name:'AbortError'});
+  assert.equal((await window.fetch(MEDIA_PROD+'/http-error')).status,503);
+});
+test('nenhum consumidor envia opção de rede local em função do modo global',()=>{
+  const dir=path.join(website,'assets','js');
+  function files(folder){return fs.readdirSync(folder,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(path.join(folder,e.name)):[path.join(folder,e.name)]);}
+  for(const file of files(dir).filter(p=>p.endsWith('.js')&&!p.endsWith('api-config.js')))assert.doesNotMatch(fs.readFileSync(file,'utf8'),/targetAddressSpace/,file);
 });

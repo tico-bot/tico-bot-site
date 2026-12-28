@@ -566,10 +566,9 @@
       $('perfil-numero').textContent = telefone
         ? (telefone.startsWith('+') ? telefone : `+${telefone}`)
         : '—';
-      if (u.bio) {
-        $('perfil-bio').textContent = u.bio;
-        show('perfil-bio');
-      }
+      $('perfil-bio').textContent = u.bio || '';
+      if (u.bio) show('perfil-bio');
+      else hide('perfil-bio');
       const tier = tierLevel(u.level);
       $('stat-level').innerHTML = `
         ${u.level ?? '—'}
@@ -601,8 +600,9 @@
       const pct = Math.min(100, Math.max(0, Number.isFinite(pctCalculado) ? Math.floor(pctCalculado) : 0));
       $('xp-atual-txt').textContent = `${fmtNum(xpAtualNivel)} / ${fmtNum(xpNecessarioNivel)} XP neste nível`;
       $('xp-prox-txt').textContent  = `Nível ${nivelAtual + 1}: ${fmtNum(xpParaProximo)} XP total`;
+      $('barra-xp').parentElement?.setAttribute('aria-valuenow', String(pct));
       requestAnimationFrame(() => {
-        setTimeout(() => { $('barra-xp').style.width = pct + '%'; }, 150);
+        $('barra-xp').style.width = pct + '%';
       });
       // Falha em Chart.js não pode interromper o restante do perfil.
       try { renderChartXP(u.xpHistory || {}); }
@@ -641,6 +641,8 @@
         return;
       }
 
+      hide('tela-erro');
+      $('profile-refresh-status').hidden = true;
       show('tela-loading');
 
       let cachedProfileAvailable = false;
@@ -679,6 +681,8 @@
             hide('tela-loading');
             show('painel');
             preencherPerfil(profile);
+            $('profile-refresh-status').textContent = 'Atualizando suas informações em segundo plano…';
+            $('profile-refresh-status').hidden = false;
             const navCassino = document.getElementById('nav-cassino');
             if (navCassino) navCassino.style.display = 'flex';
           }
@@ -698,6 +702,13 @@
             headers: { 'Authorization': `Bearer ${jwtSalvo}` },
           });
           meData = await meRes.json().catch(() => ({}));
+        }
+
+        if (sessionStorage.getItem('piro_jwt') !== jwtSalvo) {
+          hide('painel');
+          hide('tela-loading');
+          window.location.replace('perfil.html');
+          return;
         }
 
         if (meRes && !meRes.ok) {
@@ -726,16 +737,20 @@
         hide('tela-loading');
         show('painel');
         preencherPerfil(meData);
+        $('profile-refresh-status').hidden = true;
 
         const navCassino = document.getElementById('nav-cassino');
         if (navCassino) navCassino.style.display = 'flex';
 
       } catch (err) {
-        if (cachedProfileAvailable) {
+        if (cachedProfileAvailable && sessionStorage.getItem('piro_jwt') === jwtSalvo) {
           hide('tela-loading');
           show('painel');
+          $('profile-refresh-status').textContent = 'Exibindo a última atualização. Recarregue a página para tentar sincronizar novamente.';
+          $('profile-refresh-status').hidden = false;
           return;
         }
+        hide('painel');
         hide('tela-loading');
         $('erro-msg').textContent = err.message || 'Erro desconhecido.';
         show('tela-erro');
@@ -864,5 +879,6 @@
     document.getElementById('btn-sair-conta')?.addEventListener('click', sairConta);
     document.getElementById('btn-apagar-conta')?.addEventListener('click', apagarConta);
 
+    $('profile-retry').addEventListener('click', () => init());
     configurarVisibilidadeEstatisticas();
     init();

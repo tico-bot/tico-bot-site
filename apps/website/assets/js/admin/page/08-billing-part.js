@@ -24,6 +24,7 @@
       basic: 'Plano Básico',
       support: 'Tico VIP',
       transfer: 'Transferência',
+      community: 'Tico VIP Comunidade',
     });
     const BILLING_KIND_LABELS = Object.freeze({
       new: 'Nova contratação',
@@ -102,14 +103,17 @@
         const kind = BILLING_KIND_LABELS[payment.kind] || payment.kind || '';
         const group = escapeHtml(payment.groupName || payment.groupId || 'Convite pendente');
         const date = billingDate(payment.paymentReportedAt || payment.createdAt, true);
-        const statusLabel = payment.status === 'approved' && payment.fulfillmentStatus === 'awaiting_invite'
+        const canResume = payment.status === 'approved' && payment.canRetryFulfillment === true;
+        const needsReview = payment.status === 'pending_review' && !payment.freeTransfer && Number(payment.amountCents) > 0;
+        const statusLabel = payment.fulfillmentBlocked === true ? 'Ativação pendente' : payment.status === 'approved' && payment.fulfillmentStatus === 'awaiting_invite'
           ? 'Aprovado · falta convite'
           : '';
-        const actions = payment.status === 'pending_review'
+        const actions = needsReview
           ? '<div class="billing-row-actions">' +
             '<button type="button" class="billing-action billing-action--approve" data-billing-action="approve" data-request-id="' + requestId + '">Aprovar</button>' +
             '<button type="button" class="billing-action billing-action--reject" data-billing-action="reject" data-request-id="' + requestId + '">Recusar</button>' +
             '</div>'
+          : canResume ? '<div class="billing-row-actions"><button type="button" class="billing-action billing-action--approve" data-billing-action="resume" data-request-id="' + requestId + '">Retomar ativação</button></div>'
           : '<span class="billing-cell-sub">Sem acções</span>';
         return '<tr>' +
           '<td><span class="billing-cell-main">' + requestId + '</span><span class="billing-cell-sub">' + escapeHtml(kind) + '</span></td>' +
@@ -239,8 +243,10 @@
     }
 
     async function billingPaymentAction(requestId, action) {
-      const actionLabel = action === 'approve' ? 'aprovar o pagamento' : 'recusar o pagamento';
-      const question = action === 'approve'
+      const actionLabel = action === 'resume' ? 'retomar a ativação' : action === 'approve' ? 'aprovar o pagamento' : 'recusar o pagamento';
+      const question = action === 'resume'
+        ? 'Retomar o processamento do pedido ' + requestId + '? O recebimento, quando aplicável, já foi confirmado. Esta ação não gera outra cobrança nem confirma o Pix novamente.'
+        : action === 'approve'
         ? 'O Tico irá concluir a aprovação e, quando o convite estiver válido, executar o processo de entrada/activação no grupo. Confirmas a aprovação de ' + requestId + '?'
         : 'O pedido ' + requestId + ' será recusado e o cliente será avisado. Confirmas esta decisão?';
       abrirModal('Confirmar ' + actionLabel, question, async () => {
@@ -248,7 +254,7 @@
         buttons.forEach(button => { button.disabled = true; });
         try {
           await billingRequest('payment-action', { requestId, action });
-          toast(action === 'approve' ? 'Pagamento aprovado.' : 'Pagamento recusado.');
+          toast(action === 'resume' ? 'Ativação retomada. Confira o estado atualizado.' : action === 'approve' ? 'Pagamento aprovado.' : 'Pagamento recusado.');
           await billingRefreshAll();
         } catch (error) {
           toast(error.message || 'Não foi possível concluir a operação.', 'erro');
@@ -316,6 +322,10 @@
       if (!button || button.disabled) return;
       const requestId = button.dataset.requestId;
       const payment = billingPaymentRows.find(row => row.requestId === requestId);
-      if (!payment || payment.status !== 'pending_review') return;
-      void billingPaymentAction(requestId, button.dataset.billingAction);
+      if (!payment) return;
+      const action = button.dataset.billingAction;
+      if (action === 'resume') {
+        if (payment.status !== 'approved' || payment.canRetryFulfillment !== true) return;
+      } else if (!['approve', 'reject'].includes(action) || payment.status !== 'pending_review' || payment.freeTransfer || !(Number(payment.amountCents) > 0)) return;
+      void billingPaymentAction(requestId, action);
     });

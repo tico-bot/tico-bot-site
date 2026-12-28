@@ -28,44 +28,51 @@
     });
 
     /* ===== ECONOMIA DO USUÁRIO ===== */
-    async function ajustarGold(operacao) {
-      if (!usuarioAtual) return;
-      const jid   = $('usr-acao-grupo').value;
-      const valor = parseInt($('usr-gold-valor').value, 10);
+    function obterMotivoEconomia(input) {
+      const motivo = input?.value.trim() || '';
+      if (motivo.length < 15 || motivo.length > 240) {
+        toast('Informe um motivo administrativo de 15 a 240 caracteres.', 'erro');
+        input?.focus();
+        return null;
+      }
+      return motivo;
+    }
 
-      if (!jid)             { toast('Selecione um grupo.', 'erro'); return; }
-      if (!valor || valor <= 0) { toast('Digite uma quantidade válida.', 'erro'); return; }
+    async function ajustarGold() {
+      if (!usuarioAtual) return;
+      const jid = $('usr-acao-grupo').value;
+      const valor = Number($('usr-gold-valor').value);
+      if (!jid) { toast('Selecione um grupo.', 'erro'); return; }
+      if (!Number.isSafeInteger(valor) || valor <= 0) { toast('Digite uma quantidade inteira positiva.', 'erro'); return; }
+      const motivo = obterMotivoEconomia($('usr-gold-motivo'));
+      if (!motivo) return;
 
       const nomeU = usuarioAtual.nome || usuarioAtual.idWhatsApp;
       const nomeG = $('usr-acao-grupo').selectedOptions[0]?.text || jid;
-
       confirmarAcaoUsuario(
-        operacao === 'dar' ? 'Dar Prata' : 'Remover Prata',
-        operacao === 'dar'
-          ? `Dar ${formatNum(valor)} de Prata para ${nomeU} em "${nomeG}"?`
-          : `Remover ${formatNum(valor)} de Prata de ${nomeU} em "${nomeG}"?`,
+        'Correção de saldo em Prata',
+        'Remover ' + formatNum(valor) + ' de Prata de ' + nomeU + ' em "' + nomeG + '"?',
         async (alvo) => {
           try {
-            const res = await fetch(`${API}/admin/usuario/${encodeURIComponent(alvo)}/gold`, {
-              method: 'PATCH',
-              headers: adminHeaders(),
-              body: JSON.stringify({ idGrupo: jid, valor, operacao })
+            const res = await fetch(API + '/admin/usuario/' + encodeURIComponent(alvo) + '/gold', {
+              method: 'PATCH', headers: adminHeaders(),
+              body: JSON.stringify({ idGrupo: jid, valor, operacao: 'remover', motivo })
             });
-            if (!res.ok) throw new Error();
-            toast(`✅ Saldo em Prata ${operacao === 'dar' ? 'adicionado' : 'removido'} com sucesso.`);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Erro ao corrigir saldo em Prata.');
+            toast(data.auditoriaPendente ? 'Correção executada; confira a auditoria.' : 'Correção de saldo registrada.');
             atualizarUsuarioSelecionado(alvo);
-          } catch {
-            toast('Erro ao ajustar saldo em Prata.', 'erro');
-          }
+          } catch (error) { toast(error.message || 'Erro ao corrigir saldo em Prata.', 'erro'); }
         }
       );
     }
 
-    $('btn-dar-gold').addEventListener('click',     () => ajustarGold('dar'));
-    $('btn-remover-gold').addEventListener('click', () => ajustarGold('remover'));
+    $('btn-remover-gold').addEventListener('click', ajustarGold);
 
     $('btn-resetar-gold-usuario').addEventListener('click', () => {
       if (!usuarioAtual) return;
+      const motivo = obterMotivoEconomia($('usr-gold-motivo'));
+      if (!motivo) return;
       const nomeU = usuarioAtual.nome || usuarioAtual.idWhatsApp;
       confirmarAcaoUsuario(
         'Zerar Prata',
@@ -73,13 +80,14 @@
         async (alvo) => {
           try {
             const res = await fetch(`${API}/admin/usuario/${encodeURIComponent(alvo)}/gold/reset`, {
-              method: 'DELETE', headers: adminHeaders()
+              method: 'DELETE', headers: adminHeaders(), body: JSON.stringify({ motivo })
             });
-            if (!res.ok) throw new Error();
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Erro ao zerar saldo.');
             toast('✅ Saldo em Prata zerado em todos os grupos.');
             atualizarUsuarioSelecionado(alvo);
-          } catch {
-            toast('Erro ao zerar saldo em Prata.', 'erro');
+          } catch (error) {
+            toast(error.message || 'Erro ao zerar saldo em Prata.', 'erro');
           }
         }
       );
@@ -89,12 +97,14 @@
       if (!usuarioAtual) return;
       const idGrupoOrigem = $('transfer-grupo-origem').value;
       const destino       = $('transfer-destino').value.trim();
-      const valor         = parseInt($('transfer-valor').value, 10);
+      const valor         = Number($('transfer-valor').value);
 
       if (!idGrupoOrigem)       { toast('Selecione o grupo de origem.', 'erro'); return; }
       if (!destino)             { toast('Digite o número/JID de destino.', 'erro'); return; }
-      if (!valor || valor <= 0) { toast('Digite uma quantidade válida.', 'erro'); return; }
+      if (!Number.isSafeInteger(valor) || valor <= 0) { toast('Digite uma quantidade válida.', 'erro'); return; }
 
+      const motivo = obterMotivoEconomia($('usr-gold-motivo'));
+      if (!motivo) return;
       const jidDestino = destino.includes('@') ? destino : `${destino}@s.whatsapp.net`;
       const nomeOrigem = usuarioAtual.nome || usuarioAtual.idWhatsApp;
       const nomeGrupo  = $('transfer-grupo-origem').selectedOptions[0]?.text || idGrupoOrigem;
@@ -111,18 +121,19 @@
                 idGrupo: idGrupoOrigem,
                 idOrigem: alvo,
                 idDestino: jidDestino,
-                valor
+                valor, motivo
               })
             });
-            if (!res.ok) throw new Error();
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Erro ao transferir Prata.');
             toast(`✅ Transferência de ${formatNum(valor)} Prata concluída com sucesso.`);
             if (usuarioAtual?.idWhatsApp === alvo) {
               $('transfer-destino').value = '';
               $('transfer-valor').value = '';
             }
             atualizarUsuarioSelecionado(alvo);
-          } catch {
-            toast('Erro ao transferir saldo em Prata.', 'erro');
+          } catch (error) {
+            toast(error.message || 'Erro ao transferir saldo em Prata.', 'erro');
           }
         }
       );

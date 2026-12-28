@@ -99,3 +99,19 @@ test('transforma falhas de transporte em indisponibilidade sem expor detalhes', 
       !error.message.includes('sensitive internal socket detail')
   );
 });
+
+test('economy corrections use signed central endpoint and preserve safe policy rejection', async () => {
+  process.env.NODE_ENV = 'production';
+  process.env.BOT_INTERNAL_API_URL = 'https://bot.example/internal/bot';
+  process.env.BOT_BRIDGE_SECRET = SECRET;
+  let request;
+  global.fetch = async (url, options) => {
+    request = { url: new URL(url), options };
+    return new Response(JSON.stringify({ error: 'Prata nao esta a venda.' }), { status: 403 });
+  };
+  const payload = { actorId: '5511000000001@s.whatsapp.net', action: 'remove', payload: { operacao: 'dar' } };
+  await assert.rejects(bridge.runEconomyCorrection(payload), error => error.statusCode === 403 && /Prata nao esta/.test(error.message));
+  assert.equal(request.url.href, 'https://bot.example/internal/bot/economy/correction');
+  assert.deepEqual(JSON.parse(request.options.body), payload);
+  assert.match(request.options.headers['X-Tico-Signature'], /^[a-f0-9]{64}$/);
+});

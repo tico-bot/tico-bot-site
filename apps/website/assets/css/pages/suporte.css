@@ -1,0 +1,102 @@
+.support {
+  color: #e8efeb;
+  max-width: 1080px;
+  margin: 0 auto 4rem;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color-scheme: dark;
+}
+.support [hidden] { display: none !important; }
+.support-grid, .support-summary, .support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  margin: 1rem 0;
+}
+.support-grid { align-items: flex-end; }
+.support-grid .tico-select { margin-top: .35rem; }
+@media (min-width: 621px) {
+  #support-admin { padding-top: 1.5rem; }
+}
+.support-summary span {
+  background: #17221d;
+  border-radius: 2rem;
+  color: #b8dbc8;
+  font-size: .84rem;
+  padding: .3rem .75rem;
+}
+.support label {
+  display: block;
+  flex: 1 1 155px;
+  min-width: 0;
+  color: #b4c2bb;
+  font-size: .9rem;
+  margin: .6rem 0;
+}
+.support :is(input, textarea, select, button) {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: .7rem;
+  border-radius: .65rem;
+  border: 1px solid #35413b;
+  color: inherit;
+  background: #0d1110;
+  font: inherit;
+}
+.support :is(input, textarea, select) { display: block; width: 100%; margin-top: .35rem; }
+.support textarea { min-height: 7rem; resize: vertical; }
+.support button { cursor: pointer; background: #153826; color: #adf4ce; transition: background .18s; }
+.support button:hover { background: #22523b; }
+.support button:disabled { opacity: .6; cursor: wait; }
+.support .support-title { text-align: left; background: transparent; border: 0; padding: 0; font-weight: 650; }
+.support-card { background: #111614; border: 1px solid #28332c; padding: clamp(1rem, 3vw, 1.5rem); border-radius: 1rem; margin: .8rem 0; }
+.support-card p { white-space: pre-wrap; margin: .55rem 0; }
+.support-card h2 { margin: 1rem 0; }
+.support-card small, .support-status { color: #abbcb2; display: block; }
+.support output { display: block; color: #ffc5a3; margin: .5rem 0; }
+.support-status:empty { display: none; }
+@media (max-width: 620px) {
+  #painel:has(#aba-suporte:not(.hidden)) .abas-mobile { margin-top: 50px; }
+  #support-admin { padding-bottom: 5rem; }
+}
+
+/* The client and global Admin keep the same ticket controller; customer-only
+   layout rules are scoped to avoid changing the owner's admin workspace. */
+.customer-support-intro { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:25px; }
+.customer-support-intro .tico-ui-card { display:flex;flex-direction:column;gap:8px; }
+.customer-support-intro strong { font:600 1.15rem/1.35 var(--tico-font-display);color:var(--tico-ui-text); }
+.customer-support-intro p { font-size:.85rem;line-height:1.55; }
+.customer-support-intro .com-text-link { margin-top:auto; }
+#support-client { max-width:none; margin-bottom:32px; }
+#support-client .support-summary { gap:8px; margin:14px 0 20px; }
+#support-client .support-summary strong { font-size:1rem; margin-right:5px; }
+#support-client .support-summary span { border:1px solid #3c4e42; padding:7px 12px; }
+#support-client .support-filters { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:end;margin:0 0 17px; }
+#support-client .support-filter-heading { grid-column:1/-1; }
+#support-client .support-filter-heading h2 { font-size:1.65rem;margin:7px 0 5px; }
+#support-client .support-filter-heading p { font-size:.85rem; }
+#support-client .support-filters label { margin:0;font-weight:600; }
+#support-client :is(input,textarea,select) { min-height:49px;background:var(--tico-ui-input)!important;color:var(--tico-ui-text)!important; border-color:#414141!important;font-size:1rem; }
+#support-client :is(input,textarea,select):focus { border-color:var(--tico-accent)!important;box-shadow:0 0 0 3px #b8e9cc19!important; }
+#support-client .support-card { background:var(--tico-ui-surface);border-color:var(--tico-ui-border);padding:19px; }
+#support-client .support-ticket-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px; }
+#support-client .support-ticket-list .support-card { margin:0;display:grid;gap:9px; }
+#support-client .support-title { font:600 1.06rem/1.45 var(--tico-font-display);color:#f6f6f6;background:transparent;border:0;min-height:34px; }
+#support-client .support-title:hover { color:var(--tico-accent);background:transparent;text-decoration:underline; }
+#support-client .support-ticket-tags { display:flex;flex-wrap:wrap;gap:7px; }
+#support-client .support-tag { display:inline-flex;border:1px solid #414141;background:#202020;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:600; }
+#support-client .support-tag--vip,#support-client .support-tag--status[data-status="resolved"] { color:var(--tico-accent);background:#17251c;border-color:#465e4d; }
+#support-client .support-tag--status[data-status="waiting"],#support-client .support-tag--status[data-status="review"] { color:#ffdfa0;background:#302719;border-color:#7d673e; }
+#support-client .support-status:not(:empty) { padding:13px 15px;border-radius:10px;background:#171717;border:1px solid #373737;margin:12px 0; }
+#support-client .support-detail { margin:0 0 20px;border-color:#3b4c40; }
+#support-client .support-detail h2 { font-size:1.75rem; }
+#support-client .support-detail form { max-width:720px; }
+#support-client button:not(.support-title) { background:#202020;color:#f3f3f3;border:1px solid #454545;min-height:44px; }
+#support-client button:not(.support-title):hover:not(:disabled) { border-color:var(--tico-accent); }
+#support-client button[type="submit"] { background:#f2f2f2!important;color:#0b0b0b!important;border-color:#f2f2f2!important;font-weight:700; }
+#support-client button[type="submit"]:hover:not(:disabled) { background:var(--tico-accent)!important;border-color:var(--tico-accent)!important; }
+#support-client .support-timeline { border-left:1px solid #3c4e42;margin:20px 0;padding-left:15px; }
+#support-client .support-timeline-entry { padding:12px 15px;border:1px solid #303030;border-radius:10px;margin:10px 0;background:#101010; }
+#support-client .support-timeline h3 { font-size:1rem; }
+@media(max-width:720px){.customer-support-intro{grid-template-columns:1fr;gap:9px;}#support-client .support-filters,#support-client .support-ticket-list{grid-template-columns:1fr;}.customer-support-intro .tico-ui-card{padding:16px;}#support-client .support-card{padding:16px;}}

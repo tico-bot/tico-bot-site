@@ -4,6 +4,43 @@
   const VIEWS = Object.freeze(['overview', 'profile', 'discovery', 'matches', 'safety']);
   let discoveryReturnFocus = null;
 
+  function setFeedback(id, message, type = '') {
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.textContent = message || '';
+    element.dataset.state = type;
+  }
+
+  function setBusy(button, busy, busyText = 'Processando…') {
+    if (!button) return;
+    const label = button.querySelector('[data-busy-label]') || button;
+    if (busy) {
+      if (!button.disabled) button.dataset.originalText = label.textContent;
+      label.textContent = busyText;
+      button.disabled = true;
+    } else {
+      label.textContent = button.dataset.originalText || label.textContent;
+      button.disabled = false;
+    }
+  }
+
+  function notify(message, type = 'info', loginLink = false) {
+    const alert = document.getElementById('ppp-page-alert');
+    if (!alert) return;
+    alert.replaceChildren();
+    alert.dataset.state = type;
+    const text = document.createElement('span');
+    text.textContent = message;
+    alert.append(text);
+    if (loginLink) {
+      const link = document.createElement('a');
+      link.href = 'login.html';
+      link.textContent = ' Fazer login';
+      alert.append(link);
+    }
+    alert.hidden = !message;
+  }
+
   function openDiscovery() {
     const screen = document.getElementById('ppp-discovery-screen');
     if (!screen || !screen.hidden) return;
@@ -14,6 +51,7 @@
     const app = document.querySelector('main');
     if (app) app.inert = true;
     document.querySelector('.tico-floating-nav')?.setAttribute('inert', '');
+    document.querySelector('.ppp-topbar')?.setAttribute('inert', '');
     document.getElementById('ppp-discovery-back')?.focus();
   }
 
@@ -26,6 +64,7 @@
     const app = document.querySelector('main');
     if (app) app.inert = false;
     document.querySelector('.tico-floating-nav')?.removeAttribute('inert');
+    document.querySelector('.ppp-topbar')?.removeAttribute('inert');
     const target = discoveryReturnFocus?.isConnected
       ? discoveryReturnFocus
       : document.getElementById('ppp-discovery-load');
@@ -47,7 +86,7 @@
         return;
       }
       if (event.key !== 'Tab') return;
-      const focusable = [...screen.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), [tabindex]:not([tabindex="-1"])')];
+      const focusable = [...screen.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), [tabindex]:not([tabindex="-1"])')].filter(node => !node.closest('[hidden]') && !node.closest('[inert]'));
       if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -111,5 +150,5 @@
     selectView('overview');
   }
 
-  window.TicoPPPUI = Object.freeze({ init, openDiscovery, closeDiscovery });
+  window.TicoPPPUI = Object.freeze({ init, openDiscovery, closeDiscovery, setFeedback, setBusy, notify });
 })();

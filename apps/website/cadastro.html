@@ -10,13 +10,15 @@
   <link rel="icon" href="favicon.png" type="image/png" />
   <title>Criar conta — Tico Bot</title>
   <link rel="stylesheet" href="assets/css/pages/auth.css" />
-  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
-  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote2" />
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
   <link rel="stylesheet" href="assets/css/pages/auth-pro.css" />
+  <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/pages/auth-commercial.css?v=20261228-nav-lote2" />
 </head>
-<body class="auth-page">
+<body class="auth-page commercial-page auth-commercial">
 <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
   <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
   <a class="tico-floating-nav__item" href="perfil.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
@@ -26,64 +28,68 @@
   <a class="tico-floating-nav__item" href="Jogos/cassino.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
   <a class="tico-floating-nav__item" href="admin.html" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
 </nav>
-  <main class="auth-shell auth-shell--register">
+  <a class="com-skip" href="#conteudo">Ir para o formulário</a>
+  <header class="com-header auth-commercial-header">
+    <div class="com-container com-nav">
+      <a href="tico.html" class="com-brand" aria-label="Tico Bot, apresentação"><img src="favicon.png" alt="" width="34" height="34" /><span>Tico<span class="com-brand-muted"> Bot</span></span></a>
+      <nav class="com-nav-links" aria-label="Navegação comercial">
+        <a href="tico.html">Apresentação</a><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a>
+      </nav>
+      <a class="com-btn com-btn--nav" href="login.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#user-round"></use></svg><span>Entrar</span></a>
+    </div>
+  </header>
+  <main class="auth-shell auth-shell--register" id="conteudo">
     <aside class="auth-showcase" aria-label="Informações sobre a criação da conta">
-      <div class="auth-showcase-top">
-        <a class="auth-brand-lockup" href="index.html" aria-label="Tico Bot — página inicial">
-          <span class="auth-brand-symbol"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#bot"></use></svg></span>
-          <span><span class="auth-brand-name">Tico Bot</span><span class="auth-brand-caption">Plataforma da comunidade</span></span>
-        </a>
-      </div>
       <div class="auth-showcase-copy">
-        <span class="auth-showcase-kicker">NOVO MEMBRO</span>
-        <h1>Crie sua conta com segurança.</h1>
-        <p>Confirme que o número é seu, escolha suas credenciais e tenha acesso à sua área pessoal do Tico Bot.</p>
+        <span class="com-eyebrow">FAÇA PARTE DO TICO</span>
+        <h1>Comece sua <span>jornada.</span></h1>
+        <p>Uma conta gratuita para acompanhar seu perfil, seus grupos e tudo o que acontece na comunidade.</p>
         <div class="auth-benefits">
           <div class="auth-benefit">
             <span class="auth-benefit-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#message-square"></use></svg></span>
-            <span><strong>Confirmação pelo WhatsApp</strong><small>O código é entregue na conversa privada com o Tico.</small></span>
+            <span><strong>01 · Confirme seu número</strong><small>Envie /codigo no privado do Tico e receba seu código.</small></span>
           </div>
           <div class="auth-benefit">
             <span class="auth-benefit-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span>
-            <span><strong>Verificação de uso único</strong><small>O código expira e não pode ser reutilizado.</small></span>
+            <span><strong>02 · Crie suas credenciais</strong><small>Escolha seu nome, usuário e uma senha exclusiva.</small></span>
           </div>
           <div class="auth-benefit">
             <span class="auth-benefit-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#key-round"></use></svg></span>
-            <span><strong>Senha protegida</strong><small>Defina uma senha forte e exclusiva.</small></span>
+            <span><strong>03 · Acesse a plataforma</strong><small>Entre na sua conta e descubra os recursos do Tico.</small></span>
           </div>
         </div>
       </div>
-      <p class="auth-showcase-note">TICO BOT · CADASTRO DE CONTA</p>
+      <p class="auth-showcase-note"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#check-circle"></use></svg> Cadastro gratuito · Verificação pelo WhatsApp</p>
     </aside>
 
     <section class="auth-panel auth-panel--register" aria-labelledby="register-title">
       <header class="auth-panel-heading">
-        <span class="auth-panel-kicker">CADASTRO DE MEMBRO</span>
-        <h2 id="register-title">Criar sua conta</h2>
-        <p>Preencha as etapas abaixo. Os dados são validados antes de concluir o cadastro.</p>
+        <span class="auth-panel-kicker">CRIE SUA CONTA GRATUITA</span>
+        <h2 id="register-title">Criar conta</h2>
+        <p>Confirme seu WhatsApp e defina seus dados de acesso.</p>
       </header>
 
       <form id="cadastroForm" class="auth-form" novalidate>
         <section class="auth-form-section" aria-labelledby="register-phone-title">
           <div class="auth-section-heading">
             <span class="auth-step-number">01</span>
-            <div><h3 id="register-phone-title">Confirme seu WhatsApp</h3><p>Envie um código para o número que será associado à conta.</p></div>
+            <div><h3 id="register-phone-title">Verificação do WhatsApp</h3><p>Confirme que este número pertence a você.</p></div>
           </div>
+          <div class="auth-code-guide" id="code-guide"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#message-square"></use></svg><div><strong>Como receber seu código</strong><p>Abra a conversa privada com o Tico e envie <code>/codigo</code>. O código de 6 dígitos expira em 10 minutos.</p></div></div>
           <div class="auth-fields-grid">
             <div class="field-group">
               <label for="idWhatsApp">Número do WhatsApp</label>
               <input id="idWhatsApp" name="telephone" type="tel" placeholder="+351 912 345 678"
                 autocomplete="tel" inputmode="tel" maxlength="24" aria-describedby="whatsapp-hint" required />
-              <span class="field-hint" id="whatsapp-hint">Informe o código do país (DDI) e o número completo. Pode usar +, espaços, parênteses e hífen.</span>
-              <p class="field-hint">Para receber o código, abra o privado do Tico Bot e envie <strong>/codigo</strong>. O código será enviado nesta conversa e expira em 10 minutos.</p>
+              <span class="field-hint" id="whatsapp-hint">Informe o DDI e o número completo, com DDD quando aplicável.</span>
             </div>
 
             <div class="field-group">
               <label for="codigo">Código de verificação</label>
               <input id="codigo" name="one-time-code" type="text" placeholder="Código com 6 dígitos"
                 autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6"
-                aria-describedby="code-hint" required />
-              <span class="field-hint" id="code-hint">Solicite no privado do Tico com /codigo. Expira em 10 minutos e só pode ser usado uma vez.</span>
+                aria-describedby="code-hint code-guide" required />
+              <span class="field-hint" id="code-hint">Código de uso único. Nunca o compartilhe.</span>
             </div>
           </div>
         </section>
@@ -91,39 +97,39 @@
         <section class="auth-form-section" aria-labelledby="register-credentials-title">
           <div class="auth-section-heading">
             <span class="auth-step-number">02</span>
-            <div><h3 id="register-credentials-title">Defina suas credenciais</h3><p>Esses dados serão usados para entrar na plataforma.</p></div>
+            <div><h3 id="register-credentials-title">Dados da sua conta</h3><p>Defina como você será identificado e como fará login.</p></div>
           </div>
           <div class="auth-fields-grid">
             <div class="field-group">
               <label for="displayName">Nome de exibição</label>
               <input id="displayName" name="displayName" type="text" placeholder="Como deseja aparecer no Tico"
                 autocomplete="name" minlength="2" maxlength="40" required />
-              <span class="field-hint">Seu nome será mostrado no perfil e poderá ser alterado depois.</span>
+              <span class="field-hint">Nome que aparece no seu perfil.</span>
             </div>
             <div class="field-group">
-              <label for="email">Email</label>
+              <label for="email">E-mail</label>
               <input id="email" name="email" type="email" placeholder="seu@email.com"
                 autocomplete="email" maxlength="254" required />
               <span class="field-hint">Use um endereço de email válido.</span>
             </div>
 
-            <div class="field-group">
+            <div class="field-group auth-field-full">
               <label for="username">Nome de usuário</label>
               <input id="username" name="username" type="text" placeholder="seu_usuario"
-                autocomplete="username" maxlength="30" minlength="3" required />
-              <span class="field-hint">3 a 30 caracteres. Letras, números e _</span>
+                autocomplete="username" maxlength="30" minlength="3" aria-describedby="username-hint" required />
+              <span class="field-hint" id="username-hint">3 a 30 caracteres: letras, números ou _.</span>
             </div>
 
             <div class="field-group">
               <label for="password">Senha</label>
               <div class="password-wrap">
                 <input id="password" name="new-password" type="password" placeholder="Mínimo de 10 caracteres"
-                  autocomplete="new-password" minlength="10" maxlength="128" required />
+                  autocomplete="new-password" minlength="10" maxlength="128" aria-describedby="password-hint" required />
                 <button type="button" class="toggle-pw" aria-label="Mostrar senha" aria-controls="password" aria-pressed="false">
                   <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#eye"></use></svg>
                 </button>
               </div>
-              <span class="field-hint">Mínimo de 10 caracteres e máximo de 72 bytes em UTF-8.</span>
+              <span class="field-hint" id="password-hint">Mínimo de 10 caracteres. Máximo de 72 bytes em UTF-8.</span>
             </div>
 
             <div class="field-group">
@@ -142,23 +148,35 @@
         <div id="cadastroMsg" class="auth-message hidden" role="status" aria-live="polite"></div>
 
         <button type="submit" class="btn-primary" id="btnCadastrar">
-          <span class="btn-label">Finalizar cadastro</span>
+          <span class="btn-label">Criar minha conta <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></span>
           <span class="btn-spinner hidden" aria-hidden="true"><svg class="tico-icon" viewBox="0 0 24 24" focusable="false"><use href="/assets/icons/tico.svg#loader-circle"></use></svg></span>
         </button>
       </form>
 
-      <p class="auth-footer">Já tem uma conta? <a href="login.html">Entrar</a></p>
+      <div class="auth-footer auth-commercial-alternate">
+        <div><strong>Já faz parte do Tico?</strong><p>Acesse sua conta existente.</p></div>
+        <a class="com-btn" href="login.html">Entrar</a>
+      </div>
       <div class="auth-secure-note"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg><span>O código de verificação é privado e de uso único.</span></div>
     </section>
   </main>
 
+  <footer class="com-footer auth-commercial-footer">
+    <div class="com-container com-footer-inner">
+      <div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Comunidades mais organizadas, dentro e fora do WhatsApp.</p></div>
+      <nav aria-label="Links úteis"><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a><a href="recuperar.html">Recuperar acesso</a></nav>
+      <p class="com-footer-note">Tico Bot · Plataforma independente para comunidades.</p>
+    </div>
+  </footer>
+
   <script src="assets/js/core/icons.js" defer></script>
-  <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
   <script src="assets/js/core/session-cache.js?v=20261213-auth-prefetch" defer></script>
   <script src="assets/js/core/tico-inteligente.js?v=20261213-story-comment-avatars" defer></script>
   <script src="assets/js/core/auth-preloader.js?v=20261213-auth-prefetch" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote2" defer></script>
   <script src="assets/js/auth/auth-ui.js" defer></script>
-  <script src="./assets/js/auth/register.js" defer></script>
+  <script src="./assets/js/auth/register.js?v=20261228-nav-lote1" defer></script>
 </body>
 </html>

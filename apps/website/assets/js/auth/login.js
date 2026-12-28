@@ -13,17 +13,19 @@
 
   let sessionCheckFailed = false;
   const existingToken = sessionStorage.getItem('piro_jwt');
-  if (existingToken) {
+  const checkoutNav = window.TicoCheckoutNavigation;
+  const destination = checkoutNav?.continuation(window.location.search) || 'perfil.html';
+  checkoutNav?.connectAuthLinks?.(document, window.location.search);
+  if (existingToken && !checkoutNav?.forceLogin(window.location.search)) {
     try {
       const response = await window.fetch(API + '/user/me', {
         headers: { Authorization: 'Bearer ' + existingToken, Accept: 'application/json' },
         cache: 'no-store',
         credentials: 'omit',
         signal: typeof window.AbortSignal?.timeout === 'function' ? window.AbortSignal.timeout(6000) : undefined,
-        ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
       });
       if (response.ok) {
-        window.location.replace('perfil.html');
+        window.location.replace(destination);
         return;
       }
       if (response.status === 401 || response.status === 403) {
@@ -143,7 +145,7 @@
       window.dispatchEvent(new Event('tico-auth-session-changed'));
       window.dispatchEvent(new Event('tico-admin-session-changed'));
       localStorage.removeItem('jwt');
-      window.location.replace('perfil.html');
+      window.location.replace(destination);
     } catch {
       showError('Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.');
     } finally {

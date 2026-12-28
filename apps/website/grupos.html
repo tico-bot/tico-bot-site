@@ -7,22 +7,25 @@
   <meta name="theme-color" content="#080b12" />
   <title>Meus grupos — Tico Bot</title>
   <link rel="icon" href="favicon.png" />
-  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
-  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
   <link rel="stylesheet" href="assets/css/pages/group-panel.css" />
   <script src="assets/js/core/auth-pending.js"></script>
-  <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
   <script src="assets/js/core/session-cache.js" defer></script>
-  <script src="assets/js/core/auth-guard.js" defer></script>
+  <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261228-account-preload" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-nav-lote1" defer></script>
   <script src="assets/js/core/icons.js" defer></script>
-  <script src="assets/js/core/floating-nav.js" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote1" defer></script>
   <script src="assets/js/core/group-panel-api.js" defer></script>
   <script src="assets/js/pages/group-panel.js" defer></script>
 </head>
-<body class="group-panel">
+<body class="group-panel" data-tico-preload="account">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
     <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
     <a class="tico-floating-nav__item" href="perfil.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
@@ -50,6 +53,7 @@
         <nav class="gp-tabs" aria-label="Seções do painel">
           <button type="button" data-section="overview" aria-current="page">Visão geral</button>
           <button type="button" data-section="security">Segurança</button>
+          <button type="button" data-section="automation">Automações</button>
           <button type="button" data-section="settings">Configurações</button>
           <button type="button" data-section="members">Membros</button>
           <button type="button" data-section="activity">Atividade</button>

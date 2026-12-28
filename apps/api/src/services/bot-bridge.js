@@ -82,8 +82,10 @@ async function request(endpoint, payload = {}) {
   }
 
   if (!response.ok) {
-    const status = [400, 409, 422, 503].includes(response.status) ? response.status : 502;
-    const message = status === 409 || status === 422
+    const economy = endpoint === 'economy/correction';
+    const accepted = economy ? [400, 403, 404, 409, 422, 503] : [400, 409, 422, 503];
+    const status = accepted.includes(response.status) ? response.status : 502;
+    const message = (economy && accepted.includes(status)) || status === 409 || status === 422
       ? (typeof result.error === 'string' && result.error.length <= 240
         ? result.error
         : 'A operação não pôde ser concluída pelo serviço de cobrança.')
@@ -112,4 +114,5 @@ module.exports = {
   listBillingPayments: payload => request('billing/payments', payload),
   listBillingSubscriptions: payload => request('billing/subscriptions', payload),
   runBillingPaymentAction: payload => request('billing/payment-action', payload),
+  runEconomyCorrection: payload => request('economy/correction', payload),
 };

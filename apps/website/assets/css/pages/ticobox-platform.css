@@ -1,0 +1,139 @@
+/* TicoBox: layout do Lote 5. Camada local, sem alterar o visual de Stories em outras páginas. */
+body.ticobox-platform {margin:0;background:#0d0d0d;color:var(--tico-ui-text);font-family:var(--tico-font);}
+.ticobox-platform .top-nav {background:#0e0e0e;border-bottom:1px solid var(--tico-ui-border);}
+.ticobox-platform .top-nav .nav-inner {width:min(1190px,calc(100% - 48px));margin:0 auto;gap:12px;min-height:66px;}
+.ticobox-platform .ticobox-top-actions {display:flex;align-items:center;gap:9px;min-width:0;}
+.ticobox-platform .ticobox-top-link,.ticobox-platform .ticobox-profile-link {display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;color:var(--tico-accent);background:#1b2820;border:1px solid #3d5444;border-radius:10px;padding:10px 14px;min-height:42px;font-size:.8rem;font-weight:650;white-space:nowrap;}
+.ticobox-platform .ticobox-top-link:hover,.ticobox-platform .ticobox-profile-link:hover {background:#27382d;}
+.ticobox-platform .ticobox-top-link .tico-icon,.ticobox-platform .ticobox-profile-link .tico-icon {width:16px;height:16px;}
+.ticobox-platform .ticobox-page {width:min(1190px,calc(100% - 48px));padding:34px 0 130px;}
+.ticobox-platform .ticobox-page-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:16px;margin:0 0 25px;}
+.ticobox-platform .ticobox-page-heading .ticobox-eyebrow,.ticobox-platform .ticobox-page-heading h1,.ticobox-platform .ticobox-page-heading p {grid-column:1;}
+.ticobox-platform .ticobox-page-heading h1 {font:700 clamp(2.4rem,5vw,3.6rem)/1.08 var(--tico-font-display);margin:7px 0 8px;}
+.ticobox-platform .ticobox-page-heading p {font-size:.93rem;color:var(--tico-ui-muted);}
+.ticobox-platform .ticobox-profile-link {grid-column:2;grid-row:2 / 4;align-self:end;}
+.ticobox-platform .ticobox-eyebrow,.ticobox-platform .ticobox-section-kicker {color:var(--tico-accent);font:700 .68rem/1.4 var(--tico-font);letter-spacing:.12em;}
+.ticobox-layout {display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,2fr);gap:18px;align-items:start;}
+.ticobox-sidebar,.ticobox-workspace {min-width:0;}
+.ticobox-platform .ticobox-share-card,.ticobox-platform .ticobox-settings-card,.ticobox-platform .ticobox-panel,.ticobox-platform .ticobox-public-card {border:1px solid var(--tico-ui-border);border-radius:17px;background:var(--tico-ui-surface);box-shadow:none;}
+.ticobox-platform .ticobox-share-card {display:flex;flex-direction:column-reverse;align-items:flex-start;gap:17px;padding:22px;overflow:visible;margin:0 0 12px;}
+.ticobox-platform .ticobox-share-copy {width:100%;}
+.ticobox-platform .ticobox-share-copy h2 {font:700 1.35rem/1.2 var(--tico-font-display);}
+.ticobox-platform .ticobox-share-copy>p,.ticobox-platform .ticobox-settings-copy p,.ticobox-platform .ticobox-panel-heading p {font-size:.83rem;line-height:1.55;color:var(--tico-ui-muted);}
+.ticobox-platform .ticobox-share-mark {width:54px;height:54px;flex-basis:54px;border-radius:13px;background:#1d2c23;border-color:#3c5645;color:var(--tico-accent);box-shadow:none;}
+.ticobox-platform .ticobox-share-mark .tico-icon {width:27px;height:27px;}
+.ticobox-platform .ticobox-share-mark span {display:none;}
+.ticobox-platform .ticobox-share-link {flex-direction:column;gap:7px;min-width:0;padding:7px;background:#101010;}
+.ticobox-platform .ticobox-share-link input {min-height:37px;font:500 .76rem/1.3 var(--tico-font);text-overflow:ellipsis;}
+.ticobox-platform .ticobox-share-link button,.ticobox-platform .ticobox-primary-button,.ticobox-platform .ticobox-question-actions .is-primary {background:var(--tico-accent);color:var(--tico-accent-ink);border-color:var(--tico-accent);min-height:44px;font:700 .82rem/1.4 var(--tico-font);}
+.ticobox-platform .ticobox-feedback {font-size:.78rem;color:var(--tico-ui-muted);line-height:1.5;}
+.ticobox-platform .ticobox-settings-card {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:16px;margin:0;}
+.ticobox-platform .ticobox-settings-copy strong {font-size:.92rem;}
+.ticobox-platform .ticobox-settings-card .ticobox-switch {grid-column:2;justify-self:start;min-height:40px;}
+.ticobox-platform .ticobox-settings-icon,.ticobox-platform .ticobox-composer-icon {background:#1b2a20;border-color:#3d5444;color:var(--tico-accent);}
+.ticobox-platform .ticobox-switch input:checked+.ticobox-switch-track {background:var(--tico-accent);border-color:var(--tico-accent);}
+.ticobox-platform .ticobox-tabs {margin:0 0 12px;background:#141414;border-color:#333;}
+.ticobox-platform .ticobox-tabs button {min-height:46px;font-size:.85rem;}
+.ticobox-platform .ticobox-tabs button.is-active {color:var(--tico-accent);background:#23342a;border-color:#48634f;box-shadow:none;}
+.ticobox-platform .ticobox-panel {padding:24px;}
+.ticobox-platform .ticobox-panel-heading h2 {font:700 1.6rem/1.2 var(--tico-font-display);}
+.ticobox-platform .ticobox-count {color:var(--tico-accent);background:#1e2a22;border-color:#435748;}
+.ticobox-inbox-tools {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-bottom:12px;}
+.ticobox-platform .ticobox-filters {margin:0;}
+.ticobox-platform .ticobox-filters button,.ticobox-platform .ticobox-quiet-button {min-height:42px;font:650 .78rem/1.3 var(--tico-font);padding:9px 12px;}
+.ticobox-platform .ticobox-filters button.is-active {background:#22352a;color:var(--tico-accent);border-color:#45614e;}
+.ticobox-platform .ticobox-quiet-button .tico-icon {width:15px;height:15px;}
+.ticobox-search-field {display:flex;align-items:center;gap:9px;border:1px solid #3b3b3b;border-radius:10px;min-height:45px;padding:0 12px;background:#101010;}
+.ticobox-search-field .tico-icon {width:17px;height:17px;flex:0 0 17px;color:var(--tico-accent);}
+.ticobox-search-field input {width:100%;min-width:0;border:0;outline:0;color:#f5f5f5;background:transparent;font:400 .9rem/1.5 var(--tico-font);}
+.ticobox-search-field:focus-within {border-color:var(--tico-accent);box-shadow:0 0 0 3px var(--tico-accent-soft);}
+.ticobox-platform .ticobox-status {font:.81rem/1.5 var(--tico-font);color:var(--tico-ui-muted);overflow-wrap:anywhere;}
+.ticobox-platform .ticobox-status.is-error,.ticobox-platform .ticobox-feedback.is-error {color:#ffb1b4;}
+.ticobox-platform .ticobox-question-list {grid-template-columns:1fr;gap:12px;}
+.ticobox-platform .ticobox-question-card,.ticobox-platform .ticobox-composer-card,.ticobox-platform .ticobox-own-story-card {background:#101010;border:1px solid #333;border-radius:12px;box-shadow:none;min-width:0;padding:17px;}
+.ticobox-platform .ticobox-question-meta time {font-size:.76rem;color:var(--tico-ui-muted);}
+.ticobox-platform .ticobox-question-status {font:650 .69rem/1.4 var(--tico-font);background:#252525;}
+.ticobox-platform .ticobox-question-status.is-new {color:var(--tico-accent);background:#1d2c23;border-color:#48614e;}
+.ticobox-platform .ticobox-question-text {font:600 1rem/1.55 var(--tico-font-display);}
+.ticobox-platform .ticobox-answer-box {background:#181818;border-color:#363636;}
+.ticobox-platform .ticobox-answer-box label {font:650 .72rem/1.4 var(--tico-font);color:var(--tico-ui-muted);}
+.ticobox-platform .ticobox-answer-box textarea,.ticobox-platform .ticobox-composer-card textarea,.ticobox-platform .ticobox-composer-card input[type="text"],.ticobox-platform .ticobox-public-card textarea {background:#101010;border-color:#3b3b3b;font:400 .9rem/1.55 var(--tico-font);color:#f7f7f7;}
+.ticobox-platform textarea:focus,.ticobox-platform .ticobox-composer-card input[type="text"]:focus {border-color:var(--tico-accent);box-shadow:0 0 0 3px var(--tico-accent-soft);}
+.ticobox-platform .ticobox-question-actions button {min-height:42px;font:650 .77rem/1.3 var(--tico-font);}
+.ticobox-platform .ticobox-question-actions .is-danger {color:#ffb5bb;border-color:#663d42;}
+.ticobox-platform .ticobox-question-actions .is-danger:hover {background:#321d20;}
+.ticobox-composer-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.ticobox-platform .ticobox-composer-card {margin:0;display:flex;flex-direction:column;}
+.ticobox-platform .ticobox-composer-heading {align-items:flex-start;gap:9px;}
+.ticobox-platform .ticobox-composer-heading h3 {font:650 1rem/1.3 var(--tico-font-display);}
+.ticobox-platform .ticobox-composer-heading p {font-size:.78rem;color:var(--tico-ui-muted);}
+.ticobox-platform .ticobox-composer-card form {display:flex;flex:1;flex-direction:column;gap:6px;min-width:0;}
+.ticobox-platform .ticobox-composer-card .ticobox-primary-button {margin-top:auto;}
+.ticobox-platform .ticobox-field-meta,.ticobox-platform .ticobox-field-label {font:.77rem/1.4 var(--tico-font);color:var(--tico-ui-muted);}
+.ticobox-platform .ticobox-file-picker {border-color:#435748;color:var(--tico-accent);min-width:0;overflow-wrap:anywhere;}
+.ticobox-platform .ticobox-own-stories {margin-top:23px;}
+.ticobox-platform .ticobox-own-story-card {padding:12px;}
+.ticobox-platform .ticobox-own-story-preview {border-radius:9px;overflow:hidden;}
+.ticobox-platform .ticobox-own-story-preview img {display:block;width:100%;height:100%;object-fit:cover;}
+.ticobox-platform .ticobox-own-story-card small {color:var(--tico-ui-muted);font-size:.75rem;}
+.ticobox-platform [hidden] {display:none!important;}
+.ticobox-platform :focus-visible {outline:2px solid var(--tico-accent);outline-offset:3px;}
+.ticobox-platform .ticobox-footer {color:var(--tico-ui-muted);}
+.ticobox-platform-public .ticobox-public-top {width:min(1120px,calc(100% - 48px));min-height:68px;border-color:var(--tico-ui-border);}
+.ticobox-platform-public .ticobox-public-about {display:inline-flex;align-items:center;gap:6px;color:var(--tico-accent);text-decoration:none;font-size:.8rem;font-weight:650;}
+.ticobox-public-about .tico-icon {width:14px;height:14px;}
+.ticobox-platform-public .ticobox-public-page {width:min(550px,calc(100% - 32px));margin:28px auto;}
+.ticobox-platform-public .ticobox-public-card {padding:clamp(20px,5vw,35px);text-align:left;}
+.ticobox-platform-public .ticobox-public-icon {margin:0 0 15px;background:#1b2a20;border-color:#3d5444;color:var(--tico-accent);width:52px;height:52px;border-radius:12px;}
+.ticobox-platform-public .ticobox-public-profile {justify-content:flex-start;gap:11px;padding:13px;background:#1b1b1b;border:1px solid #333;border-radius:11px;margin:16px 0;}
+.ticobox-platform-public .ticobox-public-avatar {width:47px;height:47px;flex-basis:47px;overflow:hidden;border-color:#435748;}
+.ticobox-platform-public .ticobox-public-profile strong {font:650 1rem/1.4 var(--tico-font-display);overflow-wrap:anywhere;}
+.ticobox-platform-public .ticobox-public-profile span:last-child {color:var(--tico-accent);font:.8rem/1.4 var(--tico-font);overflow-wrap:anywhere;}
+.ticobox-platform-public .ticobox-public-card h1 {font:700 clamp(1.65rem,5vw,2.15rem)/1.13 var(--tico-font-display);margin:10px 0 8px;}
+.ticobox-platform-public .ticobox-public-card>p {font-size:.9rem;color:var(--tico-ui-muted);}
+.ticobox-platform-public .ticobox-public-card textarea {min-height:150px;}
+.ticobox-platform-public .ticobox-anonymous-note {border-color:#405849;background:#17221b;color:#c4d3c8;gap:10px;padding:14px;margin-top:16px;}
+.ticobox-platform-public .ticobox-anonymous-note .tico-icon {color:var(--tico-accent);}
+.ticobox-platform-public .ticobox-anonymous-note p {font-size:.79rem;line-height:1.55;}
+.ticobox-platform-public .ticobox-public-feedback {font-size:.85rem;line-height:1.5;min-height:0;}
+.ticobox-platform-public .ticobox-public-feedback:empty {display:none;}
+.ticobox-platform-public .ticobox-public-feedback.is-success {color:var(--tico-accent);}
+.ticobox-platform-public .ticobox-public-feedback.is-error {color:#ffb1b4;}
+@media(max-width:850px){.ticobox-layout{grid-template-columns:minmax(0,1fr);}.ticobox-sidebar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start;}.ticobox-platform .ticobox-share-card{margin:0;}.ticobox-platform .ticobox-share-link{flex-direction:row;}.ticobox-platform .ticobox-share-link button{min-height:42px;}}
+@media(max-width:600px){
+ .ticobox-platform .top-nav .nav-inner{width:calc(100% - 24px);gap:6px;min-height:58px;}
+ .ticobox-platform .ticobox-top-actions{gap:6px;}
+ .ticobox-platform .ticobox-top-link{font-size:.72rem;padding:7px;gap:4px;min-height:38px;}
+ .ticobox-platform .profile-notification-toggle>span:not(.profile-notification-badge),.ticobox-platform .tico-notification-account-copy{display:none;}
+ .ticobox-platform .tico-notification-account{padding:3px;min-width:0;}
+ .ticobox-platform .ticobox-page{width:calc(100% - 26px);padding-top:23px;}
+ .ticobox-platform .ticobox-page-heading{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-bottom:18px;}
+ .ticobox-platform .ticobox-profile-link{align-self:flex-start;margin-top:5px;}
+ .ticobox-sidebar,.ticobox-composer-grid{grid-template-columns:minmax(0,1fr);}
+ .ticobox-platform .ticobox-share-card,.ticobox-platform .ticobox-panel{padding:16px;}
+ .ticobox-platform .ticobox-share-card{flex-direction:column-reverse;gap:10px;}
+ .ticobox-platform .ticobox-share-link{flex-direction:column;}
+ .ticobox-platform .ticobox-tabs button{font-size:.76rem;padding:6px;gap:7px;}
+ .ticobox-platform .ticobox-panel-heading h2{font-size:1.35rem;}
+ .ticobox-platform .ticobox-panel-heading{gap:9px;}
+ .ticobox-platform .ticobox-question-card,.ticobox-platform .ticobox-composer-card{padding:13px;}
+ .ticobox-platform .ticobox-question-actions button{font-size:.74rem;padding:7px 9px;}
+ .ticobox-platform-public .ticobox-public-top{width:calc(100% - 26px);}
+}
+@media(max-width:360px){.ticobox-platform .ticobox-top-link .tico-icon{display:none;}.ticobox-platform .ticobox-top-link{font-size:.65rem;padding-inline:6px;}.ticobox-platform .ticobox-top-actions{gap:3px;}.ticobox-platform .ticobox-tabs button .tico-icon{display:none;}}
+@media(prefers-reduced-motion:reduce){.ticobox-platform *{scroll-behavior:auto!important;transition:none!important;animation:none!important;}}
+
+.ticobox-platform-public .ticobox-public-top .nav-brand { display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:#f7f7f7;font:700 1rem/1.4 var(--tico-font-display); }
+.ticobox-platform-public .ticobox-public-top .nav-brand img {border-radius:8px;object-fit:cover;}
+.ticobox-platform .ticobox-answer-count {font-size:.73rem;color:var(--tico-ui-muted);align-self:end;}
+@media(max-width:600px){
+  .ticobox-platform .ticobox-page-heading h1{font-size:2.3rem;margin:3px 0 5px;}
+  .ticobox-platform .ticobox-share-mark{display:none;}
+  .ticobox-platform .ticobox-share-copy>p{font-size:.78rem;margin-bottom:10px;}
+  .ticobox-platform .ticobox-share-link{flex-direction:row;align-items:center;gap:4px;}
+  .ticobox-platform .ticobox-share-link button{font-size:.72rem;padding:0 9px;min-height:38px;}
+  .ticobox-platform .ticobox-share-link input{font-size:.73rem;}
+  .ticobox-platform .ticobox-feedback:empty{display:none;}
+  .ticobox-platform .ticobox-settings-card{grid-template-columns:auto minmax(0,1fr);padding:13px;}
+  .ticobox-platform .ticobox-settings-card .ticobox-switch{min-height:32px;}
+}

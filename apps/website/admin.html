@@ -15,10 +15,11 @@
   <link rel="stylesheet" href="assets/css/pages/admin-billing.css" />
   <link rel="stylesheet" href="./assets/css/pages/admin-extensions.css" />
   <link rel="stylesheet" href="assets/css/pages/admin-ppp.css" />
-  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
-  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/pages/suporte.css" />
 </head>
 <body>
 
@@ -76,6 +77,7 @@
         <a href="#grupos" class="nav-item" data-aba="grupos"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#users-round"></use></svg></span><span>Grupos</span></a>
         <a href="#cobranca" class="nav-item" data-aba="cobranca"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#wallet"></use></svg></span><span>Cobrança</span></a>
         <a href="#mensagens" class="nav-item" data-aba="mensagens"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg></span><span>Mensagens</span></a>
+        <a href="#suporte" class="nav-item" data-aba="suporte"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg></span><span>Suporte e feedback</span></a>
         <a href="#usuarios" class="nav-item" data-aba="usuarios"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span>Usuários</span></a>
         <a href="#economia" class="nav-item" data-aba="economia"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#wallet"></use></svg></span><span>Economia</span></a>
 
@@ -117,6 +119,7 @@
         <button class="aba" data-aba="grupos"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#users-round"></use></svg> Grupos</button>
         <button class="aba" data-aba="cobranca"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#wallet"></use></svg> Cobrança</button>
         <button class="aba" data-aba="mensagens"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg> Msgs</button>
+        <button class="aba" data-aba="suporte"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg> Suporte</button>
         <button class="aba" data-aba="warns"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-alert"></use></svg> Warns</button>
         <button class="aba" data-aba="ppp"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart-handshake"></use></svg> PPP</button>
         <button class="aba" data-aba="usuarios"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg> Users</button>
@@ -332,6 +335,9 @@
       </section>
 
       <!-- ===== ABA: COBRANÇA ===== -->
+      <section id="aba-suporte" class="aba-conteudo hidden">
+        <div class="support" id="support-admin"></div>
+      </section>
       <section id="aba-cobranca" class="aba-conteudo hidden billing-page">
         <header class="billing-heading">
           <div>
@@ -766,8 +772,13 @@
             <!-- Ações -->
 <div class="usr-sections">
   <details class="usr-section" id="usr-secao-economia"><summary>Economia</summary><div class="usr-section-content">
-  <div class="usr-acoes-titulo">Ajustar Prata</div>
+  <div class="usr-acoes-titulo">Correções administrativas de Prata</div>
   <p class="usr-directory-subtitle">Saldo investido no banco: <strong id="usr-banco-global">0</strong></p>
+  <p class="usr-directory-subtitle">Prata não está à venda. Apenas débitos corretivos ou transferências de saldo existente são autorizados.</p>
+  <div class="field">
+    <label for="usr-gold-motivo">Motivo administrativo (obrigatório)</label>
+    <textarea id="usr-gold-motivo" minlength="15" maxlength="240" rows="2" placeholder="Descreva a correção, sem dados pessoais ou pagamentos reais."></textarea>
+  </div>
   <div class="usr-acoes-grid">
     <div class="usr-acao-row">
       <div class="field">
@@ -778,7 +789,6 @@
         <label for="usr-gold-valor">Quantidade</label>
         <input type="number" id="usr-gold-valor" min="1" placeholder="500" />
       </div>
-      <button class="btn-gold-dar" id="btn-dar-gold">+ Dar</button>
       <button class="btn-gold-rem" id="btn-remover-gold">− Remover</button>
       <button class="btn-gold-reset" id="btn-resetar-gold-usuario"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#trash-2"></use></svg> Zerar todo o saldo</button>
     </div>
@@ -1244,9 +1254,11 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="assets/js/core/icons.js" defer></script>
-  <script src="assets/js/core/api-config.js" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>
+  <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote1" defer></script>
   <script src="assets/js/admin/inventory-catalog.js" defer></script>
+  <script src="assets/js/suporte.js" defer></script>
   <script src="./assets/js/pages/admin.js" defer></script>
 </body>
 </html>

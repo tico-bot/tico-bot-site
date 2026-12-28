@@ -107,7 +107,6 @@
         credentials: 'omit',
         cache: 'no-store',
         signal: controller.signal,
-        ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Não foi possível pesquisar perfis.');

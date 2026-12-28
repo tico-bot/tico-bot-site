@@ -21,18 +21,32 @@
   const CHAVE_API = 'tico_api_base';
   const CHAVE_MODO = 'tico_api_mode';
 
-  // Todas as chamadas feitas pelos módulos do site à API local precisam declarar
-  // o espaço de endereço loopback para o controlo de acesso local do Chromium.
+  // A permissão de rede pertence ao endereço real da requisição, não ao modo
+  // global: no modo local, a API de mídia continua sendo pública (Render).
   const fetchOriginal = typeof window.fetch === 'function' ? window.fetch.bind(window) : null;
   if (fetchOriginal) {
-    const apiLocalOrigin = new URL(API_LOCAL).origin;
+    const apiOrigins = new Set([new URL(API_PRODUCAO).origin, new URL(API_MEDIA_PRODUCAO).origin]);
     window.fetch = (resource, init) => {
-      const requestUrl = typeof resource === 'string' ? resource : resource?.url;
-      if (typeof requestUrl === 'string'
-          && (requestUrl === apiLocalOrigin || requestUrl.startsWith(apiLocalOrigin + '/'))) {
-        return fetchOriginal(resource, { ...(init || {}), targetAddressSpace: 'loopback' });
-      }
-      return fetchOriginal(resource, init);
+      let url;
+      try {
+        const input = typeof resource === 'string' ? resource : resource?.url || resource?.href;
+        if (input) url = new URL(input, window.location.href || 'https://' + window.location.hostname + '/');
+      } catch {}
+      const loopback = url && ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(url.hostname);
+      const options = init?.targetAddressSpace === 'loopback' || loopback ? { ...(init || {}) } : init;
+      if (loopback) options.targetAddressSpace = 'loopback';
+      else if (options?.targetAddressSpace === 'loopback') delete options.targetAddressSpace;
+
+      // Não muda o destino, credenciais, método, sinal de cancelamento ou resposta.
+      const knownApi = url && (loopback || apiOrigins.has(url.origin) || /^[a-z0-9-]+\.trycloudflare\.com$/i.test(url.hostname));
+      const request = fetchOriginal(resource, options);
+      if (!knownApi) return request;
+      return request.catch(error => {
+        if (error?.name !== 'TypeError' || !/failed to fetch|networkerror|load failed|network request failed/i.test(error.message)) throw error;
+        throw new TypeError(loopback
+          ? 'Não foi possível conectar à API local do Tico. Verifique se o bot está ligado.'
+          : 'Não foi possível conectar à API do Tico no Render. Tente novamente em instantes.', { cause: error });
+      });
     };
   }
 
@@ -158,7 +172,6 @@
           mode: 'cors',
           cache: 'no-store',
           credentials: 'omit',
-          targetAddressSpace: 'loopback',
         });
         const conteudo = await resposta.text().catch(() => '');
         if (!resposta.ok || !conteudo.includes('Bot Online!')) {

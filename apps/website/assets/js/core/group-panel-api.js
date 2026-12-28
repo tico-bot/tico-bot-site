@@ -8,16 +8,17 @@
     if (typeof base !== 'string' || !base) throw new Error('A API do Tico não está disponível.');
     const timeout = window.AbortSignal?.timeout?.(15000);
     const requestSignal = signal && timeout && window.AbortSignal?.any ? window.AbortSignal.any([signal, timeout]) : signal || timeout;
-    const response = await window.fetch(base + '/group-panel' + path, {
-      method, signal: requestSignal, cache: 'no-store', credentials: 'omit',
+    const response = await window.fetch(base + path, {
+      method, signal: requestSignal, cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
       headers: { Authorization: 'Bearer ' + token, Accept: 'application/json',
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw Object.assign(new Error(data.error || 'Não foi possível concluir a operação.'), { status: response.status });
+    if (!response.ok) throw Object.assign(new Error(data.error || 'Não foi possível concluir a operação.'), { status: response.status, code: typeof data.code === 'string' ? data.code : undefined });
     return data;
   }
   const group = id => '/groups/' + encodeURIComponent(id);
-  window.TicoGroupPanelApi = Object.freeze({ request, group });
+  window.TicoMemberApi = Object.freeze({ request });
+  window.TicoGroupPanelApi = Object.freeze({ request: (path, options) => request('/group-panel' + path, options), group });
 })();

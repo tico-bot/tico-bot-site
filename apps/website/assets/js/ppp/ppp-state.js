@@ -47,7 +47,6 @@
       cache: 'no-store',
       credentials: 'omit',
     };
-    if (window.TICO_API_MODE === 'local') init.targetAddressSpace = 'loopback';
 
     if (options.body !== undefined) {
       headers['Content-Type'] = 'application/json';
@@ -68,7 +67,7 @@
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       if (response.status === 401) {
-        try { window.sessionStorage.removeItem(SESSION_KEY); } catch {}
+        try { if (getSessionToken() === token) window.sessionStorage.removeItem(SESSION_KEY); } catch {}
         window.dispatchEvent(new CustomEvent('tico-session-expired'));
       }
       throw new PppRequestError(
@@ -93,7 +92,6 @@
         headers: { Authorization: 'Bearer ' + token },
         cache: 'no-store',
         credentials: 'omit',
-        ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
       });
     } catch {
       throw new PppRequestError('Não foi possível carregar a foto deste perfil.', 0, 'NETWORK_ERROR');
@@ -101,7 +99,7 @@
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
       if (response.status === 401) {
-        try { window.sessionStorage.removeItem(SESSION_KEY); } catch {}
+        try { if (getSessionToken() === token) window.sessionStorage.removeItem(SESSION_KEY); } catch {}
         window.dispatchEvent(new CustomEvent('tico-session-expired'));
       }
       throw new PppRequestError(data?.error || 'A foto não está disponível.', response.status, data?.code || 'HTTP_ERROR');
@@ -110,7 +108,7 @@
   }
 
   const api = Object.freeze({
-    bootstrap: () => window.TicoInteligente?.getJSON
+    bootstrap: ({ force = false } = {}) => !force && window.TicoInteligente?.getJSON
       ? window.TicoInteligente.getJSON('/ppp', { base: getApiBase() })
       : request('/ppp'),
     profiles: () => request('/ppp/profiles'),

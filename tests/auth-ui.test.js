@@ -71,3 +71,29 @@ test('o módulo comum de autenticação concentra estados, mensagens, senha e no
   assert.match(sandbox.TicoAuthUI.passwordIssue('short'), /10 caracteres/u);
   assert.match(sandbox.TicoAuthUI.passwordIssue('😀'.repeat(19)), /72 bytes/u);
 });
+
+test('login e cadastro compartilham identidade comercial, sem alterar os contratos de autenticação', () => {
+  const style = read('assets/css/pages/auth-commercial.css');
+  for (const file of ['login.html', 'cadastro.html']) {
+    const html = read(file);
+    assert.match(html, /class="auth-page commercial-page auth-commercial"/);
+    assert.match(html, /assets\/css\/pages\/commercial\.css/);
+    assert.match(html, /assets\/css\/pages\/auth-commercial\.css/);
+    assert.match(html, /class="com-header auth-commercial-header"/);
+    assert.match(html, /href="tico\.html" class="com-brand"/);
+    assert.match(html, /src="favicon\.png"/);
+    assert.match(html, /href="#conteudo"/);
+    assert.match(html, /class="auth-footer auth-commercial-alternate"/);
+    assert.match(html, /autocomplete="(?:current-password|new-password)"/);
+  }
+  const register = read('cadastro.html');
+  assert.match(register, /id="code-guide"/);
+  assert.match(register, /aria-describedby="code-hint code-guide"/);
+  assert.match(register, /<code>\/codigo<\/code>/);
+  assert.match(style, /@media \(max-width: 760px\)/);
+  assert.match(style, /@media \(prefers-reduced-motion: no-preference\)/);
+  assert.match(style, /aria-invalid="true"/);
+  assert.match(style, /order: -1/);
+  assert.match(read('recuperar.html'), /auth-commercial\.css/);
+  assert.match(read('recuperar.html'), /<code>\/recuperar<\/code>/);
+});

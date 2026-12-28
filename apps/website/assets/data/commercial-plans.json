@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "currency": "BRL",
+  "privateFree": true,
+  "plans": [
+    {
+      "id": "basic",
+      "label": "Básico",
+      "amountCents": 499,
+      "originalAmountCents": null,
+      "maxGroups": 1,
+      "benefitDescriptions": [
+        "Acesso ao Tico e aos principais módulos e ferramentas.",
+        "Ideal para grupos que desejam aproveitar os recursos essenciais do bot."
+      ],
+      "benefitKeys": [
+        "core_tools",
+        "social_features"
+      ],
+      "recommended": false,
+      "campaignLabel": null,
+      "inheritsPlan": null,
+      "packages": [
+        {
+          "months": 1,
+          "amountCents": 499,
+          "discountPercent": 0,
+          "discountAmountCents": 0
+        },
+        {
+          "months": 2,
+          "amountCents": 900,
+          "discountPercent": 10,
+          "discountAmountCents": 98
+        },
+        {
+          "months": 3,
+          "amountCents": 1270,
+          "discountPercent": 15,
+          "discountAmountCents": 227
+        },
+        {
+          "months": 6,
+          "amountCents": 2100,
+          "discountPercent": 30,
+          "discountAmountCents": 894
+        },
+        {
+          "months": 12,
+          "amountCents": 4190,
+          "discountPercent": 30,
+          "discountAmountCents": 1798
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "label": "Tico VIP",
+      "amountCents": 699,
+      "originalAmountCents": null,
+      "maxGroups": 1,
+      "benefitDescriptions": [
+        "Inclui todos os benefícios do Plano Básico.",
+        "Recebe as atualizações do Tico primeiro.",
+        "Suporte prioritário e configuração assistida.",
+        "Prioridade na fila de downloads do YouTube.",
+        "Backup automático diário, com até 5 cópias recentes das configurações do grupo.",
+        "Restauração de backups com cópia de segurança prévia."
+      ],
+      "benefitKeys": [
+        "early_updates",
+        "priority_support",
+        "assisted_configuration",
+        "youtube_download_priority",
+        "daily_group_backups",
+        "backup_restore"
+      ],
+      "recommended": false,
+      "campaignLabel": null,
+      "inheritsPlan": "basic",
+      "packages": [
+        {
+          "months": 1,
+          "amountCents": 699,
+          "discountPercent": 0,
+          "discountAmountCents": 0
+        },
+        {
+          "months": 2,
+          "amountCents": 1260,
+          "discountPercent": 10,
+          "discountAmountCents": 138
+        },
+        {
+          "months": 3,
+          "amountCents": 1780,
+          "discountPercent": 15,
+          "discountAmountCents": 317
+        },
+        {
+          "months": 6,
+          "amountCents": 2940,
+          "discountPercent": 30,
+          "discountAmountCents": 1254
+        },
+        {
+          "months": 12,
+          "amountCents": 5870,
+          "discountPercent": 30,
+          "discountAmountCents": 2518
+        }
+      ]
+    },
+    {
+      "id": "community",
+      "label": "Tico VIP Comunidade",
+      "amountCents": 1190,
+      "originalAmountCents": 1990,
+      "maxGroups": 2,
+      "benefitDescriptions": [
+        "Inclui todos os benefícios do Tico VIP tradicional.",
+        "Uma assinatura para até 2 grupos da mesma Comunidade do WhatsApp.",
+        "Uma transferência de grupo gratuita a cada 7 dias, dentro da mesma Comunidade do WhatsApp.",
+        "Número de WhatsApp dedicado, com nome e foto personalizados.",
+        "Mensagens automáticas programadas para os dias e horários escolhidos, com gerenciamento completo (diárias ou semanais)."
+      ],
+      "benefitKeys": [
+        "early_updates",
+        "priority_support",
+        "assisted_configuration",
+        "youtube_download_priority",
+        "daily_group_backups",
+        "backup_restore",
+        "custom_bot_name",
+        "custom_bot_photo",
+        "dedicated_whatsapp_number",
+        "scheduled_group_messages",
+        "multi_group_subscription",
+        "weekly_free_group_transfer"
+      ],
+      "recommended": true,
+      "campaignLabel": "Promoção especial de Natal",
+      "inheritsPlan": "support",
+      "packages": [
+        {
+          "months": 1,
+          "amountCents": 1190,
+          "discountPercent": 0,
+          "discountAmountCents": 0
+        },
+        {
+          "months": 2,
+          "amountCents": 2140,
+          "discountPercent": 10,
+          "discountAmountCents": 240
+        },
+        {
+          "months": 3,
+          "amountCents": 3030,
+          "discountPercent": 15,
+          "discountAmountCents": 540
+        },
+        {
+          "months": 6,
+          "amountCents": 5000,
+          "discountPercent": 30,
+          "discountAmountCents": 2140
+        },
+        {
+          "months": 12,
+          "amountCents": 10000,
+          "discountPercent": 30,
+          "discountAmountCents": 4280
+        }
+      ]
+    }
+  ],
+  "transfer": {
+    "amountCents": 199
+  },
+  "payment": {
+    "confirmation": "manual"
+  }
+}

@@ -8,6 +8,8 @@
   const stateBox = $('profile-search-state');
   const resultsBox = $('profile-search-results');
   const countLabel = $('profile-search-count');
+  const feedback = $('profile-search-feedback');
+  const retry = $('profile-search-retry');
 
   let debounceTimer = null;
   let requestSequence = 0;
@@ -35,13 +37,21 @@
       : (parts[0] || 'U').slice(0, 2)).toUpperCase();
   }
 
+  function setFeedback(message = '') {
+    feedback.textContent = message;
+    feedback.hidden = !message;
+  }
+
   function setState(title, description, type = 'idle') {
     stateBox.hidden = false;
     stateBox.dataset.state = type;
+    resultsBox.setAttribute('aria-busy', String(type === 'loading'));
+    retry.hidden = type !== 'error';
+    setFeedback();
     stateBox.querySelector('strong').textContent = title;
     stateBox.querySelector('p').textContent = description;
     resultsBox.replaceChildren();
-    countLabel.textContent = 'Perfis da comunidade';
+    countLabel.textContent = type === 'empty' ? '0 perfis encontrados' : 'Perfis da comunidade';
   }
 
   function profileHref(profile) {
@@ -55,7 +65,7 @@
     const link = document.createElement('a');
     link.className = 'profile-search-result';
     link.href = profileHref(profile);
-    link.style.setProperty('--result-order', String(index));
+    link.style.setProperty('--result-order', String(Math.min(index, 8)));
     link.setAttribute('aria-label', 'Abrir perfil de ' + (profile.name || profile.username || 'participante'));
 
     const avatar = document.createElement('span');
@@ -91,8 +101,13 @@
 
   function renderProfiles(profiles, query) {
     stateBox.hidden = true;
-    resultsBox.replaceChildren(...profiles.map(buildResult));
-    const total = profiles.length;
+    retry.hidden = true;
+    setFeedback();
+    resultsBox.setAttribute('aria-busy', 'false');
+    const valid = profiles.filter(profile => profile && (profile.username || profile.profileId));
+    resultsBox.replaceChildren(...valid.map(buildResult));
+    window.TicoInteligente?.preloadProfileAvatars?.(valid);
+    const total = valid.length;
     countLabel.textContent = total === 1 ? '1 perfil encontrado' : total + ' perfis encontrados';
     if (!total) {
       setState('Nenhum perfil encontrado', 'Não encontramos resultados para “' + query + '”. Confira a escrita ou tente outro nome.', 'empty');
@@ -102,10 +117,11 @@
   async function searchProfiles({ force = false } = {}) {
     const query = input.value.trim().replace(/^@/, '');
     clearButton.hidden = !input.value;
+    const sequence = ++requestSequence;
+    activeRequest?.abort();
+    activeRequest = null;
 
     if (query.length < 2) {
-      ++requestSequence;
-      activeRequest?.abort();
       setState('Quem você procura?', 'Digite pelo menos dois caracteres para começar a busca.', 'idle');
       return;
     }
@@ -119,8 +135,6 @@
       setState('Buscando perfis…', 'Estamos procurando participantes na comunidade.', 'loading');
     }
 
-    const sequence = ++requestSequence;
-    activeRequest?.abort();
     activeRequest = new AbortController();
 
     try {
@@ -134,7 +148,6 @@
         credentials: 'omit',
         cache: 'no-store',
         signal: activeRequest.signal,
-        ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Não foi possível pesquisar perfis.');
@@ -144,12 +157,19 @@
       renderProfiles(profiles, query);
     } catch (error) {
       if (error.name === 'AbortError' || sequence !== requestSequence) return;
+      resultsBox.setAttribute('aria-busy','false');
       if (!cached?.data) setState('Busca indisponível', error.message || 'Verifique sua conexão e tente novamente.', 'error');
+      else { setFeedback('Não foi possível atualizar. Os resultados anteriores foram mantidos.'); retry.hidden = false; }
     }
   }
 
   function scheduleSearch() {
     window.clearTimeout(debounceTimer);
+    ++requestSequence;
+    activeRequest?.abort();
+    clearButton.hidden = !input.value;
+    if(input.value.trim().replace(/^@/, '').length < 2){searchProfiles();return;}
+    setState('Buscando perfis…', 'Estamos procurando participantes na comunidade.', 'loading');
     debounceTimer = window.setTimeout(searchProfiles, 260);
   }
 
@@ -157,8 +177,9 @@
   form.addEventListener('submit', event => {
     event.preventDefault();
     window.clearTimeout(debounceTimer);
-    searchProfiles();
+    searchProfiles({ force: true });
   });
+  retry.addEventListener('click', () => searchProfiles({ force: true }));
   clearButton.addEventListener('click', () => {
     input.value = '';
     clearButton.hidden = true;

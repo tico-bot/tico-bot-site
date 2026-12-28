@@ -70,6 +70,11 @@
               <div class="gold-rank-lista" id="gold-rank-${jidEsc.replace(/[^a-z0-9]/gi,'_')}"></div>
 
               <div class="gold-painel-titulo" style="margin-top:.85rem;">Ajustar saldo em Prata do membro</div>
+              <p>Prata não está à venda. Informe o motivo de qualquer correção.</p>
+              <div class="field">
+                <label>Motivo administrativo (obrigatório)</label>
+                <textarea id="gold-motivo-${jidEsc.replace(/[^a-z0-9]/gi,'_')}" minlength="15" maxlength="240" rows="2" placeholder="Descreva a correção, sem dados pessoais."></textarea>
+              </div>
               <div class="gold-acoes">
                 <div class="field" style="flex:2;min-width:160px;">
                   <label>Membro (número ou JID)</label>
@@ -79,7 +84,7 @@
                   <label>Quantidade</label>
                   <input type="number" class="gold-qty-input" id="gold-qty-${jidEsc.replace(/[^a-z0-9]/gi,'_')}" min="1" placeholder="100" />
                 </div>
-                <button class="btn-gold-dar"   data-jid="${jidEsc}" data-op="dar">+ Dar</button>
+
 <button class="btn-gold-rem"   data-jid="${jidEsc}" data-op="remover">− Remover</button>
 <button class="btn-gold-reset" data-jid="${jidEsc}" data-op="reset-membro" style="background:var(--verm-dim);border-color:rgba(255,59,110,.3);color:var(--vermelho);">${TicoIcons.svg("trash-2")} Zerar membro</button>
 <button class="btn-gold-reset" data-jid="${jidEsc}" data-op="reset-grupo">${TicoIcons.svg("trash-2")} Zerar grupo</button>
@@ -115,7 +120,7 @@
       lista.querySelectorAll('.btn-ver-gold').forEach(btn => {
         btn.addEventListener('click', () => toggleGoldPainel(btn.dataset.jid));
       });
-      lista.querySelectorAll('.btn-gold-dar, .btn-gold-rem, .btn-gold-reset').forEach(btn => {
+      lista.querySelectorAll('.btn-gold-rem, .btn-gold-reset').forEach(btn => {
         btn.addEventListener('click', () => acaoGoldGrupo(btn.dataset.jid, btn.dataset.op));
       });
 
@@ -202,6 +207,9 @@
 
     async function acaoGoldGrupo(jid, op) {
       const safe = idSafe(jid);
+      if (!["remover", "reset-membro", "reset-grupo"].includes(op)) return;
+      const motivo = obterMotivoEconomia($("gold-motivo-" + safe));
+      if (!motivo) return;
 
       if (op === 'reset-grupo') {
         abrirModal(
@@ -210,13 +218,14 @@
           async () => {
             try {
               const res = await fetch(`${API}/admin/grupo/${encodeURIComponent(jid)}/gold/reset`, {
-                method: 'DELETE', headers: adminHeaders()
+                method: 'DELETE', headers: adminHeaders(), body: JSON.stringify({ motivo })
               });
-              if (!res.ok) throw new Error();
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(data.error || 'Correção não concluída.');
               toast('✅ Saldos em Prata de todos os membros zerados.');
               await carregarGoldRanking(jid);
-            } catch {
-              toast('Erro ao zerar saldo em Prata do grupo.', 'erro');
+            } catch (error) {
+              toast(error.message || 'Erro ao zerar saldo em Prata do grupo.', 'erro');
             }
           }
         );
@@ -236,14 +245,15 @@
               const res = await fetch(`${API}/admin/usuario/gold/reset-grupo`, {
   method: 'POST',
   headers: adminHeaders(),
-  body: JSON.stringify({ idWhatsApp: jidMembro, idGrupo: jid })
+  body: JSON.stringify({ idWhatsApp: jidMembro, idGrupo: jid, motivo })
 });
-              if (!res.ok) throw new Error();
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(data.error || 'Correção não concluída.');
               toast('✅ Saldo em Prata do membro zerado.');
               if (membroInput) membroInput.value = '';
               await carregarGoldRanking(jid);
-            } catch {
-              toast('Erro ao zerar saldo em Prata do membro.', 'erro');
+            } catch (error) {
+              toast(error.message || 'Erro ao zerar saldo em Prata do membro.', 'erro');
             }
           }
         );
@@ -253,16 +263,14 @@
       const membroInput = $(`gold-membro-${safe}`);
       const qtyInput    = $(`gold-qty-${safe}`);
       const membro = membroInput?.value.trim();
-      const valor  = parseInt(qtyInput?.value, 10);
+      const valor  = Number(qtyInput?.value);
 
       if (!membro) { toast('Digite o número ou JID do membro.', 'erro'); return; }
-      if (!valor || valor <= 0) { toast('Digite uma quantidade válida.', 'erro'); return; }
+      if (!Number.isSafeInteger(valor) || valor <= 0) { toast('Digite uma quantidade válida.', 'erro'); return; }
 
       const nomeG  = nomeGrupoPorJid(jid);
-      const titulo = op === 'dar' ? 'Dar Prata' : 'Remover Prata';
-      const texto  = op === 'dar'
-        ? `Dar ${formatNum(valor)} de Prata para ${membro} em "${nomeG}"?`
-        : `Remover ${formatNum(valor)} de Prata de ${membro} em "${nomeG}"?`;
+      const titulo = 'Correção de saldo em Prata';
+      const texto = 'Remover ' + formatNum(valor) + ' de Prata de ' + membro + ' em "' + nomeG + '"?';
 
       abrirModal(titulo, texto, async () => {
         try {
@@ -270,15 +278,16 @@
           const res = await fetch(`${API}/admin/usuario/${encodeURIComponent(jidMembro)}/gold`, {
             method: 'PATCH',
             headers: adminHeaders(),
-            body: JSON.stringify({ idGrupo: jid, valor, operacao: op })
+            body: JSON.stringify({ idGrupo: jid, valor, operacao: 'remover', motivo })
           });
-          if (!res.ok) throw new Error();
-          toast(`✅ Saldo em Prata ${op === 'dar' ? 'adicionado' : 'removido'} com sucesso.`);
+          const data = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(data.error || 'Correção não concluída.');
+          toast(data.auditoriaPendente ? 'Correção executada; confira a auditoria.' : 'Correção de saldo registrada.');
           if (membroInput) membroInput.value = '';
           if (qtyInput)    qtyInput.value    = '';
           await carregarGoldRanking(jid);
-        } catch {
-          toast('Erro ao ajustar saldo em Prata.', 'erro');
+        } catch (error) {
+          toast(error.message || 'Erro ao ajustar saldo em Prata.', 'erro');
         }
       });
     }

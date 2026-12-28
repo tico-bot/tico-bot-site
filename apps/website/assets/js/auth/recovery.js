@@ -5,6 +5,9 @@
   const UI = window.TicoAuthUI;
   if (!UI) throw new Error('A interface de autenticação não foi carregada.');
 
+  const navigation = window.TicoNavigation || window.TicoCheckoutNavigation;
+  const loginDestination = navigation?.authLink('login.html', window.location.search) || 'login.html';
+  navigation?.connectAuthLinks?.(document, window.location.search);
   const form = document.getElementById('recuperarForm');
   const button = document.getElementById('btnRecuperar');
   const messageBox = document.getElementById('recuperarMsg');
@@ -97,7 +100,7 @@
       }
 
       showMessage(data.message || 'Senha redefinida com sucesso. Redirecionando para o Login…', 'success');
-      window.setTimeout(() => window.location.replace('login.html'), 1800);
+      window.setTimeout(() => window.location.replace(loginDestination), 1800);
     } catch {
       showMessage('Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.');
     } finally {

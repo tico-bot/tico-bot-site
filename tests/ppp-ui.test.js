@@ -209,7 +209,7 @@ test('a camada de estado usa a API principal local, token Bearer e endpoints PPP
   assert.equal(calls[4].options.method, 'GET');
   assert.equal(calls[4].options.headers.Authorization, 'Bearer test-session-token');
   assert.equal(calls[0].options.credentials, 'omit');
-  assert.equal(calls[0].options.targetAddressSpace, 'loopback');
+  assert.equal(calls[0].options.targetAddressSpace, undefined, 'a configuração central, não o PPP, decide o espaço de rede');
 });
 
 test('o formulário monta os campos opcionais e mantém dados adultos condicionados à idade', () => {

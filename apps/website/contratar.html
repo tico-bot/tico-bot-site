@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080b12" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Contratar | Tico Bot</title>
+  <link rel="icon" href="favicon.png" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/pages/checkout.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
+  <script src="assets/js/core/auth-pending.js"></script>
+  <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
+  <script src="assets/js/core/session-cache.js" defer></script>
+  <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261228-account-preload" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote2" defer></script>
+  <script src="assets/js/core/group-panel-api.js" defer></script>
+  <script src="assets/js/pages/commercial-plans.js" defer></script>
+  <script src="assets/js/pages/checkout.js?v=20261228-nav-lote2" defer></script>
+</head>
+<body class="commercial-page checkout-page" data-tico-preload="account">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal"></nav>
+  <a class="com-skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="com-header"><div class="com-container com-nav">
+    <a href="tico.html" class="com-brand" aria-label="Tico Bot, apresentação"><img src="favicon.png" alt="" width="34" height="34" /><span>Tico<span class="com-brand-muted"> Bot</span></span></a>
+    <nav class="com-nav-links" aria-label="Navegação comercial"><a href="tico.html">Apresentação</a><a href="funcionalidades.html">Funcionalidades</a><a href="planos.html" aria-current="page">Planos</a></nav>
+    <a class="com-btn com-btn--nav" href="perfil.html">Meu perfil</a>
+  </div></header>
+  <main id="conteudo" class="com-container checkout-main">
+    <nav class="customer-breadcrumb" aria-label="Localização"><a href="index.html">Ranking</a><span aria-hidden="true">/</span><a href="planos.html">Planos</a><span aria-hidden="true">/</span><span aria-current="page">Contratar</span></nav>
+    <section class="checkout-intro customer-hero"><div><span class="com-eyebrow">CONTRATAÇÃO PARA GRUPOS</span><h1>Seu plano, <span>passo a passo.</span></h1><p>Escolha os recursos para a sua comunidade, revise os detalhes e acompanhe tudo em um só lugar.</p></div><aside class="customer-hero-note"><span class="com-eyebrow">CONTRATAÇÃO SEGURA</span><strong>Você mantém o controle.</strong><p>O Pix é realizado no seu banco. Apenas a conferência do recebimento é manual; o Tico processa a ativação conforme o plano.</p><a class="com-text-link" href="assinaturas.html">Ver minhas assinaturas</a></aside></section>
+    <ol class="checkout-steps" aria-label="Etapas da contratação">
+      <li data-step="1" aria-current="step"><span>1</span> Escolha</li>
+      <li data-step="2"><span>2</span> Revisão</li>
+      <li data-step="3"><span>3</span> Pedido e Pix</li>
+      <li data-step="4"><span>4</span> Conferência</li>
+    </ol>
+    <div id="checkout-notice" class="checkout-notice" role="status" aria-live="polite">Consultando sua conta e os planos...</div>
+    <div id="checkout-retry" class="checkout-actions" hidden><button class="com-btn" type="button" id="retry-context">Tentar novamente</button><a class="com-btn com-btn--primary" id="checkout-login" href="login.html" hidden>Entrar com minha conta</a></div>
+    <section id="checkout-pending" class="checkout-card checkout-pending" hidden aria-labelledby="pending-title">
+      <h2 id="pending-title">Pedidos em andamento</h2><p>Retome um pedido existente antes de criar outra cobrança.</p><div id="pending-orders" class="checkout-pending-list"></div>
+    </section>
+    <div id="checkout-workspace" class="checkout-grid" hidden>
+      <div class="checkout-card">
+        <form id="checkout-form">
+          <span class="com-eyebrow">01 · SELEÇÃO</span><h2>Configure seu pedido</h2><p class="customer-section-description">Escolha o plano, a duração e, quando aplicável, o grupo que será vinculado.</p>
+          <div class="checkout-fields">
+            <label for="checkout-plan">Plano<select id="checkout-plan" required></select></label>
+            <label for="checkout-months">Período<select id="checkout-months" required></select></label>
+          </div>
+          <div id="checkout-group-options">
+            <label for="checkout-group">Grupo do WhatsApp<select id="checkout-group"><option value="">Vincular depois</option></select></label>
+            <p id="checkout-group-hint" class="checkout-small">Você pode vincular um grupo agora ou enviar o convite no privado do Tico após a aprovação.</p>
+            <label for="checkout-invite">Convite do grupo (opcional)<input id="checkout-invite" type="url" maxlength="256" placeholder="https://chat.whatsapp.com/..." autocomplete="off" spellcheck="false" /></label>
+            <p class="checkout-small">Use apenas convite válido de um grupo que você administra. Não selecione um grupo e informe outro convite.</p>
+          </div>
+          <p id="checkout-community" class="checkout-callout" hidden>O VIP Comunidade inclui uma instância dedicada. O número e os grupos serão vinculados depois da aprovação, conforme a configuração do plano.</p>
+          <button type="submit" class="com-btn com-btn--primary checkout-wide" id="review-request">Revisar pedido</button>
+        </form>
+        <section id="checkout-review" hidden aria-labelledby="review-title">
+          <h2 id="review-title" tabindex="-1">Revise antes de gerar</h2>
+          <p id="review-description"></p>
+          <p class="checkout-callout">Criar o pedido não realiza um pagamento e não ativa o plano. Confira o total exibido pelo servidor antes de fazer qualquer Pix.</p>
+          <div class="checkout-actions"><button class="com-btn" type="button" id="edit-selection">Editar escolha</button><button class="com-btn com-btn--primary" type="button" id="create-order">Confirmar e gerar pedido</button></div>
+        </section>
+      </div>
+      <aside class="checkout-card checkout-summary" aria-labelledby="summary-title">
+        <span class="com-eyebrow">RESUMO</span><h2 id="summary-title">Sua assinatura</h2><p class="customer-section-description">Confira os valores antes de confirmar o pedido.</p>
+        <p id="summary-plan" class="checkout-plan"></p>
+        <dl><div><dt>Período</dt><dd id="summary-months">—</dd></div><div><dt>Subtotal</dt><dd id="summary-subtotal">—</dd></div><div><dt>Desconto</dt><dd id="summary-discount">—</dd></div></dl>
+        <div class="checkout-total"><span>Total estimado</span><strong id="summary-total">—</strong></div>
+        <p class="checkout-small" id="catalog-source">Os valores serão confirmados ao gerar o pedido.</p>
+        <p class="checkout-small">Uso privado gratuito. Prata e outras moedas virtuais não estão à venda.</p>
+      </aside>
+    </div>
+    <section id="checkout-order" class="checkout-card checkout-order" hidden aria-labelledby="order-title">
+      <span class="com-eyebrow">PEDIDO REGISTRADO</span><div class="checkout-order-header"><h2 id="order-title" tabindex="-1">Acompanhe seu pedido</h2><span id="order-status" class="checkout-status"></span></div>
+      <p id="order-description"></p>
+      <dl class="checkout-order-details"><div><dt>Código do pedido</dt><dd id="order-code"></dd></div><div><dt>Plano e período</dt><dd id="order-plan"></dd></div><div><dt>Vínculo do grupo</dt><dd id="order-group"></dd></div><div><dt>Valor do pedido</dt><dd id="order-total"></dd></div></dl>
+      <section id="checkout-pix" class="checkout-pix" hidden aria-labelledby="pix-title">
+        <h3 id="pix-title">Pagamento via Pix</h3><p>Abra o aplicativo do seu banco e faça o Pix manualmente. Confirme o destinatário e o valor exato antes de pagar. O Tico não realiza a transferência.</p>
+        <label>Chave Pix<div class="checkout-copy"><code id="pix-key"></code><button type="button" class="com-btn" id="copy-key">Copiar chave</button></div></label>
+        <label>Valor exato<div class="checkout-copy"><strong id="pix-value"></strong><button type="button" class="com-btn" id="copy-value">Copiar valor</button></div></label>
+        <p id="copy-status" class="checkout-small" role="status" aria-live="polite"></p>
+      </section>
+      <div class="checkout-actions checkout-order-actions"><button class="com-btn com-btn--primary" id="report-paid" type="button" hidden>Informar pagamento</button><button class="com-btn" id="cancel-order" type="button" hidden>Cancelar pedido</button><button class="com-btn" id="refresh-order" type="button">Atualizar status</button><button class="com-btn" id="new-order" type="button">Voltar aos pedidos</button></div>
+      <p class="checkout-small" id="paid-reminder">Se você já fez o Pix, não cancele. Informe o pagamento e aguarde a conferência do responsável. Nenhum comprovante precisa ser enviado por esta página.</p>
+    </section>
+    <noscript><p>Ative JavaScript para acessar a contratação. Você também pode enviar <code>/planos</code> no privado do Tico.</p></noscript>
+  </main>
+  <footer class="com-footer"><div class="com-container com-footer-inner"><div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Contratação segura, sem pagamentos automáticos.</p></div><nav aria-label="Links úteis"><a href="planos.html">Planos</a><a href="assinaturas.html">Minhas assinaturas</a><a href="suporte.html">Suporte</a><a href="planos.html#duvidas">Perguntas frequentes</a></nav></div></footer>
+</body>
+</html>

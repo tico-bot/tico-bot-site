@@ -47,7 +47,7 @@ test('admin-facing currency labels and confirmations use Prata', () => {
   const adminScript = read('dist/assets/js/pages/admin.js');
 
 
-  for (const text of ['Ver Prata', 'Saldo total em Prata', 'Ajustar Prata', 'Prata em circulação', 'Maior saldo global em Prata']) {
+  for (const text of ['Ver Prata', 'Saldo total em Prata', 'Correções administrativas de Prata', 'Prata em circulação', 'Maior saldo global em Prata']) {
     assert.ok(admin.includes(text) || adminScript.includes(text), 'admin should contain ' + text);
   }
   for (const source of [admin, adminScript]) {

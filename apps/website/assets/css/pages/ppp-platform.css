@@ -1,0 +1,122 @@
+/* PPP — composição visual local, em continuidade com o restante do Tico. */
+body.ppp-platform {margin:0;min-width:0;background:#0d0d0d!important;color:var(--tico-ui-text);font-family:var(--tico-font);}
+.ppp-platform .ppp-topbar {background:#0e0e0e;border-bottom:1px solid var(--tico-ui-border);}
+.ppp-platform .ppp-topbar .nav-inner {width:min(1190px,calc(100% - 48px));gap:12px;min-height:66px;}
+.ppp-platform .ppp-topbar-actions {display:flex;align-items:center;gap:10px;min-width:0;}
+.ppp-platform .ppp-topbar-label {color:var(--tico-ui-muted);font:.72rem/1.4 var(--tico-font);letter-spacing:.08em;}
+.ppp-platform .ppp-shell {width:min(1190px,calc(100% - 48px));padding:34px 0 130px;}
+.ppp-platform .ppp-hero {padding:0 0 23px;gap:20px;}
+.ppp-platform .ppp-eyebrow,.ppp-platform .ppp-section-kicker {color:var(--tico-accent);font:700 .68rem/1.4 var(--tico-font);letter-spacing:.12em;}
+.ppp-platform .ppp-hero h1 {font:700 clamp(2.5rem,5vw,3.7rem)/1.08 var(--tico-font-display);letter-spacing:-.045em;margin:7px 0 10px;}
+.ppp-platform .ppp-hero h1 span {color:var(--tico-accent);}
+.ppp-platform .ppp-hero-copy>p {font:.92rem/1.65 var(--tico-font);color:var(--tico-ui-muted);}
+.ppp-platform .ppp-hero-mark {width:88px;height:88px;flex-basis:88px;background:#1b2a20;border-color:#3f5747;border-radius:17px;box-shadow:none;color:var(--tico-accent);}
+.ppp-platform .ppp-hero-mark .tico-icon {width:32px;height:32px;}
+.ppp-platform .ppp-hero-mark span {font-size:.65rem;color:var(--tico-accent);}
+.ppp-platform .ppp-security-banner {background:#171a17;border:1px solid #3a403b;border-radius:13px;padding:15px 17px;}
+.ppp-platform .ppp-security-banner[data-state="ready"] {border-color:#3e5846;background:#17211b;}
+.ppp-platform .ppp-security-banner[data-state="warning"] {border-color:#655439;background:#231f17;}
+.ppp-platform .ppp-security-banner h2 {font:650 1rem/1.35 var(--tico-font-display);}
+.ppp-platform .ppp-security-banner p {font-size:.82rem;color:var(--tico-ui-muted);line-height:1.55;}
+.ppp-platform .ppp-banner-icon,.ppp-platform .ppp-metric-icon,.ppp-platform .ppp-feature-icon,.ppp-platform .ppp-safety-icon,.ppp-platform .ppp-match-mark {color:var(--tico-accent);background:#1b2820;border-color:#3d5444;}
+.ppp-platform .ppp-banner-state {color:var(--tico-accent);background:#1c2c21;border-color:#46604b;font:650 .67rem/1.3 var(--tico-font);}
+.ppp-platform .ppp-security-banner[data-state="warning"] .ppp-banner-state {color:#ebd3a4;background:#352d1e;border-color:#6a5634;}
+.ppp-summary-head {display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:24px 0 11px;}
+.ppp-summary-head h2 {margin:4px 0 0;font:650 1.35rem/1.25 var(--tico-font-display);color:#f7f7f7;}
+.ppp-platform .ppp-summary-head .tico-icon {width:16px;height:16px;}
+.ppp-platform .ppp-metrics {gap:10px;margin:0;}
+.ppp-platform .ppp-metric-card,.ppp-platform .ppp-card,.ppp-platform .ppp-feature-card {border:1px solid var(--tico-ui-border);background:var(--tico-ui-surface);border-radius:15px;box-shadow:none;min-width:0;}
+.ppp-platform .ppp-metric-card {padding:15px;min-height:102px;}
+.ppp-platform .ppp-metric-card strong {color:var(--tico-accent);font:700 clamp(1.15rem,2vw,1.6rem)/1.2 var(--tico-font-display);overflow-wrap:anywhere;}
+.ppp-platform .ppp-metric-label {font-size:.8rem;color:var(--tico-ui-text);}
+.ppp-platform .ppp-metric-card small {font-size:.72rem;color:var(--tico-ui-muted);line-height:1.4;}
+.ppp-platform .ppp-tabs {margin:21px 0 15px;padding:5px;background:#141414;border:1px solid var(--tico-ui-border);gap:5px;}
+.ppp-platform .ppp-tab {display:flex;align-items:center;justify-content:center;gap:7px;font:650 .83rem/1.35 var(--tico-font);min-height:45px;padding:8px 12px;}
+.ppp-platform .ppp-tab .tico-icon {width:16px;height:16px;flex-basis:16px;}
+.ppp-platform .ppp-tab.is-active {color:var(--tico-accent);background:#22342a;border-color:#48634f;box-shadow:none;}
+.ppp-platform .ppp-tab:hover:not(.is-active) {background:#222;color:#f7f7f7;}
+.ppp-platform .ppp-card {padding:23px;}
+.ppp-platform .ppp-card h2,.ppp-platform .ppp-section-card h2 {font:700 1.35rem/1.3 var(--tico-font-display);color:#f7f7f7;}
+.ppp-platform .ppp-card-heading {gap:10px;}
+.ppp-platform .ppp-chip {font:650 .72rem/1.45 var(--tico-font);color:var(--tico-ui-muted);min-height:29px;overflow-wrap:anywhere;white-space:normal;text-align:left;}
+.ppp-platform .ppp-profile-preview .ppp-chip {background:#1d2c23;border-color:#3e5846;color:var(--tico-accent);}
+.ppp-platform .ppp-profile-placeholder {margin:17px 0;padding:15px;border:1px solid #353535;background:#101010;}
+.ppp-platform .ppp-avatar-placeholder {border-color:#435849;background:#1d2821;border-radius:50%;color:var(--tico-accent);}
+.ppp-platform .ppp-profile-placeholder strong,.ppp-platform .ppp-profile-row-main>strong,.ppp-platform .ppp-match-content>strong {font:650 1rem/1.4 var(--tico-font-display);overflow-wrap:anywhere;}
+.ppp-platform .ppp-profile-placeholder p,.ppp-platform .ppp-profile-placeholder small,.ppp-platform .ppp-card-footer>span,.ppp-platform .ppp-group-card>p,.ppp-platform .ppp-overview-group,.ppp-platform .ppp-inline-state,.ppp-platform .ppp-muted {font-size:.82rem;line-height:1.55;color:var(--tico-ui-muted);overflow-wrap:anywhere;}
+.ppp-platform .ppp-feature-card {min-height:85px;padding:15px;gap:11px;}
+.ppp-platform .ppp-feature-card:hover {border-color:var(--tico-accent-border);background:#1c2921;transform:none;}
+.ppp-platform .ppp-feature-card strong {font:650 .92rem/1.35 var(--tico-font-display);}
+.ppp-platform .ppp-feature-card small {font:.77rem/1.45 var(--tico-font);color:var(--tico-ui-muted);}
+.ppp-platform .ppp-feature-arrow {color:var(--tico-accent);}
+.ppp-platform .ppp-button {min-height:44px;font:700 .82rem/1.35 var(--tico-font);border-radius:10px;background:var(--tico-accent);border-color:var(--tico-accent);color:var(--tico-accent-ink);overflow-wrap:anywhere;}
+.ppp-platform .ppp-button-secondary {background:#222;border-color:#414141;color:#f5f5f5;}
+.ppp-platform .ppp-button-danger {background:#2e1c20;border-color:#70464a;color:#ffb9be;}
+.ppp-platform .ppp-button:disabled {color:#949494;background:#282828;border-color:#343434;cursor:not-allowed;}
+.ppp-platform .ppp-view[hidden],.ppp-platform [hidden] {display:none!important;}
+.ppp-platform .ppp-field>span {font-size:.83rem;color:#e8e8e8;}
+.ppp-platform .ppp-field small,.ppp-platform .ppp-consent-field {font:.77rem/1.55 var(--tico-font);color:var(--tico-ui-muted);}
+.ppp-platform .ppp-field input,.ppp-platform .ppp-field select,.ppp-platform .ppp-field textarea {min-height:46px;background:#101010;border-color:#3c3c3c;color:#f7f7f7;font:400 .9rem/1.45 var(--tico-font);}
+.ppp-platform .ppp-field input:focus,.ppp-platform .ppp-field select:focus,.ppp-platform .ppp-field textarea:focus {border-color:var(--tico-accent);box-shadow:0 0 0 3px var(--tico-accent-soft);}
+.ppp-form-heading {border-top:1px solid #333;padding-top:16px;margin:8px 0 0;}
+.ppp-form-heading h3 {font:650 1rem/1.4 var(--tico-font-display);margin:0 0 4px;color:var(--tico-accent);}
+.ppp-form-heading p {font:.77rem/1.5 var(--tico-font);margin:0;color:var(--tico-ui-muted);}
+.ppp-platform .ppp-consent-field {padding:14px;border:1px solid #424242;background:#1c1c1c;border-radius:10px;}
+.ppp-platform .ppp-consent-field input {flex:0 0 17px;width:17px;height:17px;accent-color:var(--tico-accent);}
+.ppp-platform .ppp-profile-row,.ppp-platform .ppp-match-row,.ppp-platform .ppp-discovery-intro,.ppp-platform .ppp-empty-inline {border-radius:11px;background:#101010;border-color:#333;}
+.ppp-platform .ppp-profile-row-main>small,.ppp-platform .ppp-match-content>small,.ppp-platform .ppp-match-content>p,.ppp-platform .ppp-profile-details,.ppp-platform .ppp-profile-row-main>p {font-size:.8rem;line-height:1.55;color:var(--tico-ui-muted);}
+.ppp-platform .ppp-profile-code {color:var(--tico-accent);}
+.ppp-platform .ppp-match-profile-link {color:var(--tico-accent);}
+.ppp-platform .ppp-empty-inline {font:.87rem/1.6 var(--tico-font);color:var(--tico-ui-muted);}
+.ppp-platform .ppp-inline-feedback {font-size:.82rem;}
+.ppp-platform .ppp-inline-feedback[data-state="error"],.ppp-platform .ppp-page-alert[data-state="error"] {color:#ffb9be;}
+.ppp-platform .ppp-page-alert {border-radius:11px;font:.85rem/1.55 var(--tico-font);padding:13px 15px;}
+.ppp-platform .ppp-page-alert a {color:var(--tico-accent);}
+.ppp-platform .ppp-safety-card h3,.ppp-platform .ppp-discovery-intro strong {font:650 1rem/1.3 var(--tico-font-display);}
+.ppp-platform .ppp-safety-card p,.ppp-platform .ppp-safety-note p,.ppp-platform .ppp-discovery-intro p {font:.83rem/1.6 var(--tico-font);color:var(--tico-ui-muted);}
+.ppp-platform .ppp-discovery-shell {border-color:#3a3a3a;}
+.ppp-platform .ppp-discovery-back {min-height:44px;border-color:#405447;color:var(--tico-accent);font-size:.78rem;}
+.ppp-platform .ppp-discovery-count {font-size:.78rem;color:var(--tico-ui-muted);}
+.ppp-platform .ppp-discovery-card,.ppp-platform .ppp-discovery-empty {border-color:#3a3a3a;background:#161616;box-shadow:none;}
+.ppp-platform .ppp-discovery-card .ppp-discovery-actions .ppp-button {min-width:0;background:#242424;border-color:#444;color:#f5f5f5;}
+.ppp-platform .ppp-discovery-card .ppp-discovery-actions .ppp-button:disabled {color:#989898;}
+.ppp-platform .ppp-discovery-age,.ppp-platform .ppp-discovery-bio,.ppp-platform .ppp-discovery-empty p,.ppp-platform .ppp-discovery-screen-footnote {color:var(--tico-ui-muted);font-size:.84rem;line-height:1.55;}
+.ppp-platform .ppp-footer {color:var(--tico-ui-muted);font:.76rem/1.5 var(--tico-font);}
+.ppp-platform :focus-visible {outline:2px solid var(--tico-accent);outline-offset:3px;}
+@media(max-width:880px){.ppp-platform .ppp-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:680px){
+ .ppp-platform .ppp-shell{width:calc(100% - 26px);padding-top:23px;}
+ .ppp-platform .ppp-topbar .nav-inner{width:calc(100% - 24px);gap:6px;min-height:58px;}
+ .ppp-platform .ppp-topbar-actions{gap:6px;}
+ .ppp-platform .ppp-topbar-label{display:none;}
+ .ppp-platform .profile-notification-toggle>span:not(.profile-notification-badge),.ppp-platform .tico-notification-account-copy{display:none;}
+ .ppp-platform .tico-notification-account{padding:3px;min-width:0;}
+ .ppp-platform .ppp-hero{padding-bottom:17px;gap:10px;}
+ .ppp-platform .ppp-hero h1{font-size:clamp(2.2rem,9vw,2.8rem);}
+ .ppp-platform .ppp-hero-copy>p{font-size:.82rem;}
+ .ppp-platform .ppp-hero-mark{width:56px;height:56px;flex-basis:56px;border-radius:12px;}
+ .ppp-platform .ppp-hero-mark .tico-icon{width:24px;height:24px;}.ppp-platform .ppp-hero-mark span{display:none;}
+ .ppp-platform .ppp-security-banner{display:grid;grid-template-columns:auto minmax(0,1fr);padding:12px;gap:8px;}
+ .ppp-platform .ppp-banner-state{grid-column:2;margin:0;justify-self:start;}
+ .ppp-platform .ppp-security-banner p{font-size:.77rem;}
+ .ppp-platform .ppp-summary-head{margin-top:17px;}
+ .ppp-platform .ppp-summary-head h2{font-size:1.16rem;}
+ .ppp-platform .ppp-summary-head .ppp-button{font-size:.74rem;min-height:40px;padding-inline:9px;}
+ .ppp-platform .ppp-metric-card{grid-template-columns:27px minmax(0,1fr);column-gap:6px;min-height:92px;padding:10px;}
+ .ppp-platform .ppp-metric-icon{width:27px;height:27px;border-radius:8px;}
+ .ppp-platform .ppp-metric-icon .tico-icon{width:15px;height:15px;}
+ .ppp-platform .ppp-metric-label{font-size:.72rem;}
+ .ppp-platform .ppp-metric-card small{font-size:.64rem;}
+ .ppp-platform .ppp-metric-card strong{font-size:1.08rem;}
+ .ppp-platform .ppp-tabs{margin:15px 0 12px;overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+ .ppp-platform .ppp-tab{padding:7px 4px;min-width:0;gap:5px;font-size:.72rem;}
+ .ppp-platform .ppp-card{padding:15px;}
+ .ppp-platform .ppp-feature-grid,.ppp-platform .ppp-safety-grid{grid-template-columns:1fr;}
+ .ppp-platform .ppp-feature-card{min-height:64px;}
+ .ppp-platform .ppp-card-heading{flex-wrap:wrap;}
+ .ppp-platform .ppp-card h2{font-size:1.2rem;}
+ .ppp-platform .ppp-button{font-size:.77rem;}
+ .ppp-platform .ppp-discovery-screen-footnote{font-size:.75rem;}
+}
+@media(max-width:360px){.ppp-platform .ppp-tab .tico-icon{display:none;}.ppp-platform .ppp-hero-mark{display:none;}.ppp-platform .ppp-metric-card{grid-template-columns:1fr;gap:4px;}.ppp-platform .ppp-metric-icon{grid-row:auto;}.ppp-platform .ppp-metric-card strong{font-size:1rem;}}
+@media(prefers-reduced-motion:reduce){.ppp-platform .ppp-feature-card,.ppp-platform .ppp-tab,.ppp-platform .ppp-card{transition:none;animation:none;}}

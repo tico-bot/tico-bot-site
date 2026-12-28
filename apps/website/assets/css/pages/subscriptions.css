@@ -1,0 +1,78 @@
+/* Central do cliente: mantém a linguagem da área comercial e do checkout. */
+.subs-main { max-width:1120px; }
+.subs-hero { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:35px; }
+.subs-hero h1 { font-size:clamp(2.35rem,5vw,4rem); margin:.35rem 0 .65rem; }
+.subs-hero p { max-width:650px; margin-bottom:0; }
+.subs-hero .com-btn { flex:none; }
+.subs-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.subs-metrics article { border:1px solid #363636; background:#151515; border-radius:14px; padding:20px; min-width:0; display:grid; gap:6px; }
+.subs-metrics article>span,.subs-metrics small { color:#aaa; font-size:.75rem; }
+.subs-metrics strong { color:var(--com-accent); font-size:2.3rem; font-weight:700; line-height:1.1; }
+.subs-section { margin-top:42px; }
+.subs-section-head { display:flex; gap:16px; justify-content:space-between; align-items:center; margin-bottom:18px; }
+.subs-section-head h2 { margin:0 0 5px; font-size:1.65rem; }
+.subs-section-head p { margin:0; }
+.subs-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.subs-card { display:flex; flex-direction:column; gap:13px; }
+.subs-card-top { display:flex; justify-content:space-between; align-items:start; flex-wrap:wrap; gap:8px; }
+.subs-card-top h3 { color:#fff; margin:0; font-size:1.2rem; overflow-wrap:anywhere; }
+.subs-card-top small { color:#aaa; }
+.subs-status { border:1px solid #515151; border-radius:999px; padding:5px 10px; font-size:.8rem; font-weight:600; color:#ddd; white-space:nowrap; }
+.subs-status[data-status="active"],.subs-status[data-status="permanent"],.subs-status[data-status="approved"] { color:#a7f3bb; border-color:#4b7657; background:#14261a; }
+.subs-status[data-status="expired"],.subs-status[data-status="awaiting_payment"],.subs-status[data-status="pending_review"] { color:#ffdfa0; border-color:#7d673e; background:#302719; }
+.subs-status[data-status="rejected"],.subs-status[data-status="cancelled"],.subs-status[data-status="suspended"] { color:#ffb9b9; border-color:#765050; background:#261818; }
+.subs-group-list { padding:0; list-style:none; margin:0; display:grid; gap:4px; color:#ddd; }
+.subs-group-list li { padding:7px 10px; border:1px solid #343434; border-radius:8px; overflow-wrap:anywhere; }
+.subs-details,.subs-breakdown { display:grid; gap:8px; margin:0; }
+.subs-details>div,.subs-breakdown>div { display:flex; justify-content:space-between; gap:10px; border-bottom:1px solid #303030; padding-bottom:7px; }
+.subs-details dt,.subs-breakdown dt { color:#aaa; font-size:.86rem; }
+.subs-details dd,.subs-breakdown dd { margin:0; text-align:right; overflow-wrap:anywhere; }
+.subs-card .checkout-actions { margin-top:auto; margin-bottom:0; }
+.subs-card .checkout-small { margin:0 !important; }
+.subs-action { margin:20px 0 0; }
+.subs-action form { max-width:670px; }
+.subs-action .checkout-notice { margin:14px 0 0; }
+.subs-empty { color:#bbb; }
+.subs-filter { display:grid; gap:5px; color:#ccc; font-size:.8rem; }
+.subs-filter select { border:1px solid #4b4b4b; background:#121212; color:#fff; padding:9px 11px; border-radius:8px; min-height:40px; font:inherit; }
+.subs-history { display:grid; gap:9px; }
+.subs-history-row { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) auto; gap:14px; align-items:center; border:1px solid #343434; background:#151515; border-radius:12px; padding:15px; min-width:0; }
+.subs-history-row div { min-width:0; }
+.subs-history-row strong,.subs-history-row small { display:block; overflow-wrap:anywhere; }
+.subs-history-row small { color:#aaa; font-size:.77rem; }
+.subs-history-row .subs-status { justify-self:start; white-space:normal; }
+.subs-pagination { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px; margin:18px 0; color:#bbb; font-size:.85rem; }
+.subs-support { margin-top:40px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.subs-support h2 { margin-bottom:5px; }
+.subs-support p { margin:0 0 5px; }
+.subs-support .com-btn { flex:none; }
+@media(max-width:720px) {
+ .subs-hero,.subs-section-head,.subs-support { align-items:flex-start; flex-wrap:wrap; }
+ .subs-metrics { grid-template-columns:1fr; gap:8px; }
+ .subs-metrics article { padding:14px 16px; grid-template-columns:1fr auto; align-items:center; }
+ .subs-metrics strong { grid-row:span 2; font-size:1.8rem; }
+ .subs-metrics small { grid-row:2; }
+ .subs-grid { grid-template-columns:1fr; }
+ .subs-history-row { grid-template-columns:1fr auto; gap:11px; }
+ .subs-history-row .com-btn { grid-column:span 2; width:100%; justify-content:center; }
+ .subs-filter { width:100%; }
+ .subs-section { margin-top:32px; }
+}
+
+.subs-metrics article { border-color:var(--tico-ui-border); background:var(--tico-ui-surface); grid-template-columns:1fr auto; align-items:center; padding:20px; }
+.subs-metrics article>.customer-metric-icon { grid-column:2; grid-row:1 / span 3; width:43px; height:43px; display:grid; place-items:center; background:#18241d;border:1px solid #3a5041;border-radius:11px;color:var(--tico-accent); }
+.customer-metric-icon .tico-icon { width:23px;height:23px; }
+.subs-metrics article>span:not(.customer-metric-icon),.subs-metrics article>small,.subs-metrics article>strong { grid-column:1; }
+.subs-metrics article>strong {grid-row:2;}
+.subs-metrics article>small {grid-row:3;}
+.subs-section-head .com-eyebrow { margin-bottom:6px; }
+.subs-section-head h2 { font-size:clamp(1.35rem,3vw,1.75rem); }
+.subs-card { gap:16px; border-radius:15px; }
+.subs-card-top { border-bottom:1px solid #303030; padding-bottom:12px; }
+.subs-group-list li { background:#101010; }
+.subs-history-row { border-radius:13px; min-height:70px; }
+.subs-support .com-actions { justify-content:flex-end; }
+@media(max-width:720px){.subs-metrics article{padding:15px;}.subs-metrics article>strong{grid-row:2;}.subs-metrics article>small{grid-row:3;}.subs-support .com-actions{width:100%;justify-content:flex-start;}.subs-support .com-actions a{flex:1 1 140px;}}
+
+@media(max-width:720px){.subs-hero.customer-hero>div{flex:1 1 100%}.subs-hero.customer-hero>.com-btn{min-width:150px;}}
+@media(max-width:480px){.subs-hero.customer-hero>.com-btn{width:100%;}}

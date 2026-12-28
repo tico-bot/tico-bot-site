@@ -10,13 +10,15 @@
   <link rel="icon" href="favicon.png" type="image/png" />
   <title>Entrar — Tico Bot</title>
   <link rel="stylesheet" href="assets/css/pages/auth.css" />
-  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
-  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote2" />
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
   <link rel="stylesheet" href="assets/css/pages/auth-pro.css" />
+  <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/pages/auth-commercial.css?v=20261228-nav-lote2" />
 </head>
-<body class="auth-page">
+<body class="auth-page commercial-page auth-commercial">
 <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
   <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
   <a class="tico-floating-nav__item" href="perfil.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
@@ -26,53 +28,58 @@
   <a class="tico-floating-nav__item" href="Jogos/cassino.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
   <a class="tico-floating-nav__item" href="admin.html" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
 </nav>
-  <main class="auth-shell auth-shell--login">
+  <a class="com-skip" href="#conteudo">Ir para o formulário</a>
+  <header class="com-header auth-commercial-header">
+    <div class="com-container com-nav">
+      <a href="tico.html" class="com-brand" aria-label="Tico Bot, apresentação"><img src="favicon.png" alt="" width="34" height="34" /><span>Tico<span class="com-brand-muted"> Bot</span></span></a>
+      <nav class="com-nav-links" aria-label="Navegação comercial">
+        <a href="tico.html">Apresentação</a><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a>
+      </nav>
+      <a class="com-btn com-btn--nav" href="cadastro.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#user-round"></use></svg><span>Criar conta</span></a>
+    </div>
+  </header>
+  <main class="auth-shell auth-shell--login" id="conteudo">
     <aside class="auth-showcase" aria-label="Informações da conta Tico Bot">
-      <div class="auth-showcase-top">
-        <a class="auth-brand-lockup" href="index.html" aria-label="Tico Bot — página inicial">
-          <span class="auth-brand-symbol"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#bot"></use></svg></span>
-          <span><span class="auth-brand-name">Tico Bot</span><span class="auth-brand-caption">Plataforma da comunidade</span></span>
-        </a>
-      </div>
       <div class="auth-showcase-copy">
-        <h1>Continue de onde você parou.</h1>
-        <p>Entre na sua conta para acompanhar sua evolução, consultar seus grupos e continuar fazendo parte da comunidade Tico.</p>
+        <span class="com-eyebrow">SUA CONTA · SUA COMUNIDADE</span>
+        <h1>De volta à sua <span>comunidade.</span></h1>
+        <p>O que você constrói no WhatsApp também está aqui. Acompanhe seu progresso, gerencie seus grupos e fique por dentro do Tico.</p>
         <div class="auth-benefits">
           <div class="auth-benefit">
             <span class="auth-benefit-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg></span>
-            <span><strong>Seu perfil</strong><small>Informações e preferências num só lugar.</small></span>
+            <span><strong>Seu perfil</strong><small>Personalize suas informações e acompanhe sua atividade.</small></span>
           </div>
           <div class="auth-benefit">
             <span class="auth-benefit-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span>
-            <span><strong>Sua evolução</strong><small>Progresso, atividade e posição no ranking.</small></span>
+            <span><strong>Ranking e evolução</strong><small>Veja seu progresso e sua posição na comunidade.</small></span>
           </div>
           <div class="auth-benefit">
             <span class="auth-benefit-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span>
-            <span><strong>Acesso protegido</strong><small>Entre com as credenciais da sua conta.</small></span>
+            <span><strong>Seus grupos</strong><small>Administre as comunidades em que possui permissão.</small></span>
           </div>
         </div>
       </div>
-      <p class="auth-showcase-note">TICO BOT · CONTA PESSOAL</p>
+      <p class="auth-showcase-note"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#check-circle"></use></svg> Conta pessoal gratuita · Seus dados, seu controle</p>
     </aside>
 
     <section class="auth-panel" aria-labelledby="login-title">
       <header class="auth-panel-heading">
         <span class="auth-panel-kicker">BEM-VINDO DE VOLTA</span>
-        <h2 id="login-title">Entrar na sua conta</h2>
-        <p>Informe seus dados de acesso para continuar.</p>
+        <h2 id="login-title">Entrar</h2>
+        <p>Use seu e-mail, telefone ou nome de usuário para acessar a plataforma.</p>
       </header>
 
       <form id="loginForm" class="auth-form" novalidate>
         <div class="auth-fields auth-fields-grid--single">
           <div class="field-group">
-            <label for="identifier">Email, telefone ou nome de usuário</label>
+            <label for="identifier">E-mail, telefone ou usuário</label>
             <input id="identifier" name="identifier" type="text" placeholder="Seu email, telefone ou usuário"
               autocomplete="username" maxlength="254" inputmode="text" aria-describedby="identifier-hint" required />
-            <span class="field-hint" id="identifier-hint">Use um dos identificadores associados à sua conta.</span>
+            <span class="field-hint" id="identifier-hint">Use um identificador associado à sua conta.</span>
           </div>
 
           <div class="field-group">
-            <label for="password">Senha</label>
+            <div class="auth-label-row"><label for="password">Senha</label><a href="recuperar.html">Esqueceu a senha?</a></div>
             <div class="password-wrap">
               <input id="password" name="password" type="password" placeholder="Digite sua senha"
                 autocomplete="current-password" maxlength="128" required />
@@ -87,23 +94,35 @@
         <div id="loginInfo" class="auth-message msg--info hidden" role="status" aria-live="polite"></div>
 
         <button type="submit" class="btn-primary" id="btnLogin">
-          <span class="btn-label">Entrar</span>
+          <span class="btn-label">Entrar na minha conta <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></span>
           <span class="btn-spinner hidden" aria-hidden="true"><svg class="tico-icon" viewBox="0 0 24 24" focusable="false"><use href="/assets/icons/tico.svg#loader-circle"></use></svg></span>
         </button>
       </form>
 
-      <p class="auth-footer">Ainda não tem conta? <a href="cadastro.html">Criar conta</a><br />Esqueceu a senha? <a href="recuperar.html">Recuperar acesso</a></p>
+      <div class="auth-footer auth-commercial-alternate">
+        <div><strong>Primeira vez no Tico?</strong><p>Crie sua conta pessoal gratuitamente.</p></div>
+        <a class="com-btn" href="cadastro.html">Criar conta</a>
+      </div>
       <div class="auth-secure-note"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg><span>Não compartilhe sua senha com ninguém.</span></div>
     </section>
   </main>
 
+  <footer class="com-footer auth-commercial-footer">
+    <div class="com-container com-footer-inner">
+      <div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Comunidades mais organizadas, dentro e fora do WhatsApp.</p></div>
+      <nav aria-label="Links úteis"><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a><a href="recuperar.html">Recuperar acesso</a></nav>
+      <p class="com-footer-note">Tico Bot · Plataforma independente para comunidades.</p>
+    </div>
+  </footer>
+
   <script src="assets/js/core/icons.js" defer></script>
-  <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
   <script src="assets/js/core/session-cache.js?v=20261213-auth-prefetch" defer></script>
   <script src="assets/js/core/tico-inteligente.js?v=20261213-story-comment-avatars" defer></script>
   <script src="assets/js/core/auth-preloader.js?v=20261213-auth-prefetch" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote2" defer></script>
   <script src="assets/js/auth/auth-ui.js" defer></script>
-  <script src="assets/js/auth/login.js" defer></script>
+  <script src="assets/js/auth/login.js?v=20261228-nav-lote1" defer></script>
 </body>
 </html>

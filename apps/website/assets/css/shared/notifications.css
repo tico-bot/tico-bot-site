@@ -513,3 +513,30 @@
 @media (max-width: 600px) {
   .notification-item { grid-template-columns: 36px minmax(0, 1fr); }
 }
+
+/* Commercial account pages and the group panel share the existing bell.
+   Keep their fallback profile link until the account component is available. */
+.checkout-page .com-nav:has(.tico-notification-account:not([hidden])) > .com-btn--nav,
+.group-panel .gp-topbar:has(.tico-notification-account:not([hidden])) > .gp-back { display:none; }
+.checkout-page .com-nav .tico-notifications-anchor--topbar,
+.group-panel .gp-topbar .tico-notifications-anchor--topbar { flex:0 1 auto; min-width:0; }
+@media(max-width:720px) {
+  .checkout-page .com-nav .tico-notification-account-copy,
+  .group-panel .gp-topbar .tico-notification-account-copy { display:none; }
+  .checkout-page .com-nav .tico-notification-account,
+  .group-panel .gp-topbar .tico-notification-account { min-width:0; padding:4px; }
+  .checkout-page .com-nav .profile-notification-toggle > span:not(.profile-notification-badge),
+  .group-panel .gp-topbar .profile-notification-toggle > span:not(.profile-notification-badge) { display:none; }
+}
+
+/* Public pages keep a normal Entrar/Minha conta link until the session's
+   account component is actually available. No session = no account controls. */
+.com-nav:has(.tico-notification-account:not([hidden])) > [data-session-entry][data-session-state="member"] { display:none; }
+.com-nav:has([data-session-entry]) .tico-notifications-anchor--topbar { flex:0 1 auto; min-width:0; margin-left:0; }
+@media(max-width:720px) {
+  .com-nav:has([data-session-entry]) .tico-notification-account-copy { display:none; }
+  .com-nav:has([data-session-entry]) .tico-notification-account { min-width:0; padding:4px; }
+  .com-nav:has([data-session-entry]) .profile-notification-toggle > span:not(.profile-notification-badge) { display:none; }
+}
+
+@media(min-width:381px) and (max-width:720px){.com-nav:has([data-session-entry]) .tico-notification-account-copy{display:block;}.com-nav:has([data-session-entry]) .tico-notification-account-copy strong{max-width:78px;}.com-nav:has([data-session-entry]) .tico-notification-account-copy small{display:none;}}

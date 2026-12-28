@@ -11,15 +11,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
-  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
   <link rel="stylesheet" href="assets/css/pages/ticobox.css" />
   <script src="assets/js/core/auth-pending.js"></script>
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
+  <link rel="stylesheet" href="assets/css/pages/ticobox-platform.css?v=20261228-lote5" />
 </head>
-<body class="ticobox-body">
+<body class="ticobox-body ticobox-platform">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
     <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
     <a class="tico-floating-nav__item is-active" href="perfil.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
@@ -33,17 +34,20 @@
   <header class="top-nav">
     <div class="nav-inner">
       <div class="tico-brand-group"><a href="perfil.html" class="nav-brand"><span class="nav-brand-name">Tico Bot</span></a></div>
-      <a class="ticobox-top-link" href="buscar.html">Ver Stories <span aria-hidden="true">↗</span></a>
+      <div class="profile-topbar-actions ticobox-top-actions"><a class="ticobox-top-link" href="buscar.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg> Ver Stories</a></div>
     </div>
   </header>
 
   <main class="ticobox-page">
     <header class="ticobox-page-heading">
-      <span class="ticobox-eyebrow">ESPAÇO SOCIAL · TICO BOT</span>
+      <span class="ticobox-eyebrow">SUA COMUNIDADE · TICO BOT</span>
       <h1>TicoBox</h1>
       <p>Receba perguntas anônimas, responda e compartilhe momentos com seus seguidores.</p>
+      <a class="ticobox-profile-link" href="perfil.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg> Meu perfil</a>
     </header>
 
+    <div class="ticobox-layout">
+      <aside class="ticobox-sidebar" aria-label="Link e privacidade">
     <section class="ticobox-share-card" aria-labelledby="ticobox-share-title">
       <div class="ticobox-share-copy">
         <span class="ticobox-section-kicker">SEU LINK PESSOAL</span>
@@ -54,6 +58,7 @@
           <button id="ticobox-copy-link" type="button" disabled><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#copy"></use></svg><span>Copiar link</span></button>
         </div>
         <span id="ticobox-share-feedback" class="ticobox-feedback" role="status" aria-live="polite"></span>
+        <button id="ticobox-settings-retry" class="ticobox-quiet-button" type="button" hidden>Tentar novamente</button>
       </div>
       <div class="ticobox-share-mark" aria-hidden="true"><svg class="tico-icon" viewBox="0 0 24 24"><use href="/assets/icons/tico.svg#message-circle-heart"></use></svg><span>TICOBOX</span></div>
     </section>
@@ -71,30 +76,37 @@
       </label>
     </section>
 
-    <nav class="ticobox-tabs" aria-label="Seções do TicoBox">
-      <button class="is-active" type="button" data-ticobox-tab="inbox" aria-selected="true"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#inbox"></use></svg> Perguntas recebidas</button>
-      <button type="button" data-ticobox-tab="stories" aria-selected="false"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#plus-square"></use></svg> Criar Story</button>
+      </aside>
+      <div class="ticobox-workspace">
+    <nav class="ticobox-tabs" role="tablist" aria-label="Seções do TicoBox">
+      <button class="is-active" type="button" id="ticobox-inbox-tab" role="tab" data-ticobox-tab="inbox" aria-controls="ticobox-inbox-panel" aria-selected="true" tabindex="0"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#inbox"></use></svg> Perguntas recebidas</button>
+      <button type="button" id="ticobox-stories-tab" role="tab" data-ticobox-tab="stories" aria-controls="ticobox-stories-panel" aria-selected="false" tabindex="-1"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#plus-square"></use></svg> Criar Story</button>
     </nav>
 
-    <section id="ticobox-inbox-panel" class="ticobox-panel" aria-labelledby="ticobox-inbox-title">
+    <section id="ticobox-inbox-panel" class="ticobox-panel" role="tabpanel" aria-labelledby="ticobox-inbox-tab">
       <div class="ticobox-panel-heading">
         <div><span class="ticobox-section-kicker">SUA CAIXA PRIVADA</span><h2 id="ticobox-inbox-title">Perguntas</h2><p>Somente você pode consultar o que recebeu.</p></div>
         <span id="ticobox-inbox-count" class="ticobox-count">—</span>
       </div>
+      <div class="ticobox-inbox-tools">
       <div class="ticobox-filters" role="group" aria-label="Filtrar perguntas">
         <button class="is-active" type="button" data-inbox-view="active" aria-pressed="true">Ativas</button>
         <button type="button" data-inbox-view="archived" aria-pressed="false">Arquivadas</button>
       </div>
+      <button id="ticobox-refresh-inbox" type="button" class="ticobox-quiet-button"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg> Atualizar</button>
+      </div>
+      <label class="ticobox-search-field" for="ticobox-inbox-search"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg><input type="search" id="ticobox-inbox-search" placeholder="Pesquisar perguntas e respostas" autocomplete="off" maxlength="100" /></label>
       <p id="ticobox-inbox-status" class="ticobox-status" role="status" aria-live="polite">Carregando suas perguntas...</p>
       <div id="ticobox-question-list" class="ticobox-question-list"></div>
     </section>
 
-    <section id="ticobox-stories-panel" class="ticobox-panel" aria-labelledby="ticobox-stories-title" hidden>
+    <section id="ticobox-stories-panel" class="ticobox-panel" role="tabpanel" aria-labelledby="ticobox-stories-tab" hidden>
       <div class="ticobox-panel-heading">
         <div><span class="ticobox-section-kicker">PUBLICAÇÃO TEMPORÁRIA</span><h2 id="ticobox-stories-title">Criar Story</h2><p>Publique uma foto, um texto ou um cartão de pergunta. Cada visualização dura até 10 segundos; a publicação fica disponível por 24 horas.</p></div>
         <span class="ticobox-count">24H</span>
       </div>
 
+      <div class="ticobox-composer-grid">
       <section class="ticobox-composer-card" aria-labelledby="ticobox-text-story-title">
         <div class="ticobox-composer-heading"><span class="ticobox-composer-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#type"></use></svg></span><div><h3 id="ticobox-text-story-title">Story de texto</h3><p>Compartilhe uma mensagem curta com seus seguidores.</p></div></div>
         <form id="ticobox-text-form">
@@ -116,6 +128,7 @@
         </form>
       </section>
 
+      </div>
       <section class="ticobox-own-stories" aria-labelledby="ticobox-own-stories-title">
         <div class="ticobox-panel-heading"><div><span class="ticobox-section-kicker">PUBLICADOS</span><h2 id="ticobox-own-stories-title">Seus Stories ativos</h2></div><button id="ticobox-refresh-stories" class="ticobox-quiet-button" type="button">Atualizar</button></div>
         <p id="ticobox-own-stories-status" class="ticobox-status" role="status" aria-live="polite">Carregando seus Stories...</p>
@@ -123,17 +136,20 @@
       </section>
     </section>
 
+      </div>
+    </div>
     <footer class="ticobox-footer">Tico Bot <span>·</span> TicoBox</footer>
   </main>
 
   <script src="assets/js/core/icons.js" defer></script>
-  <script src="assets/js/core/api-config.js?v=20261212-media-unification" defer></script>
+  <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
   <script src="assets/js/core/session-cache.js?v=20261212-session-cache" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
-  <script src="assets/js/core/tico-inteligente.js?v=20261213-story-comment-avatars" defer></script>
-  <script src="assets/js/core/auth-guard.js?v=20261212-auth-shared-profile" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>
-  <script src="assets/js/pages/ticobox.js?v=20261212-background-preload" defer></script>
-  <script src="assets/js/pages/ticobox-stories-manager.js?v=20261212-background-preload" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261228-lote5" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/pages/ticobox.js?v=20261228-lote5" defer></script>
+  <script src="assets/js/pages/ticobox-stories-manager.js?v=20261228-lote5" defer></script>
 </body>
 </html>

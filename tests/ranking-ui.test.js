@@ -43,7 +43,7 @@ test('Ranking mantém frontend separado em módulos pequenos e carregados na ord
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /id="modal-overlay"/);
   assert.match(html, /assets\/css\/pages\/ranking\.css/);
-  assert.match(html, /ranking-view\.js\?v=20261212-avatar-availability-check/);
+  assert.match(html, /ranking-view\.js\?v=20261228-lote3/);
 
   for (const script of scripts) {
     const source = read(WEBSITE, script);
@@ -173,4 +173,31 @@ test('o sprite contém todos os ícones usados pelo novo Ranking', () => {
   for (const id of new Set(used)) {
     assert.match(sprite, new RegExp('<symbol id="' + id + '"'), 'ícone SVG ausente: ' + id);
   }
+});
+
+test('busca local aceita nome e @usuário sem consultar identificadores privados',()=>{
+  const context={window:{}};vm.runInNewContext(read(WEBSITE,'assets/js/ranking/ranking-format.js'),context);
+  const f=context.window.TicoRankingFormat.matchesParticipant;
+  const user={nome:'João da Silva',username:'joao_test',telefone:'5511999999999',idWhatsApp:'123@lid'};
+  assert.equal(f(user,'joao'),true);assert.equal(f(user,'@joao_test'),true);assert.equal(f(user,'5511999999999'),false);assert.equal(f(user,'123@lid'),false);
+  assert.match(read(WEBSITE,'assets/js/ranking/ranking-view.js'),/user\.telefoneOculto \? ''/);
+});
+test('classificação e busca compartilham a identidade sem recolorir outras páginas',()=>{
+  const ranking=read(WEBSITE,'index.html'),search=read(WEBSITE,'buscar.html'),css=read(WEBSITE,'assets/css/pages/community.css');
+  for(const html of [ranking,search])assert.match(html,/community\.css\?v=20261228-lote3/);
+  assert.match(ranking,/id="ranking-search-hint"/);
+  assert.match(search,/id="profile-search-retry"/);
+  assert.ok(search.indexOf('id="profile-search-input"')>search.indexOf('id="social-updates-people"'));
+  assert.match(css,/\.community-ranking/);assert.match(css,/\.community-search/);
+  assert.doesNotMatch(read(WEBSITE,'perfil.html'),/community\.css/);
+});
+test('controller revoga resposta anterior mesmo quando o novo critério está em cache',()=>{
+  const controller=read(WEBSITE,'assets/js/pages/ranking.js');
+  const start=controller.indexOf('async function loadRanking');
+  assert.ok(controller.indexOf('++requestSequence',start)<controller.indexOf('cached.age <= RANKING_CACHE_FRESH_MS',start));
+  assert.match(controller,/state\.loadedSort !== sortBy/);
+  const search=read(WEBSITE,'assets/js/pages/profile-search.js');
+  const s=search.indexOf('async function searchProfiles');
+  assert.ok(search.indexOf('++requestSequence',s)<search.indexOf('cached.age <= 30',s));
+  assert.match(search,/retry\.addEventListener/);
 });

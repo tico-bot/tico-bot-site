@@ -7,7 +7,7 @@
     if (window.__ticoNotificationsScriptRequested) return;
     window.__ticoNotificationsScriptRequested = true;
     const notificationsScript = document.createElement('script');
-    notificationsScript.src = new URL('notifications.js?v=20261212-inline-follow-requests', currentScriptUrl).href;
+    notificationsScript.src = new URL('notifications.js?v=20261228-nav-lote2', currentScriptUrl).href;
     notificationsScript.defer = true;
     document.head.append(notificationsScript);
   }
@@ -96,27 +96,139 @@
     ));
   }
 
-  const adminLink = [...nav.querySelectorAll('.tico-floating-nav__item')]
+  let adminLink = [...nav.querySelectorAll('.tico-floating-nav__item')]
     .find(link => link.querySelector('.tico-floating-nav__label')?.textContent.trim() === 'Admin');
 
-  // A gestão de grupos usa a sessão comum; a administração global continua isolada.
+  // The route registry supplies the same links on every authenticated page.
+  // Keep the existing navigation controller and its session verification.
+  const navigation = window.TicoNavigation || window.TicoCheckoutNavigation;
   let groupLink = [...nav.querySelectorAll('.tico-floating-nav__item')]
     .find(link => link.querySelector('.tico-floating-nav__label')?.textContent.trim() === 'Grupos');
-  if (!groupLink && adminLink && typeof adminLink.cloneNode === 'function') {
-    groupLink = adminLink.cloneNode(true);
-    groupLink.href = adminLink.href.replace(/admin\.html(?:[?#].*)?$/i, 'grupos.html');
-    groupLink.classList.remove('is-active');
-    groupLink.removeAttribute('aria-current');
-    groupLink.querySelector('.tico-floating-nav__label').textContent = 'Grupos';
-    const icon = groupLink.querySelector('use');
-    if (icon) icon.setAttribute('href', (icon.getAttribute('href') || '').replace(/#.*$/, '#users-round'));
-    nav.insertBefore(groupLink, adminLink);
+  const primaryLinks = [];
+  const menuLinks = [];
+  let moreButton = null, menuPanel = null;
+  const pagePath = window.location.pathname;
+  const sprite = new URL('../../icons/tico.svg#', currentScriptUrl).href;
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','tico-icon');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('focusable','false');
+    const use = document.createElementNS('http://www.w3.org/2000/svg','use');
+    use.setAttribute('href',sprite+name); svg.append(use); return svg;
+  }
+  function navItem(route, inMenu=false, reused=null) {
+    const node = reused || document.createElement('a');
+    node.className = inMenu ? 'tico-nav-menu__link' : 'tico-floating-nav__item';
+    node.href = navigation.relativeHref(pagePath,route.key);
+    node.dataset.navRoute=route.key;
+    node.hidden=true;
+    const iconWrap=document.createElement('span');
+    iconWrap.className='tico-floating-nav__icon'; iconWrap.append(icon(route.icon));
+    const label=document.createElement('span');
+    label.className='tico-floating-nav__label'; label.textContent=route.label;
+    node.replaceChildren(iconWrap,label);
+    const current=navigation.routeForPath(pagePath);
+    if(current?.key===route.key || (route.key==='jogos' && current?.href.startsWith('Jogos/'))) {
+      node.classList.add('is-active');
+      node.setAttribute('aria-current',current.key===route.key?'page':'location');
+    }else node.removeAttribute('aria-current');
+    return node;
+  }
+  function closeMore(restoreFocus = false) {
+    if(!menuPanel || menuPanel.hidden)return;
+    menuPanel.hidden=true;moreButton.setAttribute('aria-expanded','false');
+    if(restoreFocus && !moreButton.hidden)moreButton.focus();
+  }
+  if(navigation?.primaryRoutes) {
+    const previous=[...nav.querySelectorAll('a.tico-floating-nav__item')];
+    const previousByPage=new Map(previous.map(link=>[navigation.routeForPath(new URL(link.href,window.location.href).pathname)?.key,link]));
+    nav.replaceChildren();
+    for(const route of navigation.primaryRoutes){
+      const link=navItem(route,false,previousByPage.get(route.key));nav.append(link);
+      primaryLinks.push({route,link});
+    }
+    moreButton=document.createElement('button');moreButton.type='button';moreButton.className='tico-floating-nav__item tico-nav-more-trigger';
+    moreButton.setAttribute('aria-expanded','false');moreButton.setAttribute('aria-controls','tico-navigation-more');
+    const moreIcon=document.createElement('span');moreIcon.className='tico-floating-nav__icon';moreIcon.append(icon('menu'));
+    const moreLabel=document.createElement('span');moreLabel.className='tico-floating-nav__label';moreLabel.textContent='Mais';
+    moreButton.append(moreIcon,moreLabel);
+    menuPanel=document.createElement('section');menuPanel.id='tico-navigation-more';menuPanel.className='tico-nav-menu tico-ui-card';menuPanel.hidden=true;
+    menuPanel.setAttribute('aria-label','Mais áreas do Tico');
+    const heading=document.createElement('div');heading.className='tico-nav-menu__heading';
+    const headingText=document.createElement('div');
+    const kicker=document.createElement('span');kicker.className='tico-nav-menu__kicker';kicker.textContent='TICO BOT · NAVEGAÇÃO';
+    const title=document.createElement('strong');title.textContent='Mais áreas';headingText.append(kicker,title);
+    const close=document.createElement('button');close.className='tico-nav-menu__close';close.type='button';close.setAttribute('aria-label','Fechar menu');close.append(icon('x'));
+    close.addEventListener('click',()=>closeMore(true));heading.append(headingText,close);menuPanel.append(heading);
+    const groupNames={social:'Comunidade',account:'Minha conta',admin:'Administração',public:'Conheça o Tico'};
+    for(const [section,name] of Object.entries(groupNames)){
+      const box=document.createElement('div');box.className='tico-nav-menu__group';box.dataset.navSection=section;
+      const groupTitle=document.createElement('span');groupTitle.className='tico-nav-menu__group-label';groupTitle.textContent=name;
+      const grid=document.createElement('div');grid.className='tico-nav-menu__grid';
+      for(const route of navigation.menuRoutes.filter(r=>r.section===section)){
+        const link=navItem(route,true,previousByPage.get(route.key));grid.append(link);
+        menuLinks.push({route,link,box});
+        if(route.key==='admin')adminLink=link;
+        if(route.key==='grupos')groupLink=link;
+      }
+      box.append(groupTitle,grid);box.hidden=true;menuPanel.append(box);
+    }
+    nav.append(moreButton,menuPanel);
+    moreButton.addEventListener('click',()=>{
+      if(!menuPanel.hidden){closeMore(true);return;}
+      menuPanel.hidden=false;moreButton.setAttribute('aria-expanded','true');
+      menuPanel.querySelector('a:not([hidden])')?.focus();
+    });
+    document.addEventListener('click',event=>{if(!nav.contains(event.target))closeMore();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menuPanel.hidden){event.preventDefault();closeMore(true);}});
+    // Use the official logo on application headers that already have a brand link.
+    const brand=document.querySelector('.top-nav .nav-brand, .gp-topbar .gp-brand');
+    if(brand && !brand.querySelector('img')){
+      const img=document.createElement('img');img.className='tico-nav-brand-image';img.alt='';img.width=30;img.height=30;
+      img.src=new URL('../../../favicon.png',currentScriptUrl).href;brand.prepend(img);
+    }
+  } else {
+    // Older cached pages remain navigable until the new script is loaded.
+    if(!groupLink && adminLink && typeof adminLink.cloneNode==='function'){
+      groupLink=adminLink.cloneNode(true);
+      groupLink.href=adminLink.href.replace(/admin\.html(?:[?#].*)?$/i,'grupos.html');
+      groupLink.classList.remove('is-active');groupLink.removeAttribute('aria-current');
+      groupLink.querySelector('.tico-floating-nav__label').textContent='Grupos';
+      nav.insertBefore(groupLink,adminLink);
+    }
   }
   if (groupLink) groupLink.hidden = true;
-  // A barra começa oculta no HTML. Só é revelada depois de a API confirmar
-  // uma sessão de membro ou uma sessão administrativa válida.
   nav.hidden = true;
   if (adminLink) adminLink.hidden = true;
+
+  // Public commercial pages use the same verified session with no auth guard.
+  // Only server-confirmed state may display "Minha conta"; an offline session
+  // stays intact and gets a neutral verification link.
+  function syncCommercialEntry(state) {
+    const entry=document.querySelector('[data-session-entry]');
+    if(!entry)return;
+    const label=entry.querySelector('span') || entry;
+    const member=state.member===true, admin=state.admin===true;
+    const hasToken=Boolean(lerTokens().user);
+    entry.dataset.sessionState=member?'member':admin?'admin':hasToken?(state.verifying?'checking':'unconfirmed'):'guest';
+    entry.href=member?'perfil.html':admin?'admin.html':hasToken?'perfil.html':'login.html';
+    label.textContent=member?'Minha conta':admin?'Painel admin':hasToken?(state.verifying?'Verificando conta…':'Verificar conta'):'Entrar';
+  }
+
+  function syncMenu(member,admin) {
+    if(!navigation?.navVisibility || !moreButton)return;
+    const payload=readJwtPayload(lerTokens().user);
+    // A profile-only magic link is not an ordinary account session.
+    const normalAccount=Boolean(payload && payload.tokenType === undefined);
+    const state={member,admin};
+    for(const {route,link} of [...primaryLinks,...menuLinks])link.hidden=!navigation.navVisibility(route,state,normalAccount);
+    for(const box of new Set(menuLinks.map(item=>item.box)))box.hidden=!menuLinks.some(item=>item.box===box&&!item.link.hidden);
+    moreButton.hidden=!(member||admin);
+    moreButton.classList.toggle('is-active',menuLinks.some(item=>!item.link.hidden&&item.link.classList.contains('is-active')));
+    if(!(member||admin))closeMore();
+  }
 
   let verificationSequence = 0;
   let expirationTimer = null;
@@ -147,18 +259,20 @@
     } catch {}
   }
 
-  function obterExpiracaoJwt(token) {
+  function readJwtPayload(token) {
     try {
-      const parte = token.split('.')[1];
+      const parte = String(token||'').split('.')[1];
       if (!parte || typeof window.atob !== 'function') return null;
       const base64 = parte.replace(/-/g, '+').replace(/_/g, '/');
       const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
       const payload = JSON.parse(window.atob(padded));
-      const expiresAt = Number(payload?.exp) * 1000;
-      return Number.isFinite(expiresAt) && expiresAt > Date.now() ? expiresAt : null;
-    } catch {
-      return null;
-    }
+      return payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : null;
+    } catch { return null; }
+  }
+
+  function obterExpiracaoJwt(token) {
+    const expiresAt=Number(readJwtPayload(token)?.exp)*1000;
+    return Number.isFinite(expiresAt)&&expiresAt>Date.now()?expiresAt:null;
   }
 
   function agendarNovaVerificacao(expiracoes) {
@@ -179,7 +293,7 @@
     return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
   }
 
-  async function verificarUsuario(api, token, localMode) {
+  async function verificarUsuario(api, token) {
     if (!token) return { valid: false, verified: true, expiresAt: null };
     try {
       const response = await window.fetch(api + '/user/me', {
@@ -187,19 +301,23 @@
         headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
         cache: 'no-store',
         credentials: 'omit',
-        ...(localMode ? { targetAddressSpace: 'loopback' } : {}),
+        signal: typeof window.AbortSignal?.timeout === 'function' ? window.AbortSignal.timeout(8000) : undefined,
       });
       const verified = response.ok || response.status === 401 || response.status === 403;
       if (!response.ok && (response.status === 401 || response.status === 403)) {
-        limparToken('piro_jwt');
+        if(lerTokens().user===token)limparToken('piro_jwt');
       }
-      return { valid: response.ok, verified, expiresAt: obterExpiracaoJwt(token) };
+      const profile=response.ok && typeof response.json==='function' ? await response.json().catch(()=>null) : null;
+      if(profile && typeof profile==='object' && !Array.isArray(profile) && lerTokens().user===token) {
+        window.TicoSessionCache?.write('profile-me',api,profile);
+      }
+      return { valid: response.ok, verified, expiresAt: obterExpiracaoJwt(token), profile, token };
     } catch {
       return { valid: false, verified: false, expiresAt: obterExpiracaoJwt(token) };
     }
   }
 
-  async function verificarAdmin(api, token, localMode) {
+  async function verificarAdmin(api, token) {
     if (!token) return { valid: false, verified: true, expiresAt: null };
     try {
       const response = await window.fetch(api + '/admin/verify', {
@@ -207,7 +325,6 @@
         headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
         cache: 'no-store',
         credentials: 'omit',
-        ...(localMode ? { targetAddressSpace: 'loopback' } : {}),
       });
       const data = await response.json().catch(() => null);
       const expiresAt = Number(data?.expiresAt);
@@ -231,6 +348,8 @@
     nav.hidden = !(member || admin);
     if (adminLink) adminLink.hidden = !admin;
     if (groupLink) groupLink.hidden = !member;
+    syncMenu(member,admin);
+    syncCommercialEntry(state);
 
     authStateResolved = true;
     lastConfirmedAuthState = { member, admin };
@@ -275,15 +394,18 @@
       lastConfirmedTokens = { user: null, admin: null };
       nav.hidden = true;
       if (adminLink) adminLink.hidden = true;
+      syncMenu(false,false);
+      syncCommercialEntry({member:false,admin:false});
       publishAuthState(false, false);
       return;
     }
 
-    const localMode = window.TICO_API_MODE === 'local';
     const api = apiBase();
+    const userPromise=verificarUsuario(api,tokens.user);
+    window.TICO_USER_PROFILE_PROMISE=userPromise;
     const [userSession, adminSession] = await Promise.all([
-      verificarUsuario(api, tokens.user, localMode),
-      verificarAdmin(api, tokens.admin, localMode),
+      userPromise,
+      verificarAdmin(api, tokens.admin),
     ]);
 
     if (sequence !== verificationSequence) return;
@@ -305,6 +427,8 @@
     nav.hidden = !(memberAuthenticated || adminAuthenticated);
     if (adminLink) adminLink.hidden = !adminAuthenticated;
     if (groupLink) groupLink.hidden = !memberAuthenticated;
+    syncMenu(memberAuthenticated,adminAuthenticated);
+    syncCommercialEntry({member:memberAuthenticated,admin:adminAuthenticated});
     publishAuthState(memberAuthenticated, adminAuthenticated);
 
     const expiracoes = [];

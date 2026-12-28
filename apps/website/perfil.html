@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="assets/css/pages/ranking.css" />
   <link rel="stylesheet" href="assets/css/pages/profile.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-password.css" />
-  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
-  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
   <link rel="stylesheet" href="assets/css/shared/profile-avatar.css" />
@@ -34,8 +34,9 @@
 
   <script src="assets/js/core/auth-pending.js"></script>
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
+  <link rel="stylesheet" href="assets/css/pages/profile-platform.css?v=20261228-lote4" />
 </head>
-<body class="profile-body">
+<body class="profile-body profile-community profile-community-own">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
   <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
   <a class="tico-floating-nav__item is-active" href="perfil.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
@@ -71,11 +72,13 @@
       <span class="profile-eyebrow">ÁREA PESSOAL</span>
       <h2 id="erro-msg">Não foi possível carregar o perfil</h2>
       <p>Verifique sua sessão e tente novamente.</p>
-      <a href="login.html" class="btn-secondary">Voltar ao login</a>
+      <div class="profile-recovery-actions"><button id="profile-retry" class="btn-profile-primary" type="button">Tentar novamente</button><a href="login.html" class="btn-secondary">Voltar ao login</a></div>
     </div>
   </section>
 
   <main id="painel" class="profile-page hidden">
+    <header class="profile-page-intro"><div><span class="profile-eyebrow">SUA CONTA TICO</span><h1>Minha área pessoal</h1><p>Seu perfil, suas conexões e sua evolução na comunidade.</p></div><a href="buscar.html" class="profile-community-link"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg> Encontrar pessoas</a></header>
+    <p id="profile-refresh-status" class="profile-refresh-status" role="status" hidden></p>
     <section class="perfil-header profile-hero profile-social-hero" aria-labelledby="perfil-nome">
       <div class="profile-social-main">
         <div class="profile-avatar-wrap">
@@ -349,6 +352,12 @@
         </footer>
       </section>
     </div>
+    <nav class="profile-shortcuts" aria-label="Atalhos da área pessoal">
+      <a href="#progress-title"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-column"></use></svg> <span><strong>Atividade e progresso</strong><small>Veja sua evolução</small></span></a>
+      <a href="#secao-grupos"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#users-round"></use></svg> <span><strong>Meus grupos</strong><small>Participação no Tico</small></span></a>
+      <a href="grupos.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg> <span><strong>Painel de grupos</strong><small>Grupos que você gerencia</small></span></a>
+      <a href="assinaturas.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#wallet"></use></svg> <span><strong>Assinaturas</strong><small>Planos e pagamentos</small></span></a>
+    </nav>
     <div class="profile-dashboard-grid">
       <section class="profile-card secao profile-progress-card" aria-labelledby="progress-title">
         <div class="profile-section-heading">
@@ -364,7 +373,7 @@
             <span id="xp-atual-txt">0 XP</span>
             <span id="xp-prox-txt">Próximo nível: 0 XP</span>
           </div>
-          <div class="barra-outer" role="progressbar" aria-label="Progresso para o próximo nível" aria-valuemin="0" aria-valuemax="100">
+          <div class="barra-outer" role="progressbar" aria-label="Progresso para o próximo nível" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div class="barra-inner" id="barra-xp"></div>
           </div>
         </div>
@@ -392,7 +401,7 @@
             <span class="act-val" id="act-mensagens">—</span>
           </div>
           <div class="act-card">
-            <span class="act-label"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#brain"></use></svg> Quiz Points</span>
+            <span class="act-label"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#brain"></use></svg> Pontos de quiz</span>
             <span class="act-val" id="act-quiz">—</span>
           </div>
           <div class="act-card">
@@ -482,13 +491,14 @@
     </section>
   </div>
 
-  <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
   <script src="assets/js/core/session-cache.js?v=20261212-session-cache" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/core/tico-inteligente.js?v=20261213-story-comment-avatars" defer></script>
-  <script src="assets/js/core/auth-guard.js?v=20261212-auth-shared-profile" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>
-  <script src="./assets/js/pages/profile.js?v=20261213-account-email" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote1" defer></script>
+  <script src="./assets/js/pages/profile.js?v=20261228-lote4" defer></script>
   <script src="./assets/js/pages/profile-password.js" defer></script>
   <script src="assets/js/pages/profile-social.js?v=20261213-magic-login-social-session" defer></script>
   <script src="assets/js/pages/profile-edit-modal.js" defer></script>

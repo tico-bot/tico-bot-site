@@ -153,9 +153,9 @@
     }
 
     /* ===== NAVEGAÇÃO ===== */
-    const ABAS_VALIDAS = ['dashboard', 'grupos', 'cobranca', 'mensagens', 'warns', 'ppp', 'usuarios', 'economia', 'logs', 'contas'];
+    const ABAS_VALIDAS = ['dashboard', 'grupos', 'cobranca', 'suporte', 'mensagens', 'warns', 'ppp', 'usuarios', 'economia', 'logs', 'contas'];
 const titulosAbas  = {
-  dashboard: 'Dashboard', grupos: 'Grupos', cobranca: 'Cobrança', mensagens: 'Mensagens',
+  dashboard: 'Dashboard', grupos: 'Grupos', cobranca: 'Cobrança', suporte: 'Suporte e feedback', mensagens: 'Mensagens',
   warns: 'Warns / Bans', ppp: 'Moderação PPP', usuarios: 'Usuários', economia: 'Economia', logs: 'Logs', contas: 'Contas'
 };
 
@@ -171,6 +171,7 @@ const titulosAbas  = {
       if (location.hash !== `#${aba}`) history.replaceState(null, '', `#${aba}`);
       fecharSidebar();
 
+      if (aba === 'suporte') window.abrirSuporteAdmin(adminHeaders);
       if (aba === 'cobranca') carregarPainelCobranca();
       if (aba === 'economia') carregarEconomia();
       if (aba === 'logs')     carregarLogs();

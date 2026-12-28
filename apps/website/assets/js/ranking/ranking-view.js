@@ -62,6 +62,7 @@
   function renderRow(user, sortBy) {
     const position = Number(user.posicao) || 0;
     const name = F.escapeHtml(user.nome || 'Participante');
+    const handle = user.username ? '@' + F.escapeHtml(String(user.username).replace(/^@+/, '')) : '';
     const participantSub = user.bio
       ? F.escapeHtml(user.bio)
       : F.formatNumber(user.mensagens) + ' mensagens registradas';
@@ -74,6 +75,7 @@
           <span class="rank-avatar ranking-avatar">${avatarContents(user)}</span>
           <span class="rank-user">
             <span class="rank-name">${name}</span>
+            ${handle ? '<span class="rank-handle">' + handle + '</span>' : ''}
             <span class="rank-sub">${participantSub}</span>
           </span>
         </span>
@@ -96,7 +98,7 @@
     const query = String(data.query || '').trim();
     const visibleCount = Math.max(1, Number(data.visibleCount) || 25);
     const allMatches = query
-      ? ranking.filter(user => F.normalize(user.nome || 'Participante').includes(F.normalize(query)))
+      ? ranking.filter(user => F.matchesParticipant(user,query))
       : ranking;
     const list = $('list-global');
     const footer = $('list-footer');
@@ -105,7 +107,7 @@
     if (!list) return;
 
     if ($('leaderboard-metric-label')) $('leaderboard-metric-label').textContent = F.metricLabel(sortBy).toUpperCase();
-    if ($('ranking-cap')) $('ranking-cap').textContent = 'Até ' + F.formatNumber(ranking.length) + ' posições';
+    if ($('ranking-cap')) $('ranking-cap').textContent = F.formatNumber(ranking.length) + ' posições carregadas';
 
     if (query) {
       if ($('podium-global')) $('podium-global').innerHTML = '';
@@ -144,12 +146,13 @@
 
     const remaining = rows.length - displayed.length;
     if (footer) {
-      footer.hidden = remaining <= 0;
+      footer.hidden = rows.length === 0;
       if ($('list-count-label')) {
         $('list-count-label').textContent = 'Mostrando ' + F.formatNumber(displayed.length) +
           ' de ' + F.formatNumber(rows.length) + ' posições';
       }
       if ($('load-more-global')) {
+        $('load-more-global').hidden = remaining <= 0;
         $('load-more-global').textContent = 'Carregar mais (' + F.formatNumber(remaining) + ')';
       }
     }
@@ -167,6 +170,13 @@
     if (list) {
       list.setAttribute('aria-busy', loading ? 'true' : 'false');
       if (loading && initial) {
+        const podium = document.querySelector('.podium-section');
+        if (podium) podium.hidden = true;
+        if ($('podium-global')) $('podium-global').replaceChildren();
+        if ($('list-footer')) $('list-footer').hidden = true;
+        if ($('ranking-cap')) $('ranking-cap').textContent = 'Consultando posições';
+        if ($('meta-label-global')) $('meta-label-global').textContent = 'Atualizando classificação';
+        if ($('ranking-context')) $('ranking-context').textContent = 'Aguarde a consulta do critério selecionado.';
         list.innerHTML = '<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Carregando classificação...</span></div>';
       }
     }
@@ -182,6 +192,9 @@
     list.setAttribute('aria-busy', 'false');
     list.innerHTML = renderEmpty('Não foi possível carregar o ranking', message || 'Verifique sua conexão e tente novamente.', 'Tentar novamente');
     if ($('list-footer')) $('list-footer').hidden = true;
+    const podium=document.querySelector('.podium-section');
+    if(podium)podium.hidden=true;
+    if($('ranking-cap'))$('ranking-cap').textContent='Indisponível';
   }
 
   function openModal(user) {
@@ -190,7 +203,7 @@
     const nome = user.nome || 'Participante';
     const progress = Math.min(100, Math.max(0, Number(user.xpProgresso) || 0));
     const level = Number(user.level) || 1;
-    const telefone = String(user.telefone || '').replace(/\D/g, '');
+    const telefone = user.telefoneOculto ? '' : String(user.telefone || '').replace(/\D/g, '');
 
     const openProfile = $('modal-open-profile');
     if (openProfile) {
@@ -250,6 +263,12 @@
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') closeModal();
+      if (event.key !== 'Tab' || !$('modal-overlay')?.classList.contains('open')) return;
+      const controls = [...$('modal-card').querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), [tabindex="0"]')].filter(node => !node.hidden && node.getClientRects().length);
+      if (!controls.length) { event.preventDefault(); $('modal-card').focus(); return; }
+      const first = controls[0], last = controls[controls.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === $('modal-card'))) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     });
   }
 

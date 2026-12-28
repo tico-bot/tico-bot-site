@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
-  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
   <link rel="stylesheet" href="assets/css/pages/ppp.css" />
@@ -25,8 +25,9 @@
 
   <script src="assets/js/core/auth-pending.js"></script>
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
+  <link rel="stylesheet" href="assets/css/pages/ppp-platform.css?v=20261228-lote6" />
 </head>
-<body class="ppp-body">
+<body class="ppp-body ppp-platform">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
   <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
   <a class="tico-floating-nav__item" href="perfil.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
@@ -42,7 +43,7 @@
       <div class="tico-brand-group">
         <a href="index.html" class="nav-brand"><span class="nav-brand-name">Tico Bot</span></a>
       </div>
-      <span class="ppp-topbar-label">Rede PPP</span>
+      <div class="profile-topbar-actions ppp-topbar-actions"><span class="ppp-topbar-label">Rede PPP</span></div>
     </div>
   </header>
 
@@ -51,7 +52,7 @@
       <div class="ppp-hero-copy">
         <span class="ppp-eyebrow">REDE DE PERFIS · TICO BOT</span>
         <h1 id="ppp-title">PPP <span>Tico</span></h1>
-        <p>Cadastre seu perfil por número de WhatsApp e descubra conexões compatíveis em toda a Rede PPP.</p>
+        <p>Gerencie seu perfil, acompanhe suas conexões e controle sua privacidade na Rede PPP.</p>
       </div>
       <div class="ppp-hero-mark" aria-hidden="true">
         <svg class="tico-icon" viewBox="0 0 24 24"><use href="/assets/icons/tico.svg#heart"></use></svg>
@@ -62,7 +63,7 @@
     <section class="ppp-security-banner" id="ppp-safety-banner" aria-labelledby="ppp-safety-title">
       <span class="ppp-banner-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span>
       <div>
-        <h2 id="ppp-safety-title">Proteções do PPP ativas</h2>
+        <h2 id="ppp-safety-title">Segurança do PPP</h2>
         <p id="ppp-safety-description">Carregando o estado de segurança informado pelo servidor.</p>
       </div>
       <span class="ppp-banner-state" id="ppp-safety-state">Verificando</span>
@@ -70,6 +71,7 @@
 
     <div class="ppp-page-alert" id="ppp-page-alert" role="status" aria-live="polite" hidden></div>
 
+    <div class="ppp-summary-head"><div><span class="ppp-eyebrow">SUA ÁREA</span><h2>Visão da rede</h2></div><button id="ppp-reload" type="button" class="ppp-button ppp-button-secondary"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg><span data-busy-label>Atualizar dados</span></button></div>
     <section class="ppp-metrics" aria-label="Resumo da rede PPP">
       <article class="ppp-metric-card">
         <span class="ppp-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg></span>
@@ -80,7 +82,7 @@
       <article class="ppp-metric-card">
         <span class="ppp-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#users-round"></use></svg></span>
         <span class="ppp-metric-label" id="ppp-metric-reach-label">Alcance</span>
-        <strong id="ppp-metric-groups">Global</strong>
+        <strong id="ppp-metric-groups">-</strong>
         <small id="ppp-metric-reach-description">Um perfil em toda a Rede PPP</small>
       </article>
       <article class="ppp-metric-card">
@@ -92,17 +94,17 @@
       <article class="ppp-metric-card">
         <span class="ppp-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span>
         <span class="ppp-metric-label" id="ppp-metric-age-bands-label">Faixas etárias</span>
-        <strong id="ppp-metric-safety">13–17 / 18+</strong>
+        <strong id="ppp-metric-safety">-</strong>
         <small id="ppp-metric-age-bands-description">Separação no servidor</small>
       </article>
     </section>
 
     <nav class="ppp-tabs" role="tablist" aria-label="Secções do PPP">
-      <button class="ppp-tab is-active" id="ppp-tab-overview" type="button" role="tab" aria-selected="true" aria-controls="ppp-view-overview" data-view-target="overview">Visão geral</button>
-      <button class="ppp-tab" id="ppp-tab-profile" type="button" role="tab" aria-selected="false" aria-controls="ppp-view-profile" data-view-target="profile">Meu perfil</button>
-      <button class="ppp-tab" id="ppp-tab-discovery" type="button" role="tab" aria-selected="false" aria-controls="ppp-view-discovery" data-view-target="discovery">Descoberta</button>
-      <button class="ppp-tab" id="ppp-tab-matches" type="button" role="tab" aria-selected="false" aria-controls="ppp-view-matches" data-view-target="matches">Matches</button>
-      <button class="ppp-tab" id="ppp-tab-safety" type="button" role="tab" aria-selected="false" aria-controls="ppp-view-safety" data-view-target="safety">Segurança</button>
+      <button class="ppp-tab is-active" id="ppp-tab-overview" type="button" role="tab" aria-selected="true" aria-controls="ppp-view-overview" data-view-target="overview"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-column"></use></svg><span>Visão geral</span></button>
+      <button class="ppp-tab" id="ppp-tab-profile" type="button" role="tab" aria-selected="false" aria-controls="ppp-view-profile" data-view-target="profile"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#user-round"></use></svg><span>Meu perfil</span></button>
+      <button class="ppp-tab" id="ppp-tab-discovery" type="button" role="tab" aria-selected="false" aria-controls="ppp-view-discovery" data-view-target="discovery"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg><span>Descoberta</span></button>
+      <button class="ppp-tab" id="ppp-tab-matches" type="button" role="tab" aria-selected="false" aria-controls="ppp-view-matches" data-view-target="matches"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#handshake"></use></svg><span>Matches</span></button>
+      <button class="ppp-tab" id="ppp-tab-safety" type="button" role="tab" aria-selected="false" aria-controls="ppp-view-safety" data-view-target="safety"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg><span>Segurança</span></button>
     </nav>
 
     <section class="ppp-view" id="ppp-view-overview" role="tabpanel" aria-labelledby="ppp-tab-overview" data-view-panel="overview">
@@ -159,6 +161,7 @@
         <div class="ppp-empty-inline" id="ppp-create-limit-notice" role="status" hidden></div>
         <form class="ppp-form" id="ppp-create-form">
           <div class="ppp-empty-inline ppp-field-wide">Você cria seu perfil uma vez e ele é utilizado em toda a Rede PPP. Os campos opcionais podem ser deixados em branco.</div>
+          <div class="ppp-form-heading ppp-field-wide"><h3>Informações do perfil</h3><p>Preencha os dados com atenção. A idade declarada determina a faixa etária.</p></div>
           <label class="ppp-field"><span>Apelido</span><input id="ppp-create-name" name="nome" type="text" maxlength="32" minlength="1" autocomplete="nickname" placeholder="Como deseja aparecer?" required /></label>
           <label class="ppp-field"><span>Idade declarada</span><input id="ppp-create-age" name="idade" type="number" min="13" max="100" step="1" inputmode="numeric" placeholder="13 a 100" required /><small>A idade é autodeclarada, não verificada. A faixa 13–17 ou 18+ não pode ser alterada depois.</small></label>
 
@@ -167,10 +170,12 @@
           <label class="ppp-field"><span>Identidade de gênero (opcional)</span><select id="ppp-create-gender"><option value="">Não informar</option><option value="homem">Homem</option><option value="mulher">Mulher</option><option value="nao-binario">Não-binário</option><option value="agenero">Agênero</option><option value="outro">Outro</option></select></label>
           <label class="ppp-field" id="ppp-create-gender-other-wrap" hidden><span>Descreva sua identidade</span><input id="ppp-create-gender-other" type="text" maxlength="40" placeholder="Até 40 caracteres" /></label>
 
+          <div class="ppp-form-heading ppp-field-wide"><h3>Preferências privadas</h3><p>As preferências são usadas pelo servidor e não aparecem publicamente.</p></div>
           <label class="ppp-field"><span>Preferência de descoberta</span><select id="ppp-create-preference"><option value="todos">Todos os gêneros</option><option value="homem">Homens</option><option value="mulher">Mulheres</option><option value="nao-binario">Pessoas não-binárias</option><option value="agenero">Pessoas agênero</option><option value="outro">Outra identidade</option></select><small>Privada: usada para calcular compatibilidade recíproca.</small></label>
           <label class="ppp-field"><span>Idade mínima procurada</span><input id="ppp-create-age-min" type="number" min="13" max="100" step="1" placeholder="Sem filtro" /><small>Deixe os dois limites vazios para não filtrar por idade.</small></label>
           <label class="ppp-field"><span>Idade máxima procurada</span><input id="ppp-create-age-max" type="number" min="13" max="100" step="1" placeholder="Sem filtro" /></label>
 
+          <div class="ppp-form-heading ppp-field-wide"><h3>Foto e privacidade</h3><p>Evite incluir informações pessoais ou identificáveis na imagem.</p></div>
           <label class="ppp-field"><span>Foto do perfil</span><select id="ppp-create-photo-type"><option value="whatsapp">Usar foto do WhatsApp</option><option value="custom">Enviar foto personalizada</option></select></label>
           <label class="ppp-field" id="ppp-create-photo-file-wrap" hidden><span>Escolher foto personalizada</span><input id="ppp-create-photo-file" type="file" accept="image/jpeg,image/png,image/webp,image/*" /><small>Depois de escolher, arraste a foto e ajuste o zoom para definir o enquadramento.</small></label>
           <p class="ppp-muted ppp-field-wide">A foto é obrigatória. Se a foto do WhatsApp estiver oculta ou indisponível, o Tico avisará antes de criar o perfil. Nesse caso, envie uma foto personalizada.</p>
@@ -192,15 +197,18 @@
         <div class="ppp-card-heading"><div><span class="ppp-section-kicker">PERSONALIZAÇÃO</span><h2>Editar perfil</h2></div><span class="ppp-chip" id="ppp-edit-band">—</span></div>
         <form class="ppp-form" id="ppp-edit-form">
           <input type="hidden" id="ppp-edit-code" />
+          <div class="ppp-form-heading ppp-field-wide"><h3>Informações do perfil</h3><p>Preencha os dados com atenção. A idade declarada determina a faixa etária.</p></div>
           <label class="ppp-field"><span>Apelido</span><input id="ppp-edit-name" type="text" maxlength="32" required /></label>
           <label class="ppp-field"><span>Idade declarada</span><input id="ppp-edit-age" type="number" min="13" max="100" step="1" required /><small>Não é possível alterar entre 13–17 e 18+.</small></label>
           <label class="ppp-field ppp-field-wide"><span>Apresentação / biografia</span><textarea id="ppp-edit-bio" maxlength="160" rows="3" placeholder="Conte um pouco sobre você."></textarea></label>
           <label class="ppp-field"><span>Sexo</span><select id="ppp-edit-sex"><option value="">Não informar</option><option value="masculino">Masculino</option><option value="feminino">Feminino</option><option value="intersexo">Intersexo</option></select></label>
           <label class="ppp-field"><span>Identidade de gênero</span><select id="ppp-edit-gender"><option value="">Não informar</option><option value="homem">Homem</option><option value="mulher">Mulher</option><option value="nao-binario">Não-binário</option><option value="agenero">Agênero</option><option value="outro">Outro</option></select></label>
           <label class="ppp-field" id="ppp-edit-gender-other-wrap" hidden><span>Descreva sua identidade</span><input id="ppp-edit-gender-other" type="text" maxlength="40" /></label>
+          <div class="ppp-form-heading ppp-field-wide"><h3>Preferências privadas</h3><p>As preferências são usadas pelo servidor e não aparecem publicamente.</p></div>
           <label class="ppp-field"><span>Preferência de descoberta</span><select id="ppp-edit-preference"><option value="todos">Todos os gêneros</option><option value="homem">Homens</option><option value="mulher">Mulheres</option><option value="nao-binario">Pessoas não-binárias</option><option value="agenero">Pessoas agênero</option><option value="outro">Outra identidade</option></select><small>Privada: usada para calcular compatibilidade recíproca.</small></label>
           <label class="ppp-field"><span>Idade mínima procurada</span><input id="ppp-edit-age-min" type="number" min="13" max="100" step="1" placeholder="Sem filtro" /></label>
           <label class="ppp-field"><span>Idade máxima procurada</span><input id="ppp-edit-age-max" type="number" min="13" max="100" step="1" placeholder="Sem filtro" /></label>
+          <div class="ppp-form-heading ppp-field-wide"><h3>Foto e privacidade</h3><p>Evite incluir informações pessoais ou identificáveis na imagem.</p></div>
           <label class="ppp-field"><span>Foto do perfil</span><select id="ppp-edit-photo-type"><option value="whatsapp">Usar foto do WhatsApp</option><option value="custom">Foto personalizada</option><option value="none">Não exibir foto</option></select><small id="ppp-edit-photo-status">Foto atual</small></label>
           <label class="ppp-field" id="ppp-edit-photo-file-wrap" hidden><span>Enviar / substituir foto</span><input id="ppp-edit-photo-file" type="file" accept="image/jpeg,image/png,image/webp,image/*" /><small>Depois de escolher, arraste a foto e ajuste o zoom para definir o enquadramento.</small></label>
           <div class="ppp-adult-fields ppp-field-wide" id="ppp-edit-adult-fields" hidden>
@@ -233,8 +241,8 @@
     <section class="ppp-view" id="ppp-view-safety" role="tabpanel" aria-labelledby="ppp-tab-safety" data-view-panel="safety" hidden>
       <div class="ppp-safety-grid">
         <article class="ppp-card ppp-safety-card"><span class="ppp-safety-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><h3>Faixas separadas</h3><p>Perfis de 13–17 e de 18+ não podem ser misturados na descoberta.</p></article>
-        <article class="ppp-card ppp-safety-card"><span class="ppp-safety-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#eye-off"></use></svg></span><h3>Contacto protegido</h3><p>O número só é fornecido após um Match ativo e com autorização individual dos dois perfis. As faixas etárias continuam separadas.</p></article>
-        <article class="ppp-card ppp-safety-card"><span class="ppp-safety-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#alert-triangle"></use></svg></span><h3>Idade declarada</h3><p>A idade é autodeclarada e não é verificada pelo Tico.</p></article>
+        <article class="ppp-card ppp-safety-card"><span class="ppp-safety-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#eye-off"></use></svg></span><h3>Contato protegido</h3><p>O número só é fornecido após um Match ativo e com autorização individual dos dois perfis. As faixas etárias continuam separadas.</p></article>
+        <article class="ppp-card ppp-safety-card"><span class="ppp-safety-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#alert-triangle"></use></svg></span><h3>Idade declarada</h3><p>A idade é autodeclarada e não é verificada pelo Tico. Não compartilhe dados pessoais com desconhecidos.</p></article>
       </div>
       <div class="ppp-safety-actions-grid">
         <article class="ppp-card ppp-section-card">
@@ -297,18 +305,19 @@
     </div>
   </section>
 
-  <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
   <script src="assets/js/core/session-cache.js?v=20261212-session-cache" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/core/image-cropper.js?v=20261213-image-crop-editor" defer></script>
-  <script src="assets/js/core/tico-inteligente.js?v=20261213-story-comment-avatars" defer></script>
-  <script src="assets/js/core/auth-guard.js?v=20261212-auth-shared-profile" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261228-lote6" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote1" defer></script>
   <script src="assets/js/ppp/ppp-state.js?v=20261213-ppp-background-cache" defer></script>
-  <script src="assets/js/ppp/ppp-ui.js?v=20261213-discovery-screen-repair" defer></script>
+  <script src="assets/js/ppp/ppp-ui.js?v=20261228-lote6" defer></script>
   <script src="assets/js/ppp/ppp-form.js?v=20261213-create-profile-field-prefix" defer></script>
-  <script src="assets/js/ppp/ppp-render.js?v=20261213-discovery-screen-repair" defer></script>
+  <script src="assets/js/ppp/ppp-render.js?v=20261228-lote6" defer></script>
   <script src="assets/js/ppp/ppp-match-celebration.js?v=20261213-match-animation" defer></script>
-  <script src="assets/js/pages/ppp.js?v=20261213-match-celebration" defer></script>
+  <script src="assets/js/pages/ppp.js?v=20261228-lote6" defer></script>
 </body>
 </html>

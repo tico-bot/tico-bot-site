@@ -63,7 +63,6 @@
         headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
         cache: 'no-store',
         credentials: 'omit',
-        ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -91,7 +90,7 @@
     const shared = window.TICO_USER_PROFILE_PROMISE;
     if (shared) {
       const verified = await shared.catch(() => null);
-      if (verified?.valid && verified.token === token && verified.profile) {
+      if (verified?.valid && verified.token === token && verified.profile && readToken() === token) {
         cacheWrite('profile-me', verified.profile, socialApiBase());
         return verified.profile;
       }
@@ -101,6 +100,7 @@
     if (!force && cached?.data && typeof cached.data === 'object') return cached.data;
 
     const profile = await getJSON('/user/me', { force, base: socialApiBase() });
+    if (readToken() !== token) return null;
     cacheWrite('profile-me', profile, socialApiBase());
     return profile;
   }
@@ -281,7 +281,6 @@
         headers: { Authorization: 'Bearer ' + token, Accept: 'image/webp' },
         cache: 'no-store',
         credentials: 'omit',
-        ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
       });
       if (!response.ok) throw new Error('Imagem indisponível.');
       const blob = await response.blob();
@@ -388,7 +387,7 @@
     const blobs = new Map();
     const requests = new Map();
     const MAX_CACHE_ENTRIES = 4;
-    async function load(code) {
+    async function load(code, { force = false } = {}) {
       const profileCode = String(code || '').trim().toUpperCase();
       if (!/^[A-F0-9]{8}$/.test(profileCode)) throw new Error('Código PPP inválido.');
       const token = getToken();
@@ -396,25 +395,25 @@
       const base = String(getApiBase() || '').replace(/\/+$/, '');
       if (!base) throw new Error('API PPP não configurada.');
       const key = base + '|' + getTokenKey(token) + '|' + profileCode;
-      if (blobs.has(key)) return blobs.get(key);
-      if (requests.has(key)) return requests.get(key);
+      if (!force && blobs.has(key)) return blobs.get(key);
+      if (requests.has(key)) { if (!force) return requests.get(key); await requests.get(key).catch(() => {}); }
+      if (token !== getToken()) throw new Error('Sessão alterada.');
       const pending = (async () => {
         const response = await fetch(base + '/ppp/profiles/' + encodeURIComponent(profileCode) + '/photo', {
           method: 'GET',
           headers: { Authorization: 'Bearer ' + token, Accept: 'image/webp' },
           cache: 'no-store', credentials: 'omit',
-          ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
         });
         if (!response.ok) {
           const data = await response.json().catch(() => ({}));
           if (response.status === 401) {
-            try { window.sessionStorage.removeItem('piro_jwt'); } catch {}
+            try { if (getToken() === token) window.sessionStorage.removeItem('piro_jwt'); } catch {}
             window.dispatchEvent(new CustomEvent('tico-session-expired'));
           }
           throw new Error(data?.error || 'Não foi possível carregar a foto PPP.');
         }
         const blob = await response.blob();
-        if (!blob || !blob.size) throw new Error('A foto PPP está vazia.');
+        if (!blob || !blob.size || token !== getToken()) throw new Error('A foto PPP não está disponível.');
         blobs.set(key, blob);
         while (blobs.size > MAX_CACHE_ENTRIES) blobs.delete(blobs.keys().next().value);
         return blob;
@@ -434,28 +433,25 @@
     function clear() { blobs.clear(); }
     return Object.freeze({ load, preload, clear });
   }
-
   const storyImageCache = createStoryImageCache();
-
   const storyCommentsCache = createStoryCommentsCache({
     getJSON, cacheRead, cacheWrite, apiBase, tokenKey, readToken,
     isAllowed: () => !isDataLimited() && document.visibilityState !== 'hidden',
     preloadAuthors: preloadStoryCommentAvatars,
   });
-
   const pppPhotoCache = createPPPPhotoCache({
-
     getApiBase: socialApiBase, getToken: readToken, getTokenKey: tokenKey,
-
     isAllowed: () => !isMediaLimited() && document.visibilityState !== 'hidden',
-
   });
 
   async function loadStories() {
-    const cached = cacheRead('stories-feed');
+    const token = readToken(), startedAt = Date.now(), cached = cacheRead('stories-feed');
     if (cached && cached.age <= DATA_REFRESH_MS) return cached.data;
     const data = await getJSON('/ticobox/stories/feed', { force: true });
     const snapshot = { feed: Array.isArray(data.feed) ? data.feed : [] };
+    if (readToken() !== token) return null;
+    const latest = cacheRead('stories-feed');
+    if (latest && latest.age < Date.now() - startedAt) return latest.data;
     cacheWrite('stories-feed', snapshot);
     return snapshot;
   }
@@ -477,12 +473,14 @@
   }
 
   async function loadNotifications() {
+    const token=readToken();
     const cached = cacheRead('notifications', apiBase(), 2 * 60 * 1000);
     if (cached && cached.age <= DATA_REFRESH_MS) return cached.data;
     const [notifications, requestsResult] = await Promise.allSettled([
       getJSON('/user/notifications', { force: true }),
       getJSON('/user/follow-requests', { force: true }),
     ]);
+    if (readToken() !== token) return null;
     const snapshot = { ...(cached?.data || {}) };
     if (notifications.status === 'fulfilled') {
       snapshot.notifications = Array.isArray(notifications.value.notifications)
@@ -651,7 +649,7 @@
       ageBands,
       ageIsSelfDeclared: safety.ageIsSelfDeclared === true,
       adultFieldsRestricted: safety.adultFieldsRestricted === true,
-      contactRequiresMutualAdultMatch: safety.contactRequiresMutualAdultMatch === true,
+      contactRequiresMutualAdultMatch: safety.contactRequiresMutualAdultMatch === true, contactRequiresMutualConsent: safety.contactRequiresMutualConsent === true,
       universalProfile: safety.universalProfile === true,
       profileScope: String(safety.profileScope || ''),
     };
@@ -697,7 +695,8 @@
   }
 
   async function loadPPPStats({ force = false } = {}) {
-    const home = await getJSON('/ppp', { force, base: socialApiBase() });
+    const token = readToken(), home = await getJSON('/ppp', { force, base: socialApiBase() });
+    if (token !== readToken()) throw new Error('Sessão alterada.');
     return { home, stats: cachePPPStats(home) };
   }
 
@@ -788,19 +787,23 @@
   }
 
   async function loadTicoBox() {
+    const token = readToken(), startedAt = Date.now();
+    if (!token) return;
     const settingsCache = cacheRead('ticobox-settings');
     const inboxScope = apiBase() + ':active';
     const inboxCache = cacheRead('ticobox-inbox', inboxScope, 5 * 60 * 1000);
     const settingsTask = settingsCache && settingsCache.age <= DATA_REFRESH_MS
       ? Promise.resolve(settingsCache.data)
       : getJSON('/ticobox/me', { force: true }).then(data => {
-        cacheWrite('ticobox-settings', data);
+        const latest = cacheRead('ticobox-settings');
+        if (readToken() === token && (!latest || latest.age >= Date.now() - startedAt)) cacheWrite('ticobox-settings', data);
         return data;
       });
     const inboxTask = inboxCache && inboxCache.age <= DATA_REFRESH_MS
       ? Promise.resolve(inboxCache.data)
       : getJSON('/ticobox/inbox?view=active', { force: true }).then(data => {
-        cacheWrite('ticobox-inbox', data, inboxScope);
+        const latest = cacheRead('ticobox-inbox', inboxScope);
+        if (readToken() === token && (!latest || latest.age >= Date.now() - startedAt)) cacheWrite('ticobox-inbox', data, inboxScope);
         return data;
       });
     await Promise.allSettled([settingsTask, inboxTask]);
@@ -885,11 +888,20 @@
 
   async function runPreload({ force = false } = {}) {
     if (running || !readToken() || isDataLimited() || document.visibilityState === 'hidden') return;
+    const accountOnly = document.body?.dataset.ticoPreload === 'account';
+    if (accountOnly) {
+      try { const payload=JSON.parse(atob(readToken().split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); if(payload.tokenType!==undefined || !window.TICO_AUTH_STATE?.member || window.TICO_AUTH_STATE.verifying) return; } catch { return; }
+    }
     if (!force && Date.now() - lastRunAt < DATA_REFRESH_MS) return;
     running = true;
     lastRunAt = Date.now();
 
     try {
+      if (accountOnly) {
+        const token=readToken(), [profile,notifications]=await Promise.allSettled([getAccountIdentity(),loadNotifications()]);
+        if (started && readToken()===token) await preloadAvatars(collectPeople(null,null,notifications.status==='fulfilled'?notifications.value:null,profile.status==='fulfilled'?profile.value:null));
+        return;
+      }
       const [storiesResult, notesResult, , pppResult, profileResult] = await Promise.allSettled([
         loadStories(), loadNotes(), loadProfileStats(), loadPPPStats({ force }), getAccountIdentity(),
       ]);
@@ -912,7 +924,7 @@
       scheduleIdle(() => preloadStoryImages(stories), 2600);
     } finally {
       running = false;
-      scheduleNextRefresh();
+      if(started && readToken())scheduleNextRefresh();
     }
   }
 
@@ -972,7 +984,7 @@
     getPPPPersonalArea,
     cachePPPStats,
     cachePPPMatches,
-    loadPPPPhoto: code => pppPhotoCache?.load(code),
+    loadPPPPhoto: (code, options) => pppPhotoCache?.load(code, options),
     loadStoryImage: (...args) => storyImageCache?.load(...args),
     releaseStoryImage: (...args) => storyImageCache?.release(...args),
     removeStoryImage: (...args) => storyImageCache?.remove(...args),

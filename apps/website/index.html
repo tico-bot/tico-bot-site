@@ -12,15 +12,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/pages/ranking.css" />
-  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
-  <link rel="stylesheet" href="assets/css/shared/floating-nav.css" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
 
   <script src="assets/js/core/auth-pending.js"></script>
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
+  <link rel="stylesheet" href="assets/css/pages/community.css?v=20261228-lote3" />
 </head>
-<body>
+<body class="community-page community-ranking">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
     <a class="tico-floating-nav__item is-active" href="index.html" aria-current="page">
       <span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span>
@@ -54,14 +55,16 @@
         </a>
 
       </div>
+      <a class="rank-commercial-link" href="tico.html">Conheça o Tico <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#arrow-up-right"></use></svg></a>
     </div>
   </header>
 
   <header class="ranking-hero">
     <div class="hero-content">
       <div class="hero-kicker"><span class="hero-kicker-dot"></span> CLASSIFICAÇÃO GLOBAL</div>
-      <h1 class="hero-title">Ranking da comunidade</h1>
-      <p class="hero-subtitle">Acompanhe o desempenho dos participantes em toda a comunidade.</p>
+      <h1 class="hero-title">Ranking da <span>comunidade.</span></h1>
+      <p class="hero-subtitle">Descubra os participantes que mais se destacam em experiência, Prata e mensagens registradas nos grupos. Compare os resultados e acompanhe sua evolução.</p>
+      <div class="community-hero-actions"><a class="tico-ui-button tico-ui-button--primary" href="buscar.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#search"></use></svg> Buscar pessoas</a><a class="tico-ui-button" href="perfil.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#user-round"></use></svg> Meu perfil</a></div>
     </div>
 
     <section class="hero-stats" aria-label="Resumo da comunidade">
@@ -71,7 +74,7 @@
       </article>
       <article class="stat-card">
         <span class="stat-icon stat-icon--mint"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#message-square"></use></svg></span>
-        <div class="stat-copy"><span class="stat-label">Mensagens registradas</span><strong class="stat-value" id="stat-msgs">—</strong></div>
+        <div class="stat-copy"><span class="stat-label">Mensagens em grupos</span><strong class="stat-value" id="stat-msgs">—</strong></div>
       </article>
       <article class="stat-card">
         <span class="stat-icon stat-icon--blue"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#clock-3"></use></svg></span>
@@ -87,14 +90,15 @@
   </header>
 
   <main class="page-main">
+      <div class="community-section-links"><span>COMUNIDADE · RANKING GLOBAL</span><a href="suporte.html">Central de suporte <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a></div>
     <section class="ranking-panel" id="ranking-global" aria-labelledby="ranking-heading">
       <div class="panel-heading">
         <div>
           <p class="section-eyebrow">DESEMPENHO DOS PARTICIPANTES</p>
-          <h2 id="ranking-heading">Classificação</h2>
+          <h2 id="ranking-heading">Classificação geral</h2>
           <p class="panel-description">Compare os resultados e consulte os detalhes de cada perfil.</p>
         </div>
-        <button class="refresh-btn" id="refresh-global" type="button">
+        <button class="refresh-btn" id="refresh-global" type="button" aria-label="Atualizar classificação">
           <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#refresh-cw"></use></svg>
           <span>Atualizar dados</span>
         </button>
@@ -103,7 +107,7 @@
       <div class="ranking-controls">
         <label class="search-wrap" for="search-global">
           <svg class="tico-icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg>
-          <input type="search" id="search-global" placeholder="Pesquisar participante" autocomplete="off" aria-label="Pesquisar participante no ranking" />
+          <input type="search" id="search-global" placeholder="Nome ou @usuário no ranking" autocomplete="off" aria-label="Pesquisar por nome ou usuário nas posições carregadas" aria-describedby="ranking-search-hint" />
           <kbd aria-hidden="true">/</kbd>
           <button class="search-clear" id="clear-search" type="button" aria-label="Limpar pesquisa" hidden>
             <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#x"></use></svg>
@@ -126,6 +130,7 @@
         </div>
       </div>
 
+      <p class="community-control-hint" id="ranking-search-hint">A busca filtra as posições carregadas. Para encontrar outros perfis, <a href="buscar.html">use a busca da comunidade</a>.</p>
       <div class="ranking-overview">
         <div>
           <h3 id="meta-label-global">Melhores participantes</h3>
@@ -135,7 +140,7 @@
       </div>
 
       <section class="podium-section" aria-label="Destaques do ranking">
-        <div class="podium-heading"><span>TOP 3</span><span>DESTAQUES</span></div>
+        <div class="podium-heading"><span>TOP 3 · DESTAQUES</span><span>Toque em um participante para ver seu perfil</span></div>
         <div class="podium" id="podium-global" aria-live="polite"></div>
       </section>
 
@@ -247,14 +252,15 @@
   <footer class="site-footer">Tico Bot <span>·</span> Classificação global da comunidade</footer>
 
   <script src="assets/js/core/icons.js" defer></script>
-  <script src="assets/js/core/api-config.js" defer></script>
+  <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
   <script src="assets/js/core/session-cache.js?v=20261212-session-cache" defer></script>
-  <script src="assets/js/core/auth-guard.js?v=20261212-auth-shared-profile" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261212-inline-follow-requests" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote1" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/core/tico-inteligente.js?v=20261213-story-comment-avatars" defer></script>
-  <script src="assets/js/ranking/ranking-format.js" defer></script>
-  <script src="assets/js/ranking/ranking-view.js?v=20261212-avatar-availability-check" defer></script>
-  <script src="assets/js/pages/ranking.js?v=20261212-session-ranking-cache" defer></script>
+  <script src="assets/js/ranking/ranking-format.js?v=20261228-lote3" defer></script>
+  <script src="assets/js/ranking/ranking-view.js?v=20261228-lote3" defer></script>
+  <script src="assets/js/pages/ranking.js?v=20261228-group-messages" defer></script>
 </body>
 </html>

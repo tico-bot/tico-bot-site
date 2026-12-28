@@ -41,6 +41,9 @@
   }
 
   async function load(profile) {
+    if (!profile || profile.locked || (profile.blockStatus && profile.blockStatus !== 'none')) { clear(); return; }
+    const session = sessionStorage.getItem('piro_jwt');
+    if (!session) { clear(); return; }
     const sequence = ++requestSequence;
     const scope = apiBase();
     const storiesCached = window.TicoSessionCache?.read('stories-feed', scope, 5 * 60 * 1000);
@@ -50,7 +53,7 @@
     const notesTask = notesCached && notesCached.age <= 45 * 1000
       ? Promise.resolve(notesCached.data) : readFeed('/user/notes/feed');
     const [storiesResult, notesResult] = await Promise.allSettled([storiesTask, notesTask]);
-    if (sequence !== requestSequence) return;
+    if (sequence !== requestSequence || session !== sessionStorage.getItem('piro_jwt')) return;
 
     const storiesData = storiesResult.status === 'fulfilled'
       ? storiesResult.value : (storiesCached?.data || null);

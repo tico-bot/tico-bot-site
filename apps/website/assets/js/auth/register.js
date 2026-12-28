@@ -4,7 +4,11 @@
   const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
   const UI = window.TicoAuthUI;
   if (!UI) throw new Error('A interface de autenticação não foi carregada.');
-  const prefillParams = new URLSearchParams(window.location.search);
+  const navigation = window.TicoNavigation || window.TicoCheckoutNavigation;
+  const search = window.location.search;
+  const loginDestination = navigation?.authLink('login.html', search) || 'login.html';
+  navigation?.connectAuthLinks?.(document, search);
+  const prefillParams = new URLSearchParams(search);
   const hasPrefill = prefillParams.has('nome') || prefillParams.has('telefone');
 
   const legacyJwt = localStorage.getItem('jwt');
@@ -14,17 +18,16 @@
   localStorage.removeItem('jwt');
 
   const existingToken = sessionStorage.getItem('piro_jwt');
-  if (existingToken && !hasPrefill) {
+  if (existingToken && !hasPrefill && !navigation?.forceLogin(search)) {
     try {
       const response = await window.fetch(API + '/user/me', {
         headers: { Authorization: 'Bearer ' + existingToken, Accept: 'application/json' },
         cache: 'no-store',
         credentials: 'omit',
         signal: typeof window.AbortSignal?.timeout === 'function' ? window.AbortSignal.timeout(6000) : undefined,
-        ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
       });
       if (response.ok) {
-        window.location.replace('perfil.html');
+        window.location.replace(navigation?.continuation(search) || 'perfil.html');
         return;
       }
       if (response.status === 401 || response.status === 403) {
@@ -64,7 +67,8 @@
   if (prefilledName) displayNameInput.value = prefilledName;
   if (/^[1-9]\d{6,14}$/.test(prefilledPhone)) phoneInput.value = prefilledPhone;
   if (hasPrefill) {
-    window.history.replaceState(null, '', window.location.pathname);
+    const safeSearch = (navigation?.authLink('cadastro.html', search) || 'cadastro.html').split('?')[1];
+    window.history.replaceState(null, '', window.location.pathname + (safeSearch ? '?' + safeSearch : ''));
     showMessage('Seu nome e número foram preenchidos pelo Tico. Confira os dados antes de continuar.', 'info');
   }
 
@@ -170,7 +174,7 @@
 
       if (response.status === 409 && data.error?.includes('já possui')) {
         showMessage('Este número já possui uma conta. Vamos encaminhar você para o Login.', 'info');
-        setTimeout(() => window.location.replace('login.html'), 1600);
+        setTimeout(() => window.location.replace(loginDestination), 1600);
         return;
       }
       if (response.status === 409) {
@@ -189,7 +193,7 @@
       }
 
       showMessage('Conta criada com sucesso. Redirecionando para o Login…', 'success');
-      setTimeout(() => window.location.replace('login.html'), 1500);
+      setTimeout(() => window.location.replace(loginDestination), 1500);
     } catch {
       showMessage('Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.');
     } finally {

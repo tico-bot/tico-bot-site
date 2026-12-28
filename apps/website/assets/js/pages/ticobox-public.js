@@ -6,6 +6,9 @@
   const username = String(params.get('u') || '').trim().replace(/^@/, '').toLowerCase();
   const form = $('ticobox-public-form');
   let sending = false;
+  let loading = false;
+  let sent = false;
+  let questionLimit = 500;
 
   function apiBase() {
     return window.TICO_SITE_API_BASE || 'https://tico-media-api.onrender.com/api';
@@ -20,8 +23,8 @@
       },
       ...(options.json ? { body: JSON.stringify(options.json) } : {}),
       cache: 'no-store',
+      referrerPolicy: 'no-referrer',
       credentials: 'omit',
-      ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Não foi possível abrir este link.');
@@ -59,13 +62,16 @@
     $('ticobox-public-profile').hidden = false;
     $('ticobox-public-title').textContent = 'Faça uma pergunta';
     $('ticobox-public-description').textContent = 'Envie uma pergunta para ' + data.profile.name + '. Seu nome não será mostrado.';
-    $('ticobox-public-question').maxLength = data.maxQuestionLength || 500;
+    const limit = Number(data.maxQuestionLength);
+    questionLimit = Number.isSafeInteger(limit) && limit > 0 ? Math.min(500, limit) : 500;
+    $('ticobox-public-question').maxLength = questionLimit;
+    $('ticobox-public-count').textContent = Array.from($('ticobox-public-question').value).length + ' / ' + questionLimit;
     $('ticobox-public-form').hidden = false;
   }
 
   async function submitQuestion(event) {
     event.preventDefault();
-    if (sending) return;
+    if (sending || sent || form.hidden) return;
     const input = $('ticobox-public-question');
     const text = input.value.trim();
     if (!text) {
@@ -73,8 +79,8 @@
       input.focus();
       return;
     }
-    if (Array.from(text).length > 500) {
-      setFeedback('A pergunta deve ter no máximo 500 caracteres.', 'error');
+    if (Array.from(text).length > questionLimit) {
+      setFeedback('A pergunta deve ter no máximo ' + questionLimit + ' caracteres.', 'error');
       return;
     }
 
@@ -90,6 +96,8 @@
           website: $('ticobox-website').value,
         },
       });
+      sent = true;
+      form.reset();
       form.hidden = true;
       $('ticobox-public-title').textContent = 'Pergunta enviada';
       $('ticobox-public-description').textContent = 'Sua pergunta foi entregue. Obrigado por participar!';
@@ -104,17 +112,35 @@
     }
   }
 
-  function init() {
-    form.addEventListener('submit', submitQuestion);
-    $('ticobox-public-question').addEventListener('input', event => {
-      $('ticobox-public-count').textContent = Array.from(event.target.value).length + ' / 500';
-    });
-    loadProfile().catch(error => {
-      $('ticobox-public-form').hidden = true;
+  async function refreshProfile() {
+    if (loading || sent) return;
+    loading = true;
+    const retry = $('ticobox-public-retry');
+    retry.hidden = true;
+    form.hidden = true;
+    $('ticobox-public-profile').hidden = true;
+    $('ticobox-public-title').textContent = 'Carregando a caixa de perguntas';
+    $('ticobox-public-description').textContent = 'Estamos verificando se este link está disponível.';
+    setFeedback('');
+    try {
+      await loadProfile();
+    } catch (error) {
       $('ticobox-public-title').textContent = 'Link indisponível';
       $('ticobox-public-description').textContent = error.message;
-      setFeedback('Confira o endereço e tente novamente mais tarde.', 'error');
+      setFeedback('Confira o endereço ou tente novamente mais tarde.', 'error');
+      retry.hidden = false;
+    } finally {
+      loading = false;
+    }
+  }
+
+  function init() {
+    form.addEventListener('submit', submitQuestion);
+    $('ticobox-public-retry').addEventListener('click', refreshProfile);
+    $('ticobox-public-question').addEventListener('input', event => {
+      $('ticobox-public-count').textContent = Array.from(event.target.value).length + ' / ' + questionLimit;
     });
+    refreshProfile();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

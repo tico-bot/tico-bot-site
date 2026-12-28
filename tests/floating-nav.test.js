@@ -73,10 +73,10 @@ test("o atalho Admin aparece somente após verificação da permissão em todas 
   assert.ok(controller.includes("/user/me"), "a navegação deve validar a sessão principal do usuário");
   assert.ok(controller.includes("nav.hidden = !(memberAuthenticated || adminAuthenticated)"), "a barra só aparece com uma sessão autenticada");
   assert.ok(controller.includes("window.sessionStorage.getItem('piro_jwt')"), "a sessão de usuário deve vir do armazenamento temporário");
-  assert.ok(controller.includes("window.TICO_API_MODE === 'local'"), "a verificação local deve seguir o modo do Painel ADM");
+  assert.ok(!controller.includes("targetAddressSpace"), "a configuração central decide a permissão pela URL");
   assert.ok(controller.includes("window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api'"), "a verificação deve usar a base central da API");
   assert.ok(!controller.includes('http://127.0.0.1:3000/api'), "a navegação não pode contornar a API local do site na porta 3101");
-  assert.ok(controller.includes("targetAddressSpace: 'loopback'"), "o navegador deve permitir a requisição à API local");
+
   assert.ok(controller.includes("data?.ok === true"));
   assert.ok(controller.includes("expiresAt > Date.now()"));
   assert.ok(controller.includes("expirationTimer = window.setTimeout"), "o atalho some quando a sessão expira");

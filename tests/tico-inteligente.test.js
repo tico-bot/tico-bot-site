@@ -88,7 +88,7 @@ test('Tico Inteligente incorpora os caches de foto PPP, Stories e comentários',
   assert.match(source, /CACHE_MAX_AGE_MS = 45 \* 1000/);
   assert.match(source, /PREFETCH_LIMIT = 6/);
   assert.match(source, /BATCH_SIZE = 2/);
-  assert.match(source, /loadPPPPhoto: code => pppPhotoCache\?\.load\(code\)/);
+  assert.match(source, /loadPPPPhoto: \(code, options\) => pppPhotoCache\?\.load\(code, options\)/);
   assert.match(source, /loadStoryImage: \(\.\.\.args\) => storyImageCache\?\.load\(\.\.\.args\)/);
   assert.match(source, /releaseStoryImage: \(\.\.\.args\) => storyImageCache\?\.release\(\.\.\.args\)/);
   assert.match(source, /removeStoryImage: \(\.\.\.args\) => storyImageCache\?\.remove\(\.\.\.args\)/);
@@ -190,4 +190,22 @@ test('Tico Inteligente tem uma fachada central e os utilitários genéricos cont
   for (const legacy of ['background-preloader.js', 'ppp-photo-cache.js', 'story-comments-cache.js', 'story-image-cache.js']) {
     assert.equal(fs.existsSync(path.join(root, 'apps/website/assets/js/core/' + legacy)), false);
   }
+});
+
+test('novas páginas usam os módulos existentes com pré-carregamento leve, apenas para sessão confirmada',()=>{
+  const pages=['tico.html','funcionalidades.html','comandos.html','planos.html','contratar.html','assinaturas.html','suporte.html','grupos.html','recuperar.html'];
+  for(const page of pages){
+    const html=read('apps/website/'+page);
+    assert.match(html,/data-tico-preload="account"/,page);
+    assert.ok(html.indexOf('session-cache.js')<html.indexOf('tico-inteligente.js'),page);
+    assert.ok(html.indexOf('profile-avatar.js')<html.indexOf('tico-inteligente.js'),page);
+    assert.ok(html.indexOf('tico-inteligente.js')<html.indexOf('floating-nav.js'),page);
+  }
+  assert.doesNotMatch(read('apps/website/perguntas.html'),/tico-inteligente\.js/);
+  const source=read(core+'tico-inteligente.js');
+  assert.match(source,/accountOnly/);
+  assert.match(source,/getAccountIdentity\(\),loadNotifications\(\)/);
+  assert.match(source,/!window\.TICO_AUTH_STATE\?\.member/);
+  assert.match(source,/readToken\(\) !== token/);
+  assert.match(read('apps/website/assets/js/pages/profile-search.js'),/TicoInteligente\?\.preloadProfileAvatars/);
 });

@@ -63,7 +63,6 @@
       cache: 'no-store',
       credentials: 'omit',
       signal: typeof window.AbortSignal?.timeout === 'function' ? window.AbortSignal.timeout(8000) : undefined,
-      ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
     };
   }
 
@@ -110,7 +109,9 @@
 
   function redirectToLogin() {
     const relativeLogin = /\/jogos\//i.test(path) ? '../login.html' : 'login.html';
-    const destination = new URL(relativeLogin, window.location.href);
+    const navigation = window.TicoNavigation || window.TicoCheckoutNavigation;
+    const target = navigation?.loginForPage?.(window.location.pathname, window.location.search) || relativeLogin;
+    const destination = new URL(target, window.location.href);
     destination.searchParams.set('motivo', 'sessao-necessaria');
     window.location.replace(destination.href);
   }

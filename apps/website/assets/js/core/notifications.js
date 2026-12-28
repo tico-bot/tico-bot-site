@@ -5,7 +5,7 @@
   window.__ticoNotificationsInitialized = true;
 
   const scriptUrl = document.currentScript?.src || new URL('assets/js/core/notifications.js', location.href).href;
-  const styleUrl = new URL('../../css/shared/notifications.css?v=20261212-inline-follow-requests', scriptUrl).href;
+  const styleUrl = new URL('../../css/shared/notifications.css?v=20261228-nav-lote2', scriptUrl).href;
   if (!document.querySelector('link[data-tico-notifications-style]')) {
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
@@ -34,7 +34,8 @@
     '</section>',
   ].join('');
 
-  const topbar = document.querySelector('.profile-topbar-actions') || document.querySelector('.top-nav .nav-inner');
+  const topbar = document.querySelector('.profile-topbar-actions') || document.querySelector('.top-nav .nav-inner')
+    || document.querySelector('.checkout-page .com-nav, .group-panel .gp-topbar, .com-nav:has([data-session-entry])');
   if (topbar) {
     host.classList.add('tico-notifications-anchor--topbar');
     topbar.append(host);
@@ -112,7 +113,6 @@
       },
       credentials: 'omit',
       cache: 'no-store',
-      ...(window.TICO_API_MODE === 'local' ? { targetAddressSpace: 'loopback' } : {}),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -488,7 +488,7 @@
         read('/user/notifications'),
         read('/user/follow-requests'),
       ]);
-      if (sequence !== refreshSequence || !memberAuthenticated) return;
+      if (sequence !== refreshSequence || !memberAuthenticated || token !== readToken()) return;
 
       const snapshot = { ...(cached?.data || {}) };
       let notificationsError = null;

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Consulte os comandos do Tico Bot, com categorias, sintaxe, exemplos, permissões e contexto de uso." />
+  <title>Comandos | Tico Bot</title>
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/pages/command-catalog.css" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote2" />
+</head>
+<body class="commercial-page command-page" data-tico-preload="account">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal"></nav>
+  <a class="com-skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="com-header">
+    <div class="com-container com-nav">
+      <a href="tico.html" class="com-brand" aria-label="Tico Bot, apresentação"><img src="favicon.png" alt="" width="34" height="34" /><span>Tico<span class="com-brand-muted"> Bot</span></span></a>
+      <nav class="com-nav-links" aria-label="Navegação comercial">
+        <a href="tico.html">Apresentação</a>
+        <a href="funcionalidades.html">Funcionalidades</a>
+        <a href="comandos.html" aria-current="page">Comandos</a>
+        <a href="planos.html">Planos</a>
+      </nav>
+      <a class="com-btn com-btn--nav" href="login.html" data-session-entry><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#user-round"></use></svg><span>Entrar</span></a>
+    </div>
+  </header>
+  <main id="conteudo">
+    <section class="com-container com-command-hero">
+      <span class="com-eyebrow">GUIA DE USO</span>
+      <h1>Central de comandos.</h1>
+      <p class="com-lead">Encontre o comando certo, consulte a sintaxe e saiba onde e por quem pode ser usado. Copie um exemplo para enviar na conversa com o Tico.</p>
+      <div class="command-hero-note"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#info"></use></svg><span>Os exemplos usam <code>/</code> como prefixo. Se seu grupo usa um prefixo personalizado, adapte o comando. O uso privado é gratuito; as regras e permissões do grupo continuam válidas.</span></div>
+    </section>
+    <section class="com-container command-section" aria-labelledby="command-heading">
+      <div class="command-toolbar">
+        <div class="command-toolbar-head"><div><h2 id="command-heading">Explore os comandos</h2><p class="command-source" id="command-source" role="status" aria-live="polite">Carregando a documentação…</p></div><button type="button" class="com-btn command-clear" id="command-clear" disabled>Limpar filtros</button></div>
+        <form id="command-form" role="search" class="command-filters">
+          <label class="command-search"><span>Buscar comando</span><span class="command-search-wrap"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#search"></use></svg><input id="command-search" type="search" placeholder="Ex.: figurinha, /perfil, clima…" autocomplete="off" spellcheck="false" maxlength="160" disabled /></span></label>
+          <div class="command-filter-grid">
+            <label><span>Categoria</span><select id="command-category" disabled><option value="">Todas</option></select></label>
+            <label><span>Onde usar</span><select id="command-context" disabled><option value="">Todos</option><option value="private">No privado</option><option value="group">Em grupos</option><option value="both">Privado e grupos</option><option value="conditional">Depende do comando</option></select></label>
+            <label><span>Permissão</span><select id="command-permission" disabled><option value="">Todas</option><option value="everyone">Todos os usuários</option><option value="group-admin">Admin do grupo</option><option value="group-moderator">Moderador do grupo</option><option value="conditional">Depende do comando</option></select></label>
+            <label><span>Acesso no grupo</span><select id="command-access" disabled><option value="">Todos</option><option value="free-group">Gratuito no grupo</option><option value="group-plan">Plano de grupo</option><option value="conditional">Depende do comando</option></select></label>
+          </div>
+        </form>
+      </div>
+      <div class="command-results-head"><p id="command-results-count" role="status" aria-live="polite"></p><span class="command-prefix">Prefixo dos exemplos <code>/</code></span></div>
+      <div id="command-list" class="command-grid"></div>
+      <div id="command-empty" class="command-empty" hidden>
+        <h3>Nenhum comando encontrado.</h3><p>Experimente outra palavra, um atalho ou uma categoria diferente.</p>
+        <button type="button" id="command-empty-clear" class="com-btn">Limpar busca e filtros</button>
+      </div>
+      <div id="command-error" class="command-empty" hidden><h3>Documentação indisponível.</h3><p>Você ainda pode usar <code>/menu</code> na conversa com o Tico para consultar os comandos disponíveis.</p><button type="button" class="com-btn" id="command-retry">Tentar novamente</button></div>
+      <noscript><p class="com-note">Ative JavaScript para usar a busca e consultar a documentação. Use <code>/menu</code> na conversa com o Tico se preferir.</p></noscript>
+      <nav id="command-pagination" class="command-pagination" aria-label="Paginação dos comandos" hidden>
+        <button type="button" class="com-btn" id="command-prev">Anterior</button><span id="command-page-label" role="status" aria-live="polite"></span><button type="button" class="com-btn" id="command-next">Próxima</button>
+      </nav>
+    </section>
+    <section class="com-container com-section">
+      <div class="com-banner"><div><span class="com-eyebrow">DENTRO DO WHATSAPP</span><h2>Deixe seu grupo pronto.</h2><p>Use os comandos de administração apenas nos grupos em que você possui a permissão necessária. Para comparar os planos e seus recursos, consulte as opções do Tico.</p></div><a class="com-btn com-btn--primary" href="planos.html">Ver planos <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a></div>
+    </section>
+  </main>
+  <footer class="com-footer">
+    <div class="com-container com-footer-inner">
+      <div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Comunidades mais organizadas, dentro e fora do WhatsApp.</p></div>
+      <nav aria-label="Links úteis"><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a><a href="planos.html#duvidas">Perguntas frequentes</a><a href="index.html">Ranking</a><a href="login.html">Minha conta</a></nav>
+      <p class="com-footer-note">Tico Bot · Plataforma independente para comunidades.</p>
+    </div>
+  </footer>
+  <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
+  <script src="assets/js/pages/commercial-plans.js" defer></script>
+  <script src="assets/js/pages/command-catalog.js" defer></script>
+  <script src="assets/js/core/session-cache.js" defer></script>
+  <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261228-account-preload" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote2" defer></script>
+</body>
+</html>

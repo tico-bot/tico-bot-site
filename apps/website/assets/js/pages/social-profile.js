@@ -38,13 +38,11 @@
   }
 
   async function requestFrom(base, path, options = {}) {
-    const localMode = window.TICO_API_MODE === 'local';
     const response = await fetch(String(base || '') + path, {
       ...options,
       headers: { ...headers(Boolean(options.body)), ...(options.headers || {}) },
       credentials: 'omit',
       cache: 'no-store',
-      ...(localMode ? { targetAddressSpace: 'loopback' } : {}),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'Não foi possível concluir a operação.');
@@ -142,6 +140,9 @@
     $('social-profile-card').hidden = true;
     $('social-error').hidden = false;
     $('social-error-message').textContent = message;
+    $('social-refresh-status').hidden = true;
+    state.profile = null;
+    window.TicoSocialProfileUpdates?.clear();
   }
 
   function activateProfileTab(tabName = 'posts') {
@@ -150,6 +151,8 @@
     $('social-stats-tab').classList.toggle('is-active', isStats);
     $('social-posts-tab').setAttribute('aria-selected', String(!isStats));
     $('social-stats-tab').setAttribute('aria-selected', String(isStats));
+    $('social-posts-tab').tabIndex = isStats ? -1 : 0;
+    $('social-stats-tab').tabIndex = isStats ? 0 : -1;
     $('social-posts-panel').hidden = isStats;
     $('social-profile-details').hidden = !isStats;
   }
@@ -168,25 +171,30 @@
     window.TicoSocialProfileUpdates?.clear();
     $('social-name').textContent = profile.name || profile.username || 'Participante';
     $('social-username').textContent = handle;
-    $('social-bio').textContent = profile.bio || '';
-    $('social-bio').hidden = !profile.bio;
+    const showBio = !profile.locked && (!profile.blockStatus || profile.blockStatus === 'none');
+    $('social-bio').textContent = showBio ? (profile.bio || '') : '';
+    $('social-bio').hidden = !showBio || !profile.bio;
     $('social-privacy-badge').textContent = profile.profilePrivate ? 'Conta privada' : 'Conta pública';
     $('social-followers').textContent = formatNumber(profile.followersCount);
     $('social-following').textContent = formatNumber(profile.followingCount);
-    const hasStats = Boolean(profile.stats);
+    const blocked = Boolean(profile.blockStatus && profile.blockStatus !== 'none');
+    const restricted = Boolean(profile.locked || blocked);
+    const hasStats = !restricted && Boolean(profile.stats);
     $('social-messages-metric').hidden = !hasStats;
     $('social-messages-count').textContent = hasStats ? formatNumber(profile.stats.messages) : '—';
-    $('social-profile-content').hidden = profile.locked;
+    $('social-profile-content').hidden = restricted;
     $('social-stats-tab').hidden = !hasStats;
     activateProfileTab('posts');
 
     const followButton = $('social-follow-action');
     const blockStatus = profile.blockStatus || 'none';
-    const blocked = blockStatus !== 'none';
+
     followButton.hidden = profile.isOwner || blocked;
     $('social-edit-own').hidden = !profile.isOwner;
     $('social-share-profile').hidden = profile.isOwner;
     $('social-more-action').hidden = profile.isOwner || blockStatus === 'blocked_you';
+    $('social-more-action').disabled = false;
+    $('social-share-profile').disabled = false;
     $('social-more-action').setAttribute('aria-expanded', 'false');
     $('social-more-menu').hidden = true;
     $('social-block-action').textContent = blockStatus === 'blocked_by_you' ? 'Desbloquear perfil' : 'Bloquear perfil';
@@ -210,11 +218,15 @@
       followButton.dataset.action = 'follow';
     }
 
-    $('social-private-lock').hidden = !profile.locked;
-    if (profile.stats) {
+    $('social-private-lock').hidden = !restricted;
+    $('social-private-lock').querySelector('strong').textContent = 'Esta conta é privada';
+    $('social-private-lock').querySelector('p').textContent = 'Envie uma solicitação para seguir. As informações ampliadas ficam disponíveis depois que o proprietário aprovar seu pedido.';
+    if (hasStats) {
       $('social-level').textContent = formatNumber(profile.stats.level);
       $('social-xp').textContent = formatNumber(profile.stats.xp) + ' XP';
       $('social-messages').textContent = formatNumber(profile.stats.messages);
+    } else {
+      ['social-level','social-xp','social-messages'].forEach(id => { $(id).textContent = '-'; });
     }
     $('social-feedback').textContent = profile.isOwner
       ? 'Este é o seu perfil público. As configurações ficam na sua área pessoal.'
@@ -247,20 +259,46 @@
       showError('Informe um perfil válido para abrir.');
       return;
     }
+    const requestToken = token();
     const cacheScope = apiBase() + ':' + state.identifier;
-    const cached = window.TicoSessionCache?.read('social-profile', cacheScope, 2 * 60 * 1000);
-    if (cached?.data?.profile) {
-      renderProfile(cached.data.profile);
-      void window.TicoSocialProfileUpdates?.load(cached.data.profile);
-      if (!force && cached.age <= 20 * 1000) return;
+    const cached = !force ? window.TicoSessionCache?.read('social-profile', cacheScope, 2 * 60 * 1000) : null;
+    const preview = cached?.data?.profile;
+    const status = $('social-refresh-status');
+    // Dados ampliados de contas privadas nunca são reapresentados antes de nova autorização.
+    const canPreview = Boolean(preview && !preview.profilePrivate && !preview.locked
+      && (!preview.blockStatus || preview.blockStatus === 'none'));
+    if (force) {
+      window.TicoSessionCache?.remove('social-profile', cacheScope);
+      ['following','followers'].forEach(type => window.TicoSessionCache?.remove('social-connections', cacheScope + ':' + type));
+      $('connections-overlay').hidden = true;
+      state.connectionsRequests.clear();
     }
-
+    if (canPreview) {
+      // Prévia limitada à identidade pública; autorização atual é necessária para
+      // exibir conteúdo, estatísticas e habilitar interações.
+      renderProfile({ ...preview, bio: '', stats: null });
+      $('social-profile-content').hidden = true;
+      $('social-follow-action').disabled = true;
+      $('social-more-action').disabled = true;
+      $('social-share-profile').disabled = true;
+      document.querySelectorAll('[data-connections]').forEach(button => { button.disabled = true; });
+      status.textContent = 'Atualizando informações do perfil…';
+      status.hidden = false;
+    } else {
+      state.profile = null;
+      window.TicoSocialProfileUpdates?.clear();
+      $('social-profile-card').hidden = true;
+      $('social-error').hidden = true;
+      $('social-loading').hidden = false;
+      status.hidden = true;
+    }
     try {
       const data = await api('/user/profile/' + encodeURIComponent(state.identifier));
-      if (sequence !== state.loadSequence) return;
+      if (sequence !== state.loadSequence || requestToken !== token()) return;
       if (!data.profile) throw new Error('Perfil não encontrado.');
       window.TicoSessionCache?.write('social-profile', cacheScope, { profile: data.profile });
       renderProfile(data.profile);
+      status.hidden = true;
       void window.TicoSocialProfileUpdates?.load(data.profile);
 
       // A API só persiste a visita quando as duas contas aderiram ao recurso.
@@ -271,7 +309,9 @@
         }).catch(() => {});
       }
     } catch (error) {
-      if (sequence !== state.loadSequence || cached?.data?.profile) return;
+      if (sequence !== state.loadSequence || requestToken !== token()) return;
+      // Em caso de erro, não exibir dados possivelmente revogados.
+      window.TicoSessionCache?.remove('social-profile', cacheScope);
       showError(error.message || 'Não foi possível carregar este perfil.');
     }
   }
@@ -325,6 +365,7 @@
     if (!blockedByYou && !window.confirm('Bloquear este perfil? Vocês deixarão de seguir um ao outro e não poderão voltar a seguir enquanto o bloqueio estiver ativo.')) return;
 
     const button = $('social-block-action');
+    state.loading = true;
     button.disabled = true;
     try {
       await api('/user/block/' + encodeURIComponent(state.identifier), {
@@ -337,6 +378,7 @@
       showToast(error.message || 'Não foi possível atualizar o bloqueio.');
     } finally {
       button.disabled = false;
+      state.loading = false;
     }
   }
 
@@ -411,6 +453,8 @@
   async function openConnections(type) {
     const overlay = $('connections-overlay');
     const identifier = state.identifier;
+    const requestToken = token();
+    const sequence = state.loadSequence;
     const cacheScope = apiBase() + ':' + identifier + ':' + type;
     const cached = window.TicoSessionCache?.read('social-connections', cacheScope, 2 * 60 * 1000);
     $('connections-title').textContent = type === 'followers' ? 'Seguidores' : 'Seguindo';
@@ -427,27 +471,40 @@
     const request = (async () => {
       try {
         const data = await api('/user/profile/' + encodeURIComponent(identifier) + '/connections?type=' + type);
-        if (identifier !== state.identifier || overlay.hidden
+        if (requestToken !== token() || sequence !== state.loadSequence || identifier !== state.identifier || overlay.hidden
             || $('connections-title').textContent !== (type === 'followers' ? 'Seguidores' : 'Seguindo')) return;
         if (!Array.isArray(data.connections)) throw new Error('A API retornou uma lista inválida.');
         window.TicoSessionCache?.write('social-connections', cacheScope, data);
         renderConnections(data);
       } catch (error) {
-        if (!cached?.data && identifier === state.identifier && !overlay.hidden) {
+        if (!cached?.data && requestToken === token() && sequence === state.loadSequence && identifier === state.identifier && !overlay.hidden) {
           $('connections-list').innerHTML = '<p>' + escapeHtml(error.message || 'Lista indisponível.') + '</p>';
         }
       } finally {
-        state.connectionsRequests.delete(requestKey);
+        if (state.connectionsRequests.get(requestKey) === request) state.connectionsRequests.delete(requestKey);
       }
     })();
     state.connectionsRequests.set(requestKey, request);
     return request;
   }
 
+  $('social-retry').addEventListener('click', () => loadProfile({ force: true }));
+  window.addEventListener('tico-auth-session-changed', () => loadProfile({ force: true }));
   $('social-follow-action').addEventListener('click', toggleFollow);
   $('social-share-profile').addEventListener('click', shareProfile);
   document.querySelectorAll('[data-profile-tab]').forEach(button => {
     button.addEventListener('click', () => activateProfileTab(button.dataset.profileTab));
+    button.addEventListener('keydown', event => {
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      const visible = [...document.querySelectorAll('[data-profile-tab]')].filter(tab => !tab.hidden);
+      const current = visible.indexOf(button);
+      const next = event.key === 'Home' ? visible[0] : event.key === 'End' ? visible.at(-1)
+        : visible[(current + (event.key === 'ArrowRight' ? 1 : visible.length - 1)) % visible.length];
+      if (!next) return;
+      event.preventDefault();
+      activateProfileTab(next.dataset.profileTab);
+      next.focus();
+    });
   });
   $('social-more-action').addEventListener('click', () => {
     const menu = $('social-more-menu');

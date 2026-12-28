@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Compare os planos Básico, VIP e VIP Comunidade do Tico Bot, veja os valores e entenda a contratação por Pix." />
+  <title>Planos | Tico Bot</title>
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote2" />
+</head>
+<body class="commercial-page" data-tico-preload="account">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal"></nav>
+  <a class="com-skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="com-header">
+    <div class="com-container com-nav">
+      <a href="tico.html" class="com-brand" aria-label="Tico Bot, apresentação"><img src="favicon.png" alt="" width="34" height="34" /><span>Tico<span class="com-brand-muted"> Bot</span></span></a>
+      <nav class="com-nav-links" aria-label="Navegação comercial">
+        <a href="tico.html">Apresentação</a>
+        <a href="funcionalidades.html">Funcionalidades</a>
+        <a href="comandos.html">Comandos</a>
+        <a href="planos.html" aria-current="page">Planos</a>
+      </nav>
+      <a class="com-btn com-btn--nav" href="login.html" data-session-entry><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#user-round"></use></svg><span>Entrar</span></a>
+    </div>
+  </header>
+  <main id="conteudo">
+    <section class="com-container com-page-hero com-page-hero--plans"><span class="com-eyebrow">PLANOS PARA GRUPOS</span><h1>Escolha o plano ideal.</h1><p class="com-lead">Aproveite o Tico com os benefícios que fazem sentido para a sua comunidade. Compare os períodos, valores e recursos.</p><p class="com-free-pill"><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#check-circle"></use></svg> Uso privado gratuito, sem assinatura</p></section>
+    <section class="com-container com-section com-plans-section" aria-labelledby="plan-heading">
+      <div class="com-plan-toolbar"><div><h2 id="plan-heading">Compare os planos</h2><p class="com-catalog-status" id="catalog-status" role="status" aria-live="polite">Carregando catálogo comercial...</p></div><fieldset class="com-period" id="plan-period" disabled><legend>Período</legend><div class="com-period-options"><label><input type="radio" name="period" value="1" checked /><span>1 mês</span></label><label><input type="radio" name="period" value="2" /><span>2 meses</span></label><label><input type="radio" name="period" value="3" /><span>3 meses</span></label><label><input type="radio" name="period" value="6" /><span>6 meses</span></label><label><input type="radio" name="period" value="12" /><span>12 meses</span></label></div></fieldset></div>
+      <div class="com-plan-grid" id="plan-cards" aria-live="polite"></div>
+      <noscript><p class="com-note">Ative JavaScript para consultar os preços e pacotes. Você também pode enviar <code>/planos</code> na conversa privada com o Tico.</p></noscript>
+      <div class="com-compare" id="plan-comparison" hidden><h2>Benefícios em comparação</h2><div class="com-table-scroll" tabindex="0" role="region" aria-label="Tabela comparativa de planos"><table><caption class="com-sr-only">Comparativo de recursos e limites dos planos para grupos</caption><thead id="comparison-head"></thead><tbody id="comparison-body"></tbody></table></div></div>
+      <p class="com-note" id="transfer-note" hidden></p>
+    </section>
+    <section class="com-container com-section" id="como-contratar">
+      <div class="com-section-heading"><div><span class="com-eyebrow">PAGAMENTO POR PIX · CONFERÊNCIA MANUAL</span><h2>Como contratar.</h2></div><p>Gere seu pedido pelo site ou solicite a contratação na conversa privada do WhatsApp com o Tico. O Pix é feito pelo aplicativo do seu banco, com confirmação manual pelo responsável.</p></div>
+      <ol class="com-steps"><li><span>01</span><div><h3>Escolha o plano e o período</h3><p>Selecione acima ou consulte os valores oficiais com <code>/planos</code> no privado do Tico.</p></div></li><li><span>02</span><div><h3>Gere o pedido</h3><p>Escolha Contratar pelo site, revise os dados e gere a cobrança. Se preferir o WhatsApp, envie o comando do plano escolhido ao Tico no privado.</p></div></li><li><span>03</span><div><h3>Pague pelo seu banco</h3><p>Confira a cobrança e faça o Pix no aplicativo do banco. Informe o pagamento pelo site ou envie <code>/paguei CODIGO</code> no privado. O responsável fará a conferência manual.</p></div></li><li><span>04</span><div><h3>Aguarde a ativação</h3><p>Após a aprovação manual, o Tico cuida dos passos de ativação e vínculo ao grupo. No VIP Comunidade, a instância dedicada depende do cadastro do número adquirido.</p></div></li></ol>
+      <div class="com-info-box"><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#shield-check"></use></svg><div><strong>Segurança na contratação</strong><p>Use apenas os dados da cobrança gerada pelo site oficial ou fornecida pelo Tico no privado. O site não realiza transferências. Nunca compartilhe senhas ou códigos de acesso.</p></div></div>
+    </section>
+    <section class="com-container com-section" id="duvidas">
+      <div class="com-section-heading"><div><span class="com-eyebrow">PERGUNTAS FREQUENTES</span><h2>Ficou alguma dúvida?</h2></div><p>Entenda as condições antes de solicitar um plano.</p></div>
+      <div class="com-faq"><details><summary>Preciso pagar para usar o Tico no privado?<svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#chevron-down"></use></svg></summary><p>Não. A conversa privada com o Tico é gratuita, sem assinatura individual.</p></details><details><summary>Como funciona a confirmação do Pix?<svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#chevron-down"></use></svg></summary><p>O Tico fornece os dados da cobrança no pedido do site ou no privado. Após pagar pelo banco, informe o pagamento no site ou com <code>/paguei CODIGO</code>. O responsável confere manualmente. Não existe confirmação automática nesta etapa.</p></details><details><summary>Posso contratar mais de um mês?<svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#chevron-down"></use></svg></summary><p>Sim. Escolha um período acima para consultar os totais antecipados extraídos do catálogo. No WhatsApp, informe a duração ao comando de pagamento.</p></details><details><summary>Como renovar e consultar minha assinatura?<svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#chevron-down"></use></svg></summary><p>Envie <code>/renovar</code> para ver as opções de renovação. Consulte <code>/minhamensalidade</code> e <code>/statuspagamento CODIGO</code> no privado do bot. Confirme o valor e o período diretamente na cobrança.</p></details><details><summary>O VIP Comunidade possui número próprio?<svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#chevron-down"></use></svg></summary><p>O plano inclui número dedicado e personalização para grupos da mesma comunidade. A ativação da instância depende do cadastro do número adquirido e da configuração correspondente.</p></details><details><summary>Posso comprar Prata ou outra moeda virtual?<svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#chevron-down"></use></svg></summary><p>Não. A Prata é uma moeda virtual da economia do Tico e não está à venda por dinheiro real.</p></details></div>
+    </section>
+  </main>
+  <footer class="com-footer">
+    <div class="com-container com-footer-inner">
+      <div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Comunidades mais organizadas, dentro e fora do WhatsApp.</p></div>
+      <nav aria-label="Links úteis"><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a><a href="planos.html#duvidas">Perguntas frequentes</a><a href="index.html">Ranking</a><a href="assinaturas.html">Minhas assinaturas</a><a href="login.html">Minha conta</a></nav>
+      <p class="com-footer-note">Tico Bot · Plataforma independente para comunidades.</p>
+    </div>
+  </footer>
+  <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
+  <script src="assets/js/pages/commercial-plans.js" defer></script>
+  <script src="assets/js/core/session-cache.js" defer></script>
+  <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261228-account-preload" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote2" defer></script>
+</body>
+</html>
