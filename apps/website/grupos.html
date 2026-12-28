@@ -12,18 +12,18 @@
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
   <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
-  <link rel="stylesheet" href="assets/css/pages/group-panel.css" />
+  <link rel="stylesheet" href="assets/css/pages/group-panel.css?v=lote7" />
   <script src="assets/js/core/auth-pending.js"></script>
   <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
   <script src="assets/js/core/session-cache.js" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
-  <script src="assets/js/core/tico-inteligente.js?v=20261228-account-preload" defer></script>
-  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
-  <script src="assets/js/core/auth-guard.js?v=20261228-nav-lote1" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-admin" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-integration" defer></script>
   <script src="assets/js/core/icons.js" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote1" defer></script>
-  <script src="assets/js/core/group-panel-api.js" defer></script>
-  <script src="assets/js/pages/group-panel.js" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-account-nav" defer></script>
+  <script src="assets/js/core/group-panel-api.js?v=20261228-integration" defer></script>
+  <script src="assets/js/pages/group-panel.js?v=20261228-integration" defer></script>
 </head>
 <body class="group-panel" data-tico-preload="account">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
@@ -40,16 +40,22 @@
   </header>
   <main class="gp-main">
     <header class="gp-intro">
-      <div><p class="gp-eyebrow">Comunidades · Gestão</p><h1>Meus grupos</h1>
+      <div><p class="gp-eyebrow">Gestão de comunidades</p><h1>Meus grupos</h1>
         <p>Administre as comunidades em que você possui permissões no WhatsApp.</p></div>
       <button class="gp-button gp-secondary" id="gp-refresh" type="button">Atualizar grupos</button>
     </header>
     <p class="gp-message" id="gp-status" role="status" aria-live="polite">Consultando seus grupos...</p>
     <div id="gp-workspace" hidden class="gp-workspace">
       <aside class="gp-sidebar" aria-label="Painel do grupo">
-        <label class="gp-label" for="gp-group">Grupo selecionado</label>
-        <select id="gp-group" class="gp-select"></select>
-        <div class="gp-role" id="gp-role"></div>
+        <label class="gp-label" for="gp-search">Buscar grupo</label>
+        <input id="gp-search" class="gp-input" type="search" placeholder="Nome do grupo" />
+        <div id="gp-directory" class="gp-directory"></div>
+      </aside>
+      <section class="gp-content" aria-label="Conteúdo do painel">
+        <header class="gp-group-head">
+          <svg class="tico-icon" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg>
+          <div><h2 id="gp-name"></h2><p class="gp-role" id="gp-role"></p></div>
+        </header>
         <nav class="gp-tabs" aria-label="Seções do painel">
           <button type="button" data-section="overview" aria-current="page">Visão geral</button>
           <button type="button" data-section="security">Segurança</button>
@@ -59,9 +65,6 @@
           <button type="button" data-section="activity">Atividade</button>
           <button type="button" data-section="audit">Auditoria</button>
         </nav>
-        <p class="gp-privacy">As ações deste painel se aplicam somente ao grupo selecionado.</p>
-      </aside>
-      <section class="gp-content" aria-label="Conteúdo do painel">
         <div id="gp-heading" class="gp-section-heading"></div>
         <div id="gp-section" aria-live="polite"></div>
       </section>

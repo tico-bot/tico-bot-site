@@ -17,6 +17,7 @@
     "test": "npm run test:website && npm run api:test",
     "validate": "npm run build && npm run check && npm test && npm run api:check && npm run api:audit",
     "preview": "npm run build && node tools/preview-server.cjs",
-    "api:audit": "npm --prefix apps/api run audit"
+    "api:audit": "npm --prefix apps/api run audit",
+    "test:browser": "npm run build && node tests/browser/platform-smoke.cjs"
   }
 }

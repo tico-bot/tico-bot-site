@@ -187,7 +187,7 @@ function resetPista() {
 
 function animarCorrida(vencedorIdx, escolhaIdx) {
   return new Promise(resolve => {
-    const FRAMES  = 30;
+    const FRAMES  = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 30;
     const DELAY   = 90;
     let   frame   = 0;
 
@@ -253,6 +253,7 @@ function buildBichosGrid() {
 }
 
 function validarAposta() {
+  document.querySelectorAll('#grupo-select, #aposta-input, .quick-bet, .bicho-card').forEach(control => { control.disabled = correndo; });
   const aposta = parseApostaInput();
   const valid = Boolean(grupoAtual) && bichoEscolhido !== null && !correndo
     && aposta !== null && aposta >= 10 && aposta <= 100_000 && aposta <= saldoAtual;
@@ -492,6 +493,7 @@ async function apostar() {
   }
 
   correndo = true;
+  validarAposta();
   const btnCorrer = $('btn-correr');
   btnCorrer.disabled    = true;
   btnCorrer.textContent = '⏳ Correndo…';
@@ -521,6 +523,8 @@ async function apostar() {
     ]);
   } catch (error) {
     correndo = false;
+    $('status-pill').textContent = 'erro';
+    $('corrida-status').textContent = 'A rodada não foi confirmada. Confira a mensagem e tente novamente com os mesmos dados.';
     btnCorrer.innerHTML = TicoIcons.svg('flag') + ' Apostar';
     showToast('Falha de conexão. Confira o saldo antes de apostar de novo.', 'lose');
     validarAposta();
@@ -530,6 +534,8 @@ async function apostar() {
 
   if (!res.ok) {
     correndo = false;
+    $('status-pill').textContent = 'erro';
+    $('corrida-status').textContent = 'A rodada não foi confirmada. Confira a mensagem e tente novamente com os mesmos dados.';
     btnCorrer.innerHTML = TicoIcons.svg('flag') + ' Apostar';
     if (res.status === 500) {
       showToast(res.data?.error || 'O servidor encontrou um erro. Vou conferir o saldo antes de liberar outra rodada.', 'lose');
@@ -539,12 +545,13 @@ async function apostar() {
     }
     if (res.status !== 409) limparRequestId('corrida', requestId);
     if (res.status === 401) {
-      sessionStorage.removeItem('piro_jwt');
-      sessionStorage.removeItem('piro_admin_token');
-      window.dispatchEvent(new Event('tico-admin-session-changed'));
+      if (sessionStorage.getItem('piro_jwt') === jwt) {
+        sessionStorage.removeItem('piro_jwt');
+        window.dispatchEvent(new Event('tico-auth-session-changed'));
+      }
       localStorage.removeItem('jwt');
       showToast('Sessão expirada. Faça login novamente.', 'lose');
-      setTimeout(() => { window.location.href = '../perfil.html'; }, 2000);
+      setTimeout(() => { if (!sessionStorage.getItem('piro_jwt')) window.location.href = '../perfil.html'; }, 2000);
     } else {
       showToast(res.data?.error || 'Erro ao apostar!', 'lose');
     }
@@ -558,6 +565,8 @@ async function apostar() {
       || !Number.isFinite(Number(apiData.saldoFinal))
       || !Number.isFinite(Number(apiData.lucroLiq))) {
     correndo = false;
+    $('status-pill').textContent = 'erro';
+    $('corrida-status').textContent = 'A rodada não foi confirmada. Confira a mensagem e tente novamente com os mesmos dados.';
     btnCorrer.innerHTML = TicoIcons.svg('flag') + ' Apostar';
     showToast('Resposta inesperada do servidor. Confira o saldo antes de tentar novamente.', 'lose');
     validarAposta();
@@ -567,8 +576,8 @@ async function apostar() {
   limparRequestId('corrida', requestId);
 
   try {
-    await animarCorrida(apiData.vencedorIdx, bichoEscolhido);
-    mostrarResultado({ ...apiData, escolhaIdx: bichoEscolhido });
+    await animarCorrida(apiData.vencedorIdx, escolha);
+    mostrarResultado({ ...apiData, escolhaIdx: escolha });
   } catch (error) {
     console.error('[Corrida] Erro ao exibir o resultado:', error);
     showToast('A aposta foi processada, mas a animação falhou. Confira o saldo.', 'lose');
@@ -605,13 +614,15 @@ function checkAuth() {
    GRUPOS
 ══════════════════════════════════════════════════════ */
 async function carregarGrupos() {
+  $('retry-groups').hidden = true;
   const jwt = getJwt();
   const sel = $('grupo-select');
   if (!sel) return;
   try {
     const res  = await fetch(`${API}/user/grupos`, { headers: { Authorization: `Bearer ${jwt}` } });
     const data = await res.json();
-    if (!res.ok || !data.grupos?.length) {
+    if (!res.ok) throw new Error(data.error || 'Não foi possível consultar seus grupos.');
+    if (!data.grupos?.length) {
       sel.innerHTML = '<option value="">Nenhum grupo encontrado</option>';
       return [];
     }
@@ -628,12 +639,15 @@ async function carregarGrupos() {
         .join('');
     return grupos;
   } catch {
+    $('retry-groups').hidden = false;
+    showToast('Não foi possível carregar os grupos. Tente novamente.', 'lose');
     sel.innerHTML = '<option value="">Erro ao carregar grupos</option>';
     return [];
   }
 }
 
 function onGrupoChange() {
+  if (correndo) return;
   const sel    = $('grupo-select');
   const opt    = sel.options[sel.selectedIndex];
   grupoAtual   = sel.value || null;
@@ -707,6 +721,7 @@ document.addEventListener('click', e => {
 
 document.querySelectorAll('.quick-bet').forEach(btn => {
   btn.addEventListener('click', () => {
+    if (correndo) return;
     const val   = btn.dataset.val;
     const input = $('aposta-input');
     if (!input) return;
@@ -728,7 +743,7 @@ document.querySelectorAll('.quick-bet').forEach(btn => {
 /* ══════════════════════════════════════════════════════
    INIT
 ══════════════════════════════════════════════════════ */
-(async function init() {
+async function init() {
   buildPista();
   buildBichosGrid();
   buildOddsTable();
@@ -756,11 +771,13 @@ document.querySelectorAll('.quick-bet').forEach(btn => {
   const picker = $('group-picker-fields');
   const emptyState = $('group-selector-empty');
   if (picker) picker.hidden = grupos.length <= 1;
-  if (emptyState) emptyState.hidden = grupos.length !== 0;
+  if (emptyState) emptyState.hidden = grupos.length !== 0 || !$('retry-groups').hidden;
 
   if (grupos.length === 1) {
     $('grupo-select').selectedIndex = 1;
     window.TicoCustomSelects?.refresh($('grupo-select'));
     onGrupoChange();
   }
-})();
+}
+$('retry-groups')?.addEventListener('click', init);
+init();

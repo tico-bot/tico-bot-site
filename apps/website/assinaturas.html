@@ -13,21 +13,21 @@
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
   <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
   <link rel="stylesheet" href="assets/css/pages/checkout.css?v=20261228-nav-lote2" />
-  <link rel="stylesheet" href="assets/css/pages/subscriptions.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/pages/subscriptions.css?v=20261228-metrics" />
   <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote2" />
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
   <script src="assets/js/core/auth-pending.js"></script>
   <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
   <script src="assets/js/core/session-cache.js" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
-  <script src="assets/js/core/tico-inteligente.js?v=20261228-account-preload" defer></script>
-  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
-  <script src="assets/js/core/auth-guard.js?v=20261228-nav-lote1" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261228-nav-lote2" defer></script>
-  <script src="assets/js/core/group-panel-api.js" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-admin" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-integration" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-account-nav" defer></script>
+  <script src="assets/js/core/group-panel-api.js?v=20261228-integration" defer></script>
   <script src="assets/js/pages/commercial-plans.js" defer></script>
   <script src="assets/js/pages/checkout.js?v=20261228-nav-lote2" defer></script>
-  <script src="assets/js/pages/subscriptions.js" defer></script>
+  <script src="assets/js/pages/subscriptions.js?v=20261228-metrics" defer></script>
 </head>
 <body class="commercial-page checkout-page subscriptions-page" data-tico-preload="account">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal"></nav>
@@ -45,7 +45,6 @@
     <div id="subs-content" hidden>
       <section class="subs-metrics" aria-label="Resumo de assinaturas">
         <article><span class="customer-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#check-circle"></use></svg></span><span>ASSINATURAS ATIVAS</span><strong id="metric-active">0</strong><small>Planos em vigência</small></article>
-        <article><span class="customer-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#shield-check"></use></svg></span><span>ACESSO PERMANENTE</span><strong id="metric-permanent">0</strong><small>Benefícios sem cobrança</small></article>
         <article><span class="customer-metric-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#clock-3"></use></svg></span><span>VENCIDAS OU INATIVAS</span><strong id="metric-inactive">0</strong><small>Consulte suas opções</small></article>
       </section>
       <section class="subs-section" aria-labelledby="subs-title"><div class="subs-section-head"><div><span class="com-eyebrow">GERENCIAMENTO</span><h2 id="subs-title">Seus planos</h2><p>Detalhes e opções disponíveis para cada assinatura.</p></div><button type="button" class="com-btn" id="refresh-subscriptions">Atualizar</button></div>

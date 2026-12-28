@@ -24,13 +24,12 @@
         credentials: 'omit',
         signal: typeof window.AbortSignal?.timeout === 'function' ? window.AbortSignal.timeout(6000) : undefined,
       });
-      if (response.ok) {
+      if (response.ok && sessionStorage.getItem('piro_jwt') === existingToken) {
         window.location.replace(destination);
         return;
       }
       if (response.status === 401 || response.status === 403) {
-        sessionStorage.removeItem('piro_jwt');
-        sessionStorage.removeItem('piro_admin_token');
+        if (sessionStorage.getItem('piro_jwt') === existingToken) sessionStorage.removeItem('piro_jwt');
       } else {
         sessionCheckFailed = true;
       }

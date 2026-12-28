@@ -7,7 +7,7 @@
     if (window.__ticoNotificationsScriptRequested) return;
     window.__ticoNotificationsScriptRequested = true;
     const notificationsScript = document.createElement('script');
-    notificationsScript.src = new URL('notifications.js?v=20261228-nav-lote2', currentScriptUrl).href;
+    notificationsScript.src = new URL('notifications.js?v=20261228-account-nav', currentScriptUrl).href;
     notificationsScript.defer = true;
     document.head.append(notificationsScript);
   }
@@ -333,7 +333,7 @@
       const verified = valid || response.status === 401 || response.status === 403;
 
       if (!valid && (response.status === 401 || response.status === 403)) {
-        limparToken('piro_admin_token');
+        if (lerTokens().admin === token) limparToken('piro_admin_token');
       }
       return { valid, verified, expiresAt: valid ? expiresAt : null };
     } catch {
@@ -409,6 +409,12 @@
     ]);
 
     if (sequence !== verificationSequence) return;
+    const current = lerTokens();
+    if ((current.user !== tokens.user && !(current.user === null && userSession.verified && !userSession.valid))
+        || (current.admin !== tokens.admin && !(current.admin === null && adminSession.verified && !adminSession.valid))) {
+      void verificarSessoes(true);
+      return;
+    }
 
     // Uma falha temporária/rede indisponível não equivale a logout. Mantém o
     // último estado confirmado apenas para o mesmo token que já foi validado.

@@ -71,9 +71,9 @@
     try {
       const response = await window.fetch(apiBase() + '/user/me', fetchOptions(token));
       const rejected = response.status === 401 || response.status === 403;
-      if (!response.ok && rejected) removeToken('piro_jwt');
+      if (!response.ok && rejected && readTokens().user === token) removeToken('piro_jwt');
       const profile = response.ok ? await response.json().catch(() => null) : null;
-      if (profile && typeof profile === 'object' && !Array.isArray(profile)) {
+      if (profile && typeof profile === 'object' && !Array.isArray(profile) && readTokens().user === token) {
         window.TicoSessionCache?.write('profile-me', apiBase(), profile);
       }
       return {
@@ -97,7 +97,7 @@
         && Number.isFinite(expiresAt) && expiresAt > Date.now();
       const rejected = response.status === 401 || response.status === 403;
 
-      if (!valid && rejected) removeToken('piro_admin_token');
+      if (!valid && rejected && readTokens().admin === token) removeToken('piro_admin_token');
       return {
         valid: Boolean(valid),
         verified: Boolean(valid || rejected),
@@ -160,6 +160,12 @@
     ]);
 
     if (currentSequence !== sequence) return;
+    const current = readTokens();
+    if ((current.user !== tokens.user && !(current.user === null && userSession.verified && !userSession.valid))
+        || (current.admin !== tokens.admin && !(current.admin === null && adminSession.verified && !adminSession.valid))) {
+      void enforceAuthentication();
+      return;
+    }
 
     const memberAuthenticated = userSession.verified
       ? userSession.valid

@@ -12,15 +12,15 @@ const pages = [
   { file: "ppp.html", active: "PPP", hrefs: ["index.html", "perfil.html", "ppp.html", "buscar.html", "Jogos/cassino.html"] },
   { file: "buscar.html", active: "Buscar", hrefs: ["index.html", "perfil.html", "ppp.html", "buscar.html", "Jogos/cassino.html"] },
   { file: "usuario.html", hrefs: ["index.html", "perfil.html", "ppp.html", "buscar.html", "Jogos/cassino.html"] },
-  { file: "Jogos/corrida.html", active: "Cassino", hrefs: ["../index.html", "../perfil.html", "../ppp.html", "../buscar.html", "cassino.html"] },
-  { file: "Jogos/slots.html", active: "Cassino", hrefs: ["../index.html", "../perfil.html", "../ppp.html", "../buscar.html", "cassino.html"] },
-  { file: "Jogos/minas.html", active: "Cassino", hrefs: ["../index.html", "../perfil.html", "../ppp.html", "../buscar.html", "cassino.html"] },
-  { file: "Jogos/cara-ou-coroa.html", active: "Cassino", hrefs: ["../index.html", "../perfil.html", "../ppp.html", "../buscar.html", "cassino.html"] },
+  { file: "Jogos/corrida.html", active: "Jogos", hrefs: ["../index.html", "../perfil.html", "../ppp.html", "../buscar.html", "cassino.html"] },
+  { file: "Jogos/slots.html", active: "Jogos", hrefs: ["../index.html", "../perfil.html", "../ppp.html", "../buscar.html", "cassino.html"] },
+  { file: "Jogos/minas.html", active: "Jogos", hrefs: ["../index.html", "../perfil.html", "../ppp.html", "../buscar.html", "cassino.html"] },
+  { file: "Jogos/cara-ou-coroa.html", active: "Jogos", hrefs: ["../index.html", "../perfil.html", "../ppp.html", "../buscar.html", "cassino.html"] },
   { file: "admin.html", active: "Admin", hrefs: ["index.html", "perfil.html", "ppp.html", "buscar.html", "Jogos/cassino.html", "admin.html"] },
   { file: "login.html", hrefs: ["index.html", "perfil.html", "ppp.html", "buscar.html", "Jogos/cassino.html"] },
   { file: "cadastro.html", hrefs: ["index.html", "perfil.html", "ppp.html", "buscar.html", "Jogos/cassino.html"] },
   { file: "recuperar.html", hrefs: ["index.html", "perfil.html", "ppp.html", "buscar.html", "Jogos/cassino.html"] },
-  { file: "Jogos/cassino.html", active: "Cassino", hrefs: ["../index.html", "../perfil.html", "../ppp.html", "../buscar.html", "cassino.html"] },
+  { file: "Jogos/cassino.html", active: "Jogos", hrefs: ["../index.html", "../perfil.html", "../ppp.html", "../buscar.html", "cassino.html"] },
 ];
 
 test("a navegação flutuante está presente nas telas principais, de autenticação e jogos", () => {

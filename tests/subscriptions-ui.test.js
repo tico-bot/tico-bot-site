@@ -64,3 +64,12 @@ test('vencidas e inativas não exibem contagem contraditória; data vencida não
  assert.equal(remainingLabel({...active,expiresAt:'2026-12-27T00:00:00Z'},now),'Vencida');
  assert.equal(remainingLabel({...active,status:'permanent'},now),null);
 });
+
+ test('resumo mostra somente ativas e vencidas, sem apagar os benefícios permanentes da listagem',()=>{
+  const html=read('assinaturas.html'),js=read('assets/js/pages/subscriptions.js'),css=read('assets/css/pages/subscriptions.css');
+  assert.match(html,/id="metric-active"/);assert.match(html,/id="metric-inactive"/);
+  assert.doesNotMatch(html,/metric-permanent|ACESSO PERMANENTE|Benefícios sem cobrança/);
+  assert.doesNotMatch(js,/metric-permanent/);assert.match(js,/items\.map\(card\)/);
+  assert.match(css,/\.subs-metrics \{ display:grid; grid-template-columns:repeat\(2,/);
+  assert.equal(normalizeSubscription({...regular,kind:'permanent',status:'permanent'}).kind,'permanent');
+});

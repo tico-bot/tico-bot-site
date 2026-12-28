@@ -59,6 +59,7 @@
   const accountUsername = host.querySelector('#tico-notification-account-username');
 
   let memberAuthenticated = false;
+  let accountSignInRequired = false;
   let refreshSequence = 0;
   let accountRequestSequence = 0;
   let accountToken = null;
@@ -647,7 +648,8 @@
   function applyAuthState(state) {
     const authenticated = state?.member === true && hasAccountSession();
     memberAuthenticated = authenticated;
-    host.hidden = !authenticated;
+    accountSignInRequired = !authenticated && state?.admin === true && Boolean(topbar);
+    host.hidden = !(authenticated || accountSignInRequired);
     if (!authenticated) {
       refreshSequence += 1;
       refreshPromise = null;
@@ -655,8 +657,20 @@
       closePanel(false, true);
       clearAccount();
       setBadge(0);
+      if (accountSignInRequired) {
+        const navigation = window.TicoNavigation || window.TicoCheckoutNavigation;
+        const login = navigation?.loginForPage?.(window.location.pathname, window.location.search) || 'login.html';
+        accountLink.href = login;
+        accountLink.setAttribute('aria-label', 'Entrar na conta para acessar o perfil');
+        accountName.textContent = 'Entrar na conta';
+        accountUsername.textContent = 'Perfil e notificações';
+        renderAccountAvatar({ displayName: 'Conta' });
+        accountLink.hidden = false;
+        toggle.title = 'Entre na sua conta para consultar as notificações';
+      }
       return;
     }
+    toggle.removeAttribute('title');
     const token = readToken();
     if (token && token !== accountToken) {
       refreshSequence += 1;
@@ -684,6 +698,7 @@
   }
 
   window.addEventListener('tico-profile-loaded', event => {
+    if (!memberAuthenticated || !readToken()) return;
     const detail = event.detail || {};
     if (!detail.profileId || (currentAccount && detail.profileId !== currentAccount.profileId)) return;
     const previous = currentAccount || {};
@@ -708,6 +723,7 @@
   });
 
   toggle.addEventListener('click', () => {
+    if (accountSignInRequired) { window.location.assign(accountLink.href); return; }
     if (panel.hidden) openPanel();
     else closePanel();
   });

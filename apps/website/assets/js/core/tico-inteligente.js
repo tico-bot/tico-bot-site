@@ -65,6 +65,7 @@
         credentials: 'omit',
       });
       const data = await response.json().catch(() => ({}));
+      if (readToken() !== token) throw new Error('Sessão alterada durante a consulta.');
       if (!response.ok) {
         const error = new Error(data.error || 'Não foi possível carregar os dados.');
         error.status = response.status;
@@ -90,6 +91,7 @@
     const shared = window.TICO_USER_PROFILE_PROMISE;
     if (shared) {
       const verified = await shared.catch(() => null);
+      if (readToken() !== token) return null;
       if (verified?.valid && verified.token === token && verified.profile && readToken() === token) {
         cacheWrite('profile-me', verified.profile, socialApiBase());
         return verified.profile;

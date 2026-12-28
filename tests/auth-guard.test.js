@@ -79,7 +79,7 @@ test('o Login e o Cadastro não redirecionam com base apenas na presença de um 
   for (const file of ['assets/js/auth/login.js', 'assets/js/auth/register.js']) {
     const script = read(file);
     assert.match(script, /await window\.fetch\(API \+ '\/user\/me'/u);
-    assert.match(script, /if \(response\.ok\)/u);
+    assert.match(script, /if \(response\.ok && sessionStorage\.getItem\('piro_jwt'\) === existingToken\)/u);
     assert.match(script, /response\.status === 401 \|\| response\.status === 403/u);
     assert.match(script, /AbortSignal\?\.timeout/u);
   }

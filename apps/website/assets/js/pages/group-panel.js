@@ -5,10 +5,11 @@
   const $ = id => document.getElementById(id);
   const section = $('gp-section');
   const heading = $('gp-heading');
-  const select = $('gp-group');
+  const search = $('gp-search');
+  const directory = $('gp-directory');
   const status = $('gp-status');
   const tabs = [...document.querySelectorAll('.gp-tabs button')];
-  const state = { groups: [], id: null, tab: 'overview', controller: null, generation: 0, busy: false };
+  const state = { groups: [], id: null, tab: 'overview', controller: null, generation: 0, busy: false, refreshSeq: 0, accountToken: window.sessionStorage.getItem('piro_jwt') };
   const roles = { owner: 'Proprietário', admin: 'Administrador', moderator: 'Moderador Tico', member: 'Membro' };
   const labels = {
     overview: ['Visão geral', 'Acompanhe os principais números e o estado do Tico no seu grupo.'],
@@ -69,7 +70,8 @@
   function noRows(target, text) { target.append(el('p', 'gp-note', text)); }
   function setBusy(busy) {
     state.busy = busy;
-    select.disabled = busy;
+    search.disabled = busy;
+    directory.querySelectorAll('button').forEach(node => { node.disabled = busy; });
     $('gp-refresh').disabled = busy;
     tabs.forEach(tab => { tab.disabled = busy; });
     if (busy) section.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)').forEach(node => { node.dataset.gpBusy = 'true'; node.disabled = true; });
@@ -78,11 +80,13 @@
   function contextError(error) {
     if (error?.name === 'AbortError') return;
     if (error.status === 401 || error.status === 403) {
+      state.controller?.abort();
+      state.generation++;
       section.replaceChildren();
       message(error.message + ' Atualize os grupos ou entre novamente.', 'error');
       return;
     }
-    message(error.message || 'Não foi possível carregar esta seção. Tente novamente.', 'error');
+    message(error.name === 'TimeoutError' ? 'A consulta demorou além do esperado. Tente novamente.' : error.message || 'Não foi possível carregar esta seção. Tente novamente.', 'error');
   }
   function selected() { return state.groups.find(item => item.id === state.id); }
   async function save(patch) {
@@ -93,7 +97,10 @@
     try {
       const data = await request(group(id) + '/config', { method: 'PATCH', body: patch });
       if (state.id !== id) return;
-      await openSection(state.tab, true);
+      if (!await openSection(state.tab, true)) {
+        message('Configurações salvas. ' + status.textContent, 'error');
+        return;
+      }
       message(data.auditSaved === false ? 'Configurações salvas, mas o registro de auditoria está indisponível.' : 'Configurações salvas.', 'success');
     } catch (error) { contextError(error); }
     finally { setBusy(false); }
@@ -105,7 +112,7 @@
     try {
       const result = await request(group(id) + endpoint, { method: 'POST', body });
       if (state.id !== id) return;
-      await openSection('automation', true);
+      if (!await openSection('automation', true)) return;
       message(result.auditSaved === false ? success + ' O registro de auditoria está indisponível.' : success, 'success');
     } catch (error) { contextError(error); }
     finally { setBusy(false); }
@@ -204,7 +211,11 @@
   function switchField(label, description, value, onChange) {
     const input = el('input', 'gp-toggle'); input.type = 'checkbox'; input.checked = !!value;
     input.setAttribute('aria-label', label);
-    input.addEventListener('change', () => onChange(input.checked));
+    input.addEventListener('change', () => {
+      const requested = input.checked;
+      input.checked = !!value;
+      onChange(requested);
+    });
     return row(label, description, input);
   }
   function inputField(label, value, type = 'text', options = {}) {
@@ -214,12 +225,16 @@
     field.value = value ?? '';
     field.setAttribute('aria-label', label);
     for (const [key, val] of Object.entries(options)) field.setAttribute(key, val);
-    wrap.append(el('label', 'gp-label', label), field);
+    const caption = el('label', 'gp-label', label);
+    caption.append(field); wrap.append(caption);
     return { wrap, field };
   }
   function actions(node, handler, text = 'Salvar alterações') {
     const bar = el('div', 'gp-actions');
-    bar.append(button(text, handler)); node.append(bar);
+    bar.append(button(text, () => {
+      for (const field of node.querySelectorAll('input, textarea, select')) if (!field.reportValidity()) return;
+      handler();
+    })); node.append(bar);
   }
   async function renderOverview(signal) {
     const data = await request(group(state.id) + '/overview', { signal });
@@ -315,7 +330,7 @@
         setBusy(true); message('Aplicando alteração...');
         try {
           const data = await request(group(groupId) + '/members/' + encodeURIComponent(item.ref) + '/moderate', { method: 'POST', body: { action } });
-          await reloadMembers(page, query, true);
+          if (!await reloadMembers(page, query, true)) return;
           message(data.auditSaved === false ? success + ' O registro de auditoria falhou.' : success, 'success');
         } catch (error) { contextError(error); }
         finally { setBusy(false); }
@@ -330,7 +345,7 @@
         setBusy(true); message('Enviando solicitação ao WhatsApp...');
         try {
           const data = await request(group(groupId) + '/members/' + encodeURIComponent(item.ref) + '/remove', { method: 'POST' });
-          await reloadMembers(page, query, true);
+          if (!await reloadMembers(page, query, true)) return;
           message(data.auditSaved === false ? 'Remoção confirmada, mas o registro de auditoria falhou.' : 'Remoção confirmada pelo WhatsApp.', 'success');
         } catch (error) { contextError(error); }
         finally { setBusy(false); }
@@ -346,7 +361,7 @@
   }
   async function reloadMembers(page, q, force = false) {
     if (state.busy && !force) return;
-    await openSection('members', force, { page, q });
+    return openSection('members', force, { page, q });
   }
   async function renderActivity(signal) {
     const data = await request(group(state.id) + '/activity', { signal });
@@ -372,7 +387,9 @@
           if (events.nextCursor) timeline.append(el('p', 'gp-note', 'Existem eventos anteriores neste incidente.'));
           detail.closest('.gp-row').after(timeline);
           detail.remove();
-        } catch (error) { contextError(error); detail.disabled = false; }
+        } catch (error) {
+          if (generation === state.generation) { contextError(error); detail.disabled = false; }
+        }
       }, true);
       node.append(row('Ocorrência Anti-Link', date(item.last) + ' · ' + format(item.count) + ' eventos', detail));
     }
@@ -405,42 +422,88 @@
       else if (tab === 'members') nodes = await loadMembers(controller.signal, options.page || 1, options.q || '');
       else if (tab === 'activity') nodes = await renderActivity(controller.signal);
       else nodes = await renderAudit(controller.signal, options.page || 1);
-      if (generation === state.generation) section.replaceChildren(...nodes);
+      if (generation !== state.generation) return false;
+      section.replaceChildren(...nodes);
+      return true;
     } catch (error) {
-      if (generation === state.generation) { section.replaceChildren(); contextError(error); }
+      if (generation === state.generation) {
+        section.replaceChildren();
+        contextError(error);
+        if (error.status !== 401 && error.status !== 403) {
+          section.append(button('Tentar novamente', () => openSection(tab, false, options), true));
+        }
+      }
+      return false;
     }
   }
+  function searchKey(value) {
+    return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
+  }
+  function renderDirectory() {
+    const query = searchKey(search.value);
+    const buttons = state.groups.filter(item => searchKey(item.name).includes(query)).map(item => {
+      const entry = button('', () => choose(item.id));
+      entry.className = 'gp-group-entry';
+      entry.dataset.id = item.id;
+      entry.setAttribute('aria-pressed', String(item.id === state.id));
+      entry.append(el('strong', '', item.name), el('small', '', roles[item.role] || 'Permissão limitada'));
+      return entry;
+    });
+    directory.replaceChildren(...buttons);
+    if (!buttons.length) noRows(directory, 'Nenhum grupo corresponde à busca.');
+  }
   function choose(id) {
-    if (state.busy) return;
+    if (state.busy || state.id === id) return;
     state.id = id; const current = selected();
     if (!current) return;
-    $('gp-role').textContent = roles[current.role] || 'Permissão limitada';
+    $('gp-name').textContent = current.name;
+    $('gp-role').textContent = [roles[current.role] || 'Permissão limitada', format(current.members) + ' participantes'].join(' · ');
+    for (const entry of directory.querySelectorAll('button')) entry.setAttribute('aria-pressed', String(entry.dataset.id === id));
     for (const tab of tabs) tab.hidden = !current.canConfigure && ['security', 'settings', 'automation'].includes(tab.dataset.section);
     openSection('overview');
   }
   async function refresh() {
-    if (state.busy) return;
+    if (state.busy || $('gp-refresh').disabled) return;
+    $('gp-refresh').disabled = true;
+    const refreshSeq = ++state.refreshSeq;
     state.controller?.abort(); const generation = ++state.generation;
     state.controller = new AbortController();
-    const oldId = state.id; state.id = null; section.replaceChildren();
+    const oldId = state.id; state.id = null; state.groups = [];
+    directory.replaceChildren(el('p','gp-note','Carregando grupos...'));
+    search.disabled = true; section.replaceChildren();
     $('gp-workspace').hidden = true; $('gp-empty').hidden = true;
     message('Consultando seus grupos...');
     try {
       const data = await request('/groups', { signal: state.controller.signal });
       if (generation !== state.generation) return;
-      state.groups = data.groups || [];
-      select.replaceChildren();
-      if (!state.groups.length) { $('gp-empty').hidden = false; message(''); return; }
-      for (const item of state.groups) { const option = el('option', '', item.name); option.value = item.id; select.append(option); }
-      select.value = state.groups.some(item => item.id === oldId) ? oldId : state.groups[0].id;
-      $('gp-workspace').hidden = false; message(''); choose(select.value);
-    } catch (error) { if (generation === state.generation) contextError(error); }
+      state.groups = Array.isArray(data.groups) ? data.groups : [];
+      if (!state.groups.length) { directory.replaceChildren(); $('gp-empty').hidden = false; message(''); return; }
+      renderDirectory();
+      $('gp-workspace').hidden = false;
+      choose(state.groups.some(item => item.id === oldId) ? oldId : state.groups[0].id);
+    } catch (error) {
+      if (generation === state.generation) { directory.replaceChildren(); contextError(error); }
+    }
+    finally { if (refreshSeq === state.refreshSeq) { $('gp-refresh').disabled = false; search.disabled = false; } }
   }
 
-  select.addEventListener('change', () => choose(select.value));
-  tabs.forEach(tab => tab.addEventListener('click', () => openSection(tab.dataset.section)));
+  search.addEventListener('input', renderDirectory);
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    if (state.tab !== tab.dataset.section) openSection(tab.dataset.section);
+  }));
   $('gp-refresh').addEventListener('click', refresh);
   $('gp-empty-refresh').addEventListener('click', refresh);
-  window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+  function verificarContaDoPainel() {
+    const token = window.sessionStorage.getItem('piro_jwt');
+    if (token === state.accountToken) return;
+    state.accountToken = token; state.controller?.abort(); state.generation++; state.refreshSeq++;
+    state.groups = []; state.id = null; state.busy = false; directory.replaceChildren(); section.replaceChildren();
+    $('gp-workspace').hidden = true; $('gp-empty').hidden = true;
+    $('gp-refresh').disabled = false; search.disabled = false;
+    if (token) void refresh(); else message('Sessão encerrada. Entre novamente para acessar seus grupos.', 'error');
+  }
+  window.addEventListener('tico-auth-state-change', verificarContaDoPainel);
+  window.addEventListener('tico-auth-session-changed', verificarContaDoPainel);
+  window.addEventListener('pageshow', event => { if (event.persisted) { verificarContaDoPainel(); if (state.accountToken) refresh(); } });
   refresh();
 })();

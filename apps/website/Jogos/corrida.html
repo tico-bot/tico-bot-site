@@ -21,9 +21,10 @@
 
   <script src="../assets/js/core/auth-pending.js"></script>
   <link rel="stylesheet" href="../assets/css/shared/auth-guard.css" />
+  <link rel="stylesheet" href="../assets/css/pages/games-lote8.css" />
 </head>
 
-<body>
+<body data-tico-preload="account">
 
 <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
   <a class="tico-floating-nav__item" href="../index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
@@ -31,7 +32,7 @@
   <a class="tico-floating-nav__item" href="../ppp.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart"></use></svg></span><span class="tico-floating-nav__label">PPP</span></a>
     <a class="tico-floating-nav__item" href="../buscar.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg></span><span class="tico-floating-nav__label">Buscar</span></a>
   <span class="tico-floating-nav__divider" aria-hidden="true"></span>
-  <a class="tico-floating-nav__item is-active" href="cassino.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
+  <a class="tico-floating-nav__item is-active" href="cassino.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Jogos</span></a>
   <a class="tico-floating-nav__item" href="../admin.html" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
 </nav>
 
@@ -89,6 +90,7 @@
       </div>
     </div>
 
+    <button type="button" id="retry-groups" hidden>Consultar grupos novamente</button>
     <!-- Área principal da corrida -->
     <div class="corrida-card" id="corrida-card" style="display:none">
       <div class="corrida-card-header">
@@ -105,7 +107,7 @@
       </div>
 
       <!-- Status -->
-      <div class="corrida-status" id="corrida-status">Escolha um bicho e aposte para começar!</div>
+      <div class="corrida-status" id="corrida-status" role="status" aria-live="polite">Escolha um bicho e aposte para começar!</div>
 
       <!-- Resultado -->
       <div class="corrida-result" id="corrida-result">
@@ -143,7 +145,7 @@
         <div class="aposta-input-wrap">
           <input
             type="number"
-            id="aposta-input"
+            id="aposta-input" aria-label="Valor da aposta em Prata"
             placeholder="Valor da aposta…"
             min="10"
             max="100000"
@@ -219,10 +221,12 @@
 
 <script src="../assets/js/core/icons.js" defer></script>
   <script src="../assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
-  <script src="../assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
-  <script src="../assets/js/core/auth-guard.js?v=20261228-nav-lote1" defer></script>
-  <script src="../assets/js/core/floating-nav.js?v=20261228-nav-lote1" defer></script>
-<script src="../assets/js/games/racing.js" defer></script>
+  <script src="../assets/js/core/session-cache.js" defer></script>
+  <script src="../assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
+  <script src="../assets/js/core/checkout-navigation.js?v=20261228-nav-admin" defer></script>
+  <script src="../assets/js/core/auth-guard.js?v=20261228-integration" defer></script>
+  <script src="../assets/js/core/floating-nav.js?v=20261228-account-nav" defer></script>
+<script src="../assets/js/games/racing.js?v=20261228-integration" defer></script>
 
 </body>
 </html>

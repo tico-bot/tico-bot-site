@@ -80,3 +80,7 @@ O ranking global soma apenas as estatísticas persistidas de grupos (carteiras c
 O comando `/rankativo` ordena os membros atuais do grupo pela mesma contagem de mensagens. Os detalhes de texto, comandos, mídia e outras atividades permanecem separados, pois são histórico local da instância. O contador global de usuário, que pode incluir conversas privadas, não corrige nem substitui a contagem de grupos.
 
 A atualização web é sujeita ao cache do ranking e o horário de atualização deve ser considerado ao comparar os valores. Não foi realizada migração ou alteração dos dados históricos; registros legados não atribuíveis a um grupo não são redistribuídos.
+
+## Painel administrativo (Lote 10)
+
+O shell de administração usa `admin-platform.css` sobre os componentes específicos já existentes. O seletor de API continua centralizado em `api-config.js` e é montado no cabeçalho. As partes do bundle permanecem ordenadas no build, com o módulo de grupos em `01a-group-part.js`. As consultas de grupos e advertências têm estados independentes e descartam respostas de uma sessão anterior. Um erro não é apresentado como zero; o painel mantém apenas valores previamente confirmados na sessão, sinalizando a falha e oferecendo nova tentativa. As ações administrativas preservam os controles de autorização do servidor, confirmação manual do Pix e bloqueio adicional de contas.

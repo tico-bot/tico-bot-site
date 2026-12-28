@@ -1,0 +1,41 @@
+/* Páginas de erro estáticas; não dependem de sessão, API ou JavaScript. */
+.tico-error-page { margin:0; min-width:0; min-height:100dvh; display:flex; flex-direction:column; background:#0b0b0b; color:var(--tico-text,#f5f5f5); font:15px/1.6 var(--tico-font,Inter,system-ui,sans-serif); }
+.tico-error-page *, .tico-error-page *::before, .tico-error-page *::after { box-sizing:border-box; }
+.tico-error-page a { text-decoration:none; color:inherit; }
+.tico-error-page a:focus-visible { outline:2px solid var(--tico-accent,#b3e9cb); outline-offset:4px; }
+.error-header,.error-footer { width:min(1160px,calc(100% - 64px)); margin-inline:auto; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.error-header { min-height:82px; border-bottom:1px solid #292929; }
+.error-brand { display:flex; align-items:center; gap:10px; font-size:21px; font-weight:750; white-space:nowrap; }
+.error-brand img { border-radius:9px; flex:none; }
+.error-brand span span { color:#929292; }
+.error-header-link,.error-footer a { display:inline-flex; align-items:center; gap:7px; color:#b8b8b8; font-weight:600; font-size:13px; }
+.error-header-link .tico-icon,.error-footer .tico-icon { width:15px; height:15px; }
+.error-main { flex:1; display:grid; grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr); align-items:center; gap:clamp(26px,6vw,88px); width:min(1160px,calc(100% - 64px)); margin-inline:auto; padding-block:clamp(58px,9vh,118px); }
+.error-kicker { margin:0 0 18px; display:flex; align-items:center; gap:9px; color:var(--tico-accent,#b3e9cb); font-size:12px; font-weight:750; letter-spacing:.11em; }
+.error-kicker span,.error-visual-top i { width:8px; height:8px; border-radius:50%; background:#b3e9cb; box-shadow:0 0 15px #b3e9cb60; display:inline-block; flex:none; }
+.error-copy h1 { margin:0; max-width:680px; font:700 clamp(2.4rem,5.4vw,4.8rem)/1.08 var(--tico-font-display,Inter,system-ui,sans-serif); letter-spacing:-.055em; overflow-wrap:break-word; }
+.error-description { color:#b4b4b4; font-size:clamp(1rem,1.5vw,1.15rem); max-width:540px; margin:24px 0 32px; }
+.error-actions { display:flex; flex-wrap:wrap; gap:12px; }
+.error-button { min-height:50px; padding:12px 17px; display:inline-flex; align-items:center; justify-content:center; gap:9px; border:1px solid #3d3d3d; border-radius:12px; background:#181818; color:#f5f5f5; font-weight:650; transition:background .18s,border-color .18s; }
+.error-button:hover { background:#272727; border-color:#676767; }
+.error-button-primary { color:#111!important; background:#ececec; border-color:#ececec; }
+.error-button-primary:hover { background:#b3e9cb; border-color:#b3e9cb; }
+.error-button .tico-icon { width:18px; height:18px; flex:none; }
+.error-footnote { color:#888; font-size:12px; margin:26px 0 0; }
+.error-visual { min-width:0; position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:380px; padding:54px 20px 56px; border:1px solid #303a34; border-radius:24px; background:radial-gradient(ellipse at 50% 40%,#1c3025 0%,#141a17 42%,#111 80%); }
+.error-visual::before { content:""; position:absolute; inset:0; z-index:-1; background-image:linear-gradient(#b3e9cb09 1px,transparent 1px),linear-gradient(90deg,#b3e9cb09 1px,transparent 1px); background-size:28px 28px; mask-image:radial-gradient(ellipse,#000,transparent 76%); }
+.error-visual-top,.error-visual-bottom { position:absolute; inset-inline:20px; display:flex; justify-content:space-between; gap:8px; color:#9da69f; font:600 10px/1.4 var(--tico-font,system-ui,sans-serif); letter-spacing:.08em; }
+.error-visual-top { inset-block-start:20px; }
+.error-visual-bottom { inset-block-end:19px; border-top:1px solid #353d37; padding-top:12px; }
+.error-visual-top>span:first-child { display:flex; align-items:center; gap:7px; }
+.error-orbit { position:relative; width:118px; height:118px; display:grid; place-items:center; }
+.error-orbit-ring { position:absolute; inset:0; border:1px dashed #b3e9cb44; border-radius:50%; animation:error-spin 18s linear infinite; }
+.error-emblem { display:grid; place-items:center; width:83px; height:83px; border-radius:22px; border:1px solid #496b56; color:#b3e9cb; background:linear-gradient(145deg,#2b4536,#15251b); box-shadow:0 12px 42px #0007; }
+.error-emblem .tico-icon { width:38px; height:38px; }
+.error-number { color:#d6f3e2; font:700 clamp(4.8rem,10vw,8rem)/1 var(--tico-font-display,system-ui,sans-serif); letter-spacing:-.06em; margin:6px 0 8px; }
+.error-visual-caption { color:#b0c1b5; font-size:14px; text-align:center; }
+.error-footer { border-top:1px solid #292929; color:#858585; font-size:12px; min-height:70px; }
+@keyframes error-spin { to { transform:rotate(360deg); } }
+@media(max-width:760px){ .error-header,.error-main,.error-footer{width:calc(100% - 36px)} .error-header{min-height:70px} .error-main{grid-template-columns:1fr; padding-block:42px; gap:32px} .error-visual{min-height:300px} .error-footer{flex-wrap:wrap; padding-block:16px} }
+@media(max-width:380px){ .error-actions{flex-direction:column} .error-button{width:100%} .error-brand{font-size:18px} .error-header-link{font-size:11px} .error-header-link .tico-icon{display:none} .error-visual-top,.error-visual-bottom{inset-inline:12px;font-size:9px} }
+@media(prefers-reduced-motion:reduce){ .error-orbit-ring{animation:none} .error-button{transition:none} }

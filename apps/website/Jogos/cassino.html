@@ -22,15 +22,16 @@
 
   <script src="../assets/js/core/auth-pending.js"></script>
   <link rel="stylesheet" href="../assets/css/shared/auth-guard.css" />
+  <link rel="stylesheet" href="../assets/css/pages/games-lote8.css" />
 </head>
-<body>
+<body data-tico-preload="account">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
   <a class="tico-floating-nav__item" href="../index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
   <a class="tico-floating-nav__item" href="../perfil.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span class="tico-floating-nav__label">Perfil</span></a>
   <a class="tico-floating-nav__item" href="../ppp.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart"></use></svg></span><span class="tico-floating-nav__label">PPP</span></a>
     <a class="tico-floating-nav__item" href="../buscar.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg></span><span class="tico-floating-nav__label">Buscar</span></a>
   <span class="tico-floating-nav__divider" aria-hidden="true"></span>
-  <a class="tico-floating-nav__item is-active" href="cassino.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
+  <a class="tico-floating-nav__item is-active" href="cassino.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Jogos</span></a>
   <a class="tico-floating-nav__item" href="../admin.html" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
 </nav>
 
@@ -46,7 +47,7 @@
   <section class="casino-hero" aria-labelledby="casino-title">
     <div class="casino-hero-copy">
       <span class="casino-eyebrow">CENTRAL DE JOGOS · TICO BOT</span>
-      <h1 id="casino-title">Cassino</h1>
+      <h1 id="casino-title">Central de jogos</h1>
       <p>Escolha seu jogo e entre na disputa. Todos os jogos em um só lugar.</p>
     </div>
     <div class="casino-hero-mark" aria-hidden="true">
@@ -65,6 +66,7 @@
       <span class="lobby-count">04 JOGOS</span>
     </div>
 
+    <div class="game-filters" aria-label="Categorias de jogos"><button type="button" data-category="all" aria-pressed="true">Todos</button><button type="button" data-category="sorte" aria-pressed="false">Sorte</button><button type="button" data-category="corrida" aria-pressed="false">Corrida</button><button type="button" data-category="estrategia" aria-pressed="false">Estratégia</button></div>
     <section class="game-grid" aria-label="Jogos disponíveis">
       <a class="game-card game-card--slots" href="slots.html" data-game-link>
         <div class="game-card-top">
@@ -135,9 +137,11 @@
 
   <script src="../assets/js/core/icons.js" defer></script>
   <script src="../assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
-  <script src="../assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
-  <script src="../assets/js/core/auth-guard.js?v=20261228-nav-lote1" defer></script>
-  <script src="../assets/js/core/floating-nav.js?v=20261228-nav-lote1" defer></script>
+  <script src="../assets/js/core/session-cache.js" defer></script>
+  <script src="../assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
+  <script src="../assets/js/core/checkout-navigation.js?v=20261228-nav-admin" defer></script>
+  <script src="../assets/js/core/auth-guard.js?v=20261228-integration" defer></script>
+  <script src="../assets/js/core/floating-nav.js?v=20261228-account-nav" defer></script>
   <script src="../assets/js/pages/game-lobby.js" defer></script>
 </body>
 </html>

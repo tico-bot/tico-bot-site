@@ -1,15 +1,19 @@
       const totalWarnUsers = warnsCache.length;
       const totalBanidos   = warnsCache.filter(u => u.banido).length;
 
-      $('dash-total-grupos').textContent    = totalGrupos;
-      $('dash-total-membros').textContent   = formatNum(totalMembros);
-      $('dash-total-xp').textContent        = formatNum(totalXp);
-      $('dash-total-warns').textContent     = totalWarnUsers;
-      $('dash-total-banidos').textContent   = totalBanidos;
-      $('dash-grupos-xp-ativo').textContent = `${gruposXpAtivo}/${totalGrupos}`;
+      const groupState=adminDashboardSources.grupos, warnState=adminDashboardSources.warns;
+      const groupAvailable=groupState.loaded, warnAvailable=warnState.loaded;
+      $('dash-total-grupos').textContent    = groupAvailable ? formatNum(totalGrupos) : '—';
+      $('dash-total-membros').textContent   = groupAvailable ? formatNum(totalMembros) : '—';
+      $('dash-total-xp').textContent        = groupAvailable ? formatNum(totalXp) : '—';
+      $('dash-total-warns').textContent     = warnAvailable ? formatNum(totalWarnUsers) : '—';
+      $('dash-total-banidos').textContent   = warnAvailable ? formatNum(totalBanidos) : '—';
+      $('dash-grupos-xp-ativo').textContent = groupAvailable ? `${gruposXpAtivo}/${totalGrupos}` : '—';
 
       const top5 = ordenarGrupos(gruposCache, 'xp').slice(0, 5);
-      $('dash-top-grupos').innerHTML = top5.length
+      $('dash-top-grupos').innerHTML = !groupAvailable
+        ? '<p class="dash-vazio">Dados de grupos indisponíveis.</p>'
+        : top5.length
         ? top5.map((g, i) => `
           <div class="dash-top-grupo">
             <span class="dash-top-pos">${i + 1}</span>
@@ -18,14 +22,35 @@
           </div>`).join('')
         : '<p class="dash-vazio">Nenhum grupo encontrado ainda.</p>';
 
-      hide('dash-loading');
-      show('dash-conteudo');
+      const states=[groupState,warnState];
+      const pending=states.some(source=>source.state==='pending'||source.state==='idle');
+      const failed=states.some(source=>source.state==='error');
+      const hasData=states.some(source=>source.loaded);
+      const feedback=$('dash-feedback');
+      $('dash-loading').classList.toggle('hidden',!pending || hasData);
+      $('dash-conteudo').classList.toggle('hidden',pending && !hasData && !failed);
+      feedback.classList.toggle('hidden',!failed);
+      feedback.dataset.state=failed?'error':'success';
+      $('dash-feedback-text').textContent=failed
+        ? 'Não foi possível atualizar '+[groupState.state==='error'?'grupos':'',warnState.state==='error'?'advertências':''].filter(Boolean).join(' e ')+'. Os dados anteriores, quando disponíveis, foram mantidos.'
+        : '';
+      const status=$('sidebar-status-label'), dot=$('sidebar-status').querySelector('.status-dot');
+      status.textContent=failed?(states.every(source=>source.state==='error')?'API indisponível':'Falha parcial na API'):pending?'Consultando API...':'API conectada';
+      dot.classList.toggle('off',failed);
+      dot.classList.toggle('pending',!failed&&pending);
+      $('sidebar-sync').textContent=failed?'Verifique a conexão e tente novamente.':pending?'Atualização em andamento':`Atualizado às ${horaAgora()}`;
+      for(const id of ['dash-total-grupos','dash-total-membros','dash-total-xp','dash-grupos-xp-ativo','dash-total-warns','dash-total-banidos']){
+        const available=id==='dash-total-warns'||id==='dash-total-banidos'?warnAvailable:groupAvailable;
+        $(id).closest('.dash-card').dataset.available=String(available);
+      }
     }
 
-    $('btn-refresh-dashboard').addEventListener('click', () => {
+    function atualizarIndicadoresAdmin() {
       carregarGrupos();
       carregarWarnUsers();
-    });
+    }
+    $('btn-refresh-dashboard').addEventListener('click', atualizarIndicadoresAdmin);
+    $('btn-retry-dashboard').addEventListener('click', atualizarIndicadoresAdmin);
 
     /* ===== ECONOMIA DO USUÁRIO ===== */
     function obterMotivoEconomia(input) {

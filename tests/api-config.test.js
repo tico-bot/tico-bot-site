@@ -301,7 +301,7 @@ test('todas as páginas que consomem a API carregam a configuração central', (
       ? path.join(root, 'dist', pagePath)
       : path.resolve(path.dirname(path.join(website, page)), pagePath);
     const pageSource = fs.readFileSync(sourcePath, 'utf8');
-    assert.ok(html.includes('src="' + configPath + '?v=20261228-api-routing"'), page + ' deve carregar a configuração atualizada');
+    assert.ok(html.includes('src="' + configPath + '?v=' + (page === 'admin.html' ? '20261228-admin-platform' : '20261228-api-routing') + '"'), page + ' deve carregar a configuração atualizada');
     const normalizedPagePath = pagePath.replace(/^\.\//, '');
     const scriptPathPattern = new RegExp(
       'src="(?:\\./)?' + normalizedPagePath.replace(/\\./g, '\\\\.') + '(?:\\?[^"]*)?"',

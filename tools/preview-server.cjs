@@ -56,8 +56,16 @@ const server = http.createServer((request, response) => {
 
   fs.stat(target, (error, stats) => {
     if (error || !stats.isFile()) {
+      const html = path.join(DIST, '404.html');
+      const wantsPage = String(request.headers.accept || '').includes('text/html') || !path.extname(pathname) || pathname.endsWith('.html');
+      if (wantsPage && fs.existsSync(html)) {
+        response.writeHead(404, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' });
+        if (request.method === 'HEAD') response.end();
+        else fs.createReadStream(html).pipe(response);
+        return;
+      }
       response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      response.end('Página não encontrada');
+      response.end(request.method === 'HEAD' ? undefined : 'Página não encontrada');
       return;
     }
 

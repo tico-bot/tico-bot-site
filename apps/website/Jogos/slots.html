@@ -19,11 +19,12 @@
   <link rel="stylesheet" href="../assets/css/shared/icons.css" />
   <link rel="stylesheet" href="../assets/css/shared/site-theme.css" />
 
+  <link rel="stylesheet" href="../assets/css/pages/game-detail-platform.css?v=20261228-lote9" />
   <script src="../assets/js/core/auth-pending.js"></script>
   <link rel="stylesheet" href="../assets/css/shared/auth-guard.css" />
 </head>
 
-<body>
+<body class="game-detail game-detail--slots" data-tico-preload="account">
 
 <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
   <a class="tico-floating-nav__item" href="../index.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span class="tico-floating-nav__label">Ranking</span></a>
@@ -31,7 +32,7 @@
   <a class="tico-floating-nav__item" href="../ppp.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart"></use></svg></span><span class="tico-floating-nav__label">PPP</span></a>
     <a class="tico-floating-nav__item" href="../buscar.html"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg></span><span class="tico-floating-nav__label">Buscar</span></a>
   <span class="tico-floating-nav__divider" aria-hidden="true"></span>
-  <a class="tico-floating-nav__item is-active" href="cassino.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Cassino</span></a>
+  <a class="tico-floating-nav__item is-active" href="cassino.html" aria-current="page"><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></span><span class="tico-floating-nav__label">Jogos</span></a>
   <a class="tico-floating-nav__item" href="../admin.html" hidden><span class="tico-floating-nav__icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-check"></use></svg></span><span class="tico-floating-nav__label">Admin</span></a>
 </nav>
 
@@ -48,21 +49,24 @@
 
 <!-- ══════════ HERO ══════════ -->
 <section class="hero">
-  <p class="hero-eyebrow">Tico Bot · Cassino</p>
+    <div class="game-detail-heading">
+  <p class="hero-eyebrow">Tico Bot · Jogos</p>
   <h1 class="hero-title">Slots <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg></h1>
-  <p class="hero-sub">Aposte sua Prata e tente a sorte nos slots — resultados salvos no grupo.</p>
-</section>
+  <p class="hero-sub">Consulte o saldo virtual, as regras e o histórico das suas rodadas.</p>
+    </div>
+    <span class="game-detail-context"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#wallet"></use></svg> Prata virtual</span>
+  </section>
 
 <!-- ══════════ MAIN ══════════ -->
-<div class="cassino-wrap">
+<main class="cassino-wrap">
 
   <a class="tico-page-back" href="cassino.html" aria-label="Voltar à central de jogos"><span class="tico-page-back__icon" aria-hidden="true">←</span><span>Todos os jogos</span></a>
 
   <!-- LOGIN GATE (visível quando não logado) -->
   <div class="login-gate" id="login-gate">
-    <span class="glyph">$ auth --required</span>
-    <h3>Faça login para jogar</h3>
-    <p>Use <strong>!meupainel</strong> no WhatsApp para receber seu link de acesso.</p>
+    <span class="game-gate-kicker">ACESSO AO JOGO</span>
+    <h2>Entre para jogar</h2>
+    <p>Use sua conta do Tico para acessar a carteira virtual do grupo.</p>
     <a href="../perfil.html" class="btn-primary">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
       Ir para Login
@@ -91,9 +95,11 @@
 
     <!-- Slot Machine -->
     <div class="slot-machine" id="slot-machine" style="display:none">
-      <div class="slot-title"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg> Slots Tico</div>
+      <h2 class="slot-title"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#gamepad-2"></use></svg> Slots Tico</h2>
 
       <!-- Rolos -->
+      <div class="game-machine-layout">
+      <div class="game-machine-stage">
       <div class="reels-wrap" id="reels-wrap">
         <div class="reels" id="reels">
           <div class="reel" id="reel-0">
@@ -116,7 +122,7 @@
       </div>
 
       <!-- Status -->
-      <div class="slot-status" id="slot-status">Escolha um grupo e aposte para jogar</div>
+      <div class="slot-status" id="slot-status" role="status" aria-live="polite">Escolha um grupo e aposte para jogar</div>
 
       <!-- Resultado -->
       <div class="slot-result" id="slot-result">
@@ -142,11 +148,13 @@
       </div>
 
       <!-- Input de aposta -->
+      </div>
+      <div class="game-machine-controls">
       <div class="aposta-row">
         <div class="aposta-input-wrap">
           <input
             type="number"
-            id="aposta-input"
+            id="aposta-input" aria-label="Valor da aposta em Prata"
             placeholder="Valor da aposta…"
             min="10"
             max="100000"
@@ -185,6 +193,8 @@
         <button class="quick-bet" data-val="max">MAX</button>
         <button class="quick-bet repeat-bet" id="btn-repeat" data-val="repeat" style="display:none"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#repeat"></use></svg> Repetir</button>
       </div>
+      </div>
+      </div>
     </div>
 
     <!-- Tabela de prêmios: fechada por padrão e controlada pelo botão abaixo. -->
@@ -212,18 +222,19 @@
 
   </div><!-- /cassino-area -->
 
-</div><!-- /cassino-wrap -->
+</main><!-- /cassino-wrap -->
 
 <canvas id="confete-canvas"></canvas>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 
 <script src="../assets/js/core/icons.js" defer></script>
   <script src="../assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
-  <script src="../assets/js/core/checkout-navigation.js?v=20261228-nav-lote1" defer></script>
-  <script src="../assets/js/core/auth-guard.js?v=20261228-nav-lote1" defer></script>
-  <script src="../assets/js/core/floating-nav.js?v=20261228-nav-lote1" defer></script>
-<script src="../assets/js/games/casino.js" defer></script>
+  <script src="../assets/js/core/checkout-navigation.js?v=20261228-nav-admin" defer></script>
+  <script src="../assets/js/core/auth-guard.js?v=20261228-integration" defer></script>
+  <script src="../assets/js/core/floating-nav.js?v=20261228-account-nav" defer></script>
+  <script src="../assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
+<script src="../assets/js/games/casino.js?v=20261228-integration" defer></script>
 
 </body>
 </html>

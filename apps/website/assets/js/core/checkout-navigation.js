@@ -63,6 +63,9 @@
   if(route.access==='admin')return state.admin===true;
   if(route.access==='public')return true;
   if(route.access==='account')return state.member===true&&normalAccount===true;
+  // A sessão admin isolada mantém os cinco atalhos de navegação.
+  // A visibilidade de links não concede sessão de membro nem altera a autorização das APIs.
+  if(route.section==='primary')return state.member===true||state.admin===true;
   return state.member===true;
  }
  function selection(search) {

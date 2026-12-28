@@ -9,6 +9,6 @@ A página `grupos.html` reaproveita o design system, auth guard, navegação e c
 
 O contrato HTTP é mantido no repositório Tico-Bot, em `docs/features/group-panel.md`. O site não lê dados diretamente do MongoDB e não usa a sessão do painel global. A autorização final ocorre no backend.
 
-A primeira versão permite consultar grupos autorizados, visão geral, atividade e auditoria Anti-Link; administradores podem configurar filtros e preferências e remover participantes elegíveis, sujeitos às permissões e ao plano do grupo. Não disponibiliza ações administrativas globais.
+A pesquisa filtra os grupos autorizados por nome e ignora acentos. Filtrar a lista mantém a seleção e os formulários do grupo aberto. O cabeçalho apresenta o cargo e o total de participantes retornados pelo bot. Moderadores podem consultar visão geral, membros, atividade e auditoria. As seções de segurança, configurações e automações dependem da permissão de configuração retornada pelo servidor.
 
-Para testar, execute `npm run validate` e valide as duas resoluções de tela com dados de teste. A publicação do site depende da implantação prévia das novas rotas do bot.
+Execute `npm run validate` na raiz do site. Com Chrome e Playwright disponíveis, execute também `node --test tests/browser/group-panel.cjs`. Se usar o Playwright já instalado no repositório do bot, defina `NODE_PATH` para o diretório `node_modules` desse repositório. O teste usa arquivos locais e intercepta as requisições nas larguras de 1440, 390 e 320 px.

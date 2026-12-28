@@ -234,11 +234,11 @@
     });
   }
 
-  function showLoggedInShortcut() {
-    if (sessionStorage.getItem('piro_jwt') && $('cassino-card')) {
-      $('cassino-card').hidden = false;
-    }
+  function showLoggedInShortcut(auth = window.TICO_AUTH_STATE) {
+    const card = $('cassino-card');
+    if (card) card.hidden = !(auth?.member === true || auth?.admin === true);
   }
+  window.addEventListener('tico-auth-state-change', event => showLoggedInShortcut(event.detail));
 
   function init() {
     migrateLegacySession();

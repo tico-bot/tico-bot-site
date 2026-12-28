@@ -162,7 +162,7 @@
       if (permissaoLoopback === 'denied') {
         return {
           ok: false,
-          error: 'O navegador bloqueou a Rede de loopback. Abra as permissões do site para https://tico-bot.github.io e permita Rede de loopback.',
+          error: 'O navegador bloqueou a Rede de loopback. Abra as permissões do site para este site e permita Rede de loopback.',
         };
       }
 
@@ -255,7 +255,7 @@
       button.disabled = false;
     });
 
-    painelAdmin.appendChild(container);
+    (document.getElementById('admin-api-slot') || painelAdmin).appendChild(container);
     atualizarRotulo();
   }
 

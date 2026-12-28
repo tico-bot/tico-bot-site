@@ -13,9 +13,11 @@ const ROOT_PAGES = [
   'login.html', 'cadastro.html', 'recuperar.html', 'ticobox.html', 'perguntas.html',
   'cassino.html', 'corrida.html', 'tico.html', 'funcionalidades.html', 'comandos.html', 'planos.html', 'contratar.html', 'assinaturas.html',
 ];
+const ERROR_PAGES = ['403.html', '404.html', '500.html', '503.html'];
 const GAME_PAGES = ['Jogos/cassino.html', 'Jogos/slots.html', 'Jogos/corrida.html', 'Jogos/minas.html', 'Jogos/cara-ou-coroa.html'];
 const ADMIN_PARTS = [
   'assets/js/admin/page/01-panel-part.js',
+  'assets/js/admin/page/01a-group-part.js',
   'assets/js/admin/page/02-panel-part.js',
   'assets/js/admin/page/03-panel-part.js',
   'assets/js/admin/page/04-panel-part.js',
@@ -118,7 +120,7 @@ function build() {
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
 
-  for (const page of [...ROOT_PAGES, ...GAME_PAGES, 'favicon.ico', 'favicon.png']) copyRequiredFile(page);
+  for (const page of [...ROOT_PAGES, ...GAME_PAGES, ...ERROR_PAGES, 'favicon.ico', 'favicon.png']) copyRequiredFile(page);
 
   const partialsPath = path.join('assets', 'js', 'admin', 'page');
   fs.cpSync(path.join(WEBSITE, 'assets'), path.join(DIST, 'assets'), {
@@ -135,7 +137,7 @@ function build() {
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
 
   const assetFiles = countFiles(path.join(DIST, 'assets'));
-  console.log('Build concluído: ' + (ROOT_PAGES.length + GAME_PAGES.length)
+  console.log('Build concluído: ' + (ROOT_PAGES.length + GAME_PAGES.length + ERROR_PAGES.length)
     + ' páginas e ' + assetFiles + ' assets em dist/.');
 }
 

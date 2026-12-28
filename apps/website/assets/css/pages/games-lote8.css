@@ -1,0 +1,28 @@
+
+/* Central e corrida compartilham os tokens da plataforma. */
+.game-filters { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px; }
+.game-filters button, #retry-groups { padding:12px 18px; border:1px solid var(--tico-ui-border); border-radius:12px; background:var(--tico-ui-surface); color:var(--tico-ui-text); font:inherit; cursor:pointer; }
+.game-filters button[aria-pressed="true"] { background:var(--tico-accent); color:var(--tico-accent-ink); }
+.game-card[hidden], [hidden] { display:none !important; }
+.game-card:hover { border-color:var(--tico-accent-border); }
+.casino-hero-copy h1, .hero-title { color:var(--tico-accent); }
+.corrida-card, .group-selector-card, .odds-card, .history-card { border-radius:22px; border-color:var(--tico-ui-border); background:var(--tico-ui-surface); }
+.corrida-card-header { gap:12px; flex-wrap:wrap; }
+.status-pill { white-space:normal; }
+.bicho-card.selected { border-color:var(--tico-accent); background:var(--tico-accent-soft); }
+.btn-correr { background:var(--tico-accent); color:var(--tico-accent-ink); }
+button:disabled { cursor:wait; opacity:.6; }
+:is(button,a,input,select):focus-visible { outline:2px solid var(--tico-accent); outline-offset:4px; }
+@media(max-width:520px) {
+ .aposta-row { flex-direction:column; align-items:stretch; }
+ .aposta-input-wrap { width:100%; min-width:0; }
+ .bichos-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .corrida-result-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .session-stats { flex-wrap:wrap; }
+ .corrida-wrap { width:calc(100% - 24px); }
+}
+@media(prefers-reduced-motion:reduce) {
+ *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+@media(max-width:520px) { .casino-hero { flex-direction:column; align-items:flex-start; gap:16px; } .casino-hero-mark { display:none; } .casino-hero-copy h1 { font-size:40px; overflow-wrap:anywhere; } }
+body { min-width:0; margin:0; } .top-nav { max-width:100%; box-sizing:border-box; }

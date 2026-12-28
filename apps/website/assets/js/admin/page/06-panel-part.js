@@ -143,12 +143,16 @@
     /* ===== ESC fecha modais ===== */
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
-      if (!$('modal-overlay').classList.contains('hidden'))          hide('modal-overlay');
+      if (!$('modal-overlay').classList.contains('hidden'))          fecharModalConfirmacao();
       if (!$('modal-renomear-overlay').classList.contains('hidden')) fecharModalRenomear();
+      if ($('sidebar').classList.contains('aberta')) fecharSidebar();
     });
 
     /* ===== INICIALIZAÇÃO ===== */
     function iniciarPainel() {
+      resetAdminDashboardSources();
+      gruposCache=[];
+      warnsCache=[];
       const abaInicial = location.hash.replace('#', '');
       ativarAba(ABAS_VALIDAS.includes(abaInicial) ? abaInicial : 'dashboard');
       carregarGrupos();
@@ -318,6 +322,7 @@
       try {
         const res = await fetch(`${API}/admin/verify`, { headers: adminHeaders() });
         const data = await res.json().catch(() => ({}));
+        if (adminToken() !== token) return;
         if (!res.ok || !data.ok) throw new Error('Sessão expirada.');
         const restante = Math.floor((Number(data.expiresAt) - Date.now()) / 1000);
         if (!Number.isFinite(restante) || restante <= 0) throw new Error('Sessão expirada.');
@@ -326,6 +331,7 @@
         show('painel');
         iniciarPainel();
       } catch {
+        if (adminToken() !== token) return;
         sessionStorage.removeItem('piro_admin_token');
         notificarNavegacaoAdmin();
         bloquearContas();

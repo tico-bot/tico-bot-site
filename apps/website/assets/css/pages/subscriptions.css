@@ -4,7 +4,7 @@
 .subs-hero h1 { font-size:clamp(2.35rem,5vw,4rem); margin:.35rem 0 .65rem; }
 .subs-hero p { max-width:650px; margin-bottom:0; }
 .subs-hero .com-btn { flex:none; }
-.subs-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.subs-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 .subs-metrics article { border:1px solid #363636; background:#151515; border-radius:14px; padding:20px; min-width:0; display:grid; gap:6px; }
 .subs-metrics article>span,.subs-metrics small { color:#aaa; font-size:.75rem; }
 .subs-metrics strong { color:var(--com-accent); font-size:2.3rem; font-weight:700; line-height:1.1; }

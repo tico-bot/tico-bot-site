@@ -20,7 +20,7 @@ function readPage(name) {
 }
 
 function inlineScript(html) {
-  const match = html.match(/<script\b[^>]*src="([^"]*assets\/js\/games\/(?:casino|racing)\.js)"[^>]*>/i);
+  const match = html.match(/<script\b[^>]*src="([^"]*assets\/js\/games\/(?:casino|racing)\.js)(?:\?[^"]*)?"[^>]*>/i);
   assert.ok(match, 'página deve carregar o seu módulo JavaScript externo');
   const scriptPath = path.resolve(WEBSITE, 'Jogos', match[1]);
   return fs.readFileSync(scriptPath, 'utf8');
@@ -47,7 +47,7 @@ test('os módulos externos de Cassino e Corrida têm sintaxe válida', () => {
 
 test('o título Slots Tico permanece legível após os estilos globais de tema', () => {
   const casinoCss = fs.readFileSync(path.join(WEBSITE, 'assets/css/pages/casino.css'), 'utf8');
-  assert.match(readPage('slots'), /<div class="slot-title">[\s\S]*?Slots Tico<\/div>/);
+  assert.match(readPage('slots'), /<h2 class="slot-title">[\s\S]*?Slots Tico<\/h2>/);
   assert.match(casinoCss, /body \.slot-machine \.slot-title \{[\s\S]*?color: #ffffff !important;[\s\S]*?background: none !important;[\s\S]*?-webkit-text-fill-color: #ffffff !important;/);
 });
 
@@ -163,7 +163,7 @@ test('o design system partilhado e as folhas das páginas estão organizados', (
     assert.doesNotMatch(html, /ios-glass\.css/i, `${path.relative(WEBSITE, file)} should not reference the old filename`);
     assert.match(html, /assets\/css\/shared\/design-system\.css/);
     for (const match of html.matchAll(/<link\b[^>]*href="([^"]*\.css)"[^>]*>/gi)) {
-      assert.ok(fs.existsSync(path.resolve(path.dirname(file), match[1])), `stylesheet path in ${path.relative(WEBSITE, file)} should exist`);
+      assert.ok(fs.existsSync(match[1].startsWith('/') ? path.join(WEBSITE, match[1].slice(1)) : path.resolve(path.dirname(file), match[1])), `stylesheet path in ${path.relative(WEBSITE, file)} should exist`);
     }
   }
 });

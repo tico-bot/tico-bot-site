@@ -126,7 +126,7 @@ test('as áreas sociais reutilizam a mesma camada central em vez de duplicar cha
 test('a área pessoal reutiliza os contadores preparados pelo Tico Inteligente', () => {
   const html = read('apps/website/perfil.html');
   const ownProfile = read('apps/website/assets/js/pages/profile-social.js');
-  assert.match(html, /tico-inteligente\.js\?v=20261213-story-comment-avatars/);
+  assert.match(html, /tico-inteligente\.js\?v=20261228-integration/);
   assert.match(ownProfile, /TicoInteligente\?\.loadProfileStats/);
   assert.match(ownProfile, /renderProfileCounters\(stats\.counters/);
   assert.match(ownProfile, /loadProfileCounters\(\{ force: true \}\)/);
@@ -139,7 +139,7 @@ test('comentários de Stories são preparados e servidos pela camada central', (
   const comments = read('apps/website/assets/js/pages/ticobox-story-comments.js');
   const storyPage = read('apps/website/assets/js/pages/ticobox-stories.js');
 
-  assert.match(html, /tico-inteligente\.js\?v=20261213-story-comment-avatars/);
+  assert.match(html, /tico-inteligente\.js\?v=20261228-integration/);
   assert.doesNotMatch(html, /story-comments-cache\.js|background-preloader\.js/);
   assert.match(source, /storyCommentsCache\?\.preload\(stories,/);
   assert.match(source, /loadStoryComments/);

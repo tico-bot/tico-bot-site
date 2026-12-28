@@ -713,11 +713,9 @@
 
         if (meRes && !meRes.ok) {
           if (meRes.status === 401 || meRes.status === 403) {
-            // Limpa ambos os storages e redireciona pro login
+            // A rejeição da sessão comum não invalida a sessão administrativa independente.
             sessionStorage.removeItem('piro_jwt');
-            sessionStorage.removeItem('piro_admin_token');
             window.dispatchEvent(new Event('tico-auth-session-changed'));
-            window.dispatchEvent(new Event('tico-admin-session-changed'));
             localStorage.removeItem('jwt');
             window.location.replace('login.html');
             return;

@@ -11,6 +11,7 @@ const API = path.join(ROOT, 'apps', 'api');
 const DIST = path.join(ROOT, 'dist');
 const ADMIN_PARTS = [
   'assets/js/admin/page/01-panel-part.js',
+  'assets/js/admin/page/01a-group-part.js',
   'assets/js/admin/page/02-panel-part.js',
   'assets/js/admin/page/03-panel-part.js',
   'assets/js/admin/page/04-panel-part.js',

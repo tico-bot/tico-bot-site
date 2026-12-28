@@ -594,12 +594,13 @@ async function girar() {
       if (res.status !== 409) limparRequestId('slots', requestId);
       await animPromise;
       if (res.status === 401) {
-        sessionStorage.removeItem('piro_jwt');
-        sessionStorage.removeItem('piro_admin_token');
-        window.dispatchEvent(new Event('tico-admin-session-changed'));
+        if (sessionStorage.getItem('piro_jwt') === jwt) {
+          sessionStorage.removeItem('piro_jwt');
+          window.dispatchEvent(new Event('tico-auth-session-changed'));
+        }
         localStorage.removeItem('jwt');
         showToast('Sessão expirada. Faça login novamente.', 'lose');
-        setTimeout(() => { window.location.href = '../perfil.html'; }, 2000);
+        setTimeout(() => { if (!sessionStorage.getItem('piro_jwt')) window.location.href = '../perfil.html'; }, 2000);
       } else if (res.status === 429) {
         showToast(apiData?.error || 'Muitos giros! Aguarde um momento.', 'lose');
       } else {

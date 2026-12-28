@@ -105,6 +105,8 @@
     let warnsCache = [];
 
     async function carregarWarnUsers() {
+      const request=iniciarConsultaAdmin('warns');
+      if(!request) return;
       hide('warns-tabela-wrap');
       hide('warns-vazio');
       hide('warns-erro');
@@ -113,13 +115,16 @@
         const res = await fetch(`${API}/admin/usuarios`, { headers: adminHeaders() });
         if (!res.ok) throw new Error();
         const { usuarios } = await res.json();
-        warnsCache = usuarios || [];
+        if(!consultaAdminAtual('warns',request)) return;
+        if(!Array.isArray(usuarios)) throw new Error('Resposta inválida de advertências.');
+        warnsCache = usuarios;
         renderWarnUsersFiltrado();
-        atualizarDashboard();
-        $('sidebar-sync').textContent = `Atualizado às ${horaAgora()}`;
+        concluirConsultaAdmin('warns',request,true);
       } catch {
+        if(!consultaAdminAtual('warns',request)) return;
         hide('warns-loading');
         show('warns-erro');
+        concluirConsultaAdmin('warns',request,false);
       }
     }
 

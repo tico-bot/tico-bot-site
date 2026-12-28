@@ -1,0 +1,182 @@
+/* Lote 9 — composição visual compartilhada dos jogos individuais.
+   As folhas de cada jogo continuam responsáveis pelo tabuleiro e estados. */
+.game-detail {
+  --game-radius: var(--tico-radius-lg);
+  background: #0d0d0d !important;
+  min-width: 0;
+  margin: 0;
+}
+.game-detail [hidden] { display: none !important; }
+.game-detail :is(.hero, .coin-wrap, .minas-wrap, .cassino-wrap) {
+  width: min(1100px, calc(100% - 48px));
+  max-width: none;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.game-detail .hero {
+  text-align: left;
+  padding: clamp(25px, 5vw, 52px) 0 22px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+.game-detail .hero-eyebrow {
+  color: var(--tico-accent);
+  letter-spacing: .12em;
+  font: 700 .75rem/1.4 var(--tico-font);
+  text-transform: uppercase;
+}
+.game-detail .hero-title {
+  color: var(--tico-ui-text);
+  font: 700 clamp(2rem, 5vw, 3.25rem)/1.1 var(--tico-font-display);
+  letter-spacing: -.04em;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.game-detail .hero-title :is(svg, span) { color: var(--tico-accent); text-shadow: none; }
+.game-detail .hero-sub {
+  font: 400 .96rem/1.6 var(--tico-font);
+  color: var(--tico-ui-muted);
+  max-width: 58ch;
+  margin: 0;
+}
+.game-detail-context {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tico-accent);
+  border: 1px solid var(--tico-accent-border);
+  background: var(--tico-accent-soft);
+  padding: 10px 13px;
+  border-radius: 11px;
+  font: 600 .8rem/1.4 var(--tico-font);
+}
+.game-detail-context svg { width: 17px; height: 17px; }
+.game-detail :is(.coin-wrap, .minas-wrap, .cassino-wrap) {
+  padding: 0 0 120px;
+  margin-bottom: 0;
+}
+.game-detail .tico-page-back {
+  color: var(--tico-ui-muted);
+  box-shadow: none;
+  border-color: var(--tico-ui-border);
+  background: var(--tico-ui-surface);
+}
+.game-detail .tico-page-back__icon { color: var(--tico-accent); }
+.game-detail .tico-page-back__icon svg { width: 17px; height: 17px; }
+.game-detail :is(.login-gate,.minas-login-gate) {
+  max-width: 520px;
+  width: 100%;
+  margin: 12px auto 0;
+  padding: clamp(22px,4vw,42px);
+  background: var(--tico-ui-surface) !important;
+  border: 1px solid var(--tico-ui-border) !important;
+  border-radius: var(--tico-radius-lg) !important;
+  box-shadow: none !important;
+}
+.game-detail :is(.coin-gate-mark,.minas-gate-icon,.game-gate-kicker) { color: var(--tico-accent); }
+.game-detail :is(.coin-kicker,.minas-kicker,.game-gate-kicker) {
+  color: var(--tico-accent);
+  font: 700 .72rem/1.4 var(--tico-font);
+  letter-spacing: .08em;
+}
+.game-detail :is(.group-selector-card,.minas-wallet-bar,.coin-machine,.minas-game-card,.minas-setup-card,
+.slot-machine,.coin-history-card,.coin-rules-card,.history-card,.paytable-card,.coin-empty-state) {
+  border: 1px solid var(--tico-ui-border) !important;
+  border-radius: var(--tico-radius-lg) !important;
+  background: var(--tico-ui-surface) !important;
+  box-shadow: none !important;
+  padding: clamp(16px, 3vw, 26px);
+  min-width: 0;
+}
+.game-detail :is(.group-selector-card,.minas-wallet-bar) {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.game-detail :is(.coin-group-picker,.group-selector-fields,.minas-group-field) { flex: 1 1 300px; min-width: 0; max-width: none; }
+.game-detail :is(.saldo-chip,.minas-balance) { margin: 0; flex: 0 1 240px; min-width: 0; }
+.game-detail :is(.saldo-chip,.minas-balance) strong { color: var(--tico-accent); overflow-wrap: anywhere; }
+.game-detail :is(select,input[type=number]) { min-width: 0; min-height: 46px; max-width: 100%; color: var(--tico-ui-text); }
+.game-detail :is(a,button,input,select):focus-visible { outline: 2px solid var(--tico-accent); outline-offset: 3px; }
+.game-detail :is(button,input,select):disabled { cursor: not-allowed; }
+.game-detail :is(.coin-machine-header,.minas-board-header) { flex-wrap: wrap; gap: 12px; }
+.game-detail :is(.coin-machine-header h2,.minas-board-header h2,.minas-setup-card h2,.slot-title) {
+  font: 700 1.3rem/1.25 var(--tico-font-display);
+  letter-spacing: -.02em;
+}
+.game-detail .game-machine-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 22px; min-width: 0; }
+.game-detail .game-machine-layout > * { min-width: 0; }
+.game-detail .game-machine-controls :is(.coin-choice-section,.coin-bet-section) { margin-top: 0; }
+.game-detail .game-machine-controls .coin-bet-section { margin-top: 20px; }
+.game-detail .coin-stage { height: auto; min-height: 300px; margin: 0; align-content: center; background: #101412; border-color: var(--tico-accent-border); }
+.game-detail .coin-section-heading .coin-kicker { color: var(--tico-accent); }
+.game-detail .coin-side.is-selected { border-color: var(--tico-accent); background: var(--tico-accent-soft); box-shadow: none; }
+.game-detail :is(.coin-section-hint,.coin-small-note,.coin-result-copy,.minas-muted,.minas-small-note,.game-detail-note) { color: var(--tico-ui-muted); }
+.game-detail :is(.coin-small-note,.minas-small-note,.game-detail-note) { font-size: .78rem; line-height: 1.6; }
+.game-detail .minas-columns { grid-template-columns: minmax(260px, 340px) minmax(0,1fr); align-items: start; }
+.game-detail .minas-columns:has(.minas-setup-card[hidden]) { grid-template-columns: minmax(0,1fr); }
+.game-detail .minas-board { max-width: min(100%, 440px); margin-inline: auto; }
+.game-detail .minas-metrics { gap: 10px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.game-detail .minas-metrics > div { min-width: 0; overflow-wrap: anywhere; }
+.game-detail .minas-metrics strong { color: var(--tico-ui-text); }
+.game-detail .minas-risk-note { border-color: var(--tico-ui-border); background: #1a1a1a; }
+.game-detail .minas-rules > div { border-radius: var(--tico-radius-md); background: var(--tico-ui-surface); border-color: var(--tico-ui-border); }
+.game-detail .minas-rule-number { color: var(--tico-accent); }
+.game-detail .slot-machine::before { animation: none; background: var(--tico-accent-border); }
+.game-detail .slot-machine .slot-title { text-align: left; text-transform: none; animation: none; margin: 0 0 18px; }
+.game-detail .reels-wrap { padding: 10px; }
+.game-detail .reels { gap: 8px; }
+.game-detail .reel { min-width: 0; }
+.game-detail .game-machine-controls .aposta-row { margin-top: 0; }
+.game-detail :is(.coin-play-button,.minas-primary-button,.minas-cashout-button,.btn-spin) {
+  min-height: 46px;
+  background: #e8e8e8 !important;
+  color: #111 !important;
+}
+.game-detail .game-detail-note {
+  padding: 12px 15px;
+  border: 1px solid var(--tico-ui-border);
+  border-radius: var(--tico-radius-md);
+  margin: 14px 0 0;
+  background: #131313;
+}
+.game-detail .game-table-toggle { min-height: 46px; border-radius: var(--tico-radius-md); }
+.game-detail :is(.coin-session-stat,.session-stat) { min-width: 0; overflow-wrap: anywhere; }
+.game-detail .slot-result-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.game-detail .slot-result-item { min-width: 0; overflow-wrap: anywhere; }
+@media(max-width: 800px) {
+  .game-detail .game-machine-layout, .game-detail .minas-columns { grid-template-columns: minmax(0,1fr); }
+  .game-detail .hero { align-items: flex-start; flex-direction: column; gap: 10px; padding-top: 24px; }
+  .game-detail .minas-setup-card { order: 0; }
+  .game-detail .minas-game-card { order: 1; }
+  .game-detail .coin-stage { min-height: 250px; }
+}
+@media(max-width: 580px) { .game-detail .minas-wallet-bar .minas-group-field, .game-detail .minas-wallet-bar .minas-balance { flex: 0 1 auto; width: 100%; } }
+@media(max-width: 520px) {
+  .game-detail :is(.hero,.coin-wrap,.minas-wrap,.cassino-wrap) { width: calc(100% - 24px); }
+  .game-detail :is(.group-selector-card,.minas-wallet-bar) { flex-direction: column; align-items: stretch; gap: 12px; }
+  .game-detail :is(.coin-group-picker,.group-selector-fields,.minas-group-field) { flex: 0 1 auto; width: 100%; }
+  .game-detail :is(.saldo-chip,.minas-balance) { flex: 0 1 auto; width: 100%; text-align: left; }
+  .game-detail .aposta-row { flex-direction: column; align-items: stretch; }
+  .game-detail .aposta-input-wrap { width: 100%; min-width: 0; }
+  .game-detail .minas-actions button { width: 100%; min-width: 0; }
+  .game-detail .minas-metrics { gap: 5px; }
+  .game-detail .minas-metrics > div { padding: 8px 4px; }
+  .game-detail .coin-session-stats { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+  .game-detail .coin-session-stat { padding: 10px 5px; }
+  .game-detail .coin-side { gap: 5px; padding: 9px 6px; }
+  .game-detail .coin-side-icon { width: 28px; height: 28px; flex: 0 0 28px; }
+}
+@media(max-width:360px) { .game-detail .coin-session-stats { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) {
+  .game-detail *, .game-detail *::before, .game-detail *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

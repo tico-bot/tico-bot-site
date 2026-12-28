@@ -114,7 +114,7 @@
   if(!result||!Array.isArray(result.subscriptions))throw Error('A API não confirmou as assinaturas.');
   items=result.subscriptions.map(normalizeSubscription).filter(Boolean);
   $('metric-active').textContent=items.filter(x=>displayStatus(x)==='active').length;
-  $('metric-permanent').textContent=items.filter(x=>x.kind==='permanent').length;
+
   $('metric-inactive').textContent=items.filter(x=>displayStatus(x)!=='active'&&x.kind!=='permanent').length;
   $('subscriptions-list').replaceChildren(...items.map(card));
   show('subs-empty',items.length===0);show('community-warning',result.communityAvailable===false);

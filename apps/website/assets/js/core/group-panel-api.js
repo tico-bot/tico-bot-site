@@ -15,6 +15,7 @@
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const data = await response.json().catch(() => ({}));
+    if (window.sessionStorage.getItem('piro_jwt') !== token) throw new DOMException('Sessão alterada.','AbortError');
     if (!response.ok) throw Object.assign(new Error(data.error || 'Não foi possível concluir a operação.'), { status: response.status, code: typeof data.code === 'string' ? data.code : undefined });
     return data;
   }

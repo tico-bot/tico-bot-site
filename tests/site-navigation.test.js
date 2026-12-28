@@ -42,12 +42,17 @@ test('menu access separates ordinary accounts, profile sessions and admin sessio
     assert.equal(nav.navVisibility(route,{member:false,admin:true},false),type==='admin'||type==='public');
     assert.equal(nav.navVisibility(route,{member:true,admin:false},false),type==='member'||type==='public');
   }
+  // A barra principal permanece navegável mesmo quando só há sessão admin.
+  for(const route of nav.primaryRoutes){
+    assert.equal(nav.navVisibility(route,{member:false,admin:true},false),true,route.key);
+    assert.equal(nav.navVisibility(route,{member:false,admin:false},false),false,route.key);
+  }
   assert.equal(nav.navVisibility(nav.ROUTES.admin,{member:true,admin:false},true),false);
   assert.equal(nav.navVisibility(nav.ROUTES.grupos,{member:true,admin:false},false),false);
 });
 test('all member navigation pages load the same registry before guard and nav, anonymous questions remain isolated',()=>{
   const files=[...fs.readdirSync(website).filter(f=>f.endsWith('.html')),...fs.readdirSync(path.join(website,'Jogos')).filter(f=>f.endsWith('.html')).map(f=>'Jogos/'+f)];
-  assert.equal(files.length,26);
+  assert.equal(files.length,30);
   for(const file of files){
     const html=read(file);
     if(html.includes('floating-nav.js')){

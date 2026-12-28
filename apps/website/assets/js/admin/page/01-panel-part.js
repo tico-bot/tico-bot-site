@@ -21,6 +21,33 @@
         ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
         : { 'Content-Type': 'application/json' };
     }
+    // As duas fontes do painel mantêm estado independente; nenhum zero é inventado.
+    const adminDashboardSources = { grupos: {state:'idle',seq:0,loaded:false}, warns: {state:'idle',seq:0,loaded:false} };
+    function resetAdminDashboardSources() {
+      for (const entry of Object.values(adminDashboardSources)) {
+        entry.seq++; entry.state='idle'; entry.loaded=false;
+      }
+    }
+    function iniciarConsultaAdmin(source) {
+      const token=adminToken();
+      if (!token) return null;
+      const entry=adminDashboardSources[source];
+      const seq=++entry.seq;
+      entry.state='pending';
+      atualizarDashboard();
+      return {token,seq};
+    }
+    function consultaAdminAtual(source,request) {
+      return request && adminToken()===request.token && adminDashboardSources[source].seq===request.seq;
+    }
+    function concluirConsultaAdmin(source,request,ok) {
+      if (!consultaAdminAtual(source,request)) return false;
+      const entry=adminDashboardSources[source];
+      entry.state=ok?'ready':'error';
+      if(ok) entry.loaded=true;
+      atualizarDashboard();
+      return true;
+    }
     let adminSessionTimer = null;
     let contasExpiryTimer = null;
 
@@ -35,6 +62,10 @@
       sessionStorage.removeItem('piro_admin_key');
       notificarNavegacaoAdmin();
       bloquearContas();
+      resetAdminDashboardSources();
+      fecharSidebar();
+      fecharModalConfirmacao(false);
+      fecharModalRenomear();
       if (typeof autosyncTimer !== 'undefined' && autosyncTimer) clearInterval(autosyncTimer);
       if (typeof logsLiveTimer !== 'undefined' && logsLiveTimer) clearInterval(logsLiveTimer);
       hide('painel');
@@ -90,13 +121,21 @@
       const campo = $('admin-key');
       const visivel = campo.type === 'text';
       campo.type = visivel ? 'password' : 'text';
-      $('btn-toggle-senha').textContent = visivel ? '👁' : '🙈';
+      const button = $('btn-toggle-senha');
+      button.setAttribute('aria-pressed', String(!visivel));
+      button.setAttribute('aria-label', visivel ? 'Mostrar senha' : 'Ocultar senha');
+      button.innerHTML = TicoIcons.svg(visivel ? 'eye' : 'eye-off');
     });
 
     $('btn-login').addEventListener('click', async () => {
       const email = $('admin-email').value.trim().toLowerCase();
       const password = $('admin-key').value;
-      if (!email || email.length > 254 || !password || password.length > 128) return;
+      if ($('btn-login').disabled) return;
+      if (!email || email.length > 254 || !password || password.length > 128) {
+        $('login-erro').textContent = 'Informe um email e uma senha válidos.';
+        show('login-erro');
+        return;
+      }
       $('btn-login').disabled = true;
       $('btn-login').textContent = 'Verificando...';
       hide('login-erro');
@@ -115,6 +154,26 @@
           return;
         }
         sessionStorage.setItem('piro_admin_token', data.token);
+        // O login administrativo não é um login social. Quando não há sessão
+        // comum, use a mesma autenticação já existente, com as credenciais
+        // fornecidas pelo administrador. Não converta o token administrativo.
+        if (!sessionStorage.getItem('piro_jwt')) {
+          try {
+            const accountResponse = await fetch(`${API}/auth/login`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ identifier: email, password }),
+              signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(6000) : undefined,
+            });
+            const account = await accountResponse.json().catch(() => ({}));
+            if (accountResponse.ok && typeof account.jwt === 'string' && account.jwt
+                && typeof account.adminToken === 'string' && account.adminToken
+                && adminToken() === data.token && !sessionStorage.getItem('piro_jwt')) {
+              sessionStorage.setItem('piro_jwt', account.jwt);
+              window.dispatchEvent(new Event('tico-auth-session-changed'));
+            }
+          } catch { /* A sessão admin é independente da conectividade social. */ }
+        }
         notificarNavegacaoAdmin();
         sessionStorage.removeItem('piro_admin_key');
         sessionStorage.removeItem('piro_contas_token');
@@ -143,30 +202,67 @@
     $('btn-abrir-sidebar').addEventListener('click', () => {
       $('sidebar').classList.add('aberta');
       $('sidebar-overlay').classList.remove('hidden');
+      $('btn-abrir-sidebar').setAttribute('aria-expanded','true');
+      $('admin-menu-search').focus();
     });
     $('btn-fechar-sidebar').addEventListener('click', fecharSidebar);
     $('sidebar-overlay').addEventListener('click', fecharSidebar);
 
     function fecharSidebar() {
+      const estavaAberta=$('sidebar').classList.contains('aberta');
       $('sidebar').classList.remove('aberta');
       $('sidebar-overlay').classList.add('hidden');
+      $('btn-abrir-sidebar').setAttribute('aria-expanded','false');
+      if (estavaAberta && !$('painel').classList.contains('hidden')) $('btn-abrir-sidebar').focus();
     }
+    function normalizarBuscaAdmin(value) {
+      return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
+    }
+    function filtrarMenuAdmin() {
+      const term=normalizarBuscaAdmin($('admin-menu-search').value);
+      let total=0, label=null, groupCount=0;
+      for(const element of document.querySelector('.sidebar-nav').children){
+        if(element.classList.contains('sidebar-section-label')){
+          if(label) label.hidden=!!term && groupCount===0;
+          label=element; groupCount=0;
+        } else if(element.matches('.nav-item')){
+          const visible=normalizarBuscaAdmin(element.textContent+' '+element.dataset.aba).includes(term);
+          element.hidden=!visible;
+          if(visible){total++;groupCount++;}
+        }
+      }
+      if(label) label.hidden=!!term && groupCount===0;
+      $('admin-menu-empty').hidden=total!==0;
+    }
+    $('admin-menu-search').addEventListener('input',filtrarMenuAdmin);
+    $('admin-menu-search').addEventListener('keydown',event=>{
+      if(event.key==='Enter'){
+        const first=document.querySelector('.sidebar-nav .nav-item:not([hidden])');
+        if(first){event.preventDefault();first.click();}
+      }
+    });
 
     /* ===== NAVEGAÇÃO ===== */
     const ABAS_VALIDAS = ['dashboard', 'grupos', 'cobranca', 'suporte', 'mensagens', 'warns', 'ppp', 'usuarios', 'economia', 'logs', 'contas'];
 const titulosAbas  = {
-  dashboard: 'Dashboard', grupos: 'Grupos', cobranca: 'Cobrança', suporte: 'Suporte e feedback', mensagens: 'Mensagens',
+  dashboard: 'Visão geral', grupos: 'Grupos', cobranca: 'Cobrança', suporte: 'Suporte e feedback', mensagens: 'Mensagens',
   warns: 'Warns / Bans', ppp: 'Moderação PPP', usuarios: 'Usuários', economia: 'Economia', logs: 'Logs', contas: 'Contas'
 };
 
     function ativarAba(aba) {
       if (!ABAS_VALIDAS.includes(aba)) aba = 'dashboard';
       document.querySelectorAll('.aba-conteudo').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.aba').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item, .aba').forEach(el => {
+        const active=el.dataset.aba===aba;
+        el.classList.toggle('active',active);
+        if(el.matches('.sidebar-nav .nav-item')) {
+          if(active) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current');
+        }
+        if(el.matches('.aba')) el.setAttribute('aria-pressed',String(active));
+      });
       show(`aba-${aba}`);
-      document.querySelector(`.nav-item[data-aba="${aba}"]`)?.classList.add('active');
-      document.querySelector(`.aba[data-aba="${aba}"]`)?.classList.add('active');
+      $('admin-menu-search').value='';
+      filtrarMenuAdmin();
       $('topbar-titulo').textContent = titulosAbas[aba] || '';
       if (location.hash !== `#${aba}`) history.replaceState(null, '', `#${aba}`);
       fecharSidebar();
@@ -185,169 +281,46 @@ const titulosAbas  = {
       el.addEventListener('click', () => ativarAba(el.dataset.aba));
     });
 
+    window.addEventListener('hashchange',()=>{
+      if(!$('painel').classList.contains('hidden')) ativarAba(location.hash.slice(1));
+    });
+
     /* ===== MODAL DE CONFIRMAÇÃO ===== */
     let modalCallback = null;
+    let modalReturnFocus = null;
+    function fecharModalConfirmacao(restaurarFoco = true) {
+      modalCallback=null;
+      hide('modal-overlay');
+      $('painel').inert=false;
+      if(restaurarFoco && modalReturnFocus?.isConnected) modalReturnFocus.focus();
+      modalReturnFocus=null;
+    }
 
     function abrirModal(titulo, msg, cb) {
       $('modal-titulo').textContent = titulo;
       $('modal-msg').textContent    = msg;
       modalCallback = cb;
+      modalReturnFocus = document.activeElement;
       show('modal-overlay');
+      $('painel').inert=true;
+      $('modal-cancelar').focus();
     }
 
-    $('modal-cancelar').addEventListener('click',  () => hide('modal-overlay'));
+    $('modal-cancelar').addEventListener('click', () => fecharModalConfirmacao());
     $('modal-confirmar').addEventListener('click', () => {
-      hide('modal-overlay');
-      if (modalCallback) modalCallback();
+      const callback=modalCallback;
+      fecharModalConfirmacao();
+      if (callback && adminToken()) callback();
     });
-    $('modal-overlay').addEventListener('click', e => { if (e.target.id === 'modal-overlay') hide('modal-overlay'); });
+    $('modal-overlay').addEventListener('click', e => { if (e.target.id === 'modal-overlay') fecharModalConfirmacao(); });
 
-    /* ===== MODAL RENOMEAR GRUPO ===== */
-    let renomearJidAtual = null;
-
-    function abrirModalRenomear(jid, nomeAtual) {
-      renomearJidAtual = jid;
-      $('renomear-jid-ref').textContent = jid;
-      $('renomear-input').value = (nomeAtual === jid || nomeAtual === 'Grupo sem nome') ? '' : nomeAtual;
-      show('modal-renomear-overlay');
-      setTimeout(() => $('renomear-input').focus(), 50);
-    }
-
-    function fecharModalRenomear() {
-      hide('modal-renomear-overlay');
-      renomearJidAtual = null;
-    }
-
-    $('renomear-cancelar').addEventListener('click', fecharModalRenomear);
-    $('modal-renomear-overlay').addEventListener('click', e => {
-      if (e.target.id === 'modal-renomear-overlay') fecharModalRenomear();
+    document.addEventListener('keydown',event=>{
+      if(event.key!=='Tab') return;
+      const dialog=document.querySelector('.modal-overlay:not(.hidden)');
+      if(!dialog) return;
+      const focusable=[...dialog.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href]')].filter(el=>el.getClientRects().length);
+      if(!focusable.length)return;
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(event.shiftKey && (document.activeElement===first || !dialog.contains(document.activeElement))){event.preventDefault();last.focus();}
+      else if(!event.shiftKey && (document.activeElement===last || !dialog.contains(document.activeElement))){event.preventDefault();first.focus();}
     });
-    $('renomear-input').addEventListener('keydown', e => { if (e.key === 'Enter') $('renomear-salvar').click(); });
-
-    $('renomear-salvar').addEventListener('click', async () => {
-      if (!renomearJidAtual) return;
-      const novoNome = $('renomear-input').value.trim();
-      if (!novoNome) { toast('Digite um nome válido.', 'erro'); return; }
-
-      const jid = renomearJidAtual;
-      $('renomear-salvar').disabled = true;
-
-      salvarNomeCustomLocal(jid, novoNome);
-
-      try {
-        const res = await fetch(`${API}/admin/grupo/${encodeURIComponent(jid)}/nome`, {
-          method: 'PATCH',
-          headers: adminHeaders(),
-          body: JSON.stringify({ nome: novoNome })
-        });
-        if (!res.ok) throw new Error();
-        toast('Nome salvo no banco de dados!');
-      } catch {
-        toast('Nome salvo localmente (erro ao persistir no backend).', 'erro');
-      }
-
-      const grupo = gruposCache.find(g => g.idGrupo === jid);
-      if (grupo) grupo.nomeCustom = novoNome;
-
-      atualizarListaGrupos();
-      popularSelectMensagens(gruposCache);
-      atualizarDashboard();
-      fecharModalRenomear();
-      $('renomear-salvar').disabled = false;
-    });
-
-    /* ===== GRUPOS ===== */
-    let gruposCache    = [];
-    let grupoSortAtual = 'xp';
-
-    function ordenarGrupos(lista, modo) {
-      const copia = [...lista];
-      if      (modo === 'membros') copia.sort((a, b) => (b.membros || 0) - (a.membros || 0));
-      else if (modo === 'nome')    copia.sort((a, b) => nomeExibicao(a).localeCompare(nomeExibicao(b), 'pt-BR'));
-      else                         copia.sort((a, b) => (b.xpTotal || 0) - (a.xpTotal || 0));
-      return copia;
-    }
-
-    function gruposFiltrados() {
-      const termo = $('grupos-busca').value.trim().toLowerCase();
-      let lista = gruposCache;
-      if (termo) {
-        lista = lista.filter(g =>
-          nomeExibicao(g).toLowerCase().includes(termo) ||
-          g.idGrupo.toLowerCase().includes(termo)
-        );
-      }
-      return { lista: ordenarGrupos(lista, grupoSortAtual), comFiltro: !!termo };
-    }
-
-    function atualizarListaGrupos() {
-      const { lista, comFiltro } = gruposFiltrados();
-      renderGrupos(lista, comFiltro);
-    }
-
-    async function carregarGrupos() {
-      hide('grupos-erro');
-      hide('grupos-lista');
-      hide('grupos-vazio');
-      show('grupos-loading');
-      try {
-        const res = await fetch(`${API}/grupos`, { headers: adminHeaders() });
-        if (!res.ok) throw new Error();
-        const { grupos } = await res.json();
-        gruposCache = grupos || [];
-        document.dispatchEvent(new Event('tico-admin-groups-loaded'));
-        atualizarListaGrupos();
-        popularSelectMensagens(gruposCache);
-        atualizarDashboard();
-        $('sidebar-sync').textContent = `Atualizado às ${horaAgora()}`;
-      } catch {
-        hide('grupos-loading');
-        show('grupos-erro');
-      }
-    }
-
-    function renderGrupos(grupos, comFiltro = false) {
-      hide('grupos-loading');
-      $('grupos-contagem').textContent = gruposCache.length ? `(${grupos.length})` : '';
-
-      if (!grupos.length) {
-        $('grupos-vazio').textContent = comFiltro
-          ? '🔍 Nenhum grupo encontrado para essa busca.'
-          : 'Nenhum grupo encontrado.';
-        hide('grupos-lista');
-        show('grupos-vazio');
-        return;
-      }
-      hide('grupos-vazio');
-
-      const lista = $('grupos-lista');
-      lista.innerHTML = grupos.map(g => {
-        const nomeReal   = nomeExibicao(g);
-        const nomeEsc    = escapeHtml(nomeReal);
-        const jidEsc     = escapeHtml(g.idGrupo);
-        const membrosNum = Number(g.membros);
-        const membrosTxt = Number.isFinite(membrosNum) && membrosNum >= 0
-          ? `${Math.floor(membrosNum)} membro${Math.floor(membrosNum) === 1 ? '' : 's'}` : '';
-        const xpTxt = g.xpTotal != null ? `${formatNum(g.xpTotal)} XP total` : '';
-
-        return `
-        <div class="grupo-card" data-jid="${jidEsc}">
-          <div class="grupo-card-body" style="width:100%;">
-            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
-              <div class="grupo-info" style="flex:1;min-width:180px;">
-                <div class="grupo-nome-linha">
-                  <span class="grupo-nome">${nomeEsc}</span>
-                  <button class="btn-renomear" data-jid="${jidEsc}" data-nome="${nomeEsc}" title="Renomear grupo">${TicoIcons.svg("pencil")}</button>
-                </div>
-                <span class="grupo-jid">${jidEsc}<button class="btn-copiar-jid" data-jid="${jidEsc}">copiar</button></span>
-                ${(membrosTxt || xpTxt) ? `<div class="grupo-meta" aria-label="Resumo do grupo">${membrosTxt ? `<span class="grupo-meta-item"><span class="grupo-meta-icon">${TicoIcons.svg("users-round")}</span>${membrosTxt}</span>` : ''}${xpTxt ? `<span class="grupo-meta-item"><span class="grupo-meta-icon">${TicoIcons.svg("zap")}</span>${xpTxt}</span>` : ''} </div>` : ''}
-                <button class="btn-ver-gold" data-jid="${jidEsc}">${TicoIcons.svg("coins")} Ver Prata</button>
-              </div>
-              <div class="grupo-toggles" role="group" aria-label="Configurações do grupo">
-                <div class="toggle-wrap ${g.config?.botAtivo !== false ? 'is-active' : ''}">
-                  <div class="toggle-heading"><span class="toggle-icon" aria-hidden="true">${TicoIcons.svg("bot")}</span><span class="toggle-label">Bot</span></div>
-                  <div class="toggle-control">
-                    <button type="button" class="toggle ${g.config?.botAtivo !== false ? 'on' : ''}"
-                      data-jid="${jidEsc}" data-campo="botAtivo" data-label="Bot"
-                      aria-pressed="${g.config?.botAtivo !== false}" aria-label="Bot"></button>
-                    <span class="toggle-status" aria-live="polite">${g.config?.botAtivo !== false ? 'Ligado' : 'Desligado'}</span>
