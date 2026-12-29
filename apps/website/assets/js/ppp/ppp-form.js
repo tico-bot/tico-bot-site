@@ -34,6 +34,8 @@
     const max = adult ? 100 : 17;
     const adultFields = getField(prefix, 'adult-fields');
     if (adultFields) adultFields.hidden = !adult;
+    const contact = getField(prefix, 'contact');
+    if (contact) { contact.disabled = !adult; if (!adult) contact.checked = false; }
     for (const suffix of ['age-min', 'age-max']) {
       const field = getField(prefix, suffix);
       if (!field) continue;
@@ -103,7 +105,7 @@
         : photoType,
     };
     if (age >= 18) body.orientacaoSexual = readValue(prefix, 'orientation') || null;
-    body.permitirContato = getField(prefix, 'contact')?.checked === true;
+    body.permitirContato = age >= 18 && getField(prefix, 'contact')?.checked === true;
     return { body, photoFile, photoType };
   }
 

@@ -11,7 +11,7 @@ const root=path.resolve(__dirname,'..');
 test('páginas de erro estáticas usam o design compartilhado e funcionam sem API',()=>{
   const config=require('../vercel.json');
   assert.equal(config.framework,null);
-  assert.equal(config.buildCommand,'npm run build');
+  assert.equal(config.buildCommand,'npm run build:release');
   assert.equal(config.outputDirectory,'dist');
   for(const code of [403,404,500,503]){
     const html=fs.readFileSync(path.join(root,'dist',code+'.html'),'utf8');

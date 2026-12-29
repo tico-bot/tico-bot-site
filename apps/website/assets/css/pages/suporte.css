@@ -100,3 +100,10 @@
 #support-client .support-timeline-entry { padding:12px 15px;border:1px solid #303030;border-radius:10px;margin:10px 0;background:#101010; }
 #support-client .support-timeline h3 { font-size:1rem; }
 @media(max-width:720px){.customer-support-intro{grid-template-columns:1fr;gap:9px;}#support-client .support-filters,#support-client .support-ticket-list{grid-template-columns:1fr;}.customer-support-intro .tico-ui-card{padding:16px;}#support-client .support-card{padding:16px;}}
+
+.support-privacy-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:clamp(16px,3vw,26px);margin-bottom:22px;border:1px solid #3f5b48;background:#151c17;color:#e8efeb;}
+.support-privacy-intro h2{font-size:clamp(1.3rem,2.6vw,1.9rem);margin:.4rem 0;}
+.support-privacy-intro p{max-width:620px;color:#b4c2bb;}
+.support-privacy-intro button{flex:0 0 auto;}
+.support-privacy-help{padding:12px;border:1px solid #4a5e4e;border-radius:9px;background:#19251c;font-size:.87rem;}
+@media(max-width:680px){.support-privacy-intro{flex-direction:column;align-items:stretch;}.support-privacy-intro button{width:100%;}}

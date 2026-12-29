@@ -38,6 +38,8 @@
     }
   }
 
+  const legalBox = document.getElementById('registration-legal-consent');
+  const legal = window.TicoLegal;
   const form = document.getElementById('cadastroForm');
   const submitButton = document.getElementById('btnCadastrar');
   const messageBox = document.getElementById('cadastroMsg');
@@ -157,6 +159,7 @@
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
+    if (submitButton.disabled) return;
     clearMessage();
     UI.clearInvalid(form);
     const payload = validateForm();
@@ -164,6 +167,8 @@
 
     UI.setBusy(submitButton, true);
     try {
+      const legalAcceptance = await legal.collect(legalBox,'registration');
+      if (legalAcceptance) payload.legalAcceptance = legalAcceptance;
       const response = await fetch(`${API}/auth/cadastrar`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -171,6 +176,9 @@
       });
       const data = await UI.readJson(response);
 
+      if (data.code?.startsWith('LEGAL_')) {
+        legal.showError(legalBox,data); showMessage(data.error || 'Confira os documentos e tente novamente.'); return;
+      }
       if (response.status === 409 && data.error?.includes('já possui')) {
         showMessage('Este número já possui uma conta. Vamos encaminhar você para o Login.', 'info');
         setTimeout(() => window.location.replace(loginDestination), 1600);
@@ -193,8 +201,8 @@
 
       showMessage('Conta criada com sucesso. Redirecionando para o Login…', 'success');
       setTimeout(() => window.location.replace(loginDestination), 1500);
-    } catch {
-      showMessage('Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.');
+    } catch (error) {
+      showMessage(error?.message || 'Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.');
     } finally {
       UI.setBusy(submitButton, false);
     }

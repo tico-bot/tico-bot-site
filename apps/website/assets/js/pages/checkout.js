@@ -73,6 +73,7 @@
  const win=root, doc=win.document, $=id=>doc.getElementById(id), catalogApi=win.TicoCommercialPlans;
  if(!$('checkout-form'))return;
  const request=win.TicoMemberApi?.request;
+ const legal=win.TicoLegal,legalBox=$('checkout-legal-consent');
  const form=$('checkout-form'), planSelect=$('checkout-plan'), monthSelect=$('checkout-months'), groupSelect=$('checkout-group'), invite=$('checkout-invite');
  let catalog=null, context=null, current=null, review=null, busy=false, timer=null, started=false, epoch=0;
  const selected=win.TicoCheckoutNavigation.selection(win.location.search);
@@ -144,6 +145,7 @@
  }
  function renderOrder(raw,focus=false){
   const order=normalizeOrder(raw);if(!order)throw new Error('O servidor não confirmou o pedido. Atualize a página para consultar pedidos existentes.');
+  if(current?.requestId!==order.requestId){$('order-contract-links').replaceChildren();$('order-contract-status').textContent='';}
   current=order;show('checkout-pending',false);show('checkout-workspace',false);show('checkout-order');show('checkout-retry',false);
   $('order-status').textContent=order.statusLabel;$('order-status').dataset.status=order.fulfillmentBlocked?'fulfillment_pending':order.status;$('order-description').textContent=description(order);
   $('order-code').textContent=order.requestId;$('order-plan').textContent=order.planLabel+' · '+(order.kind==='transfer'?'Transferência':periodLabel(order.months));
@@ -182,7 +184,7 @@
   event.preventDefault();if(busy||!context)return;
   const selectedPayload=payloadFor(planSelect.value,Number(monthSelect.value),groupSelect.value,invite.value.trim(),'review');
   if(!selectedPayload){info('Informe um convite válido do WhatsApp ou escolha vincular depois.',true);invite.focus();return}
-  delete selectedPayload.requestKey;review=selectedPayload;
+  delete selectedPayload.requestKey;review=selectedPayload;legal.reset(legalBox);
   const plan=catalog.plans.find(p=>p.id===review.plan),pkg=plan.packages.find(p=>p.months===review.months);
   $('review-description').textContent=plan.label+' · '+periodLabel(review.months)+' · '+fmt(pkg.amountCents)+' (estimativa). '+(review.plan==='community'?'Grupos vinculados após aprovação.':review.groupId?'Grupo: '+groupSelect.selectedOptions[0].textContent:review.inviteLink?'Convite será validado pelo servidor.':'Grupo será vinculado depois da aprovação.');
   show('checkout-form',false);show('checkout-review');step(2);$('review-title').focus();info('');
@@ -191,16 +193,27 @@
  $('create-order').addEventListener('click',async()=>{
   if(!review||busy)return;setBusy(true);info('Gerando pedido...');
   try{
+   const legalAcceptance=await legal.collect(legalBox,'checkout');
    const {key,storeKey}=await win.TicoCheckoutNavigation.stableKey(win,review);
-   const result=await request('/checkout/orders',{method:'POST',body:{...review,requestKey:key}});
+   const result=await request('/checkout/orders',{method:'POST',body:{...review,requestKey:key,...(legalAcceptance?{legalAcceptance}:{})}});
    renderOrder(result.order,true);try{win.sessionStorage.removeItem(storeKey)}catch{};review=null;invite.value='';
-  }catch(err){fail(err,'Não foi possível confirmar a criação do pedido. Tente novamente com a mesma escolha.')}
+  }catch(err){legal.showError(legalBox,err);fail(err,'Não foi possível confirmar a criação do pedido. Tente novamente com a mesma escolha.')}
   finally{setBusy(false)}
  });
  async function copy(value,target){
   try{await win.navigator.clipboard.writeText(value);$('copy-status').textContent='Copiado.'}
   catch{$('copy-status').textContent='Selecione o valor e copie manualmente.';const range=doc.createRange();range.selectNodeContents(target);const selection=win.getSelection();selection.removeAllRanges();selection.addRange(range)}
  }
+ $('download-order-contract').addEventListener('click',async()=>{
+  if(!current||$('download-order-contract').disabled)return;
+  const id=current.requestId,button=$('download-order-contract'),status=$('order-contract-status');button.disabled=true;status.textContent='Consultando documentos...';
+  try{
+   const contract=await request('/checkout/orders/'+encodeURIComponent(id)+'/contract');
+   if(current?.requestId!==id)return;
+   legal.downloadOrderContract(contract,id,$('order-contract-links'));status.textContent=contract.receipt?'Resumo baixado. As cópias da versão aceita estão abaixo.':'Resumo baixado. Este pedido não possui aceite jurídico registrado.';
+  }catch(error){status.textContent=error.message||'Não foi possível consultar os documentos do pedido.';}
+  finally{button.disabled=false;}
+ });
  $('copy-key').addEventListener('click',()=>{if(current?.pixKey)copy(current.pixKey,$('pix-key'))});
  $('copy-value').addEventListener('click',()=>{if(current?.pixKey)copy((current.amountCents/100).toFixed(2).replace('.',','),$('pix-value'))});
  $('report-paid').addEventListener('click',()=>action('report-paid'));

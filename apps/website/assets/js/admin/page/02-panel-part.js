@@ -176,7 +176,7 @@
         lista.innerHTML = ranking.map((m, i) => {
   const posClass    = i === 0 ? 'p1' : i === 1 ? 'p2' : i === 2 ? 'p3' : '';
   const jidEsc      = escapeHtml(m.idWhatsApp || '');
-  const telefoneEsc = escapeHtml(m.telefone || m.idWhatsApp?.split('@')[0] || '—');
+  const telefoneEsc = escapeHtml(window.TicoPhoneDisplay.format(m.telefone) || m.idWhatsApp || '—');
   return `
   <div class="gold-rank-item">
     <span class="gold-rank-pos ${posClass}">${i+1}</span>

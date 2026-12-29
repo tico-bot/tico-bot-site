@@ -43,7 +43,7 @@ test('Ranking mantém frontend separado em módulos pequenos e carregados na ord
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /id="modal-overlay"/);
   assert.match(html, /assets\/css\/pages\/ranking\.css/);
-  assert.match(html, /ranking-view\.js\?v=20261228-lote3/);
+  assert.match(html, /ranking-view\.js\?v=20261228-phone-display/);
 
   for (const script of scripts) {
     const source = read(WEBSITE, script);

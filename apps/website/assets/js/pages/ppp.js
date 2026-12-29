@@ -221,7 +221,7 @@
     const result = row?.querySelector('[data-contact-result]');
     try {
       const data = await state.api.contact(code);
-      if (result) result.textContent = 'Contacto autorizado: ' + data.phone;
+      if (result) result.textContent = 'Contato autorizado: ' + (window.TicoPhoneDisplay.format(data.phone) || 'indisponível');
       button.hidden = true;
     } catch (error) {
       if (result) result.textContent = error.message;

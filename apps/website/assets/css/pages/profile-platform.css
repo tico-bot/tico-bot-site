@@ -114,3 +114,10 @@ body.profile-community-own.profile-body:not(.social-profile-body) .profile-socia
 body.profile-community-public .social-profile-tabs button[aria-selected="false"] { color:var(--tico-ui-muted)!important; }
 body.profile-community-public .social-profile-tabs button[aria-selected="true"] { color:var(--tico-accent)!important; }
 body.profile-community-public .social-profile-tabs button.is-active::after { background:var(--tico-accent)!important; }
+
+.profile-data-rights{display:grid;gap:12px;margin:16px 0;padding:16px;border:1px solid #3e5344;border-radius:12px;background:#141b16;}
+.profile-data-rights h3{font-size:1.15rem;margin:3px 0;}
+.profile-data-rights p{color:var(--tico-text-subtle,#b3b3b3);font-size:.84rem;line-height:1.55;margin:5px 0;}
+.profile-data-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.profile-data-actions a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;}
+@media(max-width:420px){.profile-data-actions>*{width:100%;}}

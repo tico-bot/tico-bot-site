@@ -4,7 +4,7 @@
       $('usr-jid').textContent = u.idWhatsApp || '—';
       $('usr-jid-copiar').dataset.jid = u.idWhatsApp || '';
       $('usr-identidade').textContent = [
-        u.telefone && 'Telefone: ' + u.telefone,
+        window.TicoPhoneDisplay.format(u.telefone) && 'Telefone: ' + window.TicoPhoneDisplay.format(u.telefone),
         u.username && 'Usuário: @' + u.username,
         u.uid && 'UID: ' + u.uid,
         u.role && 'Cargo: ' + u.role,

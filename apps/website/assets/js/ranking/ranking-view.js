@@ -203,7 +203,7 @@
     const nome = user.nome || 'Participante';
     const progress = Math.min(100, Math.max(0, Number(user.xpProgresso) || 0));
     const level = Number(user.level) || 1;
-    const telefone = user.telefoneOculto ? '' : String(user.telefone || '').replace(/\D/g, '');
+    const telefone = user.telefoneOculto ? '' : window.TicoPhoneDisplay.format(user.telefone);
 
     const openProfile = $('modal-open-profile');
     if (openProfile) {
@@ -219,7 +219,7 @@
     $('modal-name').textContent = nome;
     $('modal-rank-badge').textContent = '#' + F.formatNumber(user.posicao);
     $('modal-telefone').textContent = telefone
-      ? '+' + telefone
+      ? telefone
       : (user.telefoneOculto ? 'Telefone ocultado pelo participante' : 'Telefone indisponível');
     const bio = $('modal-bio');
     bio.textContent = String(user.bio || '').trim();

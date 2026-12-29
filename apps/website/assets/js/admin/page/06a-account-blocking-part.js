@@ -15,7 +15,7 @@
         <tr>
           <td>${escapeHtml(c.nome || '—')}</td>
           <td><code>${escapeHtml(c.username || '—')}</code></td>
-          <td>${c.telefone ? '+' + escapeHtml(c.telefone) : '—'}</td>
+          <td>${escapeHtml(window.TicoPhoneDisplay.format(c.telefone) || '—')}</td>
           <td>${escapeHtml(c.email || '—')}</td>
           <td>${c.createdAt ? new Date(c.createdAt).toLocaleDateString('pt-BR') : '—'}</td>
           <td>

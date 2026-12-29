@@ -94,3 +94,8 @@
 .checkout-status[data-status="awaiting_payment"],.checkout-status[data-status="pending_review"],.checkout-status[data-status="fulfillment_pending"] { color:#ffdfa0;border-color:#7d673e;background:#302719; }
 .checkout-status[data-status="rejected"],.checkout-status[data-status="cancelled"] { color:#ffb9b9;border-color:#765050;background:#261818; }
 .checkout-status[data-status="processing"] { color:#d1e1f4;border-color:#40546c;background:#1b2532; }
+
+.checkout-contract { margin-top: 20px; }
+.checkout-contract h3 { margin-bottom: 8px; }
+.checkout-contract > p { margin-bottom: 12px; }
+.checkout-contract .checkout-actions { margin-top: 12px; }

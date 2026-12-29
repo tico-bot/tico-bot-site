@@ -98,7 +98,7 @@
       $('billing-payment-rows').innerHTML = billingPaymentRows.map(payment => {
         const requestId = escapeHtml(payment.requestId);
         const owner = escapeHtml(payment.ownerName || 'Utilizador');
-        const phone = escapeHtml(payment.ownerPhone || payment.ownerJid || 'Contacto indisponível');
+        const phone = escapeHtml(window.TicoPhoneDisplay.format(payment.ownerPhone) || payment.ownerJid || 'Contato indisponível');
         const plan = BILLING_PLAN_LABELS[payment.plan] || payment.plan || '—';
         const kind = BILLING_KIND_LABELS[payment.kind] || payment.kind || '';
         const group = escapeHtml(payment.groupName || payment.groupId || 'Convite pendente');

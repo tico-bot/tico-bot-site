@@ -18,16 +18,18 @@
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
   <script src="assets/js/core/auth-pending.js"></script>
   <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
-  <script src="assets/js/core/session-cache.js" defer></script>
+  <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
-  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-admin" defer></script>
-  <script src="assets/js/core/auth-guard.js?v=20261228-integration" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261228-account-nav" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-legal" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/group-panel-api.js?v=20261228-integration" defer></script>
   <script src="assets/js/pages/commercial-plans.js" defer></script>
   <script src="assets/js/pages/checkout.js?v=20261228-nav-lote2" defer></script>
-  <script src="assets/js/pages/subscriptions.js?v=20261228-metrics" defer></script>
+  <script src="assets/js/core/legal-acceptance.js?v=2" defer></script>
+  <script src="assets/js/pages/subscriptions.js?v=20261228-legal-acceptance" defer></script>
+  <link rel="stylesheet" href="assets/css/shared/legal-acceptance.css?v=1" />
 </head>
 <body class="commercial-page checkout-page subscriptions-page" data-tico-preload="account">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal"></nav>
@@ -62,7 +64,15 @@
           <div class="checkout-total"><span>Total estimado</span><strong id="action-total">-</strong></div>
           <button class="com-btn com-btn--primary" type="submit" id="action-review">Revisar solicitação</button>
         </form>
-        <div id="action-confirm" hidden><h3 tabindex="-1" id="action-confirm-title">Confira antes de continuar</h3><p id="action-review-summary"></p><p class="checkout-callout">Gerar o pedido não realiza um pagamento nem altera a assinatura. Apenas o recebimento do Pix é confirmado manualmente; o Tico processa a solicitação depois, conforme as condições do plano.</p><div class="checkout-actions"><button class="com-btn" type="button" id="action-edit">Editar</button><button class="com-btn com-btn--primary" type="button" id="action-send">Confirmar e gerar pedido</button></div></div>
+        <div id="action-confirm" hidden><h3 tabindex="-1" id="action-confirm-title">Confira antes de continuar</h3><p id="action-review-summary"></p><p class="checkout-callout">Gerar o pedido não realiza um pagamento nem altera a assinatura. Apenas o recebimento do Pix é confirmado manualmente; o Tico processa a solicitação depois, conforme as condições do plano.</p><fieldset id="subscription-legal-consent" class="tico-legal-consent" data-legal-version="0.5" data-legal-state="draft">
+  <legend>Documentos e concordância</legend>
+  <p>Leia os documentos antes de continuar. Navegue pelos links em uma nova aba para preservar seus dados do formulário.</p>
+  <nav class="tico-legal-links" aria-label="Documentos para leitura"><a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a><a href="diretrizes.html" target="_blank" rel="noopener">Diretrizes da Comunidade</a><a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a><a href="cookies.html" target="_blank" rel="noopener">Cookies</a><a href="seguranca.html" target="_blank" rel="noopener">Proteção de menores</a><a href="politica-assinaturas.html" target="_blank" rel="noopener">Política de Assinaturas e Reembolsos</a></nav>
+  <label class="tico-legal-choice"><input type="checkbox" data-legal-check="terms" required /><span>Li os Termos de Uso e as Diretrizes da Comunidade e concordo com as regras apresentadas.</span></label>
+  <label class="tico-legal-choice"><input type="checkbox" data-legal-check="notice" required /><span>Li e estou ciente da Política de Privacidade, dos Cookies e das orientações de segurança e proteção de menores.</span></label>
+  <label class="tico-legal-choice"><input type="checkbox" data-legal-check="commercial" required /><span>Li e concordo com as condições de assinatura, pagamento, cancelamento e reembolso apresentadas.</span></label>
+</fieldset>
+<div class="checkout-actions"><button class="com-btn" type="button" id="action-edit">Editar</button><button class="com-btn com-btn--primary" type="button" id="action-send">Confirmar e gerar pedido</button></div></div>
         <p id="action-error" class="checkout-notice" data-error="true" role="alert" hidden></p>
       </section>
       <section class="subs-section" aria-labelledby="history-title"><div class="subs-section-head"><div><span class="com-eyebrow">SEUS PEDIDOS</span><h2 id="history-title">Histórico de pagamentos</h2><p>Veja os pedidos feitos pelo site ou pelo WhatsApp.</p></div><label class="subs-filter" for="history-filter">Status<select id="history-filter"><option value="">Todos</option><option value="awaiting_payment">Aguardando pagamento</option><option value="pending_review">Aguardando conferência</option><option value="processing">Em processamento</option><option value="approved">Aprovados</option><option value="rejected">Recusados</option><option value="cancelled">Cancelados</option></select></label></div>
@@ -74,6 +84,6 @@
     </div>
     <noscript><p>Ative JavaScript para acessar a central. No WhatsApp, envie <code>/minhamensalidade</code> para consultar seu plano.</p></noscript>
   </main>
-  <footer class="com-footer"><div class="com-container com-footer-inner"><div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Contratação segura, sem pagamentos automáticos.</p></div><nav aria-label="Links úteis"><a href="planos.html">Planos</a><a href="grupos.html">Meus grupos</a><a href="suporte.html">Suporte</a><a href="planos.html#duvidas">Perguntas frequentes</a></nav></div></footer>
+  <footer class="com-footer"><div class="com-container com-footer-inner"><div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Contratação segura, sem pagamentos automáticos.</p></div><nav aria-label="Links úteis"><a href="planos.html">Planos</a><a href="grupos.html">Meus grupos</a><a href="suporte.html">Suporte</a><a href="planos.html#duvidas">Perguntas frequentes</a><a href="juridico.html">Central Jurídica</a></nav></div></footer>
 </body>
 </html>

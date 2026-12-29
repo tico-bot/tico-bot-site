@@ -301,7 +301,7 @@
       const header = 'Nome,Usuário,Telefone,Email,Cadastrado em,Conta no site,Uso do bot';
       const rows   = contasCache.map(c => [
         c.nome || '', c.username || '',
-        c.telefone ? '+' + c.telefone : '',
+        window.TicoPhoneDisplay.format(c.telefone),
         c.email || '',
         c.createdAt ? new Date(c.createdAt).toLocaleDateString('pt-BR') : '',
         c.contaBloqueada === true ? 'Bloqueada' : 'Ativa',

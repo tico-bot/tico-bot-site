@@ -164,7 +164,7 @@
         const maxWarns = Number.isFinite(maxRaw) ? Math.min(1000, Math.max(1, Math.floor(maxRaw))) : 3;
         const idEsc    = escapeHtml(u.idWhatsApp);
         const nomeEsc  = escapeHtml(u.nome || u.idWhatsApp || '—');
-        const numEsc   = escapeHtml(u.telefone || u.idWhatsApp?.split('@')[0] || '—');
+        const numEsc   = escapeHtml(window.TicoPhoneDisplay.format(u.telefone) || u.idWhatsApp || '—');
         const grupos   = Object.entries(u.warnsPorGrupo || {}).filter(([, q]) => Number(q) > 0);
 
         return `

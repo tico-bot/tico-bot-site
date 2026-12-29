@@ -17,15 +17,17 @@
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
   <script src="assets/js/core/auth-pending.js"></script>
   <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
-  <script src="assets/js/core/session-cache.js" defer></script>
+  <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
-  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-admin" defer></script>
-  <script src="assets/js/core/auth-guard.js?v=20261228-integration" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261228-account-nav" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-legal" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/group-panel-api.js?v=20261228-integration" defer></script>
   <script src="assets/js/pages/commercial-plans.js" defer></script>
-  <script src="assets/js/pages/checkout.js?v=20261228-nav-lote2" defer></script>
+  <script src="assets/js/core/legal-acceptance.js?v=2" defer></script>
+  <script src="assets/js/pages/checkout.js?v=20261228-legal-release" defer></script>
+  <link rel="stylesheet" href="assets/css/shared/legal-acceptance.css?v=1" />
 </head>
 <body class="commercial-page checkout-page" data-tico-preload="account">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal"></nav>
@@ -70,6 +72,14 @@
           <h2 id="review-title" tabindex="-1">Revise antes de gerar</h2>
           <p id="review-description"></p>
           <p class="checkout-callout">Criar o pedido não realiza um pagamento e não ativa o plano. Confira o total exibido pelo servidor antes de fazer qualquer Pix.</p>
+          <fieldset id="checkout-legal-consent" class="tico-legal-consent" data-legal-version="0.5" data-legal-state="draft">
+  <legend>Documentos e concordância</legend>
+  <p>Leia os documentos antes de continuar. Navegue pelos links em uma nova aba para preservar seus dados do formulário.</p>
+  <nav class="tico-legal-links" aria-label="Documentos para leitura"><a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a><a href="diretrizes.html" target="_blank" rel="noopener">Diretrizes da Comunidade</a><a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a><a href="cookies.html" target="_blank" rel="noopener">Cookies</a><a href="seguranca.html" target="_blank" rel="noopener">Proteção de menores</a><a href="politica-assinaturas.html" target="_blank" rel="noopener">Política de Assinaturas e Reembolsos</a></nav>
+  <label class="tico-legal-choice"><input type="checkbox" data-legal-check="terms" required /><span>Li os Termos de Uso e as Diretrizes da Comunidade e concordo com as regras apresentadas.</span></label>
+  <label class="tico-legal-choice"><input type="checkbox" data-legal-check="notice" required /><span>Li e estou ciente da Política de Privacidade, dos Cookies e das orientações de segurança e proteção de menores.</span></label>
+  <label class="tico-legal-choice"><input type="checkbox" data-legal-check="commercial" required /><span>Li e concordo com as condições de assinatura, pagamento, cancelamento e reembolso apresentadas.</span></label>
+</fieldset>
           <div class="checkout-actions"><button class="com-btn" type="button" id="edit-selection">Editar escolha</button><button class="com-btn com-btn--primary" type="button" id="create-order">Confirmar e gerar pedido</button></div>
         </section>
       </div>
@@ -93,10 +103,11 @@
         <p id="copy-status" class="checkout-small" role="status" aria-live="polite"></p>
       </section>
       <div class="checkout-actions checkout-order-actions"><button class="com-btn com-btn--primary" id="report-paid" type="button" hidden>Informar pagamento</button><button class="com-btn" id="cancel-order" type="button" hidden>Cancelar pedido</button><button class="com-btn" id="refresh-order" type="button">Atualizar status</button><button class="com-btn" id="new-order" type="button">Voltar aos pedidos</button></div>
+      <section class="checkout-card checkout-contract" aria-labelledby="order-contract-title"><h3 id="order-contract-title">Documentos do pedido</h3><p>Guarde uma cópia do resumo e, quando houver aceite registrado, dos documentos correspondentes à versão contratada.</p><button class="com-btn" type="button" id="download-order-contract">Baixar resumo do pedido</button><p id="order-contract-status" class="checkout-small" role="status" aria-live="polite"></p><div id="order-contract-links" class="checkout-actions"></div></section>
       <p class="checkout-small" id="paid-reminder">Se você já fez o Pix, não cancele. Informe o pagamento e aguarde a conferência do responsável. Nenhum comprovante precisa ser enviado por esta página.</p>
     </section>
     <noscript><p>Ative JavaScript para acessar a contratação. Você também pode enviar <code>/planos</code> no privado do Tico.</p></noscript>
   </main>
-  <footer class="com-footer"><div class="com-container com-footer-inner"><div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Contratação segura, sem pagamentos automáticos.</p></div><nav aria-label="Links úteis"><a href="planos.html">Planos</a><a href="assinaturas.html">Minhas assinaturas</a><a href="suporte.html">Suporte</a><a href="planos.html#duvidas">Perguntas frequentes</a></nav></div></footer>
+  <footer class="com-footer"><div class="com-container com-footer-inner"><div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Contratação segura, sem pagamentos automáticos.</p></div><nav aria-label="Links úteis"><a href="planos.html">Planos</a><a href="assinaturas.html">Minhas assinaturas</a><a href="suporte.html">Suporte</a><a href="planos.html#duvidas">Perguntas frequentes</a><a href="politica-assinaturas.html">Política de Assinaturas</a><a href="juridico.html">Central Jurídica</a></nav></div></footer>
 </body>
 </html>

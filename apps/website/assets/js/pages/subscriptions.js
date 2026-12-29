@@ -158,6 +158,7 @@
    show('history-pagination',page>1||hasMore);
   }catch(error){if(seq!==historyEpoch)return;if(!authError(error)){$('history-notice').textContent=error?.message||'Histórico indisponível. Atualize para tentar novamente.';show('history-notice');}}
  }
+ const legal=win.TicoLegal,legalBox=$('subscription-legal-consent');
  function closeAction(){
   active=null;review=null;$('action-invite').value='';show('subscription-action',false);show('action-confirm',false);show('action-form');actionError('');
  }
@@ -183,21 +184,22 @@
   event.preventDefault();if(busy||!active)return;
   const period=Number($('action-period').value),payload=actionPayload(active.sub,active.type,period,$('action-invite').value.trim()),pkg=estimatedPrice(catalog,active.sub,active.type,period);
   if(!payload||!pkg){actionError('Confira o período e o convite do grupo. Não foi possível revisar a solicitação.');return;}
-  review={type:active.type,payload};$('action-review-summary').textContent=active.sub.planLabel+' · '+(active.type==='renewal'?period+' '+(period===1?'mês':'meses'):'Transferência de grupo')+' · '+fmt(pkg.amountCents)+' (estimativa). O servidor confirmará o total.';
+  legal.reset(legalBox);review={type:active.type,payload};$('action-review-summary').textContent=active.sub.planLabel+' · '+(active.type==='renewal'?period+' '+(period===1?'mês':'meses'):'Transferência de grupo')+' · '+fmt(pkg.amountCents)+' (estimativa). O servidor confirmará o total.';
   show('action-form',false);show('action-confirm');actionError('');$('action-confirm-title').focus();
  });
  $('action-edit').addEventListener('click',()=>{review=null;show('action-confirm',false);show('action-form');actionError('');});
  $('action-send').addEventListener('click',async()=>{
   if(!review||busy)return;lock(true);actionError('');
   try{
+   const legalAcceptance=await legal.collect(legalBox,'checkout');
    const {key,storeKey}=await nav.stableKey(win,{kind:review.type,...review.payload});
    const endpoint=review.type==='renewal'?'/checkout/renewals':'/checkout/transfers';
-   const result=await request(endpoint,{method:'POST',body:{...review.payload,requestKey:key}});
+   const result=await request(endpoint,{method:'POST',body:{...review.payload,requestKey:key,...(legalAcceptance?{legalAcceptance}:{})}});
    const order=orderApi.normalizeOrder(result.order),href=order&&nav.orderHref(order.requestId);
    if(!href)throw Error('O servidor não confirmou o pedido. Consulte o histórico antes de tentar novamente.');
    try{win.sessionStorage.removeItem(storeKey)}catch{}
    $('action-invite').value='';win.location.assign(href);
-  }catch(error){if(!authError(error))actionError(error?.message||'Não foi possível gerar o pedido. Confira o histórico antes de tentar novamente.');}
+  }catch(error){legal.showError(legalBox,error);if(!authError(error))actionError(error?.message||'Não foi possível gerar o pedido. Confira o histórico antes de tentar novamente.');}
   finally{lock(false);}
  });
  $('close-action').addEventListener('click',closeAction);

@@ -35,6 +35,7 @@
   <script src="assets/js/core/auth-pending.js"></script>
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-platform.css?v=20261228-lote4" />
+  <link rel="stylesheet" href="assets/css/shared/legal-acceptance.css?v=2" />
 </head>
 <body class="profile-body profile-community profile-community-own">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
@@ -267,14 +268,27 @@
             </label>
           </div>
           <span id="profile-private-msg" class="profile-feedback" role="status" aria-live="polite"></span>
+          <section class="profile-data-rights" aria-labelledby="privacy-rights-title">
+            <div><span class="profile-eyebrow">PRIVACIDADE E LGPD</span><h3 id="privacy-rights-title">Seus dados pessoais</h3><p>Baixe um resumo da sua própria conta ou abra um protocolo gratuito para solicitar acesso integral, correção, exclusão ou outros direitos.</p></div>
+            <div class="profile-data-actions"><button id="privacy-download-summary" class="btn-profile-secondary" type="button">Baixar resumo da conta</button><a class="btn-profile-secondary" href="suporte.html?privacidade=access">Solicitar meus direitos</a><a class="btn-profile-secondary" href="suporte.html?privacidade=deletion">Solicitar exclusão dos dados</a></div>
+            <p id="privacy-download-status" class="profile-feedback" role="status" aria-live="polite"></p>
+<section id="account-legal-panel" class="tico-legal-account" aria-labelledby="account-legal-title"><h3 id="account-legal-title">Termos e políticas da conta</h3><p id="account-legal-status" role="status" aria-live="polite">Consulte o registro de aceite dos documentos.</p><button class="btn-profile-secondary" id="account-legal-check" type="button">Consultar aceite</button><div id="account-legal-history" class="tico-legal-history" hidden aria-label="Histórico de aceites"></div><fieldset id="account-legal-consent" class="tico-legal-consent" data-legal-version="0.5" data-legal-state="draft" hidden>
+  <legend>Documentos e concordância</legend>
+  <p>Leia os documentos antes de continuar. Navegue pelos links em uma nova aba para preservar seus dados do formulário.</p>
+  <nav class="tico-legal-links" aria-label="Documentos para leitura"><a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a><a href="diretrizes.html" target="_blank" rel="noopener">Diretrizes da Comunidade</a><a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a><a href="cookies.html" target="_blank" rel="noopener">Cookies</a><a href="seguranca.html" target="_blank" rel="noopener">Proteção de menores</a></nav>
+  <label class="tico-legal-choice"><input type="checkbox" data-legal-check="terms" required /><span>Li os Termos de Uso e as Diretrizes da Comunidade e concordo com as regras apresentadas.</span></label>
+  <label class="tico-legal-choice"><input type="checkbox" data-legal-check="notice" required /><span>Li e estou ciente da Política de Privacidade, dos Cookies e das orientações de segurança e proteção de menores.</span></label>
+
+</fieldset><button class="btn-profile-secondary" id="account-legal-save" type="button" hidden>Registrar aceite</button></section>
+          </section>
           <div class="profile-account-danger">
             <div>
               <strong>Conta</strong>
-              <p>Encerre sua sess&atilde;o ou apague sua conta.</p>
+              <p>Encerre a sessão ou o cadastro web. O encerramento do cadastro não apaga todos os dados associados; para isso, use a solicitação de exclusão acima.</p>
             </div>
             <div class="profile-account-actions">
               <button id="btn-sair-conta" type="button" class="btn-acao btn-sair"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#log-out"></use></svg>Sair</button>
-              <button id="btn-apagar-conta" type="button" class="btn-acao btn-apagar"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#trash-2"></use></svg>Apagar conta</button>
+              <button id="btn-apagar-conta" type="button" class="btn-acao btn-apagar"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#trash-2"></use></svg>Encerrar cadastro web</button>
             </div>
           </div>
         </section>
@@ -460,6 +474,7 @@
     <footer class="profile-footer">
       <span>Tico Bot</span>
       <span>Área pessoal · Seus dados, sua evolução</span>
+      <a href="privacidade.html">Política de Privacidade</a><a href="juridico.html">Central Jurídica</a>
     </footer>
   </main>
 
@@ -492,13 +507,18 @@
   </div>
 
   <script src="assets/js/core/api-config.js?v=20261228-api-routing" defer></script>
-  <script src="assets/js/core/session-cache.js?v=20261212-session-cache" defer></script>
+  <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
-  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-admin" defer></script>
-  <script src="assets/js/core/auth-guard.js?v=20261228-integration" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261228-account-nav" defer></script>
-  <script src="./assets/js/pages/profile.js?v=20261228-integration" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-legal" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/phone-display.js?v=1" defer></script>
+  <script src="assets/js/core/group-panel-api.js?v=20261228-integration" defer></script>
+  <script src="./assets/js/pages/profile.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/pages/profile-privacy.js?v=1" defer></script>
+  <script src="assets/js/core/legal-acceptance.js?v=2" defer></script>
+  <script src="assets/js/pages/profile-legal.js?v=2" defer></script>
   <script src="./assets/js/pages/profile-password.js" defer></script>
   <script src="assets/js/pages/profile-social.js?v=20261213-magic-login-social-session" defer></script>
   <script src="assets/js/pages/profile-edit-modal.js" defer></script>

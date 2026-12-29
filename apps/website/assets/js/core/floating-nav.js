@@ -17,7 +17,7 @@
   if (window.TicoSessionCache) loadNotificationsModule();
   else {
     const cacheScript = document.createElement('script');
-    cacheScript.src = new URL('session-cache.js?v=20261212-session-cache', currentScriptUrl).href;
+    cacheScript.src = new URL('session-cache.js?v=20261228-privacy', currentScriptUrl).href;
     cacheScript.onload = loadNotificationsModule;
     cacheScript.onerror = loadNotificationsModule;
     document.head.append(cacheScript);
@@ -255,6 +255,7 @@
 
   function limparToken(chave) {
     try {
+      if(chave==='piro_jwt')window.TicoSessionCache?.clearSession?.(window.sessionStorage.getItem(chave));
       window.sessionStorage.removeItem(chave);
     } catch {}
   }

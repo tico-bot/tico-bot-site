@@ -24,6 +24,13 @@
   ['funcionalidades','funcionalidades.html','Funcionalidades','sliders-horizontal','public','public'],
   ['comandos','comandos.html','Comandos','message-square','public','public'],
   ['planos','planos.html','Planos','wallet','public','public'],
+  ['juridico','juridico.html','Central Jurídica','shield-check','public','public'],
+  ['termos','termos.html','Termos de Uso','shield-check','public','destination'],
+  ['privacidade','privacidade.html','Política de Privacidade','shield-check','public','destination'],
+  ['politica-assinaturas','politica-assinaturas.html','Política de Assinaturas','wallet','public','destination'],
+  ['diretrizes','diretrizes.html','Diretrizes da Comunidade','users-round','public','destination'],
+  ['cookies','cookies.html','Cookies e Armazenamento','sliders-horizontal','public','destination'],
+  ['seguranca','seguranca.html','Segurança e Proteção de Menores','shield-check','public','destination'],
  ].map(([key,href,label,icon,access,section])=>[key,Object.freeze({key,href,label,icon,access,section})])));
  const primaryRoutes = Object.freeze(Object.values(ROUTES).filter(r=>r.section==='primary'));
  const menuRoutes = Object.freeze(Object.values(ROUTES).filter(r=>['social','account','admin','public'].includes(r.section)));

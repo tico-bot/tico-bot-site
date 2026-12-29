@@ -8,6 +8,8 @@
   },
   "scripts": {
     "build": "node tools/build-site.cjs",
+    "build:release": "node tools/build-site.cjs --public-release",
+    "legal:archive": "node tools/legal-release.cjs --archive",
     "check": "node tools/check-site.cjs",
     "test:website": "node --test tests/*.test.js",
     "api:install": "npm ci --prefix apps/api --ignore-scripts",

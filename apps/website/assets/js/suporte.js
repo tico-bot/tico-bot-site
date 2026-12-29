@@ -4,7 +4,8 @@
   const root = document.querySelector('#support-client, #support-admin');
   if (!root) return;
   const admin = root.id === 'support-admin';
-  const types = { suporte: 'Suporte técnico', bug: 'Relato de bug', sugestao: 'Sugestão', avaliacao: 'Avaliação' };
+  const types = { suporte: 'Suporte técnico', bug: 'Relato de bug', sugestao: 'Sugestão', avaliacao: 'Avaliação', privacidade: 'Privacidade e dados' };
+  const privacyTypes = Object.freeze({ access: 'Acesso e cópia de dados', correction: 'Correção de dados', deletion: 'Eliminação ou anonimização', restriction: 'Bloqueio ou oposição', consent: 'Revogação de consentimento', review: 'Revisão de decisão automatizada', other: 'Outros direitos e dúvidas' });
   const states = { open: 'Aberto', review: 'Em análise', waiting: 'Aguardando resposta', resolved: 'Resolvido', closed: 'Encerrado' };
   const priorities = { vip: 'VIP', normal: 'Normal' };
   const date = value => new Date(value).toLocaleString('pt-BR');
@@ -182,10 +183,14 @@
     }
   }
 
-  async function create() {
+  async function create(privacySelection = '') {
     const card = panel('Novo chamado');
     const form = add(card, 'form');
     const type = control(form, 'Tipo', 'category', types);
+    if (Object.hasOwn(privacyTypes, privacySelection)) type.value = 'privacidade';
+    const privacyRequest = control(form, 'Direito ou solicitação', 'privacyRequest', privacyTypes);
+    privacyRequest.value = Object.hasOwn(privacyTypes, privacySelection) ? privacySelection : 'access';
+    const privacyHelp = add(form, 'p', 'Sua solicitação é gratuita e será tratada por protocolo. Não envie senhas, documentos, dados bancários ou informações de terceiros. A exclusão não acontece automaticamente.', 'support-privacy-help');
     const rating = control(form, 'Nota', 'rating', { 1: '1', 2: '2', 3: '3', 4: '4', 5: '5' });
     rating.selectedIndex = -1;
     const subject = control(form, 'Assunto', 'subject');
@@ -197,12 +202,17 @@
     add(form, 'button', 'Enviar').type = 'submit';
     type.onchange = () => {
       const evaluation = type.value === 'avaliacao';
+      const privacy = type.value === 'privacidade';
+      privacyRequest.closest('label').hidden = privacyRequest.disabled = !privacy;
+      privacyHelp.hidden = !privacy;
+      subject.closest('label').hidden = subject.disabled = privacy;
+      group.closest('label').hidden = group.disabled = privacy;
       rating.closest('label').hidden = rating.disabled = !evaluation;
       rating.required = evaluation;
-      description.required = subject.required = !evaluation;
+      description.required = subject.required = !evaluation && !privacy;
       subject.placeholder = evaluation ? 'Opcional' : 'Resumo do pedido';
-      description.minLength = evaluation ? 0 : 10;
-      description.placeholder = evaluation ? 'Comentário opcional' : 'De 10 a 2000 caracteres';
+      description.minLength = evaluation || privacy ? 0 : 10;
+      description.placeholder = privacy ? 'Detalhes opcionais do pedido, sem dados pessoais desnecessários' : evaluation ? 'Comentário opcional' : 'De 10 a 2000 caracteres';
     };
     type.onchange();
     form.onsubmit = event => {
@@ -229,7 +239,10 @@
     load();
   };
   else {
-    document.getElementById('support-new').onclick = create;
+    document.getElementById('support-new').onclick = () => create();
+    document.getElementById('support-privacy')?.addEventListener('click', () => create('access'));
+    const requested = new URLSearchParams(window.location.search).get('privacidade');
+    if (Object.hasOwn(privacyTypes, requested)) create(requested);
     load();
   }
 })();

@@ -1,0 +1,20 @@
+/* Consentimento e ciência: escolhas separadas, sem marcação prévia. */
+.tico-legal-consent { border: 1px solid #3b483e; background: #141b16; border-radius: 13px; padding: 16px; margin: 16px 0; min-width: 0; color: var(--tico-text, #f4f4f4); }
+.tico-legal-consent legend { font-weight: 700; padding-inline: 7px; font-size: .95rem; }
+.tico-legal-consent p { color: #bac7be; font-size: .85rem; line-height: 1.55; margin: 0 0 10px; }
+.tico-legal-links { display: flex; flex-wrap: wrap; gap: 8px 13px; margin-block: 10px 14px; }
+.tico-legal-links a { color: var(--tico-accent, #b8e9cc); text-decoration: underline; text-underline-offset: 3px; font-size: .82rem; }
+.tico-legal-choice { display: grid !important; grid-template-columns: 26px minmax(0,1fr); align-items: start; gap: 10px !important; font-size: .89rem; line-height: 1.55; font-weight: 500; margin-block: 9px; cursor: pointer; min-height: 32px; }
+.tico-legal-choice input[type=checkbox] { appearance: auto; width: 20px; min-width: 20px; height: 20px; min-height: 20px; margin: 3px 0 0; padding: 0; accent-color: #a9dfbf; cursor: pointer; }
+.tico-legal-choice input[aria-invalid=true] { outline: 2px solid #fca5a5; outline-offset: 3px; }
+.tico-legal-choice input:focus-visible, .tico-legal-links a:focus-visible { outline: 2px solid #b8e9cc; outline-offset: 3px; }
+.tico-legal-consent .tico-legal-draft-note { border-top: 1px solid #3b483e; padding-top: 9px; margin: 12px 0 0; color: #edcd99; font-size: .77rem; }
+.tico-legal-account { margin-top: 18px; }
+.tico-legal-account h3 { margin: 0 0 8px; }
+.tico-legal-account [hidden] { display: none !important; }
+@media(max-width: 390px) { .tico-legal-consent { padding: 12px; } .tico-legal-choice { gap: 7px !important; } }
+
+.tico-legal-history { margin: 16px 0 0; display: grid; gap: 8px; }
+.tico-legal-history h4 { font-size: .9rem; margin: 0 0 4px; }
+.tico-legal-history-card { padding: 12px; border: 1px solid #364239; border-radius: 10px; }
+.tico-legal-history-card p { font-size: .83rem; margin: 0; }

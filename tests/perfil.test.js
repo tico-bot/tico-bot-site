@@ -78,6 +78,7 @@ function createContext(options = {}) {
     fetch: options.fetchImpl || (() => { throw new Error('fetch não deveria ser chamado neste teste'); }),
   };
   const context = vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(WEBSITE,'assets/js/core/phone-display.js'),'utf8'),context);
   let script = profileScript;
   if (options.captureInit) {
     const chamadasInit = script.match(/\n\s*init\(\);\s*$/);
@@ -205,9 +206,9 @@ test('exibe o XP dentro do nível atual e calcula a barra corretamente', () => {
   assert.equal(elements.get('xp-atual-txt').textContent, '583 / 738 XP neste nível');
   assert.equal(elements.get('xp-prox-txt').textContent, 'Nível 113: 59.2k XP total');
   assert.equal(elements.get('barra-xp').style.width, '78%');
-  assert.equal(elements.get('perfil-numero').textContent, '+5511999999999');
+  assert.equal(elements.get('perfil-numero').textContent, '+55 (11) 99999-9999');
   assert.equal(elements.get('account-email-value').textContent, 'felipe@example.com');
-  assert.equal(elements.get('account-phone-value').textContent, '+5511999999999');
+  assert.equal(elements.get('account-phone-value').textContent, '+55 (11) 99999-9999');
   assert.equal(elements.get('account-username-value').textContent, '@felipe_123');
   context.usuarioTeste.email = '';
   vm.runInContext('preencherPerfil(usuarioTeste)', context);

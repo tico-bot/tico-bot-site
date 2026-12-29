@@ -206,7 +206,7 @@
       const tipoEmoji = (cas.tipo || u.casadoTipo) === 'casamento' ? '💍' : '💕';
       const tipoLabel = (cas.tipo || u.casadoTipo) === 'casamento' ? 'Casado(a) com' : 'Namorando com';
       const nomeParceiro = cas.nomeParceiro || u.nomeParceiro || (cas.idWhatsApp || u.casadoCom || '').split('@')[0] || 'Parceiro(a)';
-      const telParceiro = cas.telefoneParceiro ? `+${cas.telefoneParceiro}` : (u.casadoCom ? '+' + u.casadoCom.split('@')[0] : '');
+      const telParceiro = window.TicoPhoneDisplay.format(cas.telefoneParceiro);
 
       const desdeData = fmtData(cas.desde || u.casadoDesde);
       const duracao = cas.duracao ? `${cas.duracao} de união` : '';
@@ -558,14 +558,9 @@
       $('profile-created-at').textContent = dataCadastro ? 'Membro desde ' + dataCadastro : 'Conta Tico Bot';
       $('mostrar-telefone-publico').checked = u.mostrarTelefonePublico !== false;
       $('privacy-phone-msg').textContent = '';
-      const telefone = String(u.telefone ?? '').trim();
-      const telefoneConta = telefone && telefone !== '?' && telefone !== 'N/D'
-        ? (telefone.startsWith('+') ? telefone : '+' + telefone)
-        : '';
-      $('account-phone-value').textContent = telefoneConta || 'Não cadastrado';
-      $('perfil-numero').textContent = telefone
-        ? (telefone.startsWith('+') ? telefone : `+${telefone}`)
-        : '—';
+      const telefone = window.TicoPhoneDisplay.format(u.telefone);
+      $('account-phone-value').textContent = telefone || 'Não cadastrado';
+      $('perfil-numero').textContent = telefone || '—';
       $('perfil-bio').textContent = u.bio || '';
       if (u.bio) show('perfil-bio');
       else hide('perfil-bio');
@@ -756,6 +751,7 @@
     }
 
     function sairConta() {
+      window.TicoSessionCache?.clearSession?.(sessionStorage.getItem('piro_jwt') || localStorage.getItem('jwt'));
       localStorage.removeItem('jwt');
       sessionStorage.removeItem('piro_jwt');
       sessionStorage.removeItem('piro_admin_token');
@@ -765,7 +761,7 @@
     }
 
     async function apagarConta() {
-      const confirmado = confirm('⚠️ Tem certeza? Sua conta será apagada.\nSeus dados de jogo (XP, Prata e grupos) serão mantidos.');
+      const confirmado = confirm('Encerrar seu cadastro no site? As credenciais serão removidas e a sessão encerrada. Outros dados, como jogos e registros associados, permanecem. Para pedir eliminação dos dados, abra primeiro um protocolo de privacidade.');
       if (!confirmado) return;
 
       const jwt = sessionStorage.getItem('piro_jwt') || localStorage.getItem('jwt');
@@ -782,11 +778,12 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'Não foi possível apagar a conta.');
+        window.TicoSessionCache?.clearSession?.(jwt);
         localStorage.removeItem('jwt');
         sessionStorage.removeItem('piro_jwt');
         sessionStorage.removeItem('piro_admin_token');
         window.dispatchEvent(new Event('tico-admin-session-changed'));
-        alert('✅ Conta apagada com sucesso!');
+        alert('✅ Cadastro web encerrado. A eliminação dos demais dados não foi executada.');
         window.location.replace('login.html');
       } catch (err) {
         alert(err.message || 'Erro ao apagar conta. Tente novamente.');

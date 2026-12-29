@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      legal_release: ${{ steps.legal.outputs.publishable }}
     steps:
       - name: Checkout website
         uses: actions/checkout@v4
@@ -36,13 +38,26 @@ jobs:
         run: npm run validate
         env:
           TICO_BOT_REPO_PATH: ${{ github.workspace }}/bot-source
+      - name: Check legal publication readiness
+        id: legal
+        shell: bash
+        run: |
+          if node tools/legal-release.cjs --assert-publishable; then
+            echo 'publishable=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'publishable=false' >> "$GITHUB_OUTPUT"
+            echo 'Legal draft: validation completed; publication intentionally skipped.'
+          fi
       - name: Configure Pages
+        if: steps.legal.outputs.publishable == 'true'
         uses: actions/configure-pages@v5
       - name: Upload static site
+        if: steps.legal.outputs.publishable == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: "dist"
   deploy:
+    if: needs.build.outputs.legal_release == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

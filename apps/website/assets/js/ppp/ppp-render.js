@@ -165,7 +165,8 @@
     $('ppp-edit-age-min').value = profile.ageFilterMin ?? '';
     $('ppp-edit-age-max').value = profile.ageFilterMax ?? '';
     $('ppp-edit-orientation').value = profile.orientation || '';
-    $('ppp-edit-contact').checked = profile.contactEnabled === true;
+    $('ppp-edit-contact').checked = profile.ageBand === '18+' && profile.contactEnabled === true;
+    $('ppp-edit-contact').disabled = profile.ageBand !== '18+';
     $('ppp-edit-photo-type').value = photoLabels[profile.photoType] ? profile.photoType : 'whatsapp';
     $('ppp-edit-photo-status').textContent = 'Atual: ' + (photoLabels[profile.photoType] || 'Foto do WhatsApp');
     $('ppp-edit-band').textContent = profile.ageBand || 'Faixa inconsistente';

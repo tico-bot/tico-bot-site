@@ -7,11 +7,15 @@ const ROOT = path.resolve(__dirname, '..');
 const WEBSITE = path.join(ROOT, 'apps', 'website');
 const DIST = path.join(ROOT, 'dist');
 const { ROUTES } = require('../apps/website/assets/js/core/checkout-navigation');
+const { RELEASE, DOCUMENTS, PUBLIC_CONTACT } = require('../apps/api/src/config/tico-legal');
+const { format: formatPhone } = require('../apps/website/assets/js/core/phone-display.js');
+const { assertPublishable, verifyArchive, copyPublishedArchives } = require('./legal-release.cjs');
 
 const ROOT_PAGES = [
   'index.html', 'suporte.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html', 'grupos.html',
   'login.html', 'cadastro.html', 'recuperar.html', 'ticobox.html', 'perguntas.html',
   'cassino.html', 'corrida.html', 'tico.html', 'funcionalidades.html', 'comandos.html', 'planos.html', 'contratar.html', 'assinaturas.html',
+  ...['juridico','termos','privacidade','politica-assinaturas','diretrizes','cookies','seguranca'].map(key=>ROUTES[key].href),
 ];
 const ERROR_PAGES = ['403.html', '404.html', '500.html', '503.html'];
 const GAME_PAGES = ['Jogos/cassino.html', 'Jogos/slots.html', 'Jogos/corrida.html', 'Jogos/minas.html', 'Jogos/cara-ou-coroa.html'];
@@ -116,7 +120,28 @@ function countFiles(directory) {
   }, 0);
 }
 
+function validateLegalRelease() {
+  const version=RELEASE.version,status=RELEASE.status;
+  if(!/^[A-Za-z0-9._-]{1,64}$/.test(version)||!['draft','active'].includes(status))throw Error('Invalid legal release');
+  if(status==='active'&&(!RELEASE.effectiveAt||!Number.isFinite(Date.parse(RELEASE.effectiveAt))))throw Error('Active legal release requires effective date');
+  for(const page of ['juridico.html',...DOCUMENTS.map(d=>d.href)]){
+    const html=fs.readFileSync(path.join(WEBSITE,page),'utf8');
+    if(!html.includes('name="tico-legal-version" content="'+version+'"')||!html.includes('name="tico-legal-status" content="'+status+'"'))throw Error('Legal document version mismatch: '+page);
+    if(!html.includes('mailto:'+PUBLIC_CONTACT.email)||!html.includes('https://wa.me/'+PUBLIC_CONTACT.whatsappDigits)||!html.includes(formatPhone(PUBLIC_CONTACT.whatsappDigits)))throw Error('Legal contact mismatch: '+page);
+    if(status==='draft'&&!html.includes('name="robots" content="noindex, nofollow"'))throw Error('Unmarked legal draft: '+page);
+    if(status==='active'&&(html.includes('legal-draft')||html.includes('name="robots" content="noindex, nofollow"')))throw Error('Draft cannot be active: '+page);
+  }
+  for(const page of ['cadastro.html','contratar.html','assinaturas.html','perfil.html']){
+    const html=fs.readFileSync(path.join(WEBSITE,page),'utf8');
+    if(!html.includes('data-legal-version="'+version+'" data-legal-state="'+status+'"'))throw Error('Legal form version mismatch: '+page);
+    if(status==='active'&&(html.includes('tico-legal-draft-note')||!html.includes('data-legal-hash="'+RELEASE.documentSetHash+'"')))throw Error('Unverified legal release in form: '+page);
+  }
+}
+
 function build() {
+  validateLegalRelease();
+  if(process.argv.includes('--public-release')||process.env.VERCEL==='1'||process.env.VERCEL_ENV){assertPublishable();verifyArchive();}
+  if(RELEASE.status==='active')verifyArchive();
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
 
@@ -134,6 +159,7 @@ function build() {
   canonicalizeCommercialHeaders();
   rewriteSpriteReferences();
   addGlobalSelectUI();
+  copyPublishedArchives(DIST);
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
 
   const assetFiles = countFiles(path.join(DIST, 'assets'));

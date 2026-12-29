@@ -43,5 +43,18 @@
     try { sessionStorage.removeItem(storageKey(namespace, scope)); } catch {}
   }
 
-  window.TicoSessionCache = Object.freeze({ read, write, remove });
+  function clearSession(token = sessionStorage.getItem('piro_jwt')) {
+    if (!token) return;
+    const fingerprint = (String(token).split('.')[2] || String(token)).slice(-20);
+    try {
+      const keys = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const key = sessionStorage.key(i);
+        if (key?.startsWith('tico:session-cache:v1:') && key.endsWith(':' + fingerprint)) keys.push(key);
+      }
+      for (const key of keys) sessionStorage.removeItem(key);
+    } catch {}
+  }
+
+  window.TicoSessionCache = Object.freeze({ read, write, remove, clearSession });
 })();

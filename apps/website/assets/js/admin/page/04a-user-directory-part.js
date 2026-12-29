@@ -96,7 +96,7 @@
       const totalLabel = Number.isSafeInteger(total) && total >= 0 ? formatNum(total) : '—';
       $('usuarios-lista').innerHTML = usuariosResultados.map((u, i) => {
         const nome = escapeHtml(u.nome || u.username || '(sem nome)');
-        const identidade = [u.telefone, u.username ? '@' + u.username : '', u.uid ? 'UID ' + u.uid : '', u.idWhatsApp]
+        const identidade = [window.TicoPhoneDisplay.format(u.telefone), u.username ? '@' + u.username : '', u.uid ? 'UID ' + u.uid : '', u.idWhatsApp]
           .filter(Boolean).map(escapeHtml).join(' · ');
         return `<li><button type="button" class="usr-search-result" data-user-index="${i}" aria-pressed="false">
           <span class="usr-search-result-info"><strong>${nome}</strong><small>${identidade}</small></span>

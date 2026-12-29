@@ -1,0 +1,50 @@
+{
+  "version": "0.2",
+  "status": "draft",
+  "effectiveAt": null,
+  "documents": [
+    {
+      "id": "terms",
+      "href": "termos.html",
+      "kind": "acceptance",
+      "sourceSha256": "7ab0fb87f931554b2f87c197ea427a9d2e8e4bc745eb2b0deca47512370cba67",
+      "archiveSha256": "7960b877073f32a4c993e6c1f37a1b31672ebc6cc638aecb31c0ebd1bc8c6952"
+    },
+    {
+      "id": "privacy",
+      "href": "privacidade.html",
+      "kind": "notice",
+      "sourceSha256": "a2a03db18e79172552df54753486ccfce4c0ea5855b36c6784ec41a3470d92b9",
+      "archiveSha256": "7d4647f48d692fb18ab0bebfa46fb97488839eeb07f165a802c408d487672766"
+    },
+    {
+      "id": "community",
+      "href": "diretrizes.html",
+      "kind": "acceptance",
+      "sourceSha256": "dd72bead3240a8d5b848d554b6345901e71b14e0326843d1f23108e7402f07b1",
+      "archiveSha256": "43f897db32bfba0f13ec0729eaf401f742f076dec417f0a331fd2c74cebc8c80"
+    },
+    {
+      "id": "cookies",
+      "href": "cookies.html",
+      "kind": "notice",
+      "sourceSha256": "755868f6bdf032e18df2ca0e80e54ecee0ba2e9f2b8e566b05bb35b8848a4262",
+      "archiveSha256": "866fa4f4bfc06f4b8f3064323555c6d9dea9a777b6f117a979e462790a319feb"
+    },
+    {
+      "id": "safety",
+      "href": "seguranca.html",
+      "kind": "notice",
+      "sourceSha256": "ec1dc502730c8322516d3e8dba3556908b169321e66c28ed97464994e2ce9066",
+      "archiveSha256": "063e8d104f508afd352f1e979fa507cd9f0ddce2db80fe7d53e23addce3ab330"
+    },
+    {
+      "id": "subscriptions",
+      "href": "politica-assinaturas.html",
+      "kind": "commercial",
+      "sourceSha256": "8a1689bb87be2d817d27aeae87b84006bd35ca68f1ba21ece415e4b0660c3001",
+      "archiveSha256": "ffae7b068b2aa238b12df0912c18dd04308fb07a6d4459e39e679e276075f9d3"
+    }
+  ],
+  "documentSetHash": "6065f39d099e226bb72e11101984d92e2f67e9991a9f27987b3b30138d6a8c2d"
+}

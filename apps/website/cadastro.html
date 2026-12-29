@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="assets/css/pages/auth-pro.css" />
   <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
   <link rel="stylesheet" href="assets/css/pages/auth-commercial.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/shared/legal-acceptance.css?v=1" />
 </head>
 <body class="auth-page commercial-page auth-commercial">
 <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
@@ -145,6 +146,15 @@
           </div>
         </section>
 
+        <fieldset id="registration-legal-consent" class="tico-legal-consent" data-legal-version="0.5" data-legal-state="draft">
+  <legend>Documentos e concordância</legend>
+  <p>Leia os documentos antes de continuar. Navegue pelos links em uma nova aba para preservar seus dados do formulário.</p>
+  <nav class="tico-legal-links" aria-label="Documentos para leitura"><a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a><a href="diretrizes.html" target="_blank" rel="noopener">Diretrizes da Comunidade</a><a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a><a href="cookies.html" target="_blank" rel="noopener">Cookies</a><a href="seguranca.html" target="_blank" rel="noopener">Proteção de menores</a></nav>
+  <label class="tico-legal-choice"><input type="checkbox" data-legal-check="terms" required /><span>Li os Termos de Uso e as Diretrizes da Comunidade e concordo com as regras apresentadas.</span></label>
+  <label class="tico-legal-choice"><input type="checkbox" data-legal-check="notice" required /><span>Li e estou ciente da Política de Privacidade, dos Cookies e das orientações de segurança e proteção de menores.</span></label>
+
+</fieldset>
+
         <div id="cadastroMsg" class="auth-message hidden" role="status" aria-live="polite"></div>
 
         <button type="submit" class="btn-primary" id="btnCadastrar">
@@ -164,7 +174,7 @@
   <footer class="com-footer auth-commercial-footer">
     <div class="com-container com-footer-inner">
       <div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Comunidades mais organizadas, dentro e fora do WhatsApp.</p></div>
-      <nav aria-label="Links úteis"><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a><a href="recuperar.html">Recuperar acesso</a></nav>
+      <nav aria-label="Links úteis"><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a><a href="recuperar.html">Recuperar acesso</a><a href="termos.html">Termos de Uso</a><a href="privacidade.html">Política de Privacidade</a><a href="juridico.html">Central Jurídica</a></nav>
       <p class="com-footer-note">Tico Bot · Plataforma independente para comunidades.</p>
     </div>
   </footer>
@@ -174,9 +184,10 @@
   <script src="assets/js/core/session-cache.js?v=20261213-auth-prefetch" defer></script>
   <script src="assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
   <script src="assets/js/core/auth-preloader.js?v=20261213-auth-prefetch" defer></script>
-  <script src="assets/js/core/checkout-navigation.js?v=20261228-nav-admin" defer></script>
-  <script src="assets/js/core/floating-nav.js?v=20261228-account-nav" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261228-legal" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
   <script src="assets/js/auth/auth-ui.js" defer></script>
-  <script src="./assets/js/auth/register.js?v=20261228-integration" defer></script>
+  <script src="assets/js/core/legal-acceptance.js?v=2" defer></script>
+  <script src="./assets/js/auth/register.js?v=20261228-legal-acceptance" defer></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ test('the registry points only to existing pages and works in project subpaths a
   assert.equal(nav.relativeHref('/perfil.html','__proto__'),null);
   assert.equal(nav.routeForPath('/tico-bot-site/').key,'ranking');
   assert.equal(nav.menuRoutes.some(r=>r.key==='grupos'),true);
-  for(const key of ['ticobox','assinaturas','suporte','admin','apresentacao','comandos','planos'])assert.ok(nav.menuRoutes.some(r=>r.key===key),key);
+  for(const key of ['ticobox','assinaturas','suporte','admin','apresentacao','comandos','planos','juridico'])assert.ok(nav.menuRoutes.some(r=>r.key===key),key);
 });
 test('login returns only to allowlisted member pages; untrusted URL parameters never propagate',()=>{
   for(const route of Object.values(nav.ROUTES).filter(r=>['member','account'].includes(r.access)&&r.key!=='contratar')) {
@@ -52,7 +52,7 @@ test('menu access separates ordinary accounts, profile sessions and admin sessio
 });
 test('all member navigation pages load the same registry before guard and nav, anonymous questions remain isolated',()=>{
   const files=[...fs.readdirSync(website).filter(f=>f.endsWith('.html')),...fs.readdirSync(path.join(website,'Jogos')).filter(f=>f.endsWith('.html')).map(f=>'Jogos/'+f)];
-  assert.equal(files.length,30);
+  assert.equal(files.length,37);
   for(const file of files){
     const html=read(file);
     if(html.includes('floating-nav.js')){

@@ -32,7 +32,10 @@
   }
 
   function removeToken(key) {
-    try { window.sessionStorage.removeItem(key); } catch {}
+    try {
+      if (key === 'piro_jwt') window.TicoSessionCache?.clearSession?.(window.sessionStorage.getItem(key));
+      window.sessionStorage.removeItem(key);
+    } catch {}
   }
 
   function jwtExpiresAt(token) {

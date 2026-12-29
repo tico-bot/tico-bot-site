@@ -49,6 +49,7 @@ function harness() {
     atualizarCatalogoInventario() {}, carregarWarnUsers() {}, nomeGrupoPorJid: jid => jid,
     TicoIcons: { svg: () => '' }, invAtual: []
   });
+  vm.runInContext(fs.readFileSync(path.join(root,'assets/js/core/phone-display.js'),'utf8'),context);
   vm.runInContext(source, context);
   const settle = () => new Promise(resolve => setImmediate(resolve));
   return { nodes, node, requests, messages, confirm, timers, context, settle,

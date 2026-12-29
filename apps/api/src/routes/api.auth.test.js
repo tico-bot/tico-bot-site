@@ -421,3 +421,21 @@ test('admin uses an individual account with persisted admin role and the private
   });
   assert.equal(crossSession.status, 401, 'accounts token must be bound to the admin session that issued it');
 });
+
+test('resumo LGPD usa a sessão comum e não retorna credenciais nem dados de outra conta', async () => {
+  const own=users.get(loginJid);
+  const token=jwt.sign({idWhatsApp:loginJid,tokenVersion:Number(own.tokenVersion||0)},process.env.JWT_SECRET);
+  const response=await fetch(baseUrl+'/user/privacy/summary?idWhatsApp='+encodeURIComponent(signupJid),{headers:{Authorization:'Bearer '+token}});
+  assert.equal(response.status,200);
+  assert.match(response.headers.get('cache-control'),/no-store/);
+  const data=await response.json();
+  assert.equal(data.scope,'account-summary');
+  assert.equal(data.identity.idWhatsApp,loginJid);
+  assert.equal(JSON.stringify(data).includes('passwordHash'),false);
+  assert.equal(JSON.stringify(data).includes(signupJid),false);
+  for (const tokenType of ['profile','admin-session']) {
+    const scoped=jwt.sign({idWhatsApp:loginJid,tokenVersion:Number(own.tokenVersion||0),tokenType,sessionId:'fixture'},process.env.JWT_SECRET);
+    const rejected=await fetch(baseUrl+'/user/privacy/summary',{headers:{Authorization:'Bearer '+scoped}});
+    assert.equal(rejected.status,403);
+  }
+});

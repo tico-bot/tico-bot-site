@@ -8721,6 +8721,23 @@
       "access": "conditional"
     },
     {
+      "id": "privacidade",
+      "command": "privacidade",
+      "aliases": [],
+      "category": "billing",
+      "description": "Registra uma solicitação de privacidade gratuitamente no privado.",
+      "usage": "/privacidade <direito> [descrição]",
+      "examples": [
+        "/privacidade acesso"
+      ],
+      "context": "private",
+      "permission": "everyone",
+      "access": "conditional",
+      "notes": [
+        "Nunca envie senhas ou documentos; exclusão é solicitada, não executada automaticamente."
+      ]
+    },
+    {
       "id": "suportevip",
       "command": "suportevip",
       "aliases": [],

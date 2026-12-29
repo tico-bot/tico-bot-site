@@ -39,7 +39,7 @@ test('a página PPP apresenta as cinco áreas e os formulários de operação', 
     'ppp-create-contact', 'ppp-create-photo-type', 'ppp-create-photo-file',
     'ppp-edit-sex', 'ppp-edit-gender-other', 'ppp-edit-photo-type',
   ]) assert.match(html, new RegExp('id="' + id + '"'));
-  assert.ok(html.includes('assets/js/ppp/ppp-form.js?v=20261213-create-profile-field-prefix'));
+  assert.ok(html.includes('assets/js/ppp/ppp-form.js?v=20261228-privacy'));
   assert.match(html, /assets\/js\/core\/image-cropper\.js/);
   assert.match(html, /assets\/css\/shared\/image-cropper\.css/);
   assert.match(read('assets/js/pages/ppp.js'), /TicoImageCropper\.open\(collected\.photoFile\)/);
@@ -256,7 +256,7 @@ test('o formulário monta os campos opcionais e mantém dados adultos condiciona
   assert.equal(values['ppp-create-age-max'].max, '17');
   const minor = window.TicoPPPForm.collect('create', { creating: true }).body;
   assert.equal(Object.hasOwn(minor, 'orientacaoSexual'), false);
-  assert.equal(minor.permitirContato, true);
+  assert.equal(minor.permitirContato, false);
   values['ppp-create-age-min'].value = '15';
   values['ppp-create-age-max'].value = '18';
   assert.throws(
