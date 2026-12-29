@@ -1,5 +1,5 @@
     // A API base é escolhida centralmente entre Render e o backend local unificado.
-    const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+    const API = window.TICO_API_BASE || 'https://tico-bot-ks6e.onrender.com/api';
     const PROFILE_CACHE_MAX_AGE = 2 * 60 * 1000;
 
     const $    = id => document.getElementById(id);

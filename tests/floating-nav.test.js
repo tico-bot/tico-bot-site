@@ -74,7 +74,7 @@ test("o atalho Admin aparece somente após verificação da permissão em todas 
   assert.ok(controller.includes("nav.hidden = !(memberAuthenticated || adminAuthenticated)"), "a barra só aparece com uma sessão autenticada");
   assert.ok(controller.includes("window.sessionStorage.getItem('piro_jwt')"), "a sessão de usuário deve vir do armazenamento temporário");
   assert.ok(!controller.includes("targetAddressSpace"), "a configuração central decide a permissão pela URL");
-  assert.ok(controller.includes("window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api'"), "a verificação deve usar a base central da API");
+  assert.ok(controller.includes("window.TICO_API_BASE || 'https://tico-bot-ks6e.onrender.com/api'"), "a verificação deve usar a base central da API");
   assert.ok(!controller.includes('http://127.0.0.1:3000/api'), "a navegação não pode contornar a API local do site na porta 3101");
 
   assert.ok(controller.includes("data?.ok === true"));
@@ -109,7 +109,7 @@ test("módulos de navegação, notificações e menções usam a base central da
   ];
   for (const file of modules) {
     const source = fs.readFileSync(path.join(website, file), "utf8");
-    assert.ok(source.includes("window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api'"), file + ": usa a base central da API");
+    assert.ok(source.includes("window.TICO_API_BASE || 'https://tico-bot-ks6e.onrender.com/api'"), file + ": usa a base central da API");
     assert.ok(!source.includes("http://127.0.0.1:3000/api"), file + ": não pode chamar diretamente a API interna do bot");
   }
 });

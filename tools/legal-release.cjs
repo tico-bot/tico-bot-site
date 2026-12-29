@@ -18,7 +18,7 @@ function snapshotDocument(source,doc,release){
  const content=html.match(/<article class="legal-article"[^>]*>([\s\S]*?)<\/article>/)?.[1];
  const identification=html.match(/<section\b[^>]*\bdata-legal-provider\b[^>]*>[\s\S]*?<\/section>/)?.[0];
  if(!title||!content)throw Error('Legal document missing title or article: '+doc.href);
- if(release.status==='active'&&(!identification||!identification.includes('data-legal-provider-status="verified"')||/a confirmar|a validar|\[[^\]]+\]/i.test(identification)||!(/mailto:[^"\s]+@[^"\s]+/i).test(identification)))throw Error('Active document requires verified provider identification: '+doc.href);
+ if(release.status==='active'&&(!identification||!(/data-legal-provider-status="(?:verified|owner-confirmed)"/).test(identification)||/a confirmar|a validar|\[[^\]]+\]/i.test(identification)||!(/mailto:[^"\s]+@[^"\s]+/i).test(identification)))throw Error('Active document requires confirmed provider identification: '+doc.href);
  // Archive includes text and tables, but no live-session or external tracking scripts.
  if(/<script\b|<iframe\b|\son[a-z]+\s*=|javascript:/i.test((identification||'')+content))throw Error('Unexpected executable content in legal document');
  return '<!doctype html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Arquivo jurídico | Tico Bot</title></head><body><main><h1>'+title+'</h1><p>Versão '+release.version+' · '+(release.status==='draft'?'MINUTA SEM VIGÊNCIA':'Vigência: '+release.effectiveAt)+'</p>'+(identification||'')+'<article>'+content+'</article></main></body></html>\n';

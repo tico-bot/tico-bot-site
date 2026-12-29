@@ -1,7 +1,7 @@
 'use strict';
 
 (async () => {
-  const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+  const API = window.TICO_API_BASE || 'https://tico-bot-ks6e.onrender.com/api';
   const UI = window.TicoAuthUI;
   if (!UI) throw new Error('A interface de autenticação não foi carregada.');
 

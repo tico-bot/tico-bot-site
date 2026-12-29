@@ -24,7 +24,8 @@ const server = http.createServer((req,res)=>{
   }catch{res.writeHead(404);res.end();}
 });
 let chrome,ws;
-const fixture = () => {
+const publishedLegalManifest=require('../../apps/api/src/config/tico-legal').manifest();
+const fixture = (publishedLegalManifest) => {
   const query = new URLSearchParams(location.search), mode = query.get('smoke');
   const privacyFixture = query.has('privacyFixture');
   const acceptanceFixture = query.get('acceptanceFixture');
@@ -67,7 +68,7 @@ const fixture = () => {
     else if(p.endsWith('/user/me')){status=authenticated||(loginFlow&&!!sessionStorage.getItem('piro_jwt'))?200:401;data=mockProfile;}
     else if(contractFixture && p.endsWith('/checkout/orders/TK-ABCDEFGH/contract'))data={scope:'order-contract',order:{requestId:'TK-ABCDEFGH',planLabel:'Tico teste',kind:'new',months:1,amountCents:499,statusLabel:'Aguardando pagamento',createdAt:'2026-12-28T00:00:00Z'},receipt:{version:'test-1',documentSetHash:'a'.repeat(64),acceptedAt:'2026-12-28T00:00:00Z',acceptedDocuments:['terms'],acknowledgedDocuments:['privacy']},documents:[{id:'terms',href:'termos.html'},{id:'privacy',href:'privacidade.html'}]};
     else if(contractFixture && p.endsWith('/checkout/orders/TK-ABCDEFGH'))data={order:{requestId:'TK-ABCDEFGH',plan:'basic',planLabel:'Tico teste',kind:'new',months:1,amountCents:499,status:'awaiting_payment',statusLabel:'Aguardando pagamento',pixKey:'fixture-only',canReportPaid:true,canCancel:true}};
-    else if(acceptanceFixture && p.endsWith('/legal/documents'))data={status:acceptanceFixture==='active'?'active':'draft',version:acceptanceFixture==='active'?'test-1':'0.5',effectiveAt:acceptanceFixture==='active'?'2026-01-01T00:00:00Z':null,documentSetHash:acceptanceFixture==='active'?'a'.repeat(64):null,documents:['terms','privacy','community','cookies','safety','subscriptions'].map(id=>({id}))};
+    else if(acceptanceFixture && p.endsWith('/legal/documents'))data=publishedLegalManifest;
     else if(p.endsWith('/user/grupos')||p.endsWith('/api/grupos'))data={grupos:groups};
     else if(p.endsWith('/admin/usuarios'))data={usuarios:[]};
     else if(privacyFixture && p.endsWith('/user/privacy/summary'))data={scope:'account-summary',identity:{username:'teste'}};
@@ -108,11 +109,11 @@ const fixture = () => {
   const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
   await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
   await call('Network.setBlockedURLs',{urls:['https://*','http://localhost:3000/*','http://localhost:3101/*','http://127.0.0.1:3000/*','http://127.0.0.1:3101/*']});
-  await call('Page.addScriptToEvaluateOnNewDocument',{source:'('+fixture.toString()+')()'});
+  await call('Page.addScriptToEvaluateOnNewDocument',{source:'('+fixture.toString()+')('+JSON.stringify(publishedLegalManifest)+')'});
   const evaluate=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result?.value;
   const failures=[];let count=0;
   const legalPages=['juridico.html','termos.html','privacidade.html','politica-assinaturas.html','diretrizes.html','cookies.html','seguranca.html'];
-  const publicPages=new Set([...legalPages,'403.html','404.html','500.html','503.html','tico.html','funcionalidades.html','comandos.html','planos.html','perguntas.html','login.html','cadastro.html','recuperar.html','admin.html','usuario.html']);
+  const publicPages=new Set([...legalPages,...pages.filter(p=>p.startsWith('legal/versions/')),'403.html','404.html','500.html','503.html','tico.html','funcionalidades.html','comandos.html','planos.html','perguntas.html','login.html','cadastro.html','recuperar.html','admin.html','usuario.html']);
   const protectedPages=new Set(['index.html','perfil.html','buscar.html','ppp.html','grupos.html','ticobox.html','Jogos/cassino.html','Jogos/corrida.html','Jogos/minas.html','Jogos/slots.html','Jogos/cara-ou-coroa.html','assinaturas.html','contratar.html','suporte.html','cassino.html','corrida.html']);
   for(const width of [1440,390,320]){
     await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
@@ -131,7 +132,7 @@ const fixture = () => {
       for(const mode of modes){
         exceptions.length=0;
         const qs=new URLSearchParams({smoke:mode});
-        if(process.env.TICO_SMOKE_ACCEPTANCE_ONLY)qs.set('acceptanceFixture',width===390?'active':'draft');
+        if(process.env.TICO_SMOKE_ACCEPTANCE_ONLY)qs.set('acceptanceFixture','active');
         if(process.env.TICO_SMOKE_CONTRACT_ONLY){qs.set('contractFixture','1');qs.set('pedido','TK-ABCDEFGH');}
         if(process.env.TICO_SMOKE_PHONE_ONLY)qs.set('phoneFixture','1');
         if(process.env.TICO_SMOKE_PRIVACY_ONLY){qs.set('privacyFixture','1');if(page==='suporte.html')qs.set('privacidade','deletion');}
@@ -180,7 +181,7 @@ const fixture = () => {
           }
         }
         if(process.env.TICO_SMOKE_ACCEPTANCE_ONLY && page==='cadastro.html'){
-          const setup=await evaluate("(()=>{const values={idWhatsApp:'5511000000000',displayName:'Pessoa teste',codigo:'123456',email:'test@example.invalid',username:'teste_legal',password:'test-password-123',passwordConfirm:'test-password-123'};for(const [id,value] of Object.entries(values))document.getElementById(id).value=value;const b=document.getElementById('registration-legal-consent');if(!b)return false;const inputs=[...b.querySelectorAll('input[type=checkbox]')];if(inputs.length!==2||inputs.some(i=>i.checked))return false;if(new URLSearchParams(location.search).get('acceptanceFixture')==='active'){b.dataset.legalVersion='test-1';b.dataset.legalState='active';b.dataset.legalHash='a'.repeat(64);}return true;})()");
+          const setup=await evaluate("(()=>{const values={idWhatsApp:'5511000000000',displayName:'Pessoa teste',codigo:'123456',email:'test@example.invalid',username:'teste_legal',password:'test-password-123',passwordConfirm:'test-password-123'};for(const [id,value] of Object.entries(values))document.getElementById(id).value=value;const b=document.getElementById('registration-legal-consent');if(!b)return false;const inputs=[...b.querySelectorAll('input[type=checkbox]')];if(inputs.length!==2||inputs.some(i=>i.checked))return false;if(b.dataset.legalState!=='active'||!b.dataset.legalHash)return false;return true;})()");
           if(!setup)reasons.push('caixas de aceite ausentes ou previamente marcadas');
           else{
             await evaluate("document.getElementById('btnCadastrar').click();true");await sleep(150);
@@ -190,8 +191,7 @@ const fixture = () => {
             await evaluate("document.querySelector('[data-legal-check=notice]').click();document.getElementById('btnCadastrar').click();true");
             let payload;for(let i=0;i<10;i++){payload=await evaluate('window.__legalSignupPayload');if(payload)break;await sleep(100);}
             if(!payload)reasons.push('cadastro nao enviado apos aceite: '+await evaluate("document.getElementById('cadastroMsg').textContent"));
-            else if(width===390){if(payload.legalAcceptance?.version!=='test-1'||payload.legalAcceptance.documentSetHash!=='a'.repeat(64)||payload.legalAcceptance.termsAccepted!==true||payload.legalAcceptance.privacyAcknowledged!==true)reasons.push('payload ativo incorreto');}
-            else if(payload.legalAcceptance)reasons.push('minuta registrada indevidamente como aceite');
+            else if(payload.legalAcceptance?.version!==publishedLegalManifest.version||payload.legalAcceptance.documentSetHash!==publishedLegalManifest.documentSetHash||payload.legalAcceptance.termsAccepted!==true||payload.legalAcceptance.privacyAcknowledged!==true)reasons.push('payload ativo incorreto');
           }
         }
         if(process.env.TICO_SMOKE_PHONE_ONLY && page==='perfil.html'){
@@ -216,7 +216,7 @@ const fixture = () => {
         }
         if(legalPages.includes(page)){
           let state;for(let attempt=0;attempt<20;attempt++){
-            state=await evaluate("(()=>({draft:document.querySelector('meta[name=tico-legal-status]')?.content==='draft'&&!document.querySelector('.legal-draft'),entry:document.querySelector('[data-session-entry]')?.textContent?.trim(),nav:!document.querySelector('.tico-floating-nav')?.hidden,section:!!document.querySelector('.legal-article'),cards:document.querySelectorAll('.legal-document-card').length,missing:[...document.querySelectorAll('.legal-sidebar a[href^=\"#\"]')].filter(a=>!document.querySelector(a.getAttribute('href'))).length}))()");
+            state=await evaluate("(()=>({draft:document.querySelector('meta[name=tico-legal-status]')?.content==='active'&&!document.querySelector('.legal-draft'),entry:document.querySelector('[data-session-entry]')?.textContent?.trim(),nav:!document.querySelector('.tico-floating-nav')?.hidden,section:!!document.querySelector('.legal-article'),cards:document.querySelectorAll('.legal-document-card').length,missing:[...document.querySelectorAll('.legal-sidebar a[href^=\"#\"]')].filter(a=>!document.querySelector(a.getAttribute('href'))).length}))()");
             if(mode==='guest'||state?.nav)break;await sleep(100);
           }
           if(!state?.draft||state.missing||(page==='juridico.html'?state.cards!==6:!state.section)||(mode==='guest'?state.nav:!state.nav))reasons.push('central juridica: '+JSON.stringify(state));

@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const website = path.join(root, 'apps', 'website');
 const source = fs.readFileSync(path.join(website, 'assets/js/core/api-config.js'), 'utf8');
-const PROD = 'https://tico-bot-mt64.onrender.com/api';
+const PROD = 'https://tico-bot-ks6e.onrender.com/api';
 const SITE_PROD = 'https://tico-media-api.onrender.com/api';
 const MEDIA_PROD = 'https://tico-media-api.onrender.com/api';
 const LOCAL = 'http://127.0.0.1:3000/api';
@@ -279,7 +279,7 @@ test('todas as páginas TicoBox usam a origem unificada do Tico Media API', () =
     const script = fs.readFileSync(path.join(website, page), 'utf8');
     if (page.endsWith('ticobox-stories-manager.js')) continue;
     assert.ok(script.includes('window.TICO_SITE_API_BASE'), page + ' precisa usar a API social');
-    assert.ok(!script.includes('https://tico-bot-mt64.onrender.com/api'), page + ' não deve enviar Stories à API do bot');
+    assert.ok(!script.includes('https://tico-bot-ks6e.onrender.com/api'), page + ' não deve enviar Stories à API do bot');
   }
 });
 
@@ -301,7 +301,7 @@ test('todas as páginas que consomem a API carregam a configuração central', (
       ? path.join(root, 'dist', pagePath)
       : path.resolve(path.dirname(path.join(website, page)), pagePath);
     const pageSource = fs.readFileSync(sourcePath, 'utf8');
-    assert.ok(html.includes('src="' + configPath + '?v=' + (page === 'admin.html' ? '20261228-admin-platform' : '20261228-api-routing') + '"'), page + ' deve carregar a configuração atualizada');
+    assert.ok(html.includes('src="' + configPath + '?v=' + '20261228-render-v2' + '"'), page + ' deve carregar a configuração atualizada');
     const normalizedPagePath = pagePath.replace(/^\.\//, '');
     const scriptPathPattern = new RegExp(
       'src="(?:\\./)?' + normalizedPagePath.replace(/\\./g, '\\\\.') + '(?:\\?[^"]*)?"',

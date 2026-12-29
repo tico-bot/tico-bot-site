@@ -8,19 +8,19 @@ test('signup requires separate unselected boxes and keeps legal links available'
   const h=read(f),box=h.match(/<fieldset[^>]*data-legal-version[^>]*>[\s\S]*?<\/fieldset>/)?.[0];assert.ok(box,f);
   assert.match(box,/data-legal-check="terms" required/);assert.match(box,/data-legal-check="notice" required/);
   assert.doesNotMatch(box,/\bchecked\b/);
-  assert.match(box,/data-legal-state="draft"/);assert.match(box,/target="_blank" rel="noopener"/);
+  assert.ok(box.includes('data-legal-state="active"'));assert.ok(box.includes('data-legal-hash="'+legal.RELEASE.documentSetHash+'"'));assert.match(box,/target="_blank" rel="noopener"/);
   if(['contratar.html','assinaturas.html'].includes(f))assert.match(box,/data-legal-check="commercial" required/);
   assert.match(h,/legal-acceptance\.js/);
  }
  assert.match(read('assets/js/auth/register.js'),/legal\.collect\(legalBox,'registration'\)/);
 });
 test('legal client refuses unchecked boxes, obsolete manifests and draft receipt generation',()=>{
- const draft=legal.manifest();assert.equal(ui.validateManifest(draft,'0.5','draft').status,'draft');
+ const draft=legal.manifest({status:'draft',version:'test-draft',effectiveAt:null,documentSetHash:null});assert.equal(ui.validateManifest(draft,'test-draft','draft').status,'draft');
  assert.throws(()=>ui.buildPayload(draft,'registration',{terms:false,notice:true}),/Marque/);
  assert.throws(()=>ui.buildPayload(draft,'registration',{terms:true,notice:false}),/Marque/);
  assert.equal(ui.buildPayload(draft,'registration',{terms:true,notice:true}),null);
  const active=legal.manifest({status:'active',version:'1.0',effectiveAt:'2026-01-01T00:00:00Z',documentSetHash:'a'.repeat(64)});
- assert.throws(()=>ui.validateManifest(active,'0.5','draft'),/documentos mudaram/);
+ assert.throws(()=>ui.validateManifest(active,'test-draft','draft'),/documentos mudaram/);
  assert.throws(()=>ui.buildPayload(active,'checkout',{terms:true,notice:true,commercial:false}),/Marque/);
  assert.deepEqual(ui.buildPayload(active,'registration',{terms:true,notice:true}),{version:'1.0',documentSetHash:'a'.repeat(64),termsAccepted:true,privacyAcknowledged:true});
 });

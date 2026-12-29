@@ -100,7 +100,7 @@
   }
 
   function apiBase() {
-    return window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+    return window.TICO_API_BASE || 'https://tico-bot-ks6e.onrender.com/api';
   }
 
   async function request(path, options = {}) {

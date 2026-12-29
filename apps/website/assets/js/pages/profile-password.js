@@ -8,7 +8,7 @@
   const passwordInput = document.getElementById('password-change-new');
   const confirmInput = document.getElementById('password-change-confirm');
   const message = document.getElementById('password-change-message');
-  const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+  const API = window.TICO_API_BASE || 'https://tico-bot-ks6e.onrender.com/api';
 
   codeInput?.addEventListener('input', () => {
     codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);

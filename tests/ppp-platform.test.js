@@ -7,7 +7,7 @@ test('PPP mantém seus cinco painéis e usa a identidade e módulos centrais',()
  assert.match(html,/ppp-platform\.css\?v=20261228-lote6/);
  assert.match(html,/id="ppp-reload"/);assert.match(html,/ppp-form-heading/);
  for(const view of ['overview','profile','discovery','matches','safety'])assert.match(html,new RegExp('data-view-panel="'+view+'"'));
- assert.match(html,/tico-inteligente\.js/);assert.match(html,/api-config\.js\?v=20261228-api-routing/);
+ assert.match(html,/tico-inteligente\.js/);assert.match(html,/api-config\.js\?v=20261228-render-v2/);
  assert.match(css,/prefers-reduced-motion/);assert.match(css,/var\(--tico-accent\)/);
 });
 test('recarregamento não reutiliza respostas antigas depois de uma alteração de perfil',()=>{

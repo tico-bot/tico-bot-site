@@ -1,7 +1,7 @@
 'use strict';
 
 (() => {
-  const API = window.TICO_API_BASE || 'https://tico-bot-mt64.onrender.com/api';
+  const API = window.TICO_API_BASE || 'https://tico-bot-ks6e.onrender.com/api';
   const $ = id => document.getElementById(id);
   const MINAS_VALIDAS = [3, 5, 8, 12];
   let grupoAtual = null;

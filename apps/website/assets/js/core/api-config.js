@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const API_PRODUCAO = 'https://tico-bot-mt64.onrender.com/api';
+  const API_PRODUCAO = 'https://tico-bot-ks6e.onrender.com/api';
   // O processo principal do Tico serve a API e mantém o socket WhatsApp no mesmo runtime.
 
   const API_LOCAL = 'http://127.0.0.1:3000/api';

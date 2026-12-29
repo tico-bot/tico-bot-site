@@ -15,7 +15,7 @@ test('draft archive is immutable and excluded from public dist, publication bloc
  const a=archiveRelease({...f,release});assert.equal(a.documents.length,6);
  assert.equal(verifyArchive({...f,release}).documentSetHash,a.documentSetHash);
  copyPublishedArchives(f.dist,f.archive);assert.equal(fs.existsSync(path.join(f.dist,'legal')),false);
- assert.throws(()=>assertPublishable(RELEASE),/Publicação bloqueada/);
+ assert.throws(()=>assertPublishable(release),/Publicação bloqueada/);
  fs.appendFileSync(path.join(f.website,DOCUMENTS[0].href),'<p>changed</p>');
  assert.throws(()=>archiveRelease({...f,release}),/different contents/);
 });
@@ -34,7 +34,7 @@ test('only the approved active hash can publish archives and tampering is detect
 test('a pending or missing provider identification prevents active archiving',t=>{
  const f=fixture(t),release={version:'test-1',status:'active',effectiveAt:'2026-01-01T00:00:00Z'};
  const p=path.join(f.website,'termos.html');fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace('provider-status="verified"','provider-status="pending"'));
- assert.throws(()=>bundleFor(f.website,release),/verified provider identification/);
+ assert.throws(()=>bundleFor(f.website,release),/confirmed provider identification/);
 });
 test('downloaded order summary contains only intended fields and verified archive paths',()=>{
  const order={requestId:'TK-ABCDEFGH',amountCents:499,planLabel:'Tico',statusLabel:'Pendente',kind:'new',months:1,pixKey:'do-not-copy',ownerJid:'private'};
