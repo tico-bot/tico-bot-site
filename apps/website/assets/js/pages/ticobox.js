@@ -43,7 +43,7 @@
     });
     const contentType = String(response.headers.get('content-type') || '').toLowerCase();
     const data = contentType.includes('application/json') ? await response.json().catch(() => ({})) : {};
-    if (!response.ok) throw new Error(data.error || 'Não foi possível concluir a operação.');
+    if (!response.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível concluir a operação.') ?? 'Não foi possível concluir a operação.'));
     return data;
   }
 
@@ -265,7 +265,7 @@
         const data = force ? await api('/ticobox/inbox?view=' + encodeURIComponent(view))
           : await readApi('/ticobox/inbox?view=' + encodeURIComponent(view));
         if (token !== readToken() || state.inboxRequests.get(view) !== request) return;
-        if (!Array.isArray(data.questions)) throw new Error('A API retornou uma caixa de entrada inválida.');
+        if (!Array.isArray(data.questions)) throw new Error('Não foi possível carregar sua caixa de entrada.');
         window.TicoSessionCache?.write('ticobox-inbox', cacheScope, data);
         renderInbox(data, view);
       } catch (error) {

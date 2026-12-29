@@ -37,7 +37,7 @@
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const error = new Error(data.error || 'Não foi possível concluir a operação.');
+      const error = new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível concluir a operação.') ?? 'Não foi possível concluir a operação.'));
       error.status = response.status;
       error.path = path;
       throw error;
@@ -98,7 +98,7 @@
         return;
       }
       if (error.status === 404) {
-        renderUnavailableState('A API conectada não disponibiliza a gestão de privacidade nesta versão. Verifique se a API do site foi atualizada e tente novamente.');
+        renderUnavailableState('As configurações de privacidade estão temporariamente indisponíveis. Tente novamente em instantes.');
         return;
       }
       renderUnavailableState(error.message || 'Não foi possível carregar as informações sociais.');

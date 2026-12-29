@@ -117,7 +117,7 @@
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const error = new Error(data.error || 'Não foi possível carregar os recursos sociais.');
+      const error = new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível carregar os recursos sociais.') ?? 'Não foi possível carregar os recursos sociais.'));
       error.status = response.status;
       throw error;
     }
@@ -448,12 +448,12 @@
 
   function socialApiUnavailable(error) {
     if (error.status === 404) {
-      return 'A API conectada não disponibiliza estes recursos sociais nesta versão. Verifique se a API do site foi atualizada e tente novamente.';
+      return 'As notificações estão temporariamente indisponíveis. Tente novamente em instantes.';
     }
     if (error.status === 401 || error.status === 403) {
       return 'Sua sessão precisa ser renovada. Entre novamente para consultar as notificações.';
     }
-    return error.message || 'Não foi possível carregar os recursos sociais.';
+    return window.TicoPublicErrorMessage?.(error.message, 'Não foi possível carregar os recursos sociais.') ?? (error.message || 'Não foi possível carregar os recursos sociais.');
   }
 
   function applyNotificationSnapshot(data = {}) {

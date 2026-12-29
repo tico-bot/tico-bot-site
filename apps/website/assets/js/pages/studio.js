@@ -150,7 +150,7 @@
     catch(error){say(error.message,'error');}
   });
   function renderPreview(result){
-    if(!result||typeof result.id!=='string'||typeof result.sticker?.base64!=='string'||result.sticker.mime!=='image/webp')throw new Error('A API não retornou uma prévia válida.');
+    if(!result||typeof result.id!=='string'||typeof result.sticker?.base64!=='string'||result.sticker.mime!=='image/webp')throw new Error('Não foi possível gerar a prévia. Tente novamente.');
     const image=toObjectURL(result.sticker.base64,'image/webp');state.previewUrls.push(image);
     $('preview-image').src=image;$('preview-image').hidden=false;$('preview-empty').hidden=true;
     if(result.audio?.base64){const url=toObjectURL(result.audio.base64,result.audio.mime);state.previewUrls.push(url);$('preview-audio').src=url;$('preview-audio').hidden=false;}
@@ -161,7 +161,7 @@
     say('Figurinha pronta! Confira a prévia e escolha o destino.','success');
   }
   form.addEventListener('submit',async event=>{
-    event.preventDefault();if(state.busy||state.sending)return;if(!api){say('A API do Tico está indisponível.','error');return;}
+    event.preventDefault();if(state.busy||state.sending)return;if(!api){say('O estúdio está temporariamente indisponível.','error');return;}
     const generation=++state.generation;discardResult();
     try{
       if(!$('studio-rights').checked)throw new Error('Confirme a autorização de uso da mídia.');

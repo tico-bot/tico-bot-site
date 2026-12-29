@@ -301,7 +301,7 @@ test('todas as páginas que consomem a API carregam a configuração central', (
       ? path.join(root, 'dist', pagePath)
       : path.resolve(path.dirname(path.join(website, page)), pagePath);
     const pageSource = fs.readFileSync(sourcePath, 'utf8');
-    assert.ok(html.includes('src="' + configPath + '?v=' + '20261228-render-v2' + '"'), page + ' deve carregar a configuração atualizada');
+    assert.ok(html.includes('src="' + configPath + '?v=' + '20261229-public-messages' + '"'), page + ' deve carregar a configuração atualizada');
     const normalizedPagePath = pagePath.replace(/^\.\//, '');
     const scriptPathPattern = new RegExp(
       'src="(?:\\./)?' + normalizedPagePath.replace(/\\./g, '\\\\.') + '(?:\\?[^"]*)?"',
@@ -342,8 +342,14 @@ test('falha real de rede recebe mensagem adequada sem transformar aborto ou resp
     if(url.includes('http-error'))return {status:503,ok:false};
     throw new TypeError('Failed to fetch');
   }});
-  await assert.rejects(window.fetch(MEDIA_PROD+'/ticobox/me'),/Render/);
-  await assert.rejects(window.fetch(LOCAL+'/user/me'),/API local/);
+  await assert.rejects(window.fetch(MEDIA_PROD+'/ticobox/me'), {name:'TypeError',message:'Não foi possível estabelecer uma conexão. Tente novamente em instantes.'});
+  for (const base of [PROD, LOCAL, 'https://quiet-river.trycloudflare.com/api']) {
+    await assert.rejects(window.fetch(base+'/user/me'), error => {
+      assert.equal(error.message, 'Não foi possível estabelecer uma conexão. Tente novamente em instantes.');
+      assert.equal(error.cause.message, 'Failed to fetch');
+      return true;
+    });
+  }
   await assert.rejects(window.fetch(MEDIA_PROD+'/abort'),{name:'AbortError'});
   assert.equal((await window.fetch(MEDIA_PROD+'/http-error')).status,503);
 });
@@ -351,4 +357,12 @@ test('nenhum consumidor envia opção de rede local em função do modo global',
   const dir=path.join(website,'assets','js');
   function files(folder){return fs.readdirSync(folder,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(path.join(folder,e.name)):[path.join(folder,e.name)]);}
   for(const file of files(dir).filter(p=>p.endsWith('.js')&&!p.endsWith('api-config.js')))assert.doesNotMatch(fs.readFileSync(file,'utf8'),/targetAddressSpace/,file);
+});
+
+test('mensagens públicas suprimem diagnósticos sem ocultar orientações úteis',()=>{
+  const {window}=runConfig();
+  const publicMessage=window.TicoPublicErrorMessage;
+  const fallback='Tente novamente em instantes.';
+  for(const message of ['MongoDB replica set indisponível','FFmpeg command failed','Erro em https://tico-bot.onrender.com/api','API selecionada na porta 3000','connect ECONNREFUSED 127.0.0.1:3000','Unexpected TypeError','Falha no Cloudflare','API_KEY ausente']) assert.equal(publicMessage(message,fallback),fallback);
+  for(const message of ['Sua sessão expirou.','Saldo insuficiente.','Envie uma imagem de até 10 MB.','Você não possui permissão.']) assert.equal(publicMessage(message,fallback),message);
 });

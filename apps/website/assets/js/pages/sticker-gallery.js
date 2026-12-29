@@ -135,5 +135,5 @@
   $('gallery-prev').onclick=()=>{state.page--;load();};$('gallery-next').onclick=()=>{state.page++;load();};
   window.addEventListener('tico-auth-state-change',()=>{if(sessionStorage.getItem('piro_jwt')!==state.token){state.controller?.abort();++state.seq;clearGrid();if(dialog.open)dialog.close();clearDetail();say('Sessão alterada. Entre novamente.','error');}});
   window.addEventListener('pagehide',()=>{state.controller?.abort();clearGrid();clearDetail();});
-  if(api)selectTab('mine');else say('API indisponível.','error');
+  if(api)selectTab('mine');else say('A galeria está temporariamente indisponível.','error');
 })();

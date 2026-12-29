@@ -27,7 +27,7 @@
       credentials: 'omit',
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Não foi possível abrir este link.');
+    if (!response.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível abrir este link.') ?? 'Não foi possível abrir este link.'));
     return data;
   }
 

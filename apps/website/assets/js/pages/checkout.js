@@ -125,7 +125,7 @@
   try{
    const [ctx,published]=await Promise.all([request('/checkout/context'),catalogApi.readCatalog(win.fetch.bind(win),'assets/data/commercial-plans.json')]);
    if(currentEpoch!==epoch)return;
-   if(!ctx||!Array.isArray(ctx.groups)||!Array.isArray(ctx.pendingOrders))throw new Error('A API não confirmou os dados da contratação.');
+   if(!ctx||!Array.isArray(ctx.groups)||!Array.isArray(ctx.pendingOrders))throw new Error('Não foi possível consultar os dados da contratação.');
    const liveUrl=catalogApi.liveURL(win);
    const live=liveUrl?await catalogApi.readCatalog(win.fetch.bind(win),liveUrl):null;
    if(currentEpoch!==epoch)return;

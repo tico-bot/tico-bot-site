@@ -69,7 +69,7 @@
       cache: 'no-store',
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Não foi possível concluir esta operação.');
+    if (!response.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível concluir esta operação.') ?? 'Não foi possível concluir esta operação.'));
     return data;
   }
 

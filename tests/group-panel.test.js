@@ -41,10 +41,15 @@ test('frontend API accepts only the normal user token and never calls global adm
   assert.equal(calls.length, 1);
 });
 test('frontend preserves scoped HTTP errors and never converts denial into success', async () => {
-  const window = { sessionStorage: { getItem: () => 'member' }, TICO_API_BASE: 'https://example.test/api',
-    fetch: async () => ({ ok: false, status: 403, json: async () => ({ error: 'Acesso negado.' }) }) };
+  let status = 403, message = 'Acesso negado.';
+  const window = { sessionStorage: { getItem: () => 'member' },
+    location: { hostname: 'example.test', pathname: '/grupos.html', search: '' },
+    fetch: async () => ({ ok: false, status, json: async () => ({ error: message }) }) };
+  vm.runInNewContext(read('assets/js/core/api-config.js'), { window, URL, URLSearchParams });
   vm.runInNewContext(apiCode, { window });
   await assert.rejects(window.TicoGroupPanelApi.request('/groups'), { status: 403, message: 'Acesso negado.' });
+  status = 503; message = 'MongoDB replica set unavailable';
+  await assert.rejects(window.TicoGroupPanelApi.request('/groups'), { status: 503, message: 'Não foi possível concluir a operação.' });
 });
 test('dynamic content uses DOM text nodes rather than injecting participant markup', () => {
   const page = read('assets/js/pages/group-panel.js');

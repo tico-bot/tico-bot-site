@@ -88,7 +88,7 @@ function createPppProxyRouter({ auth, accountAuth, fetchImpl = globalThis.fetch,
     // local, mantendo a porta 3000 fora do navegador e reutilizando a API do bot.
     if (env.NODE_ENV === 'production') {
       return res.status(503).json({
-        error: 'O proxy PPP local não está disponível neste ambiente.',
+        error: 'O PPP está temporariamente indisponível.',
         code: 'PPP_LOCAL_PROXY_DISABLED',
       });
     }
@@ -96,7 +96,7 @@ function createPppProxyRouter({ auth, accountAuth, fetchImpl = globalThis.fetch,
     const port = obterPortaBot(env);
     if (!port) {
       return res.status(503).json({
-        error: 'A porta da API local do Tico está configurada incorretamente.',
+        error: 'O PPP está temporariamente indisponível.',
         code: 'BOT_API_PORT_INVALID',
       });
     }
@@ -126,7 +126,7 @@ function createPppProxyRouter({ auth, accountAuth, fetchImpl = globalThis.fetch,
       upstream = await fetchImpl(upstreamUrl, init);
     } catch {
       return res.status(503).json({
-        error: 'Não foi possível alcançar a API do Tico na porta ' + port + '. Verifique se o Tico Bot está em execução.',
+        error: 'Não foi possível acessar o PPP. Tente novamente em instantes.',
         code: 'BOT_API_UNAVAILABLE',
       });
     }
@@ -143,7 +143,7 @@ function createPppProxyRouter({ auth, accountAuth, fetchImpl = globalThis.fetch,
     }
 
     const data = await upstream.json().catch(() => ({
-      error: 'A API do Tico retornou uma resposta inválida.',
+      error: 'Não foi possível carregar os dados do PPP.',
       code: 'BOT_API_INVALID_RESPONSE',
     }));
     return res.status(upstream.status).json(data);

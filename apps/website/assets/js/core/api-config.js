@@ -20,6 +20,14 @@
   const API_MEDIA_LOCAL = API_MEDIA_PRODUCAO;
   const CHAVE_API = 'tico_api_base';
   const CHAVE_MODO = 'tico_api_mode';
+  // Aplicado aos textos de erro públicos, nunca a conteúdo ou dados de usuários.
+  const technicalError = /\b(?:mongodb|mongoose|baileys|vercel|cloudflare|openai|gemini|groq|hugging\s*face|ffmpeg|ffprobe|yt-dlp|rapidapi|replica set|localhost|econnrefused|econnreset|etimedout|enotfound|eai_again|enoent|fetch failed|failed to fetch|networkerror|load failed|syntaxerror|typeerror|stack trace|command failed|api[_ -]?key|api (?:local|conectada|selecionada)|proxy ppp|backend)\b|remove\.bg|onrender\.com|vercel\.app|trycloudflare\.com|127\.0\.0\.1|(?:\bporta\s+\d{2,5}\b)|(?:\b(?:api|servidor)\b[^\n]{0,50}\bRender\b)|(?:[A-Z]:\\|\/(?:home|app|usr|var|tmp)\/)|(?:mongodb(?:\+srv)?:\/\/)/i;
+  function publicErrorMessage(message, fallback = 'Não foi possível concluir a operação. Tente novamente em instantes.') {
+    if (typeof message !== 'string' || !message.trim() || technicalError.test(message) || message.length > 500) return fallback;
+    return message.trim();
+  }
+  window.TicoPublicErrorMessage = publicErrorMessage;
+
 
   // A permissão de rede pertence ao endereço real da requisição, não ao modo
   // global: no modo local, a API de mídia continua sendo pública (Render).
@@ -43,9 +51,7 @@
       if (!knownApi) return request;
       return request.catch(error => {
         if (error?.name !== 'TypeError' || !/failed to fetch|networkerror|load failed|network request failed/i.test(error.message)) throw error;
-        throw new TypeError(loopback
-          ? 'Não foi possível conectar à API local do Tico. Verifique se o bot está ligado.'
-          : 'Não foi possível conectar à API do Tico no Render. Tente novamente em instantes.', { cause: error });
+        throw new TypeError('Não foi possível estabelecer uma conexão. Tente novamente em instantes.', { cause: error });
       });
     };
   }

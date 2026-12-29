@@ -37,7 +37,7 @@
 
     const apiBase = getApiBase();
     if (!apiBase) {
-      throw new PppRequestError('A configuração da API não foi carregada.', 503, 'API_NOT_CONFIGURED');
+      throw new PppRequestError('O PPP está temporariamente indisponível.', 503, 'API_NOT_CONFIGURED');
     }
 
     const headers = { Authorization: 'Bearer ' + token };
@@ -58,7 +58,7 @@
       response = await window.fetch(apiBase + path, init);
     } catch {
       throw new PppRequestError(
-        'Não foi possível alcançar a API selecionada. Verifique se o Tico está ligado e se o modo da API está correto.',
+        'Não foi possível acessar o PPP. Tente novamente em instantes.',
         0,
         'NETWORK_ERROR'
       );
@@ -71,7 +71,7 @@
         window.dispatchEvent(new CustomEvent('tico-session-expired'));
       }
       throw new PppRequestError(
-        data?.error || 'A API não conseguiu concluir a solicitação.',
+        (window.TicoPublicErrorMessage?.(data?.error, 'Não foi possível concluir a solicitação.') ?? 'Não foi possível concluir a solicitação.'),
         response.status,
         data?.code || 'HTTP_ERROR'
       );
@@ -83,7 +83,7 @@
     const token = getSessionToken();
     if (!token) throw new PppRequestError('Faça login com usuário e senha para acessar o PPP.', 401, 'NO_SESSION');
     const apiBase = getApiBase();
-    if (!apiBase) throw new PppRequestError('A configuração da API não foi carregada.', 503, 'API_NOT_CONFIGURED');
+    if (!apiBase) throw new PppRequestError('O PPP está temporariamente indisponível.', 503, 'API_NOT_CONFIGURED');
 
     let response;
     try {
@@ -102,7 +102,7 @@
         try { if (getSessionToken() === token) window.sessionStorage.removeItem(SESSION_KEY); } catch {}
         window.dispatchEvent(new CustomEvent('tico-session-expired'));
       }
-      throw new PppRequestError(data?.error || 'A foto não está disponível.', response.status, data?.code || 'HTTP_ERROR');
+      throw new PppRequestError((window.TicoPublicErrorMessage?.(data?.error, 'A foto não está disponível.') ?? 'A foto não está disponível.'), response.status, data?.code || 'HTTP_ERROR');
     }
     return response.blob();
   }

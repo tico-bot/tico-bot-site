@@ -45,7 +45,7 @@
       cache: 'no-store',
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Não foi possível concluir a operação.');
+    if (!response.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível concluir a operação.') ?? 'Não foi possível concluir a operação.'));
     return data;
   }
 
@@ -474,7 +474,7 @@
         const data = await api('/user/profile/' + encodeURIComponent(identifier) + '/connections?type=' + type);
         if (requestToken !== token() || sequence !== state.loadSequence || identifier !== state.identifier || overlay.hidden
             || $('connections-title').textContent !== (type === 'followers' ? 'Seguidores' : 'Seguindo')) return;
-        if (!Array.isArray(data.connections)) throw new Error('A API retornou uma lista inválida.');
+        if (!Array.isArray(data.connections)) throw new Error('Não foi possível carregar a lista. Tente novamente.');
         window.TicoSessionCache?.write('social-connections', cacheScope, data);
         renderConnections(data);
       } catch (error) {

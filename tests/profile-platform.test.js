@@ -37,3 +37,11 @@ test('área pessoal limpa bio anterior e anuncia progresso e falhas de sincroniz
   assert.match(js,/sessionStorage\.getItem\('piro_jwt'\) !== jwtSalvo/);
   assert.match(js,/profile-refresh-status/);
 });
+
+test('falha de perfil não exibe detalhes técnicos recebidos do servidor',()=>{
+  const js=read('assets/js/pages/profile.js'), html=read('perfil.html');
+  assert.ok(js.includes("$('erro-msg').textContent = 'Não foi possível carregar seu perfil.';"));
+  assert.ok(!js.includes("$('erro-msg').textContent = err.message"));
+  assert.ok(html.includes('Tente novamente em instantes.'));
+  assert.match(html,/id="profile-retry"/);
+});

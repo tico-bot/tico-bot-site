@@ -88,13 +88,13 @@
 
       if (!response.ok) {
         if (response.status === 400 || response.status === 404) {
-          showMessage(data.error || 'O código ou os dados informados não foram aceitos. Confira e tente novamente.');
+          showMessage((window.TicoPublicErrorMessage?.(data.error, 'O código ou os dados informados não foram aceitos. Confira e tente novamente.') ?? 'O código ou os dados informados não foram aceitos. Confira e tente novamente.'));
         } else if (response.status === 429) {
           showMessage('Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.');
         } else if (response.status >= 500) {
           showMessage('O serviço está temporariamente indisponível. Tente novamente mais tarde.');
         } else {
-          showMessage(data.error || 'Não foi possível redefinir sua senha.');
+          showMessage((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível redefinir sua senha.') ?? 'Não foi possível redefinir sua senha.'));
         }
         return;
       }

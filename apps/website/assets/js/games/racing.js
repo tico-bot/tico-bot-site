@@ -99,7 +99,7 @@ async function liberarRodadaAposErro(jogo, requestId) {
     });
     const data = await response.json();
     if (!response.ok || data.idGrupo !== grupoAtual) {
-      throw new Error(data?.error || 'Não foi possível atualizar o saldo.');
+      throw new Error((window.TicoPublicErrorMessage?.(data?.error, 'Não foi possível atualizar o saldo.') ?? 'Não foi possível atualizar o saldo.'));
     }
     const saldo = Number(data.gold);
     if (!Number.isFinite(saldo) || saldo < 0) throw new Error('Saldo retornado é inválido.');
@@ -538,7 +538,7 @@ async function apostar() {
     $('corrida-status').textContent = 'A rodada não foi confirmada. Confira a mensagem e tente novamente com os mesmos dados.';
     btnCorrer.innerHTML = TicoIcons.svg('flag') + ' Apostar';
     if (res.status === 500) {
-      showToast(res.data?.error || 'O servidor encontrou um erro. Vou conferir o saldo antes de liberar outra rodada.', 'lose');
+      showToast((window.TicoPublicErrorMessage?.(res.data?.error, 'O servidor encontrou um erro. Vou conferir o saldo antes de liberar outra rodada.') ?? 'O servidor encontrou um erro. Vou conferir o saldo antes de liberar outra rodada.'), 'lose');
       await liberarRodadaAposErro('corrida', requestId);
       validarAposta();
       return;
@@ -553,7 +553,7 @@ async function apostar() {
       showToast('Sessão expirada. Faça login novamente.', 'lose');
       setTimeout(() => { if (!sessionStorage.getItem('piro_jwt')) window.location.href = '../perfil.html'; }, 2000);
     } else {
-      showToast(res.data?.error || 'Erro ao apostar!', 'lose');
+      showToast((window.TicoPublicErrorMessage?.(res.data?.error, 'Erro ao apostar!') ?? 'Erro ao apostar!'), 'lose');
     }
     validarAposta();
     return;
@@ -621,7 +621,7 @@ async function carregarGrupos() {
   try {
     const res  = await fetch(`${API}/user/grupos`, { headers: { Authorization: `Bearer ${jwt}` } });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Não foi possível consultar seus grupos.');
+    if (!res.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível consultar seus grupos.') ?? 'Não foi possível consultar seus grupos.'));
     if (!data.grupos?.length) {
       sel.innerHTML = '<option value="">Nenhum grupo encontrado</option>';
       return [];

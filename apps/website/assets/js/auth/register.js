@@ -177,7 +177,7 @@
       const data = await UI.readJson(response);
 
       if (data.code?.startsWith('LEGAL_')) {
-        legal.showError(legalBox,data); showMessage(data.error || 'Confira os documentos e tente novamente.'); return;
+        legal.showError(legalBox,data); showMessage((window.TicoPublicErrorMessage?.(data.error, 'Confira os documentos e tente novamente.') ?? 'Confira os documentos e tente novamente.')); return;
       }
       if (response.status === 409 && data.error?.includes('já possui')) {
         showMessage('Este número já possui uma conta. Vamos encaminhar você para o Login.', 'info');
@@ -202,7 +202,7 @@
       showMessage('Conta criada com sucesso. Redirecionando para o Login…', 'success');
       setTimeout(() => window.location.replace(loginDestination), 1500);
     } catch (error) {
-      showMessage(error?.message || 'Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.');
+      showMessage(window.TicoPublicErrorMessage?.(error?.message, 'Não foi possível concluir o cadastro. Tente novamente.') ?? 'Não foi possível concluir o cadastro. Tente novamente.');
     } finally {
       UI.setBusy(submitButton, false);
     }

@@ -63,7 +63,7 @@
       const data = await response.json().catch(() => ({}));
       if (readToken() !== token) throw new Error('Sessão alterada durante a consulta.');
       if (!response.ok) {
-        const error = new Error(data.error || 'Não foi possível carregar os dados.');
+        const error = new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível carregar os dados.') ?? 'Não foi possível carregar os dados.'));
         error.status = response.status;
         throw error;
       }
@@ -393,7 +393,7 @@
       const token = getToken();
       if (!token) throw new Error('Sessão não disponível para carregar a foto PPP.');
       const base = String(getApiBase() || '').replace(/\/+$/, '');
-      if (!base) throw new Error('API PPP não configurada.');
+      if (!base) throw new Error('Não foi possível carregar a foto. Tente novamente em instantes.');
       const key = base + '|' + getTokenKey(token) + '|' + profileCode;
       if (!force && blobs.has(key)) return blobs.get(key);
       if (requests.has(key)) { if (!force) return requests.get(key); await requests.get(key).catch(() => {}); }
@@ -410,7 +410,7 @@
             try { if (getToken() === token) window.sessionStorage.removeItem('piro_jwt'); } catch {}
             window.dispatchEvent(new CustomEvent('tico-session-expired'));
           }
-          throw new Error(data?.error || 'Não foi possível carregar a foto PPP.');
+          throw new Error((window.TicoPublicErrorMessage?.(data?.error, 'Não foi possível carregar a foto PPP.') ?? 'Não foi possível carregar a foto PPP.'));
         }
         const blob = await response.blob();
         if (!blob || !blob.size || token !== getToken()) throw new Error('A foto PPP não está disponível.');

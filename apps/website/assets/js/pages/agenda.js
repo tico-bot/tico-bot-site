@@ -46,5 +46,5 @@
  };
  $('agenda-refresh').onclick=load;$('agenda-history').onchange=load;
  window.addEventListener('tico-auth-state-change',()=>{if(sessionStorage.getItem('piro_jwt')!==session){controller?.abort();sequence++;list.replaceChildren();summary.replaceChildren();form.reset();say('Sessão alterada. Entre novamente.','error');}});
- window.addEventListener('pagehide',()=>controller?.abort());if(api)load();else say('API indisponível.','error');
+ window.addEventListener('pagehide',()=>controller?.abort());if(api)load();else say('A agenda está temporariamente indisponível.','error');
 })();

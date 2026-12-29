@@ -232,7 +232,7 @@
   async function sincronizarSaldo() {
     if (!grupoAtual) return;
     const result = await api('/games/wallet/' + encodeURIComponent(grupoAtual));
-    if (!result.ok) throw new Error(result.data?.error || 'Não foi possível atualizar o saldo.');
+    if (!result.ok) throw new Error((window.TicoPublicErrorMessage?.(result.data?.error, 'Não foi possível atualizar o saldo.') ?? 'Não foi possível atualizar o saldo.'));
     updateBalance(result.data.gold);
   }
 
@@ -287,10 +287,9 @@
       $('coin-status').textContent = 'NÃO CONFIRMADA';
       $('coin-status').className = 'coin-status is-lost';
       $('result-title').textContent = 'Não foi possível confirmar';
-      $('result-copy').textContent = result.data?.error
-        || 'Aguarde e repita a mesma aposta para consultar a resposta, sem criar uma cobrança duplicada.';
+      $('result-copy').textContent = (window.TicoPublicErrorMessage?.(result.data?.error, 'Aguarde e repita a mesma aposta para consultar a resposta, sem criar uma cobrança duplicada.') ?? 'Aguarde e repita a mesma aposta para consultar a resposta, sem criar uma cobrança duplicada.');
       window.TicoCoinflipUI.setPlayLabel('Tentar confirmar novamente');
-      $('form-error').textContent = result.data?.error || '';
+      $('form-error').textContent = (window.TicoPublicErrorMessage?.(result.data?.error, '') ?? '');
       if (result.status !== 409 && result.status !== 500) await sincronizarSaldo().catch(() => {});
     } catch (error) {
       $('coin-3d').classList.remove('is-awaiting');

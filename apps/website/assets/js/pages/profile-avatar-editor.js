@@ -88,7 +88,7 @@
   async function request(path, options = {}) {
     const base = apiBase();
     const jwt = token();
-    if (!base) throw new Error('A API de fotos ainda não está configurada neste ambiente.');
+    if (!base) throw new Error('Não foi possível carregar o recurso de fotos. Tente novamente em instantes.');
     if (!jwt) throw new Error('Sua sessão expirou. Entre novamente.');
     const response = await fetch(base + path, {
       ...options,
@@ -101,7 +101,7 @@
       cache: 'no-store',
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Não foi possível atualizar a foto.');
+    if (!response.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível atualizar a foto.') ?? 'Não foi possível atualizar a foto.'));
     return data;
   }
 

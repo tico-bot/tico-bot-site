@@ -20,7 +20,7 @@
       headers: headers(), method, body: JSON.stringify(body), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000),
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Falha ao consultar o suporte.');
+    if (!response.ok) throw new Error((window.TicoPublicErrorMessage?.(result.error, 'Falha ao consultar o suporte.') ?? 'Falha ao consultar o suporte.'));
     return result;
   }
 

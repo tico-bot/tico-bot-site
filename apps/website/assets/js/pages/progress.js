@@ -65,5 +65,5 @@
  $('progress-refresh').onclick=()=>{if(!state.busy)Promise.all([loadProgress(),loadSeasons()]);};
  $('progress-search').oninput=renderCards;$('progress-category').onchange=renderCards;$('progress-filter').onchange=renderCards;
  window.addEventListener('tico-auth-state-change',()=>{if(sessionStorage.getItem('piro_jwt')!==state.token){state.seq++;state.detailSeq++;state.data=null;state.seasons=null;for(const id of ['progress-summary','progress-grid','progress-mine','progress-available','progress-season-detail','progress-title','progress-streak'])$(id).replaceChildren();say('Sessão alterada. Entre novamente.','error');}});
- if(api){loadProgress();loadSeasons();}else say('API indisponível.','error');
+ if(api){loadProgress();loadSeasons();}else say('O progresso está temporariamente indisponível.','error');
 })();

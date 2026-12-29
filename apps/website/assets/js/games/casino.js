@@ -87,7 +87,7 @@ async function liberarRodadaAposErro(jogo, requestId) {
     });
     const data = await response.json();
     if (!response.ok || data.idGrupo !== grupoAtual) {
-      throw new Error(data?.error || 'Não foi possível atualizar o saldo.');
+      throw new Error((window.TicoPublicErrorMessage?.(data?.error, 'Não foi possível atualizar o saldo.') ?? 'Não foi possível atualizar o saldo.'));
     }
     const saldo = Number(data.gold);
     if (!Number.isFinite(saldo) || saldo < 0) throw new Error('Saldo retornado é inválido.');

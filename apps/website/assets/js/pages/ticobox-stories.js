@@ -41,7 +41,7 @@
       credentials: 'omit',
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Não foi possível carregar os Stories.');
+    if (!response.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível carregar os Stories.') ?? 'Não foi possível carregar os Stories.'));
     return data;
   }
   function initials(name) {

@@ -111,7 +111,7 @@
   return node;
  }
  function renderSubscriptions(result){
-  if(!result||!Array.isArray(result.subscriptions))throw Error('A API não confirmou as assinaturas.');
+  if(!result||!Array.isArray(result.subscriptions))throw Error('Não foi possível consultar suas assinaturas.');
   items=result.subscriptions.map(normalizeSubscription).filter(Boolean);
   $('metric-active').textContent=items.filter(x=>displayStatus(x)==='active').length;
 
@@ -140,7 +140,7 @@
   try{
    const result=await request(historyPath(next,status));
    if(seq!==historyEpoch)return;
-   if(!result||!Array.isArray(result.orders)||!Number.isSafeInteger(result.page)||result.page<1||!Number.isSafeInteger(result.total)||result.total<0)throw Error('A API não confirmou o histórico.');
+   if(!result||!Array.isArray(result.orders)||!Number.isSafeInteger(result.page)||result.page<1||!Number.isSafeInteger(result.total)||result.total<0)throw Error('Não foi possível consultar o histórico.');
    page=result.page;hasMore=result.hasMore===true;
    const rows=[];
    for(const raw of result.orders){

@@ -59,7 +59,7 @@
         body: JSON.stringify({ codigo, novaSenha }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'Não foi possível alterar a senha.');
+      if (!response.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível alterar a senha.') ?? 'Não foi possível alterar a senha.'));
 
       codeInput.value = '';
       passwordInput.value = '';

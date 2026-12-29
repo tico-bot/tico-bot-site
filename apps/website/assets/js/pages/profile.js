@@ -386,7 +386,7 @@
           body: JSON.stringify({ displayName }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || 'Não foi possível salvar.');
+        if (!res.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível salvar.') ?? 'Não foi possível salvar.'));
 
         window.TicoInteligente?.invalidateUserProfile(token);
         const nomeSalvo = typeof data.displayName === 'string' ? data.displayName : displayName;
@@ -438,7 +438,7 @@
           body: JSON.stringify({ username }),
         });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || 'Nao foi possivel salvar o nome de usuario.');
+        if (!response.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Nao foi possivel salvar o nome de usuario.') ?? 'Nao foi possivel salvar o nome de usuario.'));
 
         window.TicoInteligente?.invalidateUserProfile(token);
         const salvo = typeof data.username === 'string' ? data.username : username;
@@ -486,7 +486,7 @@
           body: JSON.stringify({ bio }),
         });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || 'Não foi possível salvar a apresentação.');
+        if (!response.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível salvar a apresentação.') ?? 'Não foi possível salvar a apresentação.'));
         window.TicoInteligente?.invalidateUserProfile(token);
         const bioSalva = typeof data.bio === 'string' ? data.bio : '';
         input.value = bioSalva;
@@ -520,7 +520,7 @@
           body: JSON.stringify({ mostrarTelefonePublico: checkbox.checked }),
         });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || 'Não foi possível salvar a preferência.');
+        if (!response.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível salvar a preferência.') ?? 'Não foi possível salvar a preferência.'));
         window.TicoInteligente?.invalidateUserProfile(token);
         checkbox.checked = data.mostrarTelefonePublico !== false;
         message.textContent = checkbox.checked
@@ -683,9 +683,9 @@
             body: JSON.stringify({ token: tokenParam }),
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.error || 'Token inválido ou expirado.');
+          if (!res.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Token inválido ou expirado.') ?? 'Token inválido ou expirado.'));
           jwtSalvo = data.jwt;
-          if (!jwtSalvo) throw new Error('Resposta inesperada da API.');
+          if (!jwtSalvo) throw new Error('Não foi possível confirmar sua sessão.');
           // Links mágicos são temporários; não persistir essa sessão no localStorage.
           localStorage.removeItem('jwt');
           sessionStorage.setItem('piro_jwt', jwtSalvo);
@@ -725,7 +725,7 @@
           return;
         }
         if (revision !== window.TicoInteligente?.profileCacheRevision?.()) return;
-        if (!validProfile(meData)) throw new Error('A API retornou dados inválidos para o perfil. Tente novamente.');
+        if (!validProfile(meData)) throw new Error('Não foi possível carregar seu perfil. Tente novamente.');
         window.confirmarApiLocalTico?.();
         showProfile(meData, jwtSalvo);
         $('profile-refresh-status').hidden = true;
@@ -749,7 +749,7 @@
         }
         hide('painel');
         hide('tela-loading');
-        $('erro-msg').textContent = err.message || 'Erro desconhecido.';
+        $('erro-msg').textContent = 'Não foi possível carregar seu perfil.';
         show('tela-erro');
       }
     }
@@ -781,7 +781,7 @@
           headers: { 'Authorization': `Bearer ${jwt}` },
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || 'Não foi possível apagar a conta.');
+        if (!res.ok) throw new Error((window.TicoPublicErrorMessage?.(data.error, 'Não foi possível apagar a conta.') ?? 'Não foi possível apagar a conta.'));
         window.TicoSessionCache?.clearSession?.(jwt);
         localStorage.removeItem('jwt');
         sessionStorage.removeItem('piro_jwt');

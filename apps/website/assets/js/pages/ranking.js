@@ -141,7 +141,7 @@
         throw new Error('O servidor retornou uma resposta inválida.');
       }
       if (!response.ok) {
-        throw new Error(data?.error || 'Não foi possível consultar o ranking.');
+        throw new Error((window.TicoPublicErrorMessage?.(data?.error, 'Não foi possível consultar o ranking.') ?? 'Não foi possível consultar o ranking.'));
       }
       if (sequence !== requestSequence) return;
 

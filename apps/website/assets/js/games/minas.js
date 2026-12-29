@@ -190,7 +190,7 @@
   async function atualizarSaldoGrupo() {
     if (!grupoAtual) return;
     const result = await api('/games/wallet/' + encodeURIComponent(grupoAtual));
-    if (!result.ok) throw new Error(result.data?.error || 'Não foi possível consultar o saldo.');
+    if (!result.ok) throw new Error((window.TicoPublicErrorMessage?.(result.data?.error, 'Não foi possível consultar o saldo.') ?? 'Não foi possível consultar o saldo.'));
     updateBalance(result.data.gold);
   }
 
@@ -201,7 +201,7 @@
       return;
     }
     const result = await api('/minas/ativa/' + encodeURIComponent(grupoAtual));
-    if (!result.ok) throw new Error(result.data?.error || 'Não foi possível carregar a partida.');
+    if (!result.ok) throw new Error((window.TicoPublicErrorMessage?.(result.data?.error, 'Não foi possível carregar a partida.') ?? 'Não foi possível carregar a partida.'));
     partida = result.data.partida || null;
     atualizarInterface();
 
@@ -286,10 +286,10 @@
         showToast('Partida iniciada. Boa sorte!');
       } else if (result.data.partida) {
         atualizarInterface();
-        showToast(result.data.error || 'Uma partida já está aberta neste grupo.', true);
+        showToast((window.TicoPublicErrorMessage?.(result.data.error, 'Uma partida já está aberta neste grupo.') ?? 'Uma partida já está aberta neste grupo.'), true);
       } else {
         if (result.status !== 503 || result.data.pendente === false) limparRequestId(requestId);
-        $('form-error').textContent = result.data?.error || 'Não foi possível iniciar a partida.';
+        $('form-error').textContent = (window.TicoPublicErrorMessage?.(result.data?.error, 'Não foi possível iniciar a partida.') ?? 'Não foi possível iniciar a partida.');
         await atualizarSaldoGrupo().catch(() => {});
         atualizarInterface();
       }
@@ -313,7 +313,7 @@
         body: JSON.stringify({ indice, versao: partida.versao }),
       });
       if (result.data.partida) partida = result.data.partida;
-      if (!result.ok && !result.data.partida) throw new Error(result.data?.error || 'Não foi possível abrir a casa.');
+      if (!result.ok && !result.data.partida) throw new Error((window.TicoPublicErrorMessage?.(result.data?.error, 'Não foi possível abrir a casa.') ?? 'Não foi possível abrir a casa.'));
       atualizarInterface();
       if (result.status === 409) {
         showToast('O tabuleiro foi atualizado com a última jogada confirmada.', true);
@@ -344,10 +344,10 @@
         body: JSON.stringify({ versao: partida.versao }),
       });
       if (result.data.partida) partida = result.data.partida;
-      if (!result.ok && !result.data.partida) throw new Error(result.data?.error || 'Não foi possível confirmar o saque.');
+      if (!result.ok && !result.data.partida) throw new Error((window.TicoPublicErrorMessage?.(result.data?.error, 'Não foi possível confirmar o saque.') ?? 'Não foi possível confirmar o saque.'));
       atualizarInterface();
       if (partida.status === 'cashed_out') showToast('Prêmio creditado à carteira do grupo!');
-      else showToast(result.data.error || 'A partida foi sincronizada.', true);
+      else showToast((window.TicoPublicErrorMessage?.(result.data.error, 'A partida foi sincronizada.') ?? 'A partida foi sincronizada.'), true);
     } catch (error) {
       await sincronizarPartida().catch(() => {});
       showToast(error.message || 'Não foi possível confirmar o saque. Confira a partida.', true);
