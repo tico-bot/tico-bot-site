@@ -4424,10 +4424,10 @@
       "command": "stop",
       "aliases": [],
       "category": "games",
-      "description": "Stop de três categorias com vocabulário próprio.",
-      "usage": "/stop [ajuda/status]",
+      "description": "Abre ou consulta uma partida de Stop no grupo.",
+      "usage": "/stop",
       "examples": [
-        "/stop ajuda"
+        "/stop"
       ],
       "context": "group",
       "permission": "everyone",
@@ -4438,238 +4438,68 @@
       "command": "stop",
       "aliases": [],
       "category": "games",
-      "description": "Abre uma partida de stop no grupo.",
-      "usage": "/stop criar",
+      "description": "Responde à rodada atual no privado do Tico.",
+      "usage": "/stop <animal> | <fruta> | <objeto>",
       "examples": [
-        "/stop criar"
+        "/stop abelha | abacaxi | anel"
       ],
-      "context": "group",
+      "context": "private",
       "permission": "everyone",
-      "access": "group-plan"
+      "access": "conditional"
     },
     {
-      "id": "stop-entrar-codigo",
+      "id": "stop-status-codigo",
       "command": "stop",
       "aliases": [],
       "category": "games",
-      "description": "Entra na partida antes do início.",
-      "usage": "/stop entrar <código>",
+      "description": "Exibe letra e categorias da rodada no privado; código opcional para escolher entre grupos.",
+      "usage": "/stop status [código]",
       "examples": [
-        "/stop entrar abc12345"
+        "/stop status"
+      ],
+      "context": "private",
+      "permission": "everyone",
+      "access": "conditional"
+    },
+    {
+      "id": "caca",
+      "command": "caca",
+      "aliases": [
+        "cacapalavras"
+      ],
+      "category": "games",
+      "description": "Abre ou consulta o caça-palavras no grupo.",
+      "usage": "/caca",
+      "examples": [
+        "/caca"
       ],
       "context": "group",
       "permission": "everyone",
       "access": "group-plan"
     },
     {
-      "id": "stop-iniciar-codigo",
-      "command": "stop",
+      "id": "caca-games",
+      "command": "caca",
       "aliases": [],
       "category": "games",
-      "description": "Inicia a partida como organizador ou administrador.",
-      "usage": "/stop iniciar <código>",
+      "description": "Indica a palavra e as coordenadas no tabuleiro.",
+      "usage": "/caca <palavra> <início> <fim>",
       "examples": [
-        "/stop iniciar abc12345"
-      ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "stop-config",
-      "command": "stop",
-      "aliases": [],
-      "category": "games",
-      "description": "Registra a resposta em conversa privada com o Tico, usando o código e a rodada do grupo.",
-      "usage": "/stop responder <código> <rodada> <resposta>",
-      "examples": [
-        "/stop responder abc12345 1 animal | fruta | objeto"
-      ],
-      "context": "both",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "stop-avancar-codigo-rodada",
-      "command": "stop",
-      "aliases": [],
-      "category": "games",
-      "description": "Encerra a rodada após o prazo.",
-      "usage": "/stop avançar <código> <rodada>",
-      "examples": [
-        "/stop avançar abc12345 1"
-      ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "stop-sair-codigo",
-      "command": "stop",
-      "aliases": [],
-      "category": "games",
-      "description": "Retira participação e pontuação.",
-      "usage": "/stop sair <código>",
-      "examples": [
-        "/stop sair abc12345"
+        "/caca RIO A1 A3"
       ],
       "context": "group",
       "permission": "everyone",
       "access": "group-plan"
-    },
-    {
-      "id": "stop-cancelar-codigo-confirmar",
-      "command": "stop",
-      "aliases": [],
-      "category": "games",
-      "description": "Cancela a partida como organizador ou administrador.",
-      "usage": "/stop cancelar <código> confirmar",
-      "examples": [
-        "/stop cancelar abc12345 confirmar"
-      ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "cacapalavras",
-      "command": "cacapalavras",
-      "aliases": [],
-      "category": "games",
-      "description": "Caça-palavras em uma grade de nove por nove.",
-      "usage": "/cacapalavras [ajuda/status]",
-      "examples": [
-        "/cacapalavras ajuda"
-      ],
-      "context": "group",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "cacapalavras-games",
-      "command": "cacapalavras",
-      "aliases": [],
-      "category": "games",
-      "description": "Abre uma partida de cacapalavras no grupo.",
-      "usage": "/cacapalavras criar",
-      "examples": [
-        "/cacapalavras criar"
-      ],
-      "context": "group",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "cacapalavras-entrar-codigo",
-      "command": "cacapalavras",
-      "aliases": [],
-      "category": "games",
-      "description": "Entra na partida antes do início.",
-      "usage": "/cacapalavras entrar <código>",
-      "examples": [
-        "/cacapalavras entrar abc12345"
-      ],
-      "context": "group",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "cacapalavras-iniciar-codigo",
-      "command": "cacapalavras",
-      "aliases": [],
-      "category": "games",
-      "description": "Inicia a partida como organizador ou administrador.",
-      "usage": "/cacapalavras iniciar <código>",
-      "examples": [
-        "/cacapalavras iniciar abc12345"
-      ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "cacapalavras-config",
-      "command": "cacapalavras",
-      "aliases": [],
-      "category": "games",
-      "description": "Registra a jogada da rodada informada.",
-      "usage": "/cacapalavras responder <código> <rodada> <resposta>",
-      "examples": [
-        "/cacapalavras responder abc12345 1 RIO 1 1 1 3"
-      ],
-      "context": "group",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "cacapalavras-avancar-codigo-rodada",
-      "command": "cacapalavras",
-      "aliases": [],
-      "category": "games",
-      "description": "Encerra a rodada após o prazo.",
-      "usage": "/cacapalavras avançar <código> <rodada>",
-      "examples": [
-        "/cacapalavras avançar abc12345 1"
-      ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "cacapalavras-sair-codigo",
-      "command": "cacapalavras",
-      "aliases": [],
-      "category": "games",
-      "description": "Retira participação e pontuação.",
-      "usage": "/cacapalavras sair <código>",
-      "examples": [
-        "/cacapalavras sair abc12345"
-      ],
-      "context": "group",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "cacapalavras-cancelar-codigo-confirmar",
-      "command": "cacapalavras",
-      "aliases": [],
-      "category": "games",
-      "description": "Cancela a partida como organizador ou administrador.",
-      "usage": "/cacapalavras cancelar <código> confirmar",
-      "examples": [
-        "/cacapalavras cancelar abc12345 confirmar"
-      ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
     },
     {
       "id": "sudoku",
       "command": "sudoku",
       "aliases": [],
       "category": "games",
-      "description": "Sudoku cooperativo de nove por nove.",
-      "usage": "/sudoku [ajuda/status]",
+      "description": "Abre ou consulta o Sudoku cooperativo no grupo.",
+      "usage": "/sudoku",
       "examples": [
-        "/sudoku ajuda"
+        "/sudoku"
       ],
       "context": "group",
       "permission": "everyone",
@@ -4680,280 +4510,140 @@
       "command": "sudoku",
       "aliases": [],
       "category": "games",
-      "description": "Abre uma partida de sudoku no grupo.",
-      "usage": "/sudoku criar",
+      "description": "Preenche uma célula da grade.",
+      "usage": "/sudoku <célula> <número>",
       "examples": [
-        "/sudoku criar"
+        "/sudoku B3 4"
       ],
       "context": "group",
       "permission": "everyone",
       "access": "group-plan"
     },
     {
-      "id": "sudoku-entrar-codigo",
-      "command": "sudoku",
-      "aliases": [],
+      "id": "historia",
+      "command": "historia",
+      "aliases": [
+        "historiacoletiva"
+      ],
       "category": "games",
-      "description": "Entra na partida antes do início.",
-      "usage": "/sudoku entrar <código>",
+      "description": "Abre ou consulta a história coletiva no grupo.",
+      "usage": "/historia",
       "examples": [
-        "/sudoku entrar abc12345"
+        "/historia"
       ],
       "context": "group",
       "permission": "everyone",
       "access": "group-plan"
     },
     {
-      "id": "sudoku-iniciar-codigo",
-      "command": "sudoku",
+      "id": "historia-games",
+      "command": "historia",
       "aliases": [],
       "category": "games",
-      "description": "Inicia a partida como organizador ou administrador.",
-      "usage": "/sudoku iniciar <código>",
+      "description": "Vota na opção da rodada atual.",
+      "usage": "/historia <1/2/3>",
       "examples": [
-        "/sudoku iniciar abc12345"
-      ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "sudoku-config",
-      "command": "sudoku",
-      "aliases": [],
-      "category": "games",
-      "description": "Registra a jogada da rodada informada.",
-      "usage": "/sudoku responder <código> <rodada> <resposta>",
-      "examples": [
-        "/sudoku responder abc12345 1 1 3 4"
-      ],
-      "context": "group",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "sudoku-avancar-codigo-rodada",
-      "command": "sudoku",
-      "aliases": [],
-      "category": "games",
-      "description": "Encerra a rodada após o prazo.",
-      "usage": "/sudoku avançar <código> <rodada>",
-      "examples": [
-        "/sudoku avançar abc12345 1"
-      ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "sudoku-sair-codigo",
-      "command": "sudoku",
-      "aliases": [],
-      "category": "games",
-      "description": "Retira participação e pontuação.",
-      "usage": "/sudoku sair <código>",
-      "examples": [
-        "/sudoku sair abc12345"
-      ],
-      "context": "group",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "sudoku-cancelar-codigo-confirmar",
-      "command": "sudoku",
-      "aliases": [],
-      "category": "games",
-      "description": "Cancela a partida como organizador ou administrador.",
-      "usage": "/sudoku cancelar <código> confirmar",
-      "examples": [
-        "/sudoku cancelar abc12345 confirmar"
-      ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "historiacoletiva",
-      "command": "historiacoletiva",
-      "aliases": [],
-      "category": "games",
-      "description": "Aventura coletiva com escolhas por votação.",
-      "usage": "/historiacoletiva [ajuda/status]",
-      "examples": [
-        "/historiacoletiva ajuda"
-      ],
-      "context": "group",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "historiacoletiva-games",
-      "command": "historiacoletiva",
-      "aliases": [],
-      "category": "games",
-      "description": "Abre uma partida de historiacoletiva no grupo.",
-      "usage": "/historiacoletiva criar",
-      "examples": [
-        "/historiacoletiva criar"
-      ],
-      "context": "group",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "historiacoletiva-entrar-codigo",
-      "command": "historiacoletiva",
-      "aliases": [],
-      "category": "games",
-      "description": "Entra na partida antes do início.",
-      "usage": "/historiacoletiva entrar <código>",
-      "examples": [
-        "/historiacoletiva entrar abc12345"
-      ],
-      "context": "group",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "historiacoletiva-iniciar-codigo",
-      "command": "historiacoletiva",
-      "aliases": [],
-      "category": "games",
-      "description": "Inicia a partida como organizador ou administrador.",
-      "usage": "/historiacoletiva iniciar <código>",
-      "examples": [
-        "/historiacoletiva iniciar abc12345"
-      ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "historiacoletiva-config",
-      "command": "historiacoletiva",
-      "aliases": [],
-      "category": "games",
-      "description": "Registra a resposta em conversa privada com o Tico, usando o código e a rodada do grupo.",
-      "usage": "/historiacoletiva responder <código> <rodada> <resposta>",
-      "examples": [
-        "/historiacoletiva responder abc12345 1 1"
+        "/historia 2"
       ],
       "context": "both",
       "permission": "everyone",
       "access": "group-plan"
     },
     {
-      "id": "historiacoletiva-avancar-codigo-rodada",
-      "command": "historiacoletiva",
+      "id": "historia-status-codigo",
+      "command": "historia",
       "aliases": [],
       "category": "games",
-      "description": "Encerra a rodada após o prazo.",
-      "usage": "/historiacoletiva avançar <código> <rodada>",
+      "description": "Consulta a aventura atual no privado e exibe alternativas interativas.",
+      "usage": "/historia status [código]",
       "examples": [
-        "/historiacoletiva avançar abc12345 1"
+        "/historia status"
       ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
+      "context": "private",
+      "permission": "everyone",
+      "access": "conditional"
     },
     {
-      "id": "historiacoletiva-sair-codigo",
-      "command": "historiacoletiva",
-      "aliases": [],
+      "id": "tq",
+      "command": "tq",
+      "aliases": [
+        "torneio"
+      ],
       "category": "games",
-      "description": "Retira participação e pontuação.",
-      "usage": "/historiacoletiva sair <código>",
+      "description": "Abre ou consulta o torneio de quiz no grupo.",
+      "usage": "/tq",
       "examples": [
-        "/historiacoletiva sair abc12345"
+        "/tq"
       ],
       "context": "group",
       "permission": "everyone",
       "access": "group-plan"
     },
     {
-      "id": "historiacoletiva-cancelar-codigo-confirmar",
-      "command": "historiacoletiva",
+      "id": "tq-games",
+      "command": "tq",
       "aliases": [],
       "category": "games",
-      "description": "Cancela a partida como organizador ou administrador.",
-      "usage": "/historiacoletiva cancelar <código> confirmar",
+      "description": "Responde à pergunta atual no privado do Tico.",
+      "usage": "/tq <A/B/C/D>",
       "examples": [
-        "/historiacoletiva cancelar abc12345 confirmar"
+        "/tq B"
       ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
+      "context": "private",
+      "permission": "everyone",
+      "access": "conditional"
     },
     {
-      "id": "torneio",
-      "command": "torneio",
+      "id": "tq-status-codigo",
+      "command": "tq",
       "aliases": [],
       "category": "games",
-      "description": "Torneio de cinco perguntas do banco de quiz.",
-      "usage": "/torneio [ajuda/status]",
+      "description": "Exibe a pergunta atual e as alternativas no privado; código opcional para escolher entre grupos.",
+      "usage": "/tq status [código]",
       "examples": [
-        "/torneio ajuda"
+        "/tq status"
+      ],
+      "context": "private",
+      "permission": "everyone",
+      "access": "conditional"
+    },
+    {
+      "id": "jogo",
+      "command": "jogo",
+      "aliases": [],
+      "category": "games",
+      "description": "Consulta a partida ou lista os jogos disponíveis.",
+      "usage": "/jogo",
+      "examples": [
+        "/jogo"
       ],
       "context": "group",
       "permission": "everyone",
       "access": "group-plan"
     },
     {
-      "id": "torneio-games",
-      "command": "torneio",
+      "id": "jogo-games",
+      "command": "jogo",
       "aliases": [],
       "category": "games",
-      "description": "Abre uma partida de torneio no grupo.",
-      "usage": "/torneio criar",
+      "description": "Entra na partida ativa.",
+      "usage": "/jogo entrar",
       "examples": [
-        "/torneio criar"
+        "/jogo entrar"
       ],
       "context": "group",
       "permission": "everyone",
       "access": "group-plan"
     },
     {
-      "id": "torneio-entrar-codigo",
-      "command": "torneio",
-      "aliases": [],
-      "category": "games",
-      "description": "Entra na partida antes do início.",
-      "usage": "/torneio entrar <código>",
-      "examples": [
-        "/torneio entrar abc12345"
-      ],
-      "context": "group",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "torneio-iniciar-codigo",
-      "command": "torneio",
+      "id": "jogo-iniciar",
+      "command": "jogo",
       "aliases": [],
       "category": "games",
       "description": "Inicia a partida como organizador ou administrador.",
-      "usage": "/torneio iniciar <código>",
+      "usage": "/jogo iniciar",
       "examples": [
-        "/torneio iniciar abc12345"
+        "/jogo iniciar"
       ],
       "context": "group",
       "permission": "conditional",
@@ -4963,59 +4653,28 @@
       ]
     },
     {
-      "id": "torneio-config",
-      "command": "torneio",
+      "id": "jogo-placar",
+      "command": "jogo",
       "aliases": [],
       "category": "games",
-      "description": "Registra a resposta em conversa privada com o Tico, usando o código e a rodada do grupo.",
-      "usage": "/torneio responder <código> <rodada> <resposta>",
+      "description": "Consulta a classificação da partida.",
+      "usage": "/jogo placar",
       "examples": [
-        "/torneio responder abc12345 1 A"
-      ],
-      "context": "both",
-      "permission": "everyone",
-      "access": "group-plan"
-    },
-    {
-      "id": "torneio-avancar-codigo-rodada",
-      "command": "torneio",
-      "aliases": [],
-      "category": "games",
-      "description": "Encerra a rodada após o prazo.",
-      "usage": "/torneio avançar <código> <rodada>",
-      "examples": [
-        "/torneio avançar abc12345 1"
-      ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "torneio-sair-codigo",
-      "command": "torneio",
-      "aliases": [],
-      "category": "games",
-      "description": "Retira participação e pontuação.",
-      "usage": "/torneio sair <código>",
-      "examples": [
-        "/torneio sair abc12345"
+        "/jogo placar"
       ],
       "context": "group",
       "permission": "everyone",
       "access": "group-plan"
     },
     {
-      "id": "torneio-cancelar-codigo-confirmar",
-      "command": "torneio",
+      "id": "jogo-avancar",
+      "command": "jogo",
       "aliases": [],
       "category": "games",
-      "description": "Cancela a partida como organizador ou administrador.",
-      "usage": "/torneio cancelar <código> confirmar",
+      "description": "Alternativa manual para encerrar uma rodada após todas as respostas ou o prazo; o Tico avança sozinho.",
+      "usage": "/jogo avançar",
       "examples": [
-        "/torneio cancelar abc12345 confirmar"
+        "/jogo avançar"
       ],
       "context": "group",
       "permission": "conditional",
@@ -5023,6 +4682,68 @@
       "notes": [
         "As permissões são verificadas pelo Tico no momento de executar."
       ]
+    },
+    {
+      "id": "jogo-sair",
+      "command": "jogo",
+      "aliases": [],
+      "category": "games",
+      "description": "Sai da partida atual.",
+      "usage": "/jogo sair",
+      "examples": [
+        "/jogo sair"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "jogo-cancelar",
+      "command": "jogo",
+      "aliases": [],
+      "category": "games",
+      "description": "Solicita confirmação para cancelar a partida ativa.",
+      "usage": "/jogo cancelar",
+      "examples": [
+        "/jogo cancelar"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "jogo-config",
+      "command": "jogo",
+      "aliases": [],
+      "category": "games",
+      "description": "Confirma somente o cancelamento da partida indicada.",
+      "usage": "/jogo cancelar <código> confirmar",
+      "examples": [
+        "/jogo cancelar abc12345 confirmar"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "jogo-status",
+      "command": "jogo",
+      "aliases": [],
+      "category": "games",
+      "description": "Consulta detalhes e código da partida atual.",
+      "usage": "/jogo status",
+      "examples": [
+        "/jogo status"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
     },
     {
       "id": "quiz",
@@ -10647,10 +10368,10 @@
     }
   ],
   "counts": {
-    "primaryCommands": 540,
-    "aliases": 125,
-    "totalNames": 665,
-    "documentedActions": 621,
+    "primaryCommands": 541,
+    "aliases": 128,
+    "totalNames": 669,
+    "documentedActions": 603,
     "categories": 14
   }
 }

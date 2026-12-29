@@ -19,7 +19,7 @@ test('abrir Nota de outra pessoa ativa o leitor compacto sem mudar o compositor 
   assert.ok(html.includes('id="note-author-avatar"'));
   assert.ok(html.includes('id="note-reader-posted-at" class="notes-reader-posted-at"'));
   assert.ok(!html.includes('note-reader-expiry'));
-  assert.ok(html.includes('id="note-reply-form" class="notes-reader-reply-form"'));
+  assert.ok(html.includes('id="note-reply-form" class="notes-reader-reply-form tico-input-shell"'));
   assert.ok(html.includes('id="note-reply-text" class="notes-reader-reply-input" type="text"'));
   assert.ok(html.includes('id="note-send-reply" class="notes-reader-send"'));
   assert.match(js, /function formatPostedAt\(value\)/);

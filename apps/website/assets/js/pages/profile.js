@@ -1,6 +1,6 @@
     // A API base é escolhida centralmente entre Render e o backend local unificado.
     const API = window.TICO_API_BASE || 'https://tico-bot-ks6e.onrender.com/api';
-    const PROFILE_CACHE_MAX_AGE = 2 * 60 * 1000;
+    let profileInitSequence = 0, renderedProfile = null, renderedToken = null;
 
     const $    = id => document.getElementById(id);
     let ownProfilePublicUrl = '';
@@ -388,6 +388,7 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'Não foi possível salvar.');
 
+        window.TicoInteligente?.invalidateUserProfile(token);
         const nomeSalvo = typeof data.displayName === 'string' ? data.displayName : displayName;
         document.getElementById('perfil-nome').textContent = nomeSalvo;
         const avatar = document.getElementById('avatar-iniciais');
@@ -439,6 +440,7 @@
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || 'Nao foi possivel salvar o nome de usuario.');
 
+        window.TicoInteligente?.invalidateUserProfile(token);
         const salvo = typeof data.username === 'string' ? data.username : username;
         input.value = salvo;
         const accountUsername = document.getElementById('account-username-value');
@@ -485,6 +487,7 @@
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || 'Não foi possível salvar a apresentação.');
+        window.TicoInteligente?.invalidateUserProfile(token);
         const bioSalva = typeof data.bio === 'string' ? data.bio : '';
         input.value = bioSalva;
         document.getElementById('bio-char-count').textContent = bioSalva.length + ' / 150';
@@ -518,6 +521,7 @@
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || 'Não foi possível salvar a preferência.');
+        window.TicoInteligente?.invalidateUserProfile(token);
         checkbox.checked = data.mostrarTelefonePublico !== false;
         message.textContent = checkbox.checked
           ? 'Seu telefone aparecerá no ranking público.'
@@ -623,7 +627,25 @@
     /* ════════════════════════════════════════
        INIT — fluxo de autenticação
     ════════════════════════════════════════ */
-    async function init() {
+    function validProfile(profile) {
+      return profile && typeof profile === 'object' && !Array.isArray(profile)
+        && Number.isFinite(profile.xp) && Number.isFinite(profile.level);
+    }
+
+    function showProfile(profile, token) {
+      hide('tela-loading'); show('painel');
+      if (renderedToken !== token || JSON.stringify(renderedProfile) !== JSON.stringify(profile)) {
+        // Uma sincronização silenciosa não apaga campos enquanto a pessoa edita.
+        if (renderedToken !== token || $('profile-edit-overlay')?.hidden !== false) {
+          preencherPerfil(profile); renderedProfile = profile; renderedToken = token;
+        }
+      }
+      const navCassino = document.getElementById('nav-cassino');
+      if (navCassino) navCassino.style.display = 'flex';
+    }
+
+    async function init({ force = false } = {}) {
+      const sequence = ++profileInitSequence;
       const params     = new URLSearchParams(window.location.search);
       const tokenParam = params.get('token');
 
@@ -670,81 +692,58 @@
           window.dispatchEvent?.(new Event('tico-auth-session-changed'));
         }
 
-        // Exibe o perfil da mesma sessão imediatamente enquanto confirma os dados atuais.
-        // Tokens temporários de login nunca reutilizam o cache de uma sessão anterior.
+        // Usa o retrato da sessão pré-carregado pelo Tico Inteligente, sem banner.
+        // O guard continua verificando a revogação em segundo plano.
+        let cached = null;
         if (!tokenParam) {
-          const cached = window.TicoSessionCache?.read('profile-me', API, PROFILE_CACHE_MAX_AGE);
-          const profile = cached?.data;
-          if (profile && typeof profile === 'object' && !Array.isArray(profile)
-              && Number.isFinite(profile.xp) && Number.isFinite(profile.level)) {
+          cached = window.TicoInteligente?.getCachedUserProfile?.();
+          if (validProfile(cached?.data)) {
             cachedProfileAvailable = true;
-            hide('tela-loading');
-            show('painel');
-            preencherPerfil(profile);
-            $('profile-refresh-status').textContent = 'Atualizando suas informações em segundo plano…';
-            $('profile-refresh-status').hidden = false;
-            const navCassino = document.getElementById('nav-cassino');
-            if (navCassino) navCassino.style.display = 'flex';
+            showProfile(cached.data, jwtSalvo);
           }
         }
-
-        // Reutiliza a validação do auth-guard quando ela já está em andamento.
-        // Isso evita duas chamadas idênticas a /user/me na mesma navegação.
-        let meData = null;
-        let meRes = null;
-        const sharedSession = await window.TICO_USER_PROFILE_PROMISE?.catch(() => null);
-        if (sharedSession?.valid && sharedSession.profile && sharedSession.token === jwtSalvo) {
-          meData = sharedSession.profile;
-        }
-
-        if (!meData) {
-          meRes = await fetch(`${API}/user/me`, {
-            headers: { 'Authorization': `Bearer ${jwtSalvo}` },
-          });
-          meData = await meRes.json().catch(() => ({}));
-        }
-
+        const revision = window.TicoInteligente?.profileCacheRevision?.();
+        const shared = !force && window.TICO_USER_PROFILE_PROMISE;
+        const verified = shared ? await shared.catch(() => null) : null;
+        if (sequence !== profileInitSequence) return;
         if (sessionStorage.getItem('piro_jwt') !== jwtSalvo) {
-          hide('painel');
-          hide('tela-loading');
-          window.location.replace('perfil.html');
+          hide('painel'); hide('tela-loading');
+          window.location.replace(sessionStorage.getItem('piro_jwt') ? 'perfil.html' : 'login.html');
           return;
         }
-
-        if (meRes && !meRes.ok) {
-          if (meRes.status === 401 || meRes.status === 403) {
-            // A rejeição da sessão comum não invalida a sessão administrativa independente.
-            sessionStorage.removeItem('piro_jwt');
-            window.dispatchEvent(new Event('tico-auth-session-changed'));
-            localStorage.removeItem('jwt');
-            window.location.replace('login.html');
-            return;
-          }
-          throw new Error(meData.error || 'Erro ao carregar perfil.');
+        let meData = null;
+        if (verified?.token === jwtSalvo) {
+          if (!verified.valid) throw Object.assign(new Error('Não foi possível sincronizar o perfil.'), { status: verified.verified ? 401 : 0 });
+          meData = verified.profile;
+        } else {
+          meData = await window.TicoInteligente.getUserProfile({ force });
         }
-        if (!meData || typeof meData !== 'object' || Array.isArray(meData) ||
-            !Number.isFinite(meData.xp) || !Number.isFinite(meData.level)) {
-          throw new Error('A API retornou dados inválidos para o perfil. Atualize a página e tente novamente.');
+        if (sequence !== profileInitSequence) return;
+        if (sessionStorage.getItem('piro_jwt') !== jwtSalvo) {
+          hide('painel'); hide('tela-loading');
+          window.location.replace(sessionStorage.getItem('piro_jwt') ? 'perfil.html' : 'login.html');
+          return;
         }
-
-        // Só memoriza a origem temporária depois de a autenticação e o perfil serem aceites.
+        if (revision !== window.TicoInteligente?.profileCacheRevision?.()) return;
+        if (!validProfile(meData)) throw new Error('A API retornou dados inválidos para o perfil. Tente novamente.');
         window.confirmarApiLocalTico?.();
-        window.TicoSessionCache?.write('profile-me', API, meData);
-
-        // ── Renderiza
-        hide('tela-loading');
-        show('painel');
-        preencherPerfil(meData);
+        showProfile(meData, jwtSalvo);
         $('profile-refresh-status').hidden = true;
-
-        const navCassino = document.getElementById('nav-cassino');
-        if (navCassino) navCassino.style.display = 'flex';
-
       } catch (err) {
+        if (sequence !== profileInitSequence) return;
+        if (err.status === 401 || err.status === 403) {
+          hide('painel'); hide('tela-loading');
+          if (sessionStorage.getItem('piro_jwt') === jwtSalvo) {
+            window.TicoSessionCache?.clearSession?.(jwtSalvo);
+            sessionStorage.removeItem('piro_jwt'); localStorage.removeItem('jwt');
+            window.dispatchEvent(new Event('tico-auth-session-changed'));
+          }
+          window.location.replace('login.html'); return;
+        }
         if (cachedProfileAvailable && sessionStorage.getItem('piro_jwt') === jwtSalvo) {
           hide('tela-loading');
           show('painel');
-          $('profile-refresh-status').textContent = 'Exibindo a última atualização. Recarregue a página para tentar sincronizar novamente.';
+          $('profile-refresh-status').textContent = 'Últimos dados disponíveis • atualização temporariamente indisponível.';
           $('profile-refresh-status').hidden = false;
           return;
         }
@@ -879,6 +878,20 @@
     document.getElementById('btn-sair-conta')?.addEventListener('click', sairConta);
     document.getElementById('btn-apagar-conta')?.addEventListener('click', apagarConta);
 
-    $('profile-retry').addEventListener('click', () => init());
+    $('profile-retry').addEventListener('click', () => init({ force: true }));
+    window.addEventListener('pageshow', event => { if (event.persisted) void init(); });
+    document.addEventListener('tico-auth-guard-verified', async () => {
+      const token = sessionStorage.getItem('piro_jwt');
+      if (!token || renderedToken !== token) return;
+      const verified = await window.TICO_USER_PROFILE_PROMISE?.catch(() => null);
+      if (sessionStorage.getItem('piro_jwt') !== token || verified?.token !== token) return;
+      const cached = window.TicoInteligente?.getCachedUserProfile?.();
+      if (verified.valid && validProfile(cached?.data)) {
+        showProfile(cached.data, token); $('profile-refresh-status').hidden = true;
+      } else if (!verified.verified) {
+        $('profile-refresh-status').textContent = 'Últimos dados disponíveis • atualização temporariamente indisponível.';
+        $('profile-refresh-status').hidden = false;
+      }
+    });
     configurarVisibilidadeEstatisticas();
     init();

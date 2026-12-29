@@ -3,6 +3,8 @@
 
   const DATA_REFRESH_MS = 45 * 1000;
   const REQUEST_DEDUPE_MS = 12 * 1000;
+  const PROFILE_CACHE_MAX_AGE_MS = 2 * 60 * 1000;
+  let profileRevision = 0, socialRevision = 0;
   const IMAGE_LIMIT = 6;
   const AVATAR_LIMIT = 12;
   const imageReferences = new Map();
@@ -17,17 +19,14 @@
     return window.TICO_MEDIA_API_BASE || window.TICO_SITE_API_BASE
       || window.TICO_API_BASE || 'https://tico-media-api.onrender.com/api';
   }
-
   function socialApiBase() {
     return window.TICO_API_BASE || window.TICO_SITE_API_BASE
       || window.TICO_MEDIA_API_BASE || apiBase();
   }
-
   function mediaApiBase() {
     return window.TICO_MEDIA_API_BASE || window.TICO_SITE_API_BASE
       || window.TICO_API_BASE || apiBase();
   }
-
   function readToken() {
     try {
       const legacy = localStorage.getItem('jwt');
@@ -38,7 +37,6 @@
       return null;
     }
   }
-
   function tokenKey(token) {
     let hash = 2166136261;
     for (let index = 0; index < token.length; index += 1) {
@@ -46,7 +44,6 @@
     }
     return (hash >>> 0).toString(36);
   }
-
   function getJSON(path, { force = false, base = apiBase() } = {}) {
     const token = readToken();
     if (!token) return Promise.reject(new Error('Sessão não disponível.'));
@@ -57,7 +54,6 @@
       return Promise.resolve(cached.data);
     }
     if (requests.has(key)) return requests.get(key);
-
     const request = (async () => {
       const response = await fetch(requestBase + path, {
         headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
@@ -71,60 +67,62 @@
         error.status = response.status;
         throw error;
       }
-      responses.set(key, { data, savedAt: Date.now() });
+      if (requests.get(key) === request) responses.set(key, { data, savedAt: Date.now() });
       while (responses.size > 24) responses.delete(responses.keys().next().value);
       return data;
     })();
-
     requests.set(key, request);
     request.finally(() => {
       if (requests.get(key) === request) requests.delete(key);
     }).catch(() => undefined);
     return request;
   }
-
+  function getCachedUserProfile() {
+    const cached = readToken() ? cacheRead('profile-me', socialApiBase(), PROFILE_CACHE_MAX_AGE_MS) : null;
+    return cached ? { ...cached, freshUntil: Date.now() - cached.age + DATA_REFRESH_MS } : null;
+  }
+  function clearJSON(path, base, token) {
+    const key = base + '|' + tokenKey(token) + '|' + path;
+    responses.delete(key); requests.delete(key);
+  }
+  function invalidateUserProfile(token = readToken()) {
+    if (!token || readToken() !== token) return;
+    profileRevision++; clearJSON('/user/me', socialApiBase(), token);
+    window.TicoSessionCache?.remove('profile-me', socialApiBase());
+  }
   async function getUserProfile({ force = false } = {}) {
-    const token = readToken();
+    const token = readToken(), revision = profileRevision;
     if (!token) return null;
-
-    // Reutiliza a verificação JWT já iniciada pelo auth-guard, sem duplicar /user/me.
+    const cached = getCachedUserProfile();
+    if (!force && cached?.age <= DATA_REFRESH_MS && cached.data) return cached.data;
+    // A verificação ativa do guard vale apenas para a sessão atual; não renova o
+    // prazo do cache a partir de uma promessa antiga durante a mesma página.
     const shared = window.TICO_USER_PROFILE_PROMISE;
-    if (shared) {
+    if (!force && shared && (window.TICO_AUTH_STATE?.verifying || window.TICO_USER_PROFILE_PENDING)) {
       const verified = await shared.catch(() => null);
-      if (readToken() !== token) return null;
-      if (verified?.valid && verified.token === token && verified.profile && readToken() === token) {
-        cacheWrite('profile-me', verified.profile, socialApiBase());
-        return verified.profile;
-      }
+      if (readToken() !== token || revision !== profileRevision) return null;
+      if (verified?.valid && verified.token === token && verified.profile) return verified.profile;
+      if (verified?.token === token) throw Object.assign(new Error('Não foi possível verificar a sessão.'), { status: verified.verified ? 401 : 0 });
     }
-
-    const cached = cacheRead('profile-me', socialApiBase(), 2 * 60 * 1000);
-    if (!force && cached?.data && typeof cached.data === 'object') return cached.data;
-
     const profile = await getJSON('/user/me', { force, base: socialApiBase() });
-    if (readToken() !== token) return null;
+    if (readToken() !== token || revision !== profileRevision) return null;
     cacheWrite('profile-me', profile, socialApiBase());
     return profile;
   }
-
   function cacheRead(namespace, scope = apiBase(), maxAge = 5 * 60 * 1000) {
     return window.TicoSessionCache?.read(namespace, scope, maxAge) || null;
   }
-
   function cacheWrite(namespace, data, scope = apiBase()) {
     window.TicoSessionCache?.write(namespace, scope, data);
   }
-
   function isDataLimited() {
     const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     return Boolean(connection?.saveData || /^(slow-2g|2g)$/i.test(connection?.effectiveType || ''));
   }
-
   function isMediaLimited() {
     const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     return isDataLimited() || /3g/i.test(connection?.effectiveType || '');
   }
-
   function createStoryImageCache() {
   const CACHE_TTL_MS = 10 * 60 * 1000;
   const CACHE_MAX_ENTRIES = 8;
@@ -498,13 +496,11 @@
     }
     return snapshot;
   }
-
   function safeProfileCount(value) {
     if (value === null || value === undefined || value === '') return null;
     const count = Number(value);
     return Number.isSafeInteger(count) && count >= 0 ? count : null;
   }
-
   function createProfileCounters(social, views) {
     return Object.freeze({
       following: safeProfileCount(social?.followingCount),
@@ -514,10 +510,16 @@
       requests: safeProfileCount(social?.pendingCount),
     });
   }
-
+  const profileStatsScope = () => socialApiBase() + '|' + mediaApiBase() + '|' + tokenKey(readToken() || '');
+  const getCachedProfileStats = () => readToken() ? cacheRead('profile-social-stats', profileStatsScope(), PROFILE_CACHE_MAX_AGE_MS) : null;
+  function invalidateProfileStats() {
+    const token = readToken(); if (!token) return;
+    socialRevision++; clearJSON('/user/social/me', socialApiBase(), token); clearJSON('/user/profile-views', mediaApiBase(), token);
+    window.TicoSessionCache?.remove('profile-social-stats', profileStatsScope());
+  }
   async function loadProfileStats({ force = false } = {}) {
-    const scope = socialApiBase() + '|' + mediaApiBase() + '|' + tokenKey(readToken() || '');
-    const cached = cacheRead('profile-social-stats', scope, 2 * 60 * 1000);
+    const token = readToken(), revision = socialRevision, scope = profileStatsScope();
+    const cached = getCachedProfileStats();
     if (!force && cached && cached.age <= DATA_REFRESH_MS && cached.data?.social) {
       const snapshot = {
         ...cached.data,
@@ -526,11 +528,11 @@
       if (!cached.data.counters) cacheWrite('profile-social-stats', snapshot, scope);
       return snapshot;
     }
-
     const [socialResult, viewsResult] = await Promise.allSettled([
       getJSON('/user/social/me', { force, base: socialApiBase() }),
       getJSON('/user/profile-views', { force, base: mediaApiBase() }),
     ]);
+    if (readToken() !== token || revision !== socialRevision) throw new Error('Sessão ou perfil alterado durante a consulta.');
     const snapshot = {
       social: socialResult.status === 'fulfilled' ? socialResult.value : null,
       views: viewsResult.status === 'fulfilled' ? viewsResult.value : null,
@@ -543,22 +545,18 @@
         message: String(socialResult.reason?.message || 'Não foi possível carregar os dados sociais.'),
       } : null,
     };
-    if (snapshot.social || snapshot.views) cacheWrite('profile-social-stats', snapshot, scope);
+    if (snapshot.social) cacheWrite('profile-social-stats', snapshot, scope);
     return snapshot;
   }
-
   function getProfileCounters() {
-    const scope = socialApiBase() + '|' + mediaApiBase() + '|' + tokenKey(readToken() || '');
-    const cached = cacheRead('profile-social-stats', scope, 2 * 60 * 1000);
+    const cached = getCachedProfileStats();
     if (!cached?.data) return null;
     return cached.data.counters || createProfileCounters(cached.data.social, cached.data.views);
   }
-
   async function loadProfileCounters(options = {}) {
     const snapshot = await loadProfileStats(options);
     return snapshot.counters || createProfileCounters(snapshot.social, snapshot.views);
   }
-
   function pppCacheScope() {
     return socialApiBase() + '|' + tokenKey(readToken() || '');
   }
@@ -954,6 +952,8 @@
     }
   }
 
+  window.addEventListener('tico-avatar-updated', () => invalidateUserProfile());
+  window.addEventListener('tico-social-refresh', () => invalidateProfileStats());
   window.addEventListener('tico-auth-state-change', onAuthState);
   document.addEventListener('tico-auth-guard-verified', onAuthState);
   document.addEventListener('visibilitychange', () => {
@@ -970,14 +970,14 @@
 
   window.TicoInteligente = Object.freeze({
     getJSON,
-    getUserProfile,
+    getUserProfile, getCachedUserProfile, invalidateUserProfile, profileCacheRevision: () => profileRevision,
     getAccountIdentity,
     renderProfileAvatar,
     preloadProfileAvatars,
     preloadStoryCommentAvatars,
     loadStoryComments: (...args) => storyCommentsCache?.load(...args),
     cacheStoryComments: (...args) => storyCommentsCache?.save(...args),
-    loadProfileStats,
+    loadProfileStats, getCachedProfileStats, invalidateProfileStats,
     getProfileCounters,
     loadProfileCounters,
     loadPPPStats,

@@ -193,6 +193,30 @@ a {
   transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
 
+/* Campo composto: a superfície externa é o único controle visual.
+ * Use .tico-input-shell apenas em wrappers que já têm borda e fundo.
+ * O input continua acessível e editável, mas não recebe uma segunda
+ * superfície/foco do tema global (incluindo site-theme). */
+.tico-input-shell :is(input[type="search"], input[type="text"], input[type="number"], input:not([type]), textarea) {
+  min-width: 0;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.tico-input-shell:focus-within {
+  border-color: var(--tico-shell-focus, var(--tico-accent)) !important;
+  outline: 2px solid var(--tico-shell-focus, var(--tico-accent)) !important;
+  outline-offset: -1px;
+  box-shadow: none !important;
+}
+
+@media (forced-colors: active) {
+  .tico-input-shell:focus-within { outline-color: Highlight !important; }
+}
+
 :where(input, select, textarea)::placeholder {
   color: var(--tico-text-subtle);
   opacity: 1;

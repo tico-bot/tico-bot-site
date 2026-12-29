@@ -5,7 +5,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 test('perfis compartilham design e preservam módulos centrais, atalhos e edição',()=>{
   const own=read('perfil.html'),pub=read('usuario.html'),css=read('assets/css/pages/profile-platform.css');
   for(const html of [own,pub]){
-    assert.match(html,/profile-platform\.css\?v=20261228-lote4/);
+    assert.match(html,html===own?/profile-platform\.css\?v=20261229-profile-cache/:/profile-platform\.css\?v=20261228-lote4/);
     for(const module of ['session-cache','profile-avatar','tico-inteligente','floating-nav'])assert.ok(html.includes(module+'.js'));
   }
   for(const href of ['#progress-title','#secao-grupos','grupos.html','assinaturas.html'])assert.ok(own.includes('href="'+href+'"'));

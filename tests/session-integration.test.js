@@ -17,6 +17,7 @@ function setupGuard(){
   TICO_API_BASE:'https://example.test/api',atob:globalThis.atob,
   fetch:(url,options)=>new Promise(resolve=>calls.push({url,token:options.headers.Authorization,resolve})),
   addEventListener:()=>{},dispatchEvent:e=>events.push(e.detail),
+  setTimeout:()=>1,clearTimeout:()=>{},
   TicoSessionCache:{write:(...args)=>writes.push(args)},
  };
  const doc={documentElement:{classList:{remove:()=>{},add:()=>{}}},dispatchEvent:()=>{}};

@@ -67,6 +67,8 @@ body.profile-community-own.profile-body:not(.social-profile-body) .profile-socia
 .profile-community .profile-switch input:checked+.profile-switch-track {background:var(--tico-accent);border-color:var(--tico-accent);}
 .profile-community .btn-apagar {color:#ffb9bd;border-color:#75464a;background:#321c20;}
 .profile-community .profile-refresh-status {color:#ead7ab;background:#252016;border:1px solid #51472c;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:.8rem;}
+.profile-community-own .profile-refresh-status {color:var(--tico-text-muted,#a3a3a3);background:none;border:0;padding:0;margin:0 0 10px;font-size:.76rem;line-height:1.5;}
+.profile-community-own .profile-refresh-status:not([hidden])::before {content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#b6a575;margin-right:6px;vertical-align:middle;}
 .profile-community .profile-recovery-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;}
 .profile-community-public .social-profile-summary {padding:28px;}
 .profile-community-public .social-profile-head {gap:25px;}

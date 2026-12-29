@@ -69,52 +69,69 @@
     setMessage(message);
   }
 
+  let socialLoadSequence = 0;
   async function loadSocial({ force = false } = {}) {
+    const sequence = ++socialLoadSequence, requestToken = token();
     if (!token()) {
       renderUnavailableState('Entre na sua conta para gerenciar a privacidade do perfil.');
       return;
     }
 
+    let cached = false;
     try {
+      const prepared = !force && window.TicoInteligente?.getCachedProfileStats?.();
+      if (prepared?.data?.social) { renderSocial(prepared.data); cached = true; }
       const stats = window.TicoInteligente?.loadProfileStats
         ? await window.TicoInteligente.loadProfileStats({ force })
         : await Promise.all([
           request('/user/social/me'),
           requestMedia('/user/profile-views').catch(() => null),
         ]).then(([social, views]) => ({ social, views }));
-      const social = stats?.social;
-      if (!social) {
-        const error = new Error(stats?.socialError?.message || 'Não foi possível carregar as informações sociais.');
-        error.status = stats?.socialError?.status || 0;
-        throw error;
-      }
-
-      $('profile-private-toggle').disabled = false;
-      $('profile-private-toggle').checked = social.profilePrivate === true;
-      $('profile-view-history-toggle').disabled = false;
-      $('profile-view-history-toggle').checked = social.profileViewHistoryEnabled !== false;
-      $('profile-view-history-msg').textContent = social.profileViewHistoryEnabled !== false
-        ? 'Ativado por padrão. Você verá visitantes que também mantêm o histórico ativo.'
-        : 'Desativado. Suas visitas não serão compartilhadas.';
-      const badge = $('profile-privacy-label');
-      if (badge) badge.textContent = social.profilePrivate ? 'Conta privada' : 'Conta pública';
-      renderProfileCounters(stats.counters || {
-        following: social.followingCount,
-        followers: social.followersCount,
-        views: stats.views?.total,
-        viewsHasMore: stats.views?.hasMore === true,
-        requests: social.pendingCount,
-      });
-      setMessage(social.profilePrivate
-        ? 'Sua conta está privada. Novas pessoas precisam da sua aprovação.'
-        : 'Sua conta está pública e qualquer pessoa pode seguir você.');
+      if (sequence !== socialLoadSequence || requestToken !== token()) return;
+      renderSocial(stats);
     } catch (error) {
+      if (sequence !== socialLoadSequence || requestToken !== token()) return;
+      if (cached && error.status !== 401 && error.status !== 403) {
+        $('profile-private-toggle').disabled = true;
+        $('profile-view-history-toggle').disabled = true;
+        setMessage('Últimas informações disponíveis. Não foi possível sincronizar agora.');
+        return;
+      }
       if (error.status === 404) {
         renderUnavailableState('A API conectada não disponibiliza a gestão de privacidade nesta versão. Verifique se a API do site foi atualizada e tente novamente.');
         return;
       }
       renderUnavailableState(error.message || 'Não foi possível carregar as informações sociais.');
     }
+  }
+
+  function renderSocial(stats) {
+    const social = stats?.social;
+    if (!social) {
+      const error = new Error(stats?.socialError?.message || 'Não foi possível carregar as informações sociais.');
+      error.status = stats?.socialError?.status || 0;
+      throw error;
+    }
+
+    $('profile-private-toggle').disabled = false;
+    $('profile-private-toggle').checked = social.profilePrivate === true;
+    $('profile-view-history-toggle').disabled = false;
+    $('profile-view-history-toggle').checked = social.profileViewHistoryEnabled !== false;
+    $('profile-view-history-msg').textContent = social.profileViewHistoryEnabled !== false
+      ? 'Ativado por padrão. Você verá visitantes que também mantêm o histórico ativo.'
+      : 'Desativado. Suas visitas não serão compartilhadas.';
+    const badge = $('profile-privacy-label');
+    if (badge) badge.textContent = social.profilePrivate ? 'Conta privada' : 'Conta pública';
+    renderProfileCounters(stats.counters || {
+      following: social.followingCount,
+      followers: social.followersCount,
+      views: stats.views?.total,
+      viewsHasMore: stats.views?.hasMore === true,
+      requests: social.pendingCount,
+    });
+    setMessage(social.profilePrivate
+      ? 'Sua conta está privada. Novas pessoas precisam da sua aprovação.'
+      : 'Sua conta está pública e qualquer pessoa pode seguir você.');
   }
 
   function formatProfileCounter(value) {
@@ -173,6 +190,7 @@
         method: 'PATCH',
         body: JSON.stringify({ profileViewHistoryEnabled: checkbox.checked }),
       });
+      window.TicoInteligente?.invalidateProfileStats?.(); socialLoadSequence++;
       checkbox.checked = result.profileViewHistoryEnabled === true;
       message.textContent = checkbox.checked
         ? 'Histórico ativado. Somente visitas com adesão dos dois lados serão exibidas.'
@@ -299,6 +317,7 @@
         method: 'PATCH',
         body: JSON.stringify({ profilePrivate: checkbox.checked }),
       });
+      window.TicoInteligente?.invalidateProfileStats?.(); socialLoadSequence++;
       checkbox.checked = result.profilePrivate === true;
       const badge = $('profile-privacy-label');
       if (badge) badge.textContent = checkbox.checked ? 'Conta privada' : 'Conta pública';
@@ -465,13 +484,12 @@
           body: JSON.stringify({ action }),
         });
       }
-      await loadSocial({ force: true });
+      window.dispatchEvent(new Event('tico-social-refresh'));
       await openOwnConnections(
         $('own-connections-title').textContent === 'Solicitações'
           ? 'requests'
           : $('own-connections-title').textContent === 'Seguindo' ? 'following' : 'followers',
       );
-      window.dispatchEvent(new Event('tico-social-refresh'));
     } catch (error) {
       button.disabled = false;
       button.textContent = action === 'unfollow' ? 'Deixar de seguir' : action === 'accept' ? 'Aceitar' : 'Recusar';
@@ -513,7 +531,7 @@
     const currentToken = token();
     if (!currentToken || currentToken === initialSocialLoadToken) return;
     initialSocialLoadToken = currentToken;
-    void loadSocial({ force: true });
+    void loadSocial();
   }
 
   // /meupainel troca primeiro o token temporário por JWT. Não podemos tratar
@@ -525,5 +543,8 @@
     }
   });
   window.addEventListener('tico-social-refresh', () => { void loadSocial({ force: true }); });
+  document.addEventListener('tico-auth-guard-verified', () => {
+    if (token() && $('profile-edit-overlay')?.hidden !== false) void loadSocial();
+  });
   startSocialForActiveSession();
 })();

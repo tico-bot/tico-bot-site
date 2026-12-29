@@ -24,6 +24,8 @@ test('jogos comunitários e links para catálogo em desktop e mobile',async t=>{
   });
   await page.goto('http://localhost/Jogos/cassino.html');
   assert.equal(await page.locator('.community-game:visible').count(),5);
+  assert.deepEqual((await page.locator('.community-game-command').allTextContents()).map(x=>x.trim().split(/\s+/)[0]),['/stop','/caca','/sudoku','/historia','/tq']);
+  assert.match(await page.locator('.community-lobby-note').innerText(),/avançam automaticamente/);
   assert.equal(await page.locator('[data-game-link]:visible').count(),4);
   await page.locator('[data-category="corrida"]').click();
   assert.equal(await page.locator('[data-game-link]:visible').count(),1);
@@ -31,10 +33,10 @@ test('jogos comunitários e links para catálogo em desktop e mobile',async t=>{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const link=page.locator('.community-game').filter({hasText:'Torneio de quiz'});
   await link.focus();await page.keyboard.press('Enter');
-  await page.waitForURL('**/comandos.html?q=torneio#command-heading');
+  await page.waitForURL('**/comandos.html?q=tq#command-heading');
   await page.locator('#command-list .command-card').first().waitFor();
-  assert.equal(await page.locator('#command-search').inputValue(),'torneio');
-  assert.match(await page.locator('#command-list').innerText(),/torneio responder/i);
+  assert.equal(await page.locator('#command-search').inputValue(),'tq');
+  assert.match(await page.locator('#command-list').innerText(),/\/tq.*B/i);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.deepEqual(errors,[]);
  });

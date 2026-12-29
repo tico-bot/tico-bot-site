@@ -35,6 +35,8 @@ function createContext(options = {}) {
   });
   const storage = () => ({
     data: new Map(),
+    get length() { return this.data.size; },
+    key(index) { return [...this.data.keys()][index] ?? null; },
     getItem(key) { return this.data.has(key) ? this.data.get(key) : null; },
     setItem(key, value) { this.data.set(key, String(value)); },
     removeItem(key) { this.data.delete(key); },
@@ -42,12 +44,15 @@ function createContext(options = {}) {
   const sandbox = {
     console: { log() {}, warn() {}, error() {} },
     document: {
+      visibilityState: 'visible', addEventListener() {},
       getElementById(id) {
         if (!elements.has(id)) elements.set(id, makeElement(id));
         return elements.get(id);
       },
     },
     window: {
+      TICO_API_BASE: 'https://tico-bot-ks6e.onrender.com/api',
+      addEventListener() {}, dispatchEvent() {}, setTimeout() { return 1; }, clearTimeout() {},
       location: {
         hostname: 'site.example',
         search: options.search || '',
@@ -59,7 +64,7 @@ function createContext(options = {}) {
     history: { replaceState() {} },
     localStorage: storage(),
     sessionStorage: storage(),
-    URLSearchParams,
+    URLSearchParams, navigator: {}, Event,
     Date,
     Intl,
     Math,
@@ -78,7 +83,9 @@ function createContext(options = {}) {
     fetch: options.fetchImpl || (() => { throw new Error('fetch não deveria ser chamado neste teste'); }),
   };
   const context = vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(path.join(WEBSITE,'assets/js/core/phone-display.js'),'utf8'),context);
+  for (const core of ['session-cache.js', 'tico-inteligente.js', 'phone-display.js']) {
+    vm.runInContext(fs.readFileSync(path.join(WEBSITE,'assets/js/core',core),'utf8'),context);
+  }
   let script = profileScript;
   if (options.captureInit) {
     const chamadasInit = script.match(/\n\s*init\(\);\s*$/);

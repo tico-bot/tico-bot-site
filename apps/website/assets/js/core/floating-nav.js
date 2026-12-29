@@ -296,6 +296,7 @@
 
   async function verificarUsuario(api, token) {
     if (!token) return { valid: false, verified: true, expiresAt: null };
+    const profileCacheRevision = window.TicoInteligente?.profileCacheRevision?.();
     try {
       const response = await window.fetch(api + '/user/me', {
         method: 'GET',
@@ -309,7 +310,8 @@
         if(lerTokens().user===token)limparToken('piro_jwt');
       }
       const profile=response.ok && typeof response.json==='function' ? await response.json().catch(()=>null) : null;
-      if(profile && typeof profile==='object' && !Array.isArray(profile) && lerTokens().user===token) {
+      if(profile && typeof profile==='object' && !Array.isArray(profile) && lerTokens().user===token
+          && profileCacheRevision === window.TicoInteligente?.profileCacheRevision?.()) {
         window.TicoSessionCache?.write('profile-me',api,profile);
       }
       return { valid: response.ok, verified, expiresAt: obterExpiracaoJwt(token), profile, token };

@@ -107,6 +107,7 @@
 .minas-muted { margin: 10px 0 22px; color: #969696; font-size: 12px; line-height: 1.6; }
 .minas-field-label { display: block; margin: 0 0 8px; }
 .minas-input-wrap {
+  --tico-shell-focus: #b79c5d;
   display: flex;
   align-items: center;
   gap: 8px;

@@ -12,7 +12,8 @@
     return;
   }
 
-  let sequence = 0;
+  let sequence = 0, profileVerifyTimer = null;
+  const ownProfilePage = /\/perfil\.html$/i.test(path);
 
   function readTokens() {
     try {
@@ -69,14 +70,24 @@
     };
   }
 
-  async function verifyMember(token) {
+  async function verifyMember(token, force = false) {
     if (!token) return { valid: false, verified: true, profile: null, token: null };
+    // A sessão já verificada há poucos segundos não precisa de outra consulta
+    // completa apenas porque o membro regressou ao perfil. A validação seguinte
+    // ocorre ao terminar a validade do retrato; outros endpoints continuam protegidos.
+    const cached = ownProfilePage && !force && jwtExpiresAt(token) > Date.now()
+      ? window.TicoInteligente?.getCachedUserProfile?.() : null;
+    if (cached?.freshUntil > Date.now() && Number.isFinite(cached.data?.xp) && Number.isFinite(cached.data?.level)) {
+      return { valid: true, verified: true, profile: cached.data, token };
+    }
+    const profileCacheRevision = window.TicoInteligente?.profileCacheRevision?.();
     try {
       const response = await window.fetch(apiBase() + '/user/me', fetchOptions(token));
       const rejected = response.status === 401 || response.status === 403;
       if (!response.ok && rejected && readTokens().user === token) removeToken('piro_jwt');
       const profile = response.ok ? await response.json().catch(() => null) : null;
-      if (profile && typeof profile === 'object' && !Array.isArray(profile) && readTokens().user === token) {
+      if (profile && typeof profile === 'object' && !Array.isArray(profile) && readTokens().user === token
+          && profileCacheRevision === window.TicoInteligente?.profileCacheRevision?.()) {
         window.TicoSessionCache?.write('profile-me', apiBase(), profile);
       }
       return {
@@ -132,8 +143,10 @@
     ));
   }
 
-  async function enforceAuthentication() {
+  async function enforceAuthentication(force = false) {
     const currentSequence = ++sequence;
+    if (profileVerifyTimer) window.clearTimeout(profileVerifyTimer);
+    profileVerifyTimer = null;
     const tokens = readTokens();
 
     if (!tokens.user && !tokens.admin) {
@@ -148,12 +161,15 @@
     const optimisticMember = Boolean(
       tokens.user && Number(jwtExpiresAt(tokens.user)) > Date.now(),
     );
-    const userSessionPromise = verifyMember(tokens.user);
+    window.TICO_USER_PROFILE_PENDING = true;
+    const userSessionPromise = verifyMember(tokens.user, force).finally(() => {
+      if (window.TICO_USER_PROFILE_PROMISE === userSessionPromise) window.TICO_USER_PROFILE_PENDING = false;
+    });
     window.TICO_USER_PROFILE_PROMISE = userSessionPromise;
 
     if (optimisticMember) {
       root.classList.remove('auth-pending');
-      publishAuthState(true, false, true);
+      if (!force || !window.TICO_AUTH_STATE?.member) publishAuthState(true, false, true);
     } else {
       publishAuthState(false, false, true);
     }
@@ -188,6 +204,13 @@
     document.dispatchEvent(new CustomEvent('tico-auth-guard-verified', {
       detail: { member: memberAuthenticated, admin: adminAuthenticated },
     }));
+    if (ownProfilePage && memberAuthenticated && current.user === tokens.user) {
+      const cached = window.TicoInteligente?.getCachedUserProfile?.();
+      const delay = cached?.freshUntil > Date.now() ? cached.freshUntil - Date.now() : 45_000;
+      const tokenExpiry = jwtExpiresAt(tokens.user);
+      profileVerifyTimer = window.setTimeout(() => enforceAuthentication(true),
+        Math.max(1000, Math.min(delay, tokenExpiry ? tokenExpiry - Date.now() : delay)));
+    }
   }
 
   window.addEventListener('pageshow', event => {

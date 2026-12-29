@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="assets/css/pages/admin-billing.css" />
   <link rel="stylesheet" href="./assets/css/pages/admin-extensions.css" />
   <link rel="stylesheet" href="assets/css/pages/admin-ppp.css" />
-  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261229-input-shell" />
   <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
@@ -79,7 +79,7 @@
         </a>
         <button class="sidebar-close" id="btn-fechar-sidebar" aria-label="Fechar menu"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#x"></use></svg></button>
       </div>
-      <label class="admin-menu-search"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg><input id="admin-menu-search" type="search" aria-label="Buscar área administrativa" placeholder="Buscar área..." autocomplete="off" /></label>
+      <label class="admin-menu-search tico-input-shell"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg><input id="admin-menu-search" type="search" aria-label="Buscar área administrativa" placeholder="Buscar área..." autocomplete="off" /></label>
       <nav class="sidebar-nav" aria-label="Áreas administrativas">
         <span class="sidebar-section-label">VISÃO GERAL</span>
         <a href="#dashboard" class="nav-item active" data-aba="dashboard"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#chart-no-axes-combined"></use></svg></span><span>Visão geral</span></a>
@@ -416,7 +416,7 @@
 
             <div id="billing-payments-view">
               <div class="billing-toolbar">
-                <label class="billing-search">
+                <label class="billing-search tico-input-shell">
                   <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg>
                   <input id="billing-payment-search" type="search" maxlength="100" placeholder="Buscar código, cliente, telefone ou grupo..." />
                 </label>
@@ -462,7 +462,7 @@
 
             <div id="billing-subscriptions-view" class="hidden">
               <div class="billing-toolbar">
-                <label class="billing-search">
+                <label class="billing-search tico-input-shell">
                   <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg>
                   <input id="billing-subscription-search" type="search" maxlength="100" placeholder="Buscar grupo, responsável ou ID..." />
                 </label>
@@ -566,7 +566,7 @@
 
             <div id="broadcast-select-area" class="broadcast-select-area hidden">
               <div class="broadcast-select-toolbar">
-                <label class="broadcast-group-search">
+                <label class="broadcast-group-search tico-input-shell">
                   <input type="search" id="broadcast-group-search" placeholder="Localizar grupo..." autocomplete="off" />
                 </label>
                 <div class="broadcast-select-actions">
@@ -998,7 +998,7 @@
         </div>
 
         <div class="logs-toolbar logs-toolbar-pro">
-          <label class="logs-search">
+          <label class="logs-search tico-input-shell">
             <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg>
             <input type="search" id="logs-busca" placeholder="Buscar por mensagem, comando ou grupo..." autocomplete="off" />
           </label>

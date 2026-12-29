@@ -311,6 +311,7 @@
 .coin-side-check { margin-left: auto; color: #fff; font-size: 13px; opacity: 0; }
 .coin-side.is-selected .coin-side-check { opacity: 1; }
 .coin-input-wrap {
+  --tico-shell-focus: #ddd;
   display: flex;
   align-items: center;
   gap: 8px;

@@ -115,10 +115,12 @@ const fixture = (publishedLegalManifest) => {
   const legalPages=['juridico.html','termos.html','privacidade.html','politica-assinaturas.html','diretrizes.html','cookies.html','seguranca.html'];
   const publicPages=new Set([...legalPages,...pages.filter(p=>p.startsWith('legal/versions/')),'403.html','404.html','500.html','503.html','tico.html','funcionalidades.html','comandos.html','planos.html','perguntas.html','login.html','cadastro.html','recuperar.html','admin.html','usuario.html']);
   const protectedPages=new Set(['index.html','perfil.html','buscar.html','ppp.html','grupos.html','ticobox.html','studio.html','galeria.html','agenda.html','progresso.html','Jogos/cassino.html','Jogos/corrida.html','Jogos/minas.html','Jogos/slots.html','Jogos/cara-ou-coroa.html','assinaturas.html','contratar.html','suporte.html','cassino.html','corrida.html']);
+  const fieldPages=new Set(['admin.html','buscar.html','perfil.html','ticobox.html','index.html','comandos.html','Jogos/cara-ou-coroa.html','Jogos/minas.html']);
   for(const width of [1440,390,320]){
     await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
     await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     for(const page of pages){
+      if(process.env.TICO_SMOKE_FIELDS_ONLY&&!fieldPages.has(page))continue;
       if(process.env.TICO_SMOKE_ADMIN_ONLY && page!=='admin.html')continue;
       if(process.env.TICO_SMOKE_ACCOUNT_HEADER && page!=='index.html')continue;
       if(process.env.TICO_SMOKE_ERRORS_ONLY && !['403.html','404.html','500.html','503.html'].includes(page))continue;
@@ -127,8 +129,8 @@ const fixture = (publishedLegalManifest) => {
       if(process.env.TICO_SMOKE_CONTRACT_ONLY && page!=='contratar.html')continue;
       if(process.env.TICO_SMOKE_LEGAL_ONLY && !legalPages.includes(page))continue;
       if(process.env.TICO_SMOKE_PRIVACY_ONLY && !['perfil.html','suporte.html','ppp.html'].includes(page))continue;
-      const modes=process.env.TICO_SMOKE_CONTRACT_ONLY?['member']:process.env.TICO_SMOKE_ACCEPTANCE_ONLY?['guest']:process.env.TICO_SMOKE_LEGAL_ONLY?['member','guest']:(process.env.TICO_SMOKE_PHONE_ONLY||process.env.TICO_SMOKE_PRIVACY_ONLY)?['member']:process.env.TICO_SMOKE_ACCOUNT_HEADER?['member','adminOnly']:process.env.TICO_SMOKE_ADMIN_ONLY?['adminOnly']:width===390?['member','memberOnly','guest']:['member'];
-      if(!process.env.TICO_SMOKE_ADMIN_ONLY && page==='admin.html')modes.push('adminOnly');
+      const modes=process.env.TICO_SMOKE_FIELDS_ONLY?['member']:process.env.TICO_SMOKE_CONTRACT_ONLY?['member']:process.env.TICO_SMOKE_ACCEPTANCE_ONLY?['guest']:process.env.TICO_SMOKE_LEGAL_ONLY?['member','guest']:(process.env.TICO_SMOKE_PHONE_ONLY||process.env.TICO_SMOKE_PRIVACY_ONLY)?['member']:process.env.TICO_SMOKE_ACCOUNT_HEADER?['member','adminOnly']:process.env.TICO_SMOKE_ADMIN_ONLY?['adminOnly']:width===390?['member','memberOnly','guest']:['member'];
+      if(!process.env.TICO_SMOKE_ADMIN_ONLY&&!process.env.TICO_SMOKE_FIELDS_ONLY && page==='admin.html')modes.push('adminOnly');
       for(const mode of modes){
         exceptions.length=0;
         const qs=new URLSearchParams({smoke:mode});
@@ -170,6 +172,57 @@ const fixture = (publishedLegalManifest) => {
         if(mode!=='guest'){
           const expected=page==='cassino.html'?'/Jogos/cassino.html':page==='corrida.html'?'/Jogos/corrida.html':['login.html','cadastro.html'].includes(page)?'/perfil.html':'/'+page;
           if(info?.href!==expected)reasons.push('rota autenticada inesperada: '+info?.href);
+        }
+        if(process.env.TICO_SMOKE_FIELDS_ONLY){
+          const expectedShells={'admin.html':5,'buscar.html':3,'perfil.html':1,'ticobox.html':1,'Jogos/cara-ou-coroa.html':1,'Jogos/minas.html':1,'index.html':0,'comandos.html':0};
+          if(page==='admin.html'){
+            await evaluate("(()=>{const b=document.getElementById('btn-abrir-sidebar');if(b&&getComputedStyle(b).display!=='none'&&b.getAttribute('aria-expanded')!=='true')b.click();return true;})()");
+            await sleep(120);
+            const filtered=await evaluate("(()=>{const x=document.getElementById('admin-menu-search');x.focus();x.value='grupos';x.dispatchEvent(new Event('input',{bubbles:true}));const shown=[...document.querySelectorAll('.sidebar-nav .nav-item:not([hidden])')].map(e=>e.dataset.aba);const active=document.activeElement===x;return {shown,active};})()");
+            if(!filtered.active||filtered.shown.join(',')!=='grupos')reasons.push('busca do menu nao filtrou: '+JSON.stringify(filtered));
+            if(process.env.TICO_SMOKE_FIELDS_SCREENSHOT&&width===1440){const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(process.env.TICO_SMOKE_FIELDS_SCREENSHOT,Buffer.from(shot.data,'base64'));}
+            await evaluate("(()=>{const x=document.getElementById('admin-menu-search');x.value='';x.dispatchEvent(new Event('input',{bubbles:true}));x.blur();return true;})()");
+          }
+          const state=await evaluate("("+async function(){
+            const errors=[];let shells=0,focusChecks=0;
+            for(const shell of document.querySelectorAll('.tico-input-shell')){
+              shells++;
+              const control=shell.querySelector('input:not([type=hidden]), textarea');
+              if(!control){errors.push('shell sem controle: '+shell.className);continue;}
+              const checkInner=()=>{
+                const style=getComputedStyle(control);
+                if(style.backgroundColor!=='rgba(0, 0, 0, 0)'||['borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth'].some(k=>style[k]!=='0px')||style.boxShadow!=='none'||style.outlineStyle!=='none')errors.push('superficie dupla: '+control.id+' '+JSON.stringify([style.backgroundColor,style.borderTopWidth,style.boxShadow,style.outlineStyle]));
+              };
+              checkInner();
+              // Dados fictícios podem deixar abas/diálogos fechados. Revele os
+              // ancestrais locais para inspecionar o controle real, sem disparar APIs.
+              const restore=[];
+              for(let node=shell;node&&node!==document.body;node=node.parentElement){
+                const style=getComputedStyle(node);
+                if(node.hidden||style.display==='none'||style.visibility==='hidden'){
+                  restore.push([node,node.getAttribute('style'),node.hidden]);
+                  node.hidden=false;
+                  if(style.display==='none')node.style.setProperty('display','block','important');
+                  if(style.visibility==='hidden')node.style.setProperty('visibility','visible','important');
+                }
+              }
+              const disabled=control.disabled;
+              if(disabled)control.disabled=false;
+              control.focus({preventScroll:true});
+              if(document.activeElement===control){
+                focusChecks++;await new Promise(resolve=>setTimeout(resolve,250));checkInner();
+                const outer=getComputedStyle(shell);
+                if(outer.outlineStyle!=='solid'||parseFloat(outer.outlineWidth)<2||parseFloat(outer.outlineWidth)>4||outer.boxShadow!=='none')errors.push('foco externo ausente ou duplicado: '+control.id+' '+JSON.stringify([outer.outlineStyle,outer.outlineWidth,outer.boxShadow]));
+              }else errors.push('controle nao recebeu foco: '+control.id);
+              control.blur();
+              control.disabled=disabled;
+              for(const [node,style,hidden] of restore.reverse()){if(style===null)node.removeAttribute('style');else node.setAttribute('style',style);node.hidden=hidden;}
+            }
+            const solo=document.querySelector('#search-global,#command-search,#usuarios-busca-input');
+            if(solo){const style=getComputedStyle(solo);if(style.borderTopWidth==='0px'||style.backgroundColor==='rgba(0, 0, 0, 0)')errors.push('campo simples perdeu superficie: '+solo.id);}
+            return {shells,focusChecks,errors};
+          }.toString()+")()");
+          if(state.shells!==expectedShells[page]||state.focusChecks!==state.shells||state.errors.length)reasons.push('campos compostos: '+JSON.stringify(state));
         }
         if(process.env.TICO_SMOKE_CONTRACT_ONLY && page==='contratar.html'){
           let ready;for(let attempt=0;attempt<25;attempt++){ready=await evaluate("!document.getElementById('checkout-order').hidden");if(ready)break;await sleep(100);}

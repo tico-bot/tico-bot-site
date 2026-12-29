@@ -126,7 +126,7 @@ test('as áreas sociais reutilizam a mesma camada central em vez de duplicar cha
 test('a área pessoal reutiliza os contadores preparados pelo Tico Inteligente', () => {
   const html = read('apps/website/perfil.html');
   const ownProfile = read('apps/website/assets/js/pages/profile-social.js');
-  assert.match(html, /tico-inteligente\.js\?v=20261228-integration/);
+  assert.match(html, /tico-inteligente\.js\?v=20261229-profile-cache/);
   assert.match(ownProfile, /TicoInteligente\?\.loadProfileStats/);
   assert.match(ownProfile, /renderProfileCounters\(stats\.counters/);
   assert.match(ownProfile, /loadProfileCounters\(\{ force: true \}\)/);

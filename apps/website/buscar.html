@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261229-input-shell" />
   <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
@@ -83,7 +83,7 @@
 
     <section class="profile-search-panel" aria-labelledby="profile-search-title"><div class="community-search-panel-head"><span class="profile-search-eyebrow">ENCONTRAR PARTICIPANTES</span><h2 id="profile-search-title">Busca de perfis</h2><p>Digite pelo menos dois caracteres. Os resultados são atualizados enquanto você digita.</p></div>
       <form id="profile-search-form" class="profile-search-form" role="search">
-        <label class="profile-search-field" for="profile-search-input">
+        <label class="profile-search-field tico-input-shell" for="profile-search-input">
           <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg>
           <input id="profile-search-input" type="search" maxlength="48" autocomplete="off"
             autocapitalize="none" spellcheck="false" placeholder="Nome ou @usuário"
@@ -219,7 +219,7 @@
         <div id="ticobox-story-comments-suggestions" class="ticobox-story-comments-suggestions" role="listbox" hidden></div>
         <form id="ticobox-story-comments-form" class="ticobox-story-comments-form">
           <span id="ticobox-story-comments-avatar" class="ticobox-story-comments-avatar" aria-hidden="true">T</span>
-          <div class="ticobox-story-comments-field">
+          <div class="ticobox-story-comments-field tico-input-shell">
             <div style="width:100%;min-width:0">
               <div id="ticobox-story-comments-replying" class="ticobox-story-comments-replying" hidden>
                 <span id="ticobox-story-comments-replying-text"></span>
@@ -320,7 +320,7 @@
           </button>
           <p id="note-likes-summary" class="notes-likes-summary">Nenhuma curtida ainda.</p>
         </div>
-        <form id="note-reply-form" class="notes-reader-reply-form">
+        <form id="note-reply-form" class="notes-reader-reply-form tico-input-shell">
           <label class="notes-reader-visually-hidden" for="note-reply-text">Responder em privado</label>
           <input id="note-reply-text" class="notes-reader-reply-input" type="text" maxlength="250"
             autocomplete="off" placeholder="Enviar mensagem..." required />
