@@ -12,8 +12,13 @@
   const state = { groups: [], id: null, tab: 'overview', controller: null, generation: 0, busy: false, refreshSeq: 0, accountToken: window.sessionStorage.getItem('piro_jwt') };
   const roles = { owner: 'Proprietário', admin: 'Administrador', moderator: 'Moderador Tico', member: 'Membro' };
   const labels = {
+    moderation: ['Moderação', 'Restrições persistentes, cargos e proteção temporária deste grupo.'],
     overview: ['Visão geral', 'Acompanhe os principais números e o estado do Tico no seu grupo.'],
     security: ['Segurança', 'Controle quais mensagens podem circular e a consequência de cada infração.'],
+    season: ['Temporadas', 'Organize competições opcionais e acompanhe os destaques da comunidade.'],
+    board: ['Mural da comunidade','Destaques autorizados, sugestões coletivas, votação e revisão de conteúdo.'],
+    reports: ['Relatórios do grupo','Acompanhe interações, comandos, tendências e modelos de configuração com segurança.'],
+    agenda: ['Agenda', 'Organize eventos, confirmações de presença e enquetes persistentes.'],
     automation: ['Automações', 'Organize respostas automáticas, horários do grupo e mensagens programadas.'],
     settings: ['Configurações', 'Personalize a experiência, mensagens e atividade do seu grupo.'],
     members: ['Membros', 'Consulte os participantes atuais e as ações disponíveis.'],
@@ -22,7 +27,7 @@
   };
   const modes = { del: 'Apagar', adv: 'Advertir', ban: 'Remover', adv_del: 'Advertir e apagar' };
   const auditStages = { recepcao: 'Recepção', deduplicacao: 'Deduplicação', encaminhamento: 'Encaminhamento', analise: 'Análise', extracao: 'Extração', deteccao: 'Detecção', configuracao: 'Configuração', identidade: 'Identidade', decisao: 'Decisão', exclusao: 'Exclusão', remocao: 'Remoção', notificacao: 'Notificação', erro: 'Erro' };
-  const auditLabels = { configuracao: 'Configurações alteradas', 'remover-participante': 'Remoção de participante', 'gatilho-add': 'Gatilho adicionado', 'gatilho-edit': 'Gatilho editado', 'gatilho-remove': 'Gatilho removido', 'mensagem-programada-add': 'Mensagem programada criada', 'mensagem-programada-edit': 'Mensagem programada editada', 'mensagem-programada-pause': 'Mensagem pausada', 'mensagem-programada-resume': 'Mensagem retomada', 'mensagem-programada-cancel': 'Mensagem cancelada', mute: 'Participante silenciado', unmute: 'Silêncio removido', 'clear-warnings': 'Advertências zeradas', concluida: 'Confirmada', falha: 'Não confirmada' };
+  const auditLabels = { 'report-template-equilibrado':'Modelo equilibrado aplicado','report-template-movimentado':'Modelo movimentado aplicado','report-template-reforcado':'Controle reforçado aplicado', 'board-config':'Configuração do mural','board-accept':'Sugestão aceita','board-decline':'Sugestão recusada','board-remove':'Item removido','board-restore':'Item restaurado', 'season-start':'Temporada iniciada','season-cancel':'Temporada cancelada','agenda-event-create':'Evento criado','agenda-event-edit':'Evento editado','agenda-event-cancel':'Evento cancelado','agenda-poll-create':'Enquete publicada','agenda-poll-close':'Contagem encerrada', configuracao: 'Configurações alteradas', 'remover-participante': 'Remoção de participante', 'gatilho-add': 'Gatilho adicionado', 'gatilho-edit': 'Gatilho editado', 'gatilho-remove': 'Gatilho removido', 'mensagem-programada-add': 'Mensagem programada criada', 'mensagem-programada-edit': 'Mensagem programada editada', 'mensagem-programada-pause': 'Mensagem pausada', 'mensagem-programada-resume': 'Mensagem retomada', 'mensagem-programada-cancel': 'Mensagem cancelada', mute: 'Participante silenciado', unmute: 'Silêncio removido', 'clear-warnings': 'Advertências zeradas', concluida: 'Confirmada', falha: 'Não confirmada' };
   const format = n => Number(n || 0).toLocaleString('pt-BR');
   const date = value => value ? new Date(value).toLocaleString('pt-BR') : '—';
   function el(tag, cls, text) {
@@ -363,6 +368,123 @@
     if (state.busy && !force) return;
     return openSection('members', force, { page, q });
   }
+  async function renderModeration(signal) {
+    const id = state.id;
+    const data = await request(group(id) + '/moderation', { signal });
+    const canConfigure = selected()?.canConfigure && data.canConfigure !== false;
+    const submit = async body => {
+      if (state.busy || state.id !== id || !canConfigure) return;
+      setBusy(true); message('Salvando alteração...');
+      try {
+        const result = await request(group(id) + '/moderation', { method: 'POST', body });
+        if (state.id !== id) return;
+        if (await openSection('moderation', true)) message(result.auditSaved === false ? 'Alteração salva, mas a auditoria está indisponível.' : 'Alteração salva.', 'success');
+      } catch (error) { contextError(error); }
+      finally { setBusy(false); }
+    };
+    function choice(label, options) {
+      const field = el('select', 'gp-select');
+      field.setAttribute('aria-label', label);
+      for (const [value, text] of options) {
+        const option = el('option', '', text); option.value = value; field.append(option);
+      }
+      const wrap = el('label', 'gp-label', label); wrap.append(field);
+      return { field, wrap };
+    }
+    const restrictions = card('Restrições', 'O mute mantém a remoção por infração. O bloqueio de retorno impede novas entradas enquanto estiver ativo.');
+    const filter = choice('Filtrar restrições', [['', 'Todos os estados'], ['active', 'Ativas'], ['expired', 'Expiradas'], ['revoked', 'Revogadas']]);
+    const list = el('div');
+    const names = { active: 'Ativa', revoked: 'Revogada', expired: 'Expirada' };
+    const renderList = () => {
+      list.replaceChildren();
+      const items = data.restrictions.filter(r => !filter.field.value || r.status === filter.field.value);
+      for (const record of items) {
+        const controls = el('div', 'gp-control');
+        controls.append(badge(names[record.status] || record.status));
+        if (canConfigure && record.status === 'active') controls.append(button('Revogar', () => submit({ action: 'revoke', id: record.id }), true));
+        list.append(row(record.name + ' · ' + (record.kind === 'mute' ? 'Mute' : 'Bloqueio de retorno'),
+          (record.reason || 'Sem motivo informado') + ' · ' + (record.expiresAt ? 'Até ' + date(record.expiresAt) : 'Sem expiração'), controls));
+      }
+      if (!items.length) noRows(list, 'Nenhuma restrição neste estado.');
+    };
+    filter.field.addEventListener('change', renderList);
+    restrictions.append(filter.wrap, list); renderList();
+    const nodes = [restrictions];
+    if (canConfigure) {
+      const editor = card('Aplicar restrição');
+      const member = choice('Participante', [['', 'Selecione um participante'], ...data.members.map(m => [m.ref, m.name])]);
+      const kind = choice('Tipo de restrição', [['mute', 'Mute'], ['return', 'Bloqueio de retorno']]);
+      const reason = inputField('Motivo', '', 'text', { maxlength: 300 });
+      const expiry = inputField('Expiração opcional', '', 'datetime-local');
+      editor.append(member.wrap, kind.wrap, reason.wrap, expiry.wrap);
+      if (data.botAdmin === false) editor.append(el('p', 'gp-note', 'O Tico precisa ser administrador para aplicar restrições.'));
+      actions(editor, () => {
+        if (data.botAdmin === false) { message('O Tico precisa ser administrador.', 'error'); return; }
+        if (!member.field.value) { message('Selecione um participante.', 'error'); return; }
+        if (window.confirm('Aplicar esta restrição ao participante selecionado?')) submit({
+          action: 'restrict', ref: member.field.value, kind: kind.field.value, reason: reason.field.value,
+          expiresAt: expiry.field.value ? new Date(expiry.field.value).toISOString() : null,
+        });
+      }, 'Aplicar restrição'); nodes.push(editor);
+    }
+    const roles = card('Cargos personalizados', 'As permissões valem para comandos do Tico e operações individuais.');
+    for (const role of data.roles) roles.append(row(role.name + ' · ' + role.member, role.permissions.join(', '),
+      canConfigure ? button('Remover cargo', () => submit({ action: 'remove-role', id: role.id }), true) : null));
+    if (!data.roles.length) noRows(roles, 'Nenhum cargo personalizado.');
+    if (canConfigure) {
+      const member = choice('Integrante do cargo', [['', 'Selecione um participante'], ...data.members.map(m => [m.ref, m.name])]);
+      const name = inputField('Nome do cargo', '', 'text', { maxlength: 60, required: '' });
+      const checks = data.permissions.map(permission => {
+        const wrap = el('label', 'gp-day', permission); const field = el('input'); field.type = 'checkbox'; field.value = permission; wrap.prepend(field);
+        roles.append(wrap); return field;
+      });
+      roles.append(member.wrap, name.wrap);
+      actions(roles, () => {
+        if (!member.field.value || !name.field.value.trim() || !checks.some(c => c.checked)) { message('Selecione o integrante, o nome e as permissões.', 'error'); return; }
+        if (window.confirm('Conceder estas permissões ao integrante selecionado?')) submit({ action: 'role', ref: member.field.value, name: name.field.value, permissions: checks.filter(c => c.checked).map(c => c.value) });
+      }, 'Salvar cargo');
+    }
+    nodes.push(roles);
+    const blocks = card('Bloqueio de comandos', 'Administradores mantêm acesso. Comandos de recuperação e moderação são protegidos.');
+    for (const block of data.blocks) blocks.append(row('/' + block.command, block.member,
+      canConfigure ? button('Liberar comando', () => submit({ action: 'unblock', id: block.id }), true) : null));
+    if (!data.blocks.length) noRows(blocks, 'Nenhum comando bloqueado.');
+    if (canConfigure) {
+      const member = choice('Escopo do bloqueio', [['', 'Todo o grupo'], ...data.members.map(m => [m.ref, m.name])]);
+      const command = inputField('Comando', '', 'text', { required: '', maxlength: 80 });
+      blocks.append(member.wrap, command.wrap);
+      actions(blocks, () => submit({ action: 'block', ref: member.field.value, command: command.field.value }), 'Bloquear comando');
+    }
+    nodes.push(blocks);
+    const emergency = card('Modo emergência', 'Suspende temporariamente os comandos de membros, com exceção dos comandos de recuperação. As configurações do grupo são preservadas.');
+    emergency.append(badge(data.emergency?.active ? 'Ativo até ' + date(data.emergency.expiresAt) : 'Inativo'));
+    if (canConfigure) {
+      const minutes = inputField('Duração em minutos', 15, 'number', { min: 1, max: 1440 });
+      emergency.append(minutes.wrap);
+      actions(emergency, () => {
+        if (window.confirm('Ativar o bloqueio temporário de comandos de membros?')) submit({ action: 'emergency', minutes: Number(minutes.field.value) });
+      }, 'Ativar emergência');
+      if (data.emergency?.active) emergency.append(button('Encerrar emergência', () => submit({ action: 'end-emergency' }), true));
+    }
+    nodes.push(emergency);
+    const history = card('Histórico de moderação', 'Últimos 100 registros deste grupo.');
+    const actionNames = { ban: 'Remoção de participante', mute: 'Mute aplicado', return: 'Retorno bloqueado', 'revoke-mute': 'Mute revogado', 'revoke-return': 'Retorno liberado', role: 'Cargo atualizado', 'remove-role': 'Cargo removido', block: 'Comando bloqueado', unblock: 'Comando liberado', emergency: 'Emergência ativada', 'end-emergency': 'Emergência encerrada', 'clear-mutes': 'Mutes revogados', 'mute-removal': 'Remoção por infração de mute', 'return-removal': 'Remoção por bloqueio de retorno', 'return-removed': 'Retorno removido', 'return-failed': 'Falha na remoção de retorno' };
+    const historyStatus = choice('Filtrar resultado', [['', 'Todos os resultados'], ['confirmed', 'Confirmados'], ['failed', 'Falhas']]);
+    const historyAction = choice('Filtrar ação', [['', 'Todas as ações'], ...[...new Set(data.history.map(e => e.action))].map(action => [action, actionNames[action] || 'Moderação'])]);
+    const events = el('div');
+    const renderHistory = () => {
+      events.replaceChildren();
+      const matches = data.history.filter(e => (!historyStatus.field.value || e.status === historyStatus.field.value) && (!historyAction.field.value || e.action === historyAction.field.value));
+      for (const event of matches) events.append(row(actionNames[event.action] || 'Moderação', [event.actor, event.target, event.reason, date(event.at)].filter(Boolean).join(' · '), badge(event.status === 'confirmed' ? 'Confirmada' : 'Falhou')));
+      if (!matches.length) noRows(events, 'Nenhuma ação neste filtro.');
+    };
+    historyStatus.field.addEventListener('change', renderHistory);
+    historyAction.field.addEventListener('change', renderHistory);
+    history.append(historyStatus.wrap, historyAction.wrap, events);
+    renderHistory();
+    nodes.push(history);
+    return nodes;
+  }
   async function renderActivity(signal) {
     const data = await request(group(state.id) + '/activity', { signal });
     const list = card('Participação individual', 'Ciclo: ' + date(data.week.inicio) + ' a ' + date(data.week.fim));
@@ -403,6 +525,44 @@
     if (!data.changes?.length) noRows(history, 'Ainda não há alterações registradas pelo painel.');
     return [node, history];
   }
+  async function mutateAgenda(endpoint,method,body,success){
+    if(state.busy)return;
+    const id=state.id;setBusy(true);message('Salvando agenda...');
+    try{
+      await request(group(id)+endpoint,{method,body,timeoutMs:45000});
+      if(state.id!==id)return;
+      await openSection('agenda',true);message(success,'success');
+    }catch(error){contextError(error);}finally{setBusy(false);}
+  }
+  async function mutateSeason(endpoint,method,body,success){
+    if(state.busy)return;const id=state.id;setBusy(true);message('Atualizando temporada...');
+    try{await request(group(id)+endpoint,{method,body});if(state.id!==id)return;await openSection('season',true);message(success,'success');}
+    catch(error){contextError(error);}finally{setBusy(false);}
+  }
+  async function mutateBoard(endpoint,method,body,success){
+    if(state.busy)return;const id=state.id,query=document.getElementById('board-search')?.value||'';setBusy(true);message('Atualizando mural...');
+    try{await request(group(id)+endpoint,{method,body});if(state.id!==id)return;await openSection('board',true,{query});message(success,'success');}catch(error){contextError(error);}finally{setBusy(false);}
+  }
+  async function renderReports(signal,days){
+    const id=state.id,period=[7,14,30].includes(Number(days))?Number(days):7;
+    const root=group(id)+'/reports';
+    const [data,templates]=await Promise.all([request(root+'?days='+period,{signal,timeoutMs:30000}),request(root+'/templates',{signal})]);
+    return window.TicoReportsUI.renderGroup(data,templates,{
+      change:next=>openSection('reports',false,{days:next}),
+      export:async selected=>{
+        if(state.busy)return;setBusy(true);message('Preparando relatório...');
+        try{const result=await request(root+'/export?days='+selected,{timeoutMs:30000});if(state.id!==id)return;
+          if(typeof result.csv!=='string'||!/^tico-relatorio-(?:7|14|30)-dias\.csv$/u.test(result.filename))throw Error('Arquivo de relatório inválido.');
+          const url=URL.createObjectURL(new Blob([result.csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download=result.filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);message('Relatório exportado.','success');
+        }catch(error){contextError(error);}finally{setBusy(false);}
+      },
+      apply:async body=>{
+        if(state.busy)return;setBusy(true);message('Aplicando modelo de configuração...');
+        try{await request(root+'/templates',{method:'POST',body});if(state.id!==id)return;await openSection('reports',true,{days:period});message('Modelo aplicado ao grupo.','success');}
+        catch(error){if(error.status===409){await openSection('reports',true,{days:period});message('A configuração mudou. Revise a nova prévia.','error');}else contextError(error);}finally{setBusy(false);}
+      }
+    });
+  }
   async function openSection(tab, force = false, options = {}) {
     if (!state.id || (state.busy && !force)) return;
     const generation = ++state.generation;
@@ -419,8 +579,13 @@
         const data = await request(group(state.id) + '/config', { signal: controller.signal });
         nodes = tab === 'security' ? renderSecurity(data) : renderSettings(data);
       } else if (tab === 'automation') nodes = await renderAutomation(controller.signal);
+      else if(tab==='season')nodes=window.TicoProgressUI.renderGroup(await request(group(state.id)+'/season'+(options.code?'?code='+encodeURIComponent(options.code):''),{signal:controller.signal}),mutateSeason,code=>openSection('season',false,{code}));
+      else if(tab==='board')nodes=window.TicoBoardUI.renderGroup(await request(group(state.id)+'/board',{signal:controller.signal}),mutateBoard,options.query||'');
+      else if (tab === 'agenda') nodes = window.TicoAgendaUI.renderGroup(await request(group(state.id) + '/agenda',{signal:controller.signal}),mutateAgenda);
+      else if (tab === 'moderation') nodes = await renderModeration(controller.signal);
       else if (tab === 'members') nodes = await loadMembers(controller.signal, options.page || 1, options.q || '');
       else if (tab === 'activity') nodes = await renderActivity(controller.signal);
+      else if(tab==='reports')nodes=await renderReports(controller.signal,options.days);
       else nodes = await renderAudit(controller.signal, options.page || 1);
       if (generation !== state.generation) return false;
       section.replaceChildren(...nodes);

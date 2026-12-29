@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="assets/css/shared/icons.css" />
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
   <link rel="stylesheet" href="assets/css/pages/suporte.css" />
+    <link rel="stylesheet" href="assets/css/pages/sticker-gallery.css" />
   <link rel="stylesheet" href="assets/css/pages/admin-platform.css?v=20261228-lote10" />
 </head>
 <body class="admin-platform">
@@ -87,7 +88,8 @@
         <a href="#grupos" class="nav-item" data-aba="grupos"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#users-round"></use></svg></span><span>Grupos</span></a>
         <a href="#cobranca" class="nav-item" data-aba="cobranca"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#wallet"></use></svg></span><span>Cobrança</span></a>
         <a href="#mensagens" class="nav-item" data-aba="mensagens"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg></span><span>Mensagens</span></a>
-        <a href="#suporte" class="nav-item" data-aba="suporte"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg></span><span>Suporte e feedback</span></a>
+        <a href="#figurinhas" class="nav-item" data-aba="figurinhas"><span class="nav-icon"><svg class="tico-icon" aria-hidden="true"><use href="/assets/icons/tico.svg#image"></use></svg></span><span>Moderação de figurinhas</span></a>
+          <a href="#suporte" class="nav-item" data-aba="suporte"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg></span><span>Suporte e feedback</span></a>
         <a href="#usuarios" class="nav-item" data-aba="usuarios"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg></span><span>Usuários</span></a>
         <a href="#economia" class="nav-item" data-aba="economia"><span class="nav-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#wallet"></use></svg></span><span>Economia</span></a>
 
@@ -131,7 +133,8 @@
         <button class="aba" data-aba="grupos"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#users-round"></use></svg> Grupos</button>
         <button class="aba" data-aba="cobranca"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#wallet"></use></svg> Cobrança</button>
         <button class="aba" data-aba="mensagens"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg> Mensagens</button>
-        <button class="aba" data-aba="suporte"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg> Suporte</button>
+        <button class="aba" data-aba="figurinhas">Figurinhas</button>
+          <button class="aba" data-aba="suporte"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#message-square"></use></svg> Suporte</button>
         <button class="aba" data-aba="warns"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#shield-alert"></use></svg> Advertências e bans</button>
         <button class="aba" data-aba="ppp"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#heart-handshake"></use></svg> Moderação PPP</button>
         <button class="aba" data-aba="usuarios"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/icons/tico.svg#user-round"></use></svg> Usuários</button>
@@ -351,7 +354,8 @@
       </section>
 
       <!-- ===== ABA: COBRANÇA ===== -->
-      <section id="aba-suporte" class="aba-conteudo hidden">
+      <section id="aba-figurinhas" class="aba-conteudo hidden"><header class="billing-heading"><div><h2>Moderação de figurinhas</h2><p>Revise publicações voluntárias e denúncias da galeria.</p></div></header><div id="sticker-review-admin"></div></section>
+        <section id="aba-suporte" class="aba-conteudo hidden">
         <div class="support" id="support-admin"></div>
       </section>
       <section id="aba-cobranca" class="aba-conteudo hidden billing-page">
@@ -1271,11 +1275,12 @@
 
   <script src="assets/js/core/icons.js" defer></script>
   <script src="assets/js/core/api-config.js?v=20261228-render-v2" defer></script>
-  <script src="assets/js/core/checkout-navigation.js?v=20261228-legal" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261229-progress" defer></script>
   <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
   <script src="assets/js/admin/inventory-catalog.js" defer></script>
   <script src="assets/js/suporte.js?v=20261228-privacy" defer></script>
+    <script src="assets/js/pages/sticker-gallery-admin.js" defer></script>
   <script src="assets/js/core/phone-display.js?v=1" defer></script>
-  <script src="./assets/js/pages/admin.js?v=20261228-phone-display" defer></script>
+  <script src="./assets/js/pages/admin.js?v=20261229-gallery" defer></script>
 </body>
 </html>

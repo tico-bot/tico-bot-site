@@ -541,6 +541,7 @@
       }
       $('perfil-nome').textContent   = nomePerfil || 'Sem nome';
       $('perfil-username').textContent = u.username ? '@' + u.username : '';
+      const titleChip=$('perfil-cosmetic-title');if(titleChip){titleChip.hidden=!u.cosmeticTitle;titleChip.textContent=u.cosmeticTitle?(u.cosmeticTitle.emoji||'')+' '+u.cosmeticTitle.name:'';}
       ownProfilePublicUrl = u.username
         ? 'usuario.html?u=' + encodeURIComponent(u.username)
         : u.profileId ? 'usuario.html?id=' + encodeURIComponent(u.profileId) : '';

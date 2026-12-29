@@ -22,7 +22,7 @@
 
   <script src="../assets/js/core/auth-pending.js"></script>
   <link rel="stylesheet" href="../assets/css/shared/auth-guard.css" />
-  <link rel="stylesheet" href="../assets/css/pages/games-lote8.css" />
+  <link rel="stylesheet" href="../assets/css/pages/games-lote8.css?v=20261229-community" />
 </head>
 <body data-tico-preload="account">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
@@ -63,7 +63,7 @@
         <h2>O que vamos jogar?</h2>
         <p>Selecione uma modalidade para continuar.</p>
       </div>
-      <span class="lobby-count">04 JOGOS</span>
+      <span class="lobby-count">04 JOGOS WEB</span>
     </div>
 
     <div class="game-filters" aria-label="Categorias de jogos"><button type="button" data-category="all" aria-pressed="true">Todos</button><button type="button" data-category="sorte" aria-pressed="false">Sorte</button><button type="button" data-category="corrida" aria-pressed="false">Corrida</button><button type="button" data-category="estrategia" aria-pressed="false">Estratégia</button></div>
@@ -129,6 +129,7 @@
       </a>
     </section>
 
+    <section class="community-lobby" aria-labelledby="community-games-title"><div class="lobby-heading"><div class="lobby-heading-copy"><span class="lobby-kicker">DENTRO DO WHATSAPP</span><h2 id="community-games-title">Jogos em comunidade</h2><p>Crie partidas no grupo, reúna amigos e dispute pontos recreativos. Sem apostas ou prêmios em Prata; disponíveis nos grupos com acesso completo.</p></div></div><div class="community-game-grid"><a class="community-game" href="../comandos.html?q=stop#command-heading"><span class="community-game-preview" aria-hidden="true">A · B · C</span><div><h3>Stop</h3><p>Letras e três categorias em rodadas de 90 segundos.</p></div><span class="community-game-command">/stop <span aria-hidden="true">↗</span></span></a><a class="community-game" href="../comandos.html?q=cacapalavras#command-heading"><span class="community-game-preview" aria-hidden="true">R I O</span><div><h3>Caça-palavras</h3><p>Encontre palavras e indique suas coordenadas no tabuleiro.</p></div><span class="community-game-command">/cacapalavras <span aria-hidden="true">↗</span></span></a><a class="community-game" href="../comandos.html?q=sudoku#command-heading"><span class="community-game-preview" aria-hidden="true">5 · 8</span><div><h3>Sudoku</h3><p>Preencha a grade em grupo, célula por célula.</p></div><span class="community-game-command">/sudoku <span aria-hidden="true">↗</span></span></a><a class="community-game" href="../comandos.html?q=historiacoletiva#command-heading"><span class="community-game-preview" aria-hidden="true">1 / 2 / 3</span><div><h3>História coletiva</h3><p>Vote nos próximos passos de uma aventura em três capítulos.</p></div><span class="community-game-command">/historiacoletiva <span aria-hidden="true">↗</span></span></a><a class="community-game" href="../comandos.html?q=torneio#command-heading"><span class="community-game-preview" aria-hidden="true">A B C D</span><div><h3>Torneio de quiz</h3><p>Cinco perguntas, respostas no privado e classificação ao final.</p></div><span class="community-game-command">/torneio <span aria-hidden="true">↗</span></span></a></div><p class="community-lobby-note">Cada partida tem código, limite de participantes e tempo definido. Consulte os comandos para jogar no WhatsApp.</p></section>
     <aside class="lobby-note">
       <span class="lobby-note-icon" aria-hidden="true"><svg class="tico-icon" viewBox="0 0 24 24" focusable="false"><use href="/assets/icons/tico.svg#info"></use></svg></span>
       <p>As apostas utilizam o saldo de Prata do grupo escolhido dentro de cada jogo. Faça login para começar.</p>
@@ -139,7 +140,7 @@
   <script src="../assets/js/core/api-config.js?v=20261228-render-v2" defer></script>
   <script src="../assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
   <script src="../assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
-  <script src="../assets/js/core/checkout-navigation.js?v=20261228-legal" defer></script>
+  <script src="../assets/js/core/checkout-navigation.js?v=20261229-progress" defer></script>
   <script src="../assets/js/core/auth-guard.js?v=20261228-privacy" defer></script>
   <script src="../assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
   <script src="../assets/js/pages/game-lobby.js" defer></script>

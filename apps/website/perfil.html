@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-platform.css?v=20261228-lote4" />
   <link rel="stylesheet" href="assets/css/shared/legal-acceptance.css?v=2" />
+  <link rel="stylesheet" href="assets/css/pages/progress.css" />
 </head>
 <body class="profile-body profile-community profile-community-own">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
@@ -89,6 +90,7 @@
         <div class="perfil-info profile-social-identity">
           <span class="profile-eyebrow">MEU PERFIL</span>
           <h2 id="perfil-nome">-</h2>
+          <span id="perfil-cosmetic-title" class="progress-title-chip" hidden></span>
           <p class="profile-own-username" id="perfil-username"></p>
           <div class="profile-social-metrics" aria-label="Estat&iacute;sticas sociais">
             <button type="button" data-own-connections="following" aria-label="Ver quem você segue">
@@ -370,6 +372,10 @@
       <a href="#progress-title"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#chart-column"></use></svg> <span><strong>Atividade e progresso</strong><small>Veja sua evolução</small></span></a>
       <a href="#secao-grupos"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#users-round"></use></svg> <span><strong>Meus grupos</strong><small>Participação no Tico</small></span></a>
       <a href="grupos.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#shield-check"></use></svg> <span><strong>Painel de grupos</strong><small>Grupos que você gerencia</small></span></a>
+      <a href="progresso.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#trophy"></use></svg> <span><strong>Meu progresso</strong><small>Conquistas, títulos e temporadas</small></span></a>
+      <a href="agenda.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#clock-3"></use></svg> <span><strong>Minha agenda</strong><small>Lembretes pessoais e compromissos</small></span></a>
+      <a href="galeria.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#image"></use></svg> <span><strong>Galeria de figurinhas</strong><small>Acervo, favoritos e pacotes</small></span></a>
+      <a href="studio.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#image"></use></svg> <span><strong>Tico Studio</strong><small>Crie figurinhas personalizadas</small></span></a>
       <a href="assinaturas.html"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#wallet"></use></svg> <span><strong>Assinaturas</strong><small>Planos e pagamentos</small></span></a>
     </nav>
     <div class="profile-dashboard-grid">
@@ -510,12 +516,12 @@
   <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
-  <script src="assets/js/core/checkout-navigation.js?v=20261228-legal" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261229-progress" defer></script>
   <script src="assets/js/core/auth-guard.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/phone-display.js?v=1" defer></script>
   <script src="assets/js/core/group-panel-api.js?v=20261228-integration" defer></script>
-  <script src="./assets/js/pages/profile.js?v=20261228-privacy" defer></script>
+  <script src="./assets/js/pages/profile.js?v=20261229-progress" defer></script>
   <script src="assets/js/pages/profile-privacy.js?v=1" defer></script>
   <script src="assets/js/core/legal-acceptance.js?v=2" defer></script>
   <script src="assets/js/pages/profile-legal.js?v=2" defer></script>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <meta name="robots" content="noindex, nofollow" />
+ <meta name="theme-color" content="#0d0d0d" />
+ <title>Minha agenda — Tico Bot</title>
+ <link rel="icon" href="favicon.png" />
+ <link rel="stylesheet" href="assets/css/shared/design-system.css" />
+ <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+ <link rel="stylesheet" href="assets/css/shared/icons.css" />
+ <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
+ <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
+ <link rel="stylesheet" href="assets/css/pages/group-panel.css" />
+ <link rel="stylesheet" href="assets/css/pages/agenda.css" />
+ <script src="assets/js/core/auth-pending.js"></script>
+ <script src="assets/js/core/api-config.js?v=20261228-render-v2" defer></script>
+ <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
+ <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
+ <script src="assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
+ <script src="assets/js/core/checkout-navigation.js?v=20261229-progress" defer></script>
+ <script src="assets/js/core/auth-guard.js?v=20261228-privacy" defer></script>
+ <script src="assets/js/core/icons.js" defer></script>
+ <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
+ <script src="assets/js/core/group-panel-api.js?v=20261229-studio" defer></script>
+ <script src="assets/js/core/agenda-ui.js" defer></script>
+ <script src="assets/js/pages/agenda.js" defer></script>
+</head>
+<body class="group-panel agenda-page" data-tico-preload="account">
+ <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+   <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__label">Ranking</span></a>
+   <a class="tico-floating-nav__item" href="perfil.html"><span class="tico-floating-nav__label">Perfil</span></a>
+   <a class="tico-floating-nav__item" href="buscar.html"><span class="tico-floating-nav__label">Buscar</span></a>
+   <a class="tico-floating-nav__item" href="ppp.html"><span class="tico-floating-nav__label">PPP</span></a>
+   <a class="tico-floating-nav__item" href="Jogos/cassino.html"><span class="tico-floating-nav__label">Jogos</span></a>
+   <a class="tico-floating-nav__item" href="admin.html" hidden><span class="tico-floating-nav__label">Admin</span></a>
+ </nav>
+ <header class="gp-topbar"><a class="gp-brand" href="index.html">Tico <span>Bot</span></a><a href="perfil.html" class="gp-back">Meu perfil</a></header>
+ <main class="gp-main agenda-main" id="conteudo">
+   <header class="agenda-hero">
+     <div><span class="agenda-eyebrow">TICO · AGENDA PESSOAL</span><h1>Organize seu tempo.<br /><span>O Tico te lembra.</span></h1><p>Agende seus compromissos e receba um lembrete na sua conversa privada com o Tico. O acesso é gratuito.</p><a href="grupos.html" class="gp-button gp-secondary">Agenda dos meus grupos ↗</a></div>
+     <div class="agenda-info"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#clock-3"></use></svg><h2>Só você recebe.</h2><p>Os lembretes pessoais nunca são publicados em grupos. Todos os horários utilizam o fuso de Brasília.</p><small>Se o envio não for confirmado, o Tico não o repetirá automaticamente.</small></div>
+   </header>
+   <div class="agenda-summary" id="agenda-summary" aria-live="polite"></div>
+   <div class="agenda-workspace">
+     <section class="gp-card" aria-labelledby="agenda-create-title">
+       <span class="agenda-eyebrow">NOVO LEMBRETE</span><h2 id="agenda-create-title">O que você precisa lembrar?</h2>
+       <form id="agenda-create" class="agenda-form">
+         <label class="agenda-field"><span class="gp-label">Lembrete</span><textarea class="gp-textarea" id="agenda-text" required maxlength="300" placeholder="Ex.: Estudar inglês"></textarea></label>
+         <label class="agenda-field"><span class="gp-label">Data e hora de Brasília</span><input class="gp-input" id="agenda-when" type="datetime-local" required /></label>
+         <label class="agenda-field"><span class="gp-label">Recorrência</span><select class="gp-select" data-native-select id="agenda-repeat"><option value="none">Sem repetição</option><option value="daily">Diariamente</option><option value="weekly">Semanalmente</option></select></label>
+         <label class="agenda-field" id="agenda-count-field" hidden><span class="gp-label">Quantidade de ocorrências</span><input class="gp-input" id="agenda-count" type="number" min="2" max="30" value="2" /></label>
+         <label class="agenda-consent"><input class="agenda-check" id="agenda-consent" type="checkbox" required /><span>Autorizo o envio deste lembrete ao meu WhatsApp privado.</span></label>
+         <button id="agenda-submit" class="gp-button" type="submit">Agendar lembrete</button>
+       </form>
+     </section>
+     <section class="gp-card" aria-labelledby="agenda-list-title">
+       <div class="agenda-event-head"><div><span class="agenda-eyebrow">SEUS COMPROMISSOS</span><h2 id="agenda-list-title">Meus lembretes</h2></div><button id="agenda-refresh" type="button" class="gp-button gp-secondary">Atualizar</button></div>
+       <label class="agenda-consent"><input class="agenda-check" type="checkbox" id="agenda-history" /><span>Incluir histórico recente</span></label>
+       <p id="agenda-status" role="status" aria-live="polite" class="gp-message">Carregando…</p>
+       <div id="agenda-list"></div>
+     </section>
+   </div>
+ </main>
+</body>
+</html>

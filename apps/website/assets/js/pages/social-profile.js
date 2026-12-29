@@ -171,6 +171,7 @@
     window.TicoSocialProfileUpdates?.clear();
     $('social-name').textContent = profile.name || profile.username || 'Participante';
     $('social-username').textContent = handle;
+    const titleChip=$('social-cosmetic-title');if(titleChip){const shown=!profile.locked&&(!profile.blockStatus||profile.blockStatus==='none')&&profile.cosmeticTitle;titleChip.hidden=!shown;titleChip.textContent=shown?(profile.cosmeticTitle.emoji||'')+' '+profile.cosmeticTitle.name:'';}
     const showBio = !profile.locked && (!profile.blockStatus || profile.blockStatus === 'none');
     $('social-bio').textContent = showBio ? (profile.bio || '') : '';
     $('social-bio').hidden = !showBio || !profile.bio;

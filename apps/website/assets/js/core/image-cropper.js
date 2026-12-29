@@ -86,8 +86,7 @@
     const height = bitmap.height * scale;
     const context = ui.context;
     context.clearRect(0, 0, SIZE, SIZE);
-    context.fillStyle = '#111';
-    context.fillRect(0, 0, SIZE, SIZE);
+    if (active.purpose !== 'sticker') {context.fillStyle = '#111';context.fillRect(0, 0, SIZE, SIZE);}
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
     context.drawImage(bitmap, (SIZE - width) / 2 + offsetX, (SIZE - height) / 2 + offsetY, width, height);
@@ -129,10 +128,11 @@
   function exportCrop() {
     if (!active || ui.confirm.disabled) return;
     ui.confirm.disabled = true;
+    const current = active;
     const outputCanvas = document.createElement('canvas');
     outputCanvas.width = OUTPUT_SIZE;
     outputCanvas.height = OUTPUT_SIZE;
-    const context = outputCanvas.getContext('2d', { alpha: false });
+    const context = outputCanvas.getContext('2d', { alpha: active.purpose === 'sticker' });
     if (!context) {
       ui.confirm.disabled = false;
       finish(null);
@@ -147,16 +147,17 @@
     context.imageSmoothingQuality = 'high';
     context.drawImage(active.bitmap, center - width / 2 + active.offsetX * factor, center - height / 2 + active.offsetY * factor, width, height);
     outputCanvas.toBlob(blob => {
+      if (active !== current) return;
       if (!blob) {
         ui.confirm.disabled = false;
         finish(null);
         return;
       }
       finish(blob);
-    }, 'image/webp', 0.88);
+    }, active.purpose === 'sticker' ? 'image/png' : 'image/webp', 0.88);
   }
 
-  async function open(file) {
+  async function open(file, options = {}) {
     if (!file || !String(file.type || '').startsWith('image/')) {
       throw new Error('Escolha um arquivo de imagem válido.');
     }
@@ -172,7 +173,11 @@
     elements.zoom.value = '1';
     elements.output.value = '100%';
     elements.confirm.disabled = false;
+    const purpose=options.purpose==='sticker'?'sticker':'profile';
+    elements.overlay.querySelector('.tico-image-cropper__eyebrow').textContent=purpose==='sticker'?'TICO STUDIO':'FOTO DE PERFIL';
+    elements.confirm.textContent=purpose==='sticker'?'Usar este recorte':'Usar esta foto';
     active = {
+      purpose,
       bitmap,
       zoom: 1,
       offsetX: 0,

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Meu progresso — Tico Bot</title>
+  <link rel="icon" href="favicon.png" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/pages/group-panel.css" />
+  <link rel="stylesheet" href="assets/css/pages/agenda.css" />
+  <link rel="stylesheet" href="assets/css/pages/progress.css" />
+  <script src="assets/js/core/auth-pending.js"></script>
+  <script src="assets/js/core/api-config.js?v=20261228-render-v2" defer></script>
+  <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261229-progress" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/icons.js" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/group-panel-api.js?v=20261229-studio" defer></script>
+  <script src="assets/js/core/agenda-ui.js" defer></script>
+  <script src="assets/js/core/progress-ui.js" defer></script>
+  <script src="assets/js/pages/progress.js" defer></script>
+</head>
+<body class="group-panel progress-page" data-tico-preload="account">
+ <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+  <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__label">Ranking</span></a>
+  <a class="tico-floating-nav__item" href="perfil.html"><span class="tico-floating-nav__label">Perfil</span></a>
+  <a class="tico-floating-nav__item" href="buscar.html"><span class="tico-floating-nav__label">Buscar</span></a>
+  <a class="tico-floating-nav__item" href="ppp.html"><span class="tico-floating-nav__label">PPP</span></a>
+  <a class="tico-floating-nav__item" href="Jogos/cassino.html"><span class="tico-floating-nav__label">Jogos</span></a>
+  <a class="tico-floating-nav__item" href="admin.html" hidden><span class="tico-floating-nav__label">Admin</span></a>
+ </nav>
+ <header class="gp-topbar"><a class="gp-brand" href="index.html">Tico <span>Bot</span></a><a class="gp-back" href="perfil.html">Meu perfil</a></header>
+ <main id="conteudo" class="gp-main progress-main">
+  <header class="agenda-hero progress-hero">
+   <div><span class="agenda-eyebrow">TICO · SUA TRAJETÓRIA</span><h1>Cada conquista<br /><span>conta uma história.</span></h1><p>Acompanhe seus objetivos, personalize seu perfil e participe voluntariamente das temporadas das suas comunidades.</p><a class="gp-button gp-secondary" href="#progress-achievements">Explorar conquistas ↓</a></div>
+   <aside class="agenda-info"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#trophy"></use></svg><h2>Seu progresso, sem atalhos.</h2><p>As conquistas refletem dados já registrados pelo Tico. Os títulos são exclusivamente cosméticos, sem bônus de Prata, XP ou itens.</p></aside>
+  </header>
+  <div id="progress-summary" class="agenda-summary" aria-live="polite"></div>
+  <p id="progress-status" class="gp-message" role="status" aria-live="polite">Consultando suas conquistas…</p>
+  <div class="progress-top-grid">
+   <article class="gp-card progress-panel"><span class="agenda-eyebrow">PRESENÇA DIÁRIA</span><h2>Meu diário</h2><p id="progress-streak-copy">Registre sua presença uma vez por dia no horário de Brasília.</p><div class="progress-streak-days" id="progress-streak"></div><button id="progress-check-in" type="button" class="gp-button">Registrar presença</button><small class="gp-note">Não concede recompensas econômicas.</small></article>
+   <article class="gp-card progress-panel"><span class="agenda-eyebrow">PERSONALIZAÇÃO</span><h2>Título equipado</h2><div class="progress-equipped" id="progress-title">Nenhum título</div><p>Escolha um título desbloqueado abaixo para exibir no perfil. Você pode retirá-lo quando quiser.</p><button class="gp-button gp-secondary" id="progress-title-remove" type="button" hidden>Retirar título</button></article>
+  </div>
+  <section class="gp-card" id="progress-achievements" aria-labelledby="progress-achievements-heading">
+   <div class="agenda-event-head"><div><span class="agenda-eyebrow">COLEÇÃO PESSOAL</span><h2 id="progress-achievements-heading">Conquistas e títulos</h2><p>Desbloqueie distintivos conforme sua atividade.</p></div><button class="gp-button gp-secondary" type="button" id="progress-refresh">Atualizar</button></div>
+   <div class="progress-filters">
+    <label class="agenda-field"><span class="gp-label">Pesquisar</span><input id="progress-search" class="gp-input" type="search" placeholder="Nome ou objetivo" maxlength="40" /></label>
+    <label class="agenda-field"><span class="gp-label">Categoria</span><select id="progress-category" class="gp-select" data-native-select><option value="">Todas</option><option value="atividade">Atividade</option><option value="experiencia">Experiência</option><option value="economia">Economia</option><option value="jogos">Jogos</option><option value="criaturas">Criaturas</option><option value="social">Social</option><option value="diario">Diário</option><option value="temporada">Temporadas</option></select></label>
+    <label class="agenda-field"><span class="gp-label">Situação</span><select id="progress-filter" class="gp-select" data-native-select><option value="">Todas</option><option value="unlocked">Desbloqueadas</option><option value="locked">Bloqueadas</option></select></label>
+   </div>
+   <div class="progress-achievement-grid" id="progress-grid"></div>
+  </section>
+  <section class="gp-card" aria-labelledby="progress-seasons-title">
+   <span class="agenda-eyebrow">COMPETIÇÃO VOLUNTÁRIA</span><h2 id="progress-seasons-title">Minhas temporadas</h2><p>As pontuações começam após sua adesão e não alteram os rankings originais do Tico.</p>
+   <p id="progress-season-status" role="status" aria-live="polite" class="gp-message">Consultando temporadas…</p>
+   <div id="progress-mine"></div>
+   <h3>Disponíveis nos meus grupos</h3><div id="progress-available"></div>
+   <div id="progress-season-detail" class="agenda-editor" tabindex="-1"></div>
+  </section>
+ </main>
+</body>
+</html>

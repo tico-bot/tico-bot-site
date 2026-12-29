@@ -12,7 +12,7 @@ const { format: formatPhone } = require('../apps/website/assets/js/core/phone-di
 const { assertPublishable, verifyArchive, copyPublishedArchives } = require('./legal-release.cjs');
 
 const ROOT_PAGES = [
-  'index.html', 'suporte.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html', 'grupos.html',
+  'index.html', 'suporte.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html', 'grupos.html', 'studio.html', 'galeria.html', 'agenda.html', 'progresso.html',
   'login.html', 'cadastro.html', 'recuperar.html', 'ticobox.html', 'perguntas.html',
   'cassino.html', 'corrida.html', 'tico.html', 'funcionalidades.html', 'comandos.html', 'planos.html', 'contratar.html', 'assinaturas.html',
   ...['juridico','termos','privacidade','politica-assinaturas','diretrizes','cookies','seguranca'].map(key=>ROUTES[key].href),

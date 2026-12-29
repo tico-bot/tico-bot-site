@@ -1,0 +1,8 @@
+/* Reuses group-panel and agenda components, with only board-specific layout. */
+.board-list{display:grid;gap:12px;min-width:0}.board-list .board-item{margin:0}.board-list:not(:empty){margin-top:16px}
+.board-item h4{color:var(--tico-text);font-size:1rem}.board-item .agenda-event-head p{white-space:normal;font-size:1rem;line-height:1.6;overflow-wrap:anywhere}
+.board-item .agenda-event-head .agenda-eyebrow{font-family:ui-monospace,monospace;font-size:.72rem;overflow-wrap:anywhere}
+.board-item .agenda-editor{padding-bottom:0}.board-item .agenda-actions .gp-button{min-height:40px}
+.board-item .agenda-meta{margin-top:10px}.board-item .agenda-event-head .gp-badge{flex:0 1 auto}
+.board-list .gp-note{margin:0}.board-item .gp-textarea{min-height:92px}
+@media(max-width:520px){.board-item .agenda-actions{align-items:stretch}.board-item .agenda-actions .gp-button{flex:1 1 135px}.board-item .agenda-event-head{flex-wrap:wrap}}

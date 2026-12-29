@@ -114,7 +114,7 @@ const fixture = (publishedLegalManifest) => {
   const failures=[];let count=0;
   const legalPages=['juridico.html','termos.html','privacidade.html','politica-assinaturas.html','diretrizes.html','cookies.html','seguranca.html'];
   const publicPages=new Set([...legalPages,...pages.filter(p=>p.startsWith('legal/versions/')),'403.html','404.html','500.html','503.html','tico.html','funcionalidades.html','comandos.html','planos.html','perguntas.html','login.html','cadastro.html','recuperar.html','admin.html','usuario.html']);
-  const protectedPages=new Set(['index.html','perfil.html','buscar.html','ppp.html','grupos.html','ticobox.html','Jogos/cassino.html','Jogos/corrida.html','Jogos/minas.html','Jogos/slots.html','Jogos/cara-ou-coroa.html','assinaturas.html','contratar.html','suporte.html','cassino.html','corrida.html']);
+  const protectedPages=new Set(['index.html','perfil.html','buscar.html','ppp.html','grupos.html','ticobox.html','studio.html','galeria.html','agenda.html','progresso.html','Jogos/cassino.html','Jogos/corrida.html','Jogos/minas.html','Jogos/slots.html','Jogos/cara-ou-coroa.html','assinaturas.html','contratar.html','suporte.html','cassino.html','corrida.html']);
   for(const width of [1440,390,320]){
     await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
     await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});

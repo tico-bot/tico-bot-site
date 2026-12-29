@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.join(__dirname,'..');
 const SITE = path.join(ROOT,'apps/website');
-const { normalizeCommandCatalog,searchCatalog,fold,pageOf,PAGE_SIZE } = require('../apps/website/assets/js/pages/command-catalog.js');
+const { normalizeCommandCatalog,searchCatalog,fold,pageOf,PAGE_SIZE,formatCatalogSource } = require('../apps/website/assets/js/pages/command-catalog.js');
 const { liveURL,readPublicCatalog } = require('../apps/website/assets/js/pages/commercial-plans.js');
 const fixture = {
   schemaVersion:1,prefix:'/',
@@ -50,6 +50,18 @@ test('validação recusa contrato inválido e ignora propriedades privadas/desco
   const safe=mutate(v=>{v.privateKey='private';v.commands[0].secret='secret';});
   assert.equal(safe.privateKey,undefined);
   assert.equal(safe.commands[0].secret,undefined);
+});
+test('preserva totais publicados e aceita a API anterior sem resumo',()=>{
+  assert.equal(data.counts,null);
+  const withCounts=structuredClone(fixture);
+  withCounts.counts={primaryCommands:3,aliases:2,totalNames:5,documentedActions:4,categories:2,privateKey:'private'};
+  assert.deepEqual(normalizeCommandCatalog(withCounts).counts,{primaryCommands:3,aliases:2,totalNames:5,documentedActions:4,categories:2});
+  const normalized=normalizeCommandCatalog(withCounts);
+  assert.match(formatCatalogSource(normalized,'offline'),/5 comandos e atalhos/);
+  assert.match(formatCatalogSource(normalized,'live'),/4 ações documentadas/);
+  assert.doesNotMatch(formatCatalogSource(data,'offline'),/comandos e atalhos/);
+  withCounts.counts.totalNames=999;
+  assert.equal(normalizeCommandCatalog(withCounts),null);
 });
 test('busca translitera acentos, aceita prefixo, atalhos, exemplos, descrição e categoria',()=>{
   assert.equal(fold('NÍVEL'),'nivel');
@@ -101,6 +113,8 @@ test('o snapshot publicado é compatível com a interface e preserva todas as va
   assert.equal(normalized.commands.length,raw.commands.length);
   assert.equal(new Set(normalized.commands.map(c=>c.id)).size,normalized.commands.length);
   assert.deepEqual(new Set(normalized.categories.map(c=>c.id)),new Set(raw.categories.map(c=>c.id)));
+  assert.deepEqual(normalized.counts,raw.counts);
+  assert.equal(normalized.counts.documentedActions,normalized.commands.length);
 });
 test('exemplos com campos de preenchimento são identificados como modelos',()=>{
   const source=fs.readFileSync(path.join(SITE,'assets/js/pages/command-catalog.js'),'utf8');

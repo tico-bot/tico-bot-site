@@ -44,7 +44,18 @@
         context:item.context,permission:item.permission,access:item.access,notes:[...(item.notes ?? [])],
       });
     }
-    return {schemaVersion:1,prefix:'/',categories,commands};
+    // Resumo opcional para aceitar respostas de versões anteriores da API.
+    const rawCounts=raw.counts;
+    let counts=null;
+    if(rawCounts!=null){
+      const fields=['primaryCommands','aliases','totalNames','documentedActions','categories'];
+      if(!fields.every(key=>Number.isSafeInteger(rawCounts[key])&&rawCounts[key]>=0)||
+          rawCounts.primaryCommands>commands.length||rawCounts.totalNames!==rawCounts.primaryCommands+rawCounts.aliases||
+          rawCounts.documentedActions!==commands.length||rawCounts.categories!==categories.length||
+          rawCounts.totalNames>commands.length*61) return null;
+      counts=Object.fromEntries(fields.map(key=>[key,rawCounts[key]]));
+    }
+    return {schemaVersion:1,prefix:'/',categories,commands,counts};
   }
 
   function fold(value) {
@@ -149,6 +160,13 @@
     return card;
   }
 
+  function formatCatalogSource(data,kind) {
+    const origin=kind==='live'?'Documentação oficial consultada agora.':
+      kind==='offline'?'Documentação da publicação · consulta ao vivo indisponível.':'Documentação da publicação.';
+    const totals=data?.counts;
+    return totals ? origin+' '+totals.totalNames.toLocaleString('pt-BR')+' comandos e atalhos · '+totals.documentedActions.toLocaleString('pt-BR')+' ações documentadas.' : origin;
+  }
+
   async function init(win) {
     const doc=win.document, list=doc.getElementById('command-list');
     if(!list)return;
@@ -162,6 +180,8 @@
     const pagination=doc.getElementById('command-pagination'), label=doc.getElementById('command-page-label');
     const publicCatalog=win.TicoPublicCatalog || win.TicoCommercialPlans;
     let catalog=null, page=1, loading=false;
+    const initialQuery=new URLSearchParams(win.location.search).get('q');
+    if(initialQuery&&initialQuery.length<=80)controls.query.value=initialQuery;
     const setEnabled=enabled=>{for(const control of Object.values(controls)) control.disabled=!enabled; clear.disabled=!enabled;};
     const filters=()=>Object.fromEntries(Object.entries(controls).map(([name,node])=>[name,node.value]));
     const render=()=>{
@@ -195,7 +215,7 @@
       controls.category.replaceChildren(...options);
       controls.category.value=catalog.categories.some(c=>c.id===previous)?previous:'';
       setEnabled(true);for(const [name,control] of Object.entries(controls)){if(name!=='query')win.TicoCustomSelects?.refresh(control);}render();
-      source.textContent=kind==='live'?'Documentação oficial consultada agora.':'Documentação da publicação.';
+      source.textContent=formatCatalogSource(data,kind);
     };
     const load=async()=>{
       if(loading)return;
@@ -210,13 +230,13 @@
         const url=publicCatalog.liveURL(win,'commands');
         const current=url?await publicCatalog.readPublicCatalog(fetchFn,url,normalizeCommandCatalog):null;
         if(current)show(current,'live');
-        else if(catalog)source.textContent='Documentação da publicação · consulta ao vivo indisponível.';
+        else if(catalog)source.textContent=formatCatalogSource(catalog,'offline');
         else{
           source.textContent='Não foi possível carregar o catálogo.';
           count.textContent='';error.hidden=false;pagination.hidden=true;
         }
       }catch{
-        if(catalog) source.textContent='Documentação da publicação · consulta ao vivo indisponível.';
+        if(catalog) source.textContent=formatCatalogSource(catalog,'offline');
         else {source.textContent='Não foi possível carregar o catálogo.';error.hidden=false;}
       }finally{loading=false;}
     };
@@ -233,7 +253,7 @@
     await load();
   }
 
-  const exported={normalizeCommandCatalog,fold,searchCatalog,pageOf,PAGE_SIZE};
+  const exported={normalizeCommandCatalog,fold,searchCatalog,pageOf,PAGE_SIZE,formatCatalogSource};
   if(typeof module==='object'&&module.exports)module.exports=exported;
   else if(root?.document){root.TicoCommandCatalog=Object.freeze(exported);init(root);}
 })(typeof window!=='undefined'?window:null);

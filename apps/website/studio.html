@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Tico Studio — Crie suas figurinhas</title>
+  <link rel="icon" href="favicon.png" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/pages/community.css?v=20261228-lote3" />
+  <link rel="stylesheet" href="assets/css/shared/image-cropper.css" />
+  <link rel="stylesheet" href="assets/css/pages/studio.css" />
+  <script src="assets/js/core/auth-pending.js"></script>
+  <script src="assets/js/core/api-config.js?v=20261228-render-v2" defer></script>
+  <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261229-progress" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/icons.js" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/group-panel-api.js?v=20261229-studio" defer></script>
+  <script src="assets/js/core/image-cropper.js?v=20261229-studio" defer></script>
+  <script src="assets/js/pages/studio.js?v=20261229-gallery" defer></script>
+</head>
+<body class="community-page studio-page" data-tico-preload="account">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+    <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__label">Ranking</span></a>
+    <a class="tico-floating-nav__item" href="perfil.html"><span class="tico-floating-nav__label">Perfil</span></a>
+    <a class="tico-floating-nav__item" href="buscar.html"><span class="tico-floating-nav__label">Buscar</span></a>
+    <a class="tico-floating-nav__item" href="ppp.html"><span class="tico-floating-nav__label">PPP</span></a>
+    <a class="tico-floating-nav__item" href="Jogos/cassino.html"><span class="tico-floating-nav__label">Jogos</span></a>
+    <a class="tico-floating-nav__item" href="admin.html" hidden><span class="tico-floating-nav__label">Admin</span></a>
+  </nav>
+  <header class="top-nav studio-top">
+    <div class="nav-inner">
+      <div class="tico-brand-group"><a class="nav-brand" href="index.html" aria-label="Tico Bot, início"><span class="nav-brand-name">Tico Bot</span></a></div>
+      <a class="tico-ui-button studio-back" href="galeria.html">Minha galeria</a>
+    </div>
+  </header>
+  <main id="conteudo" class="studio-main">
+    <header class="studio-hero">
+      <div><span class="studio-kicker">TICO STUDIO · ESTÚDIO DE FIGURINHAS</span>
+        <h1>Uma figurinha.<br /><span>Do seu jeito.</span></h1>
+        <p>Transforme fotos, GIFs e vídeos em figurinhas para o WhatsApp. Escolha o trecho, personalize a imagem e adicione som.</p>
+      </div>
+      <div class="studio-hero-info"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#image"></use></svg>
+        <strong>Seu espaço de criação</strong><span>Prévia privada · Até 25 segundos de som · Sem publicação automática</span>
+      </div>
+    </header>
+    <div class="studio-workspace">
+      <form id="studio-form" class="studio-editor" aria-label="Editor de figurinhas">
+        <section class="studio-card" aria-labelledby="visual-title">
+          <div class="studio-step"><span>01</span><div><h2 id="visual-title">Escolha a mídia</h2><p>Foto, GIF ou vídeo. Você também pode criar apenas com texto.</p></div></div>
+          <label class="studio-drop" id="visual-drop" for="studio-visual">
+            <svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#image"></use></svg>
+            <strong>Selecionar arquivo</strong><span>JPEG, PNG, WebP, GIF, MP4 ou WebM · até 8 MB</span>
+            <input id="studio-visual" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" />
+          </label>
+          <div class="studio-file-row" id="visual-file-row" hidden><span id="visual-file-name"></span><button type="button" class="tico-ui-button" id="studio-remove-visual">Remover</button></div>
+          <div class="studio-source" id="studio-source" hidden>
+            <img id="source-image" alt="Mídia selecionada" hidden />
+            <video id="source-video" controls muted playsinline preload="metadata" hidden></video>
+          </div>
+          <button type="button" class="tico-ui-button" id="studio-crop" hidden>Ajustar enquadramento</button>
+          <fieldset id="visual-timeline" class="studio-timeline" hidden>
+            <legend>Trecho da animação</legend><p id="visual-duration" class="studio-muted">Escolha o início e o fim em segundos.</p>
+            <div class="studio-range-wrap"><label for="visual-start-range">Início</label><input id="visual-start-range" type="range" min="0" max="35" step=".05" value="0" /></div>
+            <div class="studio-range-wrap"><label for="visual-end-range">Fim</label><input id="visual-end-range" type="range" min="0" max="35" step=".05" value="10" /></div>
+            <div class="studio-fields two"><label>De (s)<input id="visual-start" type="number" min="0" max="35" step=".05" value="0" /></label><label>Até (s)<input id="visual-end" type="number" min=".25" max="35" step=".05" value="10" /></label></div>
+            <div class="studio-time-info"><span id="visual-length">10 s</span><button type="button" id="visual-play" class="tico-ui-button" hidden>Reproduzir trecho</button></div>
+          </fieldset>
+        </section>
+        <section class="studio-card" aria-labelledby="appearance-title">
+          <div class="studio-step"><span>02</span><div><h2 id="appearance-title">Personalize</h2><p>Defina o formato e dê um toque seu à figurinha.</p></div></div>
+          <div class="studio-fields two">
+            <label>Enquadramento<select id="studio-fit"><option value="contain">Imagem inteira</option><option value="cover">Preencher o quadro</option><option value="fill">Esticar</option></select></label>
+            <label>Formato<select id="studio-shape"><option value="square">Quadrado</option><option value="circle">Circular</option></select></label>
+          </div>
+          <label class="studio-check"><input type="checkbox" id="studio-border" /><span>Adicionar borda branca</span></label>
+          <label class="studio-check"><input type="checkbox" id="studio-bg" /><span>Remover fundo da foto <small>Somente imagens estáticas</small></span></label>
+          <label class="studio-field">Texto opcional<textarea id="studio-text" maxlength="100" rows="2" placeholder="Escreva uma frase ou legenda..."></textarea><small id="studio-text-count">0 / 100</small></label>
+        </section>
+        <section class="studio-card" aria-labelledby="audio-title">
+          <div class="studio-step"><span>03</span><div><h2 id="audio-title">Adicione som</h2><p>A figurinha sonora usa o próprio vídeo ou um áudio separado.</p></div></div>
+          <div class="studio-fields two">
+            <label>Modo<select id="studio-mode"><option value="silent">Sem som · até 10 s</option><option value="sa">Sonora · 10 s (/sa)</option><option value="sa15">Sonora · 15 s (/sa15)</option><option value="sa20">Sonora · 20 s (/sa20)</option><option value="sa25">Sonora · 25 s (/sa25)</option></select></label>
+            <label>Fonte do áudio<select id="studio-sound" disabled><option value="none">Sem áudio</option><option value="video">Som do vídeo</option><option value="file">Arquivo de áudio</option></select></label>
+          </div>
+          <div id="audio-upload" hidden>
+            <label class="studio-drop audio" for="studio-audio"><strong>Selecionar áudio</strong><span>MP3, OGG, WAV, M4A ou WebM · até 5 MB</span><input id="studio-audio" type="file" accept="audio/*,video/mp4,video/webm" /></label>
+            <span id="audio-file-name" class="studio-muted"></span><audio id="source-audio" controls preload="metadata" hidden></audio>
+            <fieldset id="audio-timeline" class="studio-timeline" hidden><legend>Trecho do áudio</legend>
+              <div class="studio-range-wrap"><label for="audio-start-range">Início</label><input id="audio-start-range" type="range" min="0" max="35" step=".05" value="0" /></div>
+              <div class="studio-range-wrap"><label for="audio-end-range">Fim</label><input id="audio-end-range" type="range" min="0" max="35" step=".05" value="10" /></div>
+              <div class="studio-fields two"><label>De (s)<input id="audio-start" type="number" min="0" max="35" step=".05" value="0" /></label><label>Até (s)<input id="audio-end" type="number" min=".25" max="35" step=".05" value="10" /></label></div>
+              <p class="studio-muted" id="audio-length">Se usar vídeo com áudio separado, escolha trechos de mesma duração.</p>
+            </fieldset>
+          </div>
+        </section>
+        <section class="studio-card studio-create">
+          <label class="studio-check"><input type="checkbox" id="studio-rights" required /><span>Confirmo que tenho autorização para usar esta mídia e <a href="diretrizes.html" target="_blank" rel="noopener">conheço as diretrizes</a>.</span></label>
+          <div class="studio-actions"><button class="tico-ui-button tico-ui-button--primary" id="studio-render" type="submit">Gerar figurinha</button><button type="button" class="tico-ui-button" id="studio-cancel" hidden>Cancelar</button><button type="button" class="tico-ui-button" id="studio-reset">Limpar editor</button></div>
+          <p class="studio-muted">Seus arquivos são processados no Tico. A prévia expira após cinco minutos e não entra em uma galeria pública.</p>
+        </section>
+      </form>
+      <aside class="studio-preview" aria-labelledby="preview-title">
+        <div class="studio-card studio-preview-card">
+          <div class="studio-preview-head"><div><span class="studio-kicker">RESULTADO</span><h2 id="preview-title">Sua figurinha</h2></div><span id="preview-badge" class="studio-pill">Rascunho</span></div>
+          <div id="studio-stage" class="studio-stage">
+            <div id="preview-empty" class="studio-placeholder"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#image"></use></svg><strong>Crie sua primeira figurinha</strong><span>O resultado aparece aqui.</span></div>
+            <img id="preview-image" alt="Prévia da figurinha criada" hidden />
+            <div id="preview-processing" class="studio-busy" hidden><span class="studio-spinner" aria-hidden="true"></span><strong>Preparando a figurinha...</strong><span>Vídeos longos podem demorar um pouco.</span></div>
+          </div>
+          <audio id="preview-audio" controls preload="metadata" hidden></audio>
+          <p id="preview-meta" class="studio-muted">Formato WebP · limite de 1 MB</p>
+          <div id="preview-delivery" hidden class="studio-delivery">
+            <h3>Receber no WhatsApp</h3><p>Escolha o destino e confirme o envio.</p>
+            <label class="studio-field">Destino<select id="studio-destination"><option value="private">Meu privado com o Tico</option><option value="group">Um grupo que administro</option></select></label>
+            <label id="studio-group-field" class="studio-field" hidden>Grupo<select id="studio-group"><option value="">Selecione um grupo</option></select></label>
+            <button class="tico-ui-button tico-ui-button--primary" type="button" id="studio-send">Enviar figurinha</button>
+            <a class="tico-ui-button" id="studio-download" download="tico-figurinha.webp" hidden>Baixar WebP</a>
+            <small class="studio-muted">O som é anexado pelo Tico no WhatsApp; o download WebP contém apenas a imagem ou animação.</small>
+          </div>
+          <form id="studio-library" class="studio-delivery" hidden>
+            <h3>Guardar no acervo</h3><p>Salve a criação para encontrar e reutilizar depois. Nada é publicado automaticamente.</p>
+            <label class="studio-field">Nome<input id="studio-library-name" required pattern="[a-z0-9_-]{1,20}" maxlength="20" placeholder="ex: bom-dia" /></label>
+            <label class="studio-field">Categoria (opcional)<input id="studio-library-category" pattern="[a-z0-9_-]{0,20}" maxlength="20" placeholder="ex: reacoes" /></label>
+            <label class="studio-field">Acervo<select data-native-select id="studio-library-scope"><option value="personal">Meu acervo privado</option><option value="group">Pacote de um grupo que administro</option></select></label>
+            <label id="studio-library-group-field" class="studio-field" hidden>Grupo<select data-native-select id="studio-library-group"><option value="">Selecione um grupo</option></select></label>
+            <label class="studio-check"><input id="studio-library-rights" type="checkbox" required /> Tenho autorização para guardar esta mídia no acervo selecionado.</label>
+            <button class="tico-ui-button" type="submit" id="studio-library-save">Guardar figurinha</button><a href="galeria.html" class="tico-ui-button">Abrir galeria</a>
+          </form>
+          <p id="studio-status" role="status" aria-live="polite" class="studio-status">Escolha seus arquivos para começar.</p>
+        </div>
+        <div class="studio-guide studio-card">
+          <span class="studio-kicker">DIRETO NO CHAT</span><h3>Prefere usar o WhatsApp?</h3><p>Responda a um vídeo com um dos comandos de recorte.</p>
+          <div class="studio-code"><code>/s 00:02-00:07</code><code>/sa15 00:05-00:20</code></div><a href="comandos.html">Consultar comandos →</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

@@ -26,3 +26,15 @@ button:disabled { cursor:wait; opacity:.6; }
 }
 @media(max-width:520px) { .casino-hero { flex-direction:column; align-items:flex-start; gap:16px; } .casino-hero-mark { display:none; } .casino-hero-copy h1 { font-size:40px; overflow-wrap:anywhere; } }
 body { min-width:0; margin:0; } .top-nav { max-width:100%; box-sizing:border-box; }
+
+/* Community games are WhatsApp guides, not web casino links. */
+.community-lobby { margin-top:48px; }
+.community-game-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:14px; }
+.community-game { min-width:0; display:grid; grid-template-rows:auto 1fr auto; gap:15px; padding:21px; border:1px solid var(--tico-ui-border); background:var(--tico-ui-surface); color:var(--tico-ui-text); border-radius:18px; text-decoration:none; transition:transform .2s,border-color .2s; }
+.community-game:hover { transform:translateY(-3px); border-color:var(--tico-accent-border); }
+.community-game-preview { display:grid; place-content:center; min-height:56px; border-radius:12px; background:var(--tico-accent-soft); color:var(--tico-accent); font:700 19px/1.2 "IBM Plex Mono",monospace; letter-spacing:.05em; }
+.community-game h3 { margin:0 0 8px; font-size:19px; letter-spacing:-.025em; }
+.community-game p,.community-lobby-note { color:var(--tico-ui-muted,#aaa); font-size:14px; line-height:1.6; margin:0; }
+.community-game-command { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:14px; border-top:1px solid var(--tico-ui-border); font:600 13px/1.4 "IBM Plex Mono",monospace; color:var(--tico-accent); overflow-wrap:anywhere; }
+.community-lobby-note { margin-top:16px; }
+@media(max-width:520px){.community-lobby{margin-top:30px}.community-game{padding:16px}.community-lobby .lobby-heading{margin-bottom:16px}}

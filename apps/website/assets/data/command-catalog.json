@@ -447,6 +447,142 @@
       "access": "free-group"
     },
     {
+      "id": "diario",
+      "command": "diario",
+      "aliases": [],
+      "category": "tools",
+      "description": "Registra presença diária para títulos cosméticos, sem Prata ou XP.",
+      "usage": "/diario",
+      "examples": [
+        "/diario"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "conquistas",
+      "command": "conquistas",
+      "aliases": [],
+      "category": "tools",
+      "description": "Consulta suas conquistas e progresso a partir dos dados existentes.",
+      "usage": "/conquistas [página]",
+      "examples": [
+        "/conquistas 1"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "titulo",
+      "command": "titulo",
+      "aliases": [
+        "titulos"
+      ],
+      "category": "tools",
+      "description": "Consulta títulos cosméticos desbloqueados.",
+      "usage": "/titulo lista",
+      "examples": [
+        "/titulo lista"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "titulo-tools",
+      "command": "titulo",
+      "aliases": [],
+      "category": "tools",
+      "description": "Exibe um título desbloqueado no perfil.",
+      "usage": "/titulo equipar <código>",
+      "examples": [
+        "/titulo equipar tagarela"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "titulo-remover",
+      "command": "titulo",
+      "aliases": [],
+      "category": "tools",
+      "description": "Retira o título do perfil.",
+      "usage": "/titulo remover",
+      "examples": [
+        "/titulo remover"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "lembrete",
+      "command": "lembrete",
+      "aliases": [],
+      "category": "tools",
+      "description": "Agenda um lembrete na conversa atual.",
+      "usage": "/lembrete <tempo> <texto>",
+      "examples": [
+        "/lembrete 30m Reunião"
+      ],
+      "context": "both",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "lembrete-tools",
+      "command": "lembrete",
+      "aliases": [
+        "lembretes"
+      ],
+      "category": "tools",
+      "description": "Consulta seus lembretes desta conversa.",
+      "usage": "/lembrete lista",
+      "examples": [
+        "/lembrete lista"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "lembrete-cancelar-codigo",
+      "command": "lembrete",
+      "aliases": [],
+      "category": "tools",
+      "description": "Cancela um lembrete próprio da conversa.",
+      "usage": "/lembrete cancelar <código>",
+      "examples": [
+        "/lembrete cancelar abc12345"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "lembrete-em-data-texto",
+      "command": "lembrete",
+      "aliases": [],
+      "category": "tools",
+      "description": "Agenda um lembrete em data e hora de Brasília.",
+      "usage": "/lembrete em <data | texto>",
+      "examples": [
+        "/lembrete em 2027-01-01 10:00 | Estudar"
+      ],
+      "context": "both",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
       "id": "cep",
       "command": "cep",
       "aliases": [],
@@ -839,6 +975,23 @@
       ]
     },
     {
+      "id": "s-stickers",
+      "command": "s",
+      "aliases": [],
+      "category": "stickers",
+      "description": "Cria uma figurinha a partir do trecho selecionado do vídeo, sem acelerar.",
+      "usage": "/s <início-fim>",
+      "examples": [
+        "/s 00:02-00:07"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "free-group",
+      "notes": [
+        "Envie ou responda a um vídeo cujo trecho esteja dentro do limite do modo."
+      ]
+    },
+    {
       "id": "roubarfig",
       "command": "roubarfig",
       "aliases": [],
@@ -1119,6 +1272,57 @@
       "access": "free-group"
     },
     {
+      "id": "sa-stickers",
+      "command": "sa",
+      "aliases": [],
+      "category": "stickers",
+      "description": "Cria uma figurinha a partir do trecho selecionado do vídeo, sem acelerar.",
+      "usage": "/sa <início-fim>",
+      "examples": [
+        "/sa 00:02-00:07"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "free-group",
+      "notes": [
+        "Envie ou responda a um vídeo cujo trecho esteja dentro do limite do modo."
+      ]
+    },
+    {
+      "id": "sa15",
+      "command": "sa15",
+      "aliases": [],
+      "category": "stickers",
+      "description": "Cria figurinha sonora de até 15 segundos, sem acelerar nem cortar.",
+      "usage": "/sa15",
+      "examples": [
+        "/sa15"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Envie ou responda a um vídeo com áudio de até 15 segundos."
+      ]
+    },
+    {
+      "id": "sa15-stickers",
+      "command": "sa15",
+      "aliases": [],
+      "category": "stickers",
+      "description": "Cria uma figurinha a partir do trecho selecionado do vídeo, sem acelerar.",
+      "usage": "/sa15 <início-fim>",
+      "examples": [
+        "/sa15 00:02-00:07"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Envie ou responda a um vídeo cujo trecho esteja dentro do limite do modo."
+      ]
+    },
+    {
       "id": "sa20",
       "command": "sa20",
       "aliases": [],
@@ -1133,6 +1337,23 @@
       "access": "group-plan"
     },
     {
+      "id": "sa20-stickers",
+      "command": "sa20",
+      "aliases": [],
+      "category": "stickers",
+      "description": "Cria uma figurinha a partir do trecho selecionado do vídeo, sem acelerar.",
+      "usage": "/sa20 <início-fim>",
+      "examples": [
+        "/sa20 00:02-00:07"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Envie ou responda a um vídeo cujo trecho esteja dentro do limite do modo."
+      ]
+    },
+    {
       "id": "sa25",
       "command": "sa25",
       "aliases": [],
@@ -1145,6 +1366,23 @@
       "context": "both",
       "permission": "everyone",
       "access": "group-plan"
+    },
+    {
+      "id": "sa25-stickers",
+      "command": "sa25",
+      "aliases": [],
+      "category": "stickers",
+      "description": "Cria uma figurinha a partir do trecho selecionado do vídeo, sem acelerar.",
+      "usage": "/sa25 <início-fim>",
+      "examples": [
+        "/sa25 00:02-00:07"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Envie ou responda a um vídeo cujo trecho esteja dentro do limite do modo."
+      ]
     },
     {
       "id": "sahd",
@@ -4228,6 +4466,611 @@
       "access": "group-plan",
       "notes": [
         "Disponibilidade conforme o ambiente e as condições do recurso.",
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "stop",
+      "command": "stop",
+      "aliases": [],
+      "category": "games",
+      "description": "Stop de três categorias com vocabulário próprio.",
+      "usage": "/stop [ajuda/status]",
+      "examples": [
+        "/stop ajuda"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "stop-games",
+      "command": "stop",
+      "aliases": [],
+      "category": "games",
+      "description": "Abre uma partida de stop no grupo.",
+      "usage": "/stop criar",
+      "examples": [
+        "/stop criar"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "stop-entrar-codigo",
+      "command": "stop",
+      "aliases": [],
+      "category": "games",
+      "description": "Entra na partida antes do início.",
+      "usage": "/stop entrar <código>",
+      "examples": [
+        "/stop entrar abc12345"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "stop-iniciar-codigo",
+      "command": "stop",
+      "aliases": [],
+      "category": "games",
+      "description": "Inicia a partida como organizador ou administrador.",
+      "usage": "/stop iniciar <código>",
+      "examples": [
+        "/stop iniciar abc12345"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "stop-config",
+      "command": "stop",
+      "aliases": [],
+      "category": "games",
+      "description": "Registra a resposta em conversa privada com o Tico, usando o código e a rodada do grupo.",
+      "usage": "/stop responder <código> <rodada> <resposta>",
+      "examples": [
+        "/stop responder abc12345 1 animal | fruta | objeto"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "stop-avancar-codigo-rodada",
+      "command": "stop",
+      "aliases": [],
+      "category": "games",
+      "description": "Encerra a rodada após o prazo.",
+      "usage": "/stop avançar <código> <rodada>",
+      "examples": [
+        "/stop avançar abc12345 1"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "stop-sair-codigo",
+      "command": "stop",
+      "aliases": [],
+      "category": "games",
+      "description": "Retira participação e pontuação.",
+      "usage": "/stop sair <código>",
+      "examples": [
+        "/stop sair abc12345"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "stop-cancelar-codigo-confirmar",
+      "command": "stop",
+      "aliases": [],
+      "category": "games",
+      "description": "Cancela a partida como organizador ou administrador.",
+      "usage": "/stop cancelar <código> confirmar",
+      "examples": [
+        "/stop cancelar abc12345 confirmar"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "cacapalavras",
+      "command": "cacapalavras",
+      "aliases": [],
+      "category": "games",
+      "description": "Caça-palavras em uma grade de nove por nove.",
+      "usage": "/cacapalavras [ajuda/status]",
+      "examples": [
+        "/cacapalavras ajuda"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "cacapalavras-games",
+      "command": "cacapalavras",
+      "aliases": [],
+      "category": "games",
+      "description": "Abre uma partida de cacapalavras no grupo.",
+      "usage": "/cacapalavras criar",
+      "examples": [
+        "/cacapalavras criar"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "cacapalavras-entrar-codigo",
+      "command": "cacapalavras",
+      "aliases": [],
+      "category": "games",
+      "description": "Entra na partida antes do início.",
+      "usage": "/cacapalavras entrar <código>",
+      "examples": [
+        "/cacapalavras entrar abc12345"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "cacapalavras-iniciar-codigo",
+      "command": "cacapalavras",
+      "aliases": [],
+      "category": "games",
+      "description": "Inicia a partida como organizador ou administrador.",
+      "usage": "/cacapalavras iniciar <código>",
+      "examples": [
+        "/cacapalavras iniciar abc12345"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "cacapalavras-config",
+      "command": "cacapalavras",
+      "aliases": [],
+      "category": "games",
+      "description": "Registra a jogada da rodada informada.",
+      "usage": "/cacapalavras responder <código> <rodada> <resposta>",
+      "examples": [
+        "/cacapalavras responder abc12345 1 RIO 1 1 1 3"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "cacapalavras-avancar-codigo-rodada",
+      "command": "cacapalavras",
+      "aliases": [],
+      "category": "games",
+      "description": "Encerra a rodada após o prazo.",
+      "usage": "/cacapalavras avançar <código> <rodada>",
+      "examples": [
+        "/cacapalavras avançar abc12345 1"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "cacapalavras-sair-codigo",
+      "command": "cacapalavras",
+      "aliases": [],
+      "category": "games",
+      "description": "Retira participação e pontuação.",
+      "usage": "/cacapalavras sair <código>",
+      "examples": [
+        "/cacapalavras sair abc12345"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "cacapalavras-cancelar-codigo-confirmar",
+      "command": "cacapalavras",
+      "aliases": [],
+      "category": "games",
+      "description": "Cancela a partida como organizador ou administrador.",
+      "usage": "/cacapalavras cancelar <código> confirmar",
+      "examples": [
+        "/cacapalavras cancelar abc12345 confirmar"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "sudoku",
+      "command": "sudoku",
+      "aliases": [],
+      "category": "games",
+      "description": "Sudoku cooperativo de nove por nove.",
+      "usage": "/sudoku [ajuda/status]",
+      "examples": [
+        "/sudoku ajuda"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "sudoku-games",
+      "command": "sudoku",
+      "aliases": [],
+      "category": "games",
+      "description": "Abre uma partida de sudoku no grupo.",
+      "usage": "/sudoku criar",
+      "examples": [
+        "/sudoku criar"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "sudoku-entrar-codigo",
+      "command": "sudoku",
+      "aliases": [],
+      "category": "games",
+      "description": "Entra na partida antes do início.",
+      "usage": "/sudoku entrar <código>",
+      "examples": [
+        "/sudoku entrar abc12345"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "sudoku-iniciar-codigo",
+      "command": "sudoku",
+      "aliases": [],
+      "category": "games",
+      "description": "Inicia a partida como organizador ou administrador.",
+      "usage": "/sudoku iniciar <código>",
+      "examples": [
+        "/sudoku iniciar abc12345"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "sudoku-config",
+      "command": "sudoku",
+      "aliases": [],
+      "category": "games",
+      "description": "Registra a jogada da rodada informada.",
+      "usage": "/sudoku responder <código> <rodada> <resposta>",
+      "examples": [
+        "/sudoku responder abc12345 1 1 3 4"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "sudoku-avancar-codigo-rodada",
+      "command": "sudoku",
+      "aliases": [],
+      "category": "games",
+      "description": "Encerra a rodada após o prazo.",
+      "usage": "/sudoku avançar <código> <rodada>",
+      "examples": [
+        "/sudoku avançar abc12345 1"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "sudoku-sair-codigo",
+      "command": "sudoku",
+      "aliases": [],
+      "category": "games",
+      "description": "Retira participação e pontuação.",
+      "usage": "/sudoku sair <código>",
+      "examples": [
+        "/sudoku sair abc12345"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "sudoku-cancelar-codigo-confirmar",
+      "command": "sudoku",
+      "aliases": [],
+      "category": "games",
+      "description": "Cancela a partida como organizador ou administrador.",
+      "usage": "/sudoku cancelar <código> confirmar",
+      "examples": [
+        "/sudoku cancelar abc12345 confirmar"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "historiacoletiva",
+      "command": "historiacoletiva",
+      "aliases": [],
+      "category": "games",
+      "description": "Aventura coletiva com escolhas por votação.",
+      "usage": "/historiacoletiva [ajuda/status]",
+      "examples": [
+        "/historiacoletiva ajuda"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "historiacoletiva-games",
+      "command": "historiacoletiva",
+      "aliases": [],
+      "category": "games",
+      "description": "Abre uma partida de historiacoletiva no grupo.",
+      "usage": "/historiacoletiva criar",
+      "examples": [
+        "/historiacoletiva criar"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "historiacoletiva-entrar-codigo",
+      "command": "historiacoletiva",
+      "aliases": [],
+      "category": "games",
+      "description": "Entra na partida antes do início.",
+      "usage": "/historiacoletiva entrar <código>",
+      "examples": [
+        "/historiacoletiva entrar abc12345"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "historiacoletiva-iniciar-codigo",
+      "command": "historiacoletiva",
+      "aliases": [],
+      "category": "games",
+      "description": "Inicia a partida como organizador ou administrador.",
+      "usage": "/historiacoletiva iniciar <código>",
+      "examples": [
+        "/historiacoletiva iniciar abc12345"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "historiacoletiva-config",
+      "command": "historiacoletiva",
+      "aliases": [],
+      "category": "games",
+      "description": "Registra a resposta em conversa privada com o Tico, usando o código e a rodada do grupo.",
+      "usage": "/historiacoletiva responder <código> <rodada> <resposta>",
+      "examples": [
+        "/historiacoletiva responder abc12345 1 1"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "historiacoletiva-avancar-codigo-rodada",
+      "command": "historiacoletiva",
+      "aliases": [],
+      "category": "games",
+      "description": "Encerra a rodada após o prazo.",
+      "usage": "/historiacoletiva avançar <código> <rodada>",
+      "examples": [
+        "/historiacoletiva avançar abc12345 1"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "historiacoletiva-sair-codigo",
+      "command": "historiacoletiva",
+      "aliases": [],
+      "category": "games",
+      "description": "Retira participação e pontuação.",
+      "usage": "/historiacoletiva sair <código>",
+      "examples": [
+        "/historiacoletiva sair abc12345"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "historiacoletiva-cancelar-codigo-confirmar",
+      "command": "historiacoletiva",
+      "aliases": [],
+      "category": "games",
+      "description": "Cancela a partida como organizador ou administrador.",
+      "usage": "/historiacoletiva cancelar <código> confirmar",
+      "examples": [
+        "/historiacoletiva cancelar abc12345 confirmar"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "torneio",
+      "command": "torneio",
+      "aliases": [],
+      "category": "games",
+      "description": "Torneio de cinco perguntas do banco de quiz.",
+      "usage": "/torneio [ajuda/status]",
+      "examples": [
+        "/torneio ajuda"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "torneio-games",
+      "command": "torneio",
+      "aliases": [],
+      "category": "games",
+      "description": "Abre uma partida de torneio no grupo.",
+      "usage": "/torneio criar",
+      "examples": [
+        "/torneio criar"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "torneio-entrar-codigo",
+      "command": "torneio",
+      "aliases": [],
+      "category": "games",
+      "description": "Entra na partida antes do início.",
+      "usage": "/torneio entrar <código>",
+      "examples": [
+        "/torneio entrar abc12345"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "torneio-iniciar-codigo",
+      "command": "torneio",
+      "aliases": [],
+      "category": "games",
+      "description": "Inicia a partida como organizador ou administrador.",
+      "usage": "/torneio iniciar <código>",
+      "examples": [
+        "/torneio iniciar abc12345"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "torneio-config",
+      "command": "torneio",
+      "aliases": [],
+      "category": "games",
+      "description": "Registra a resposta em conversa privada com o Tico, usando o código e a rodada do grupo.",
+      "usage": "/torneio responder <código> <rodada> <resposta>",
+      "examples": [
+        "/torneio responder abc12345 1 A"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "torneio-avancar-codigo-rodada",
+      "command": "torneio",
+      "aliases": [],
+      "category": "games",
+      "description": "Encerra a rodada após o prazo.",
+      "usage": "/torneio avançar <código> <rodada>",
+      "examples": [
+        "/torneio avançar abc12345 1"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "torneio-sair-codigo",
+      "command": "torneio",
+      "aliases": [],
+      "category": "games",
+      "description": "Retira participação e pontuação.",
+      "usage": "/torneio sair <código>",
+      "examples": [
+        "/torneio sair abc12345"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "torneio-cancelar-codigo-confirmar",
+      "command": "torneio",
+      "aliases": [],
+      "category": "games",
+      "description": "Cancela a partida como organizador ou administrador.",
+      "usage": "/torneio cancelar <código> confirmar",
+      "examples": [
+        "/torneio cancelar abc12345 confirmar"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
         "As permissões são verificadas pelo Tico no momento de executar."
       ]
     },
@@ -8428,7 +9271,7 @@
       "command": "enquete",
       "aliases": [],
       "category": "group",
-      "description": "Cria enquete no grupo.",
+      "description": "Cria enquete nativa com acompanhamento persistente por 24 horas.",
       "usage": "/enquete <pergunta|opção1|opção2>",
       "examples": [
         "/enquete Qual cor? | Azul | Verde"
@@ -8438,6 +9281,554 @@
       "access": "group-plan",
       "notes": [
         "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "enquete-group",
+      "command": "enquete",
+      "aliases": [],
+      "category": "group",
+      "description": "Consulta as enquetes acompanhadas nesta conversa.",
+      "usage": "/enquete lista",
+      "examples": [
+        "/enquete lista"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "enquete-resultado-codigo",
+      "command": "enquete",
+      "aliases": [],
+      "category": "group",
+      "description": "Consulta a contagem de votos registrada.",
+      "usage": "/enquete resultado <código>",
+      "examples": [
+        "/enquete resultado abc12345"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "enquete-fechar-codigo",
+      "command": "enquete",
+      "aliases": [],
+      "category": "group",
+      "description": "Encerra apenas a contagem do Tico, não a enquete nativa.",
+      "usage": "/enquete fechar <código>",
+      "examples": [
+        "/enquete fechar abc12345"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "evento",
+      "command": "evento",
+      "aliases": [
+        "eventos"
+      ],
+      "category": "group",
+      "description": "Consulta os próximos eventos do grupo.",
+      "usage": "/evento [lista]",
+      "examples": [
+        "/evento lista"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "evento-group",
+      "command": "evento",
+      "aliases": [],
+      "category": "group",
+      "description": "Cria um evento no grupo no fuso de Brasília.",
+      "usage": "/evento criar <data | título>",
+      "examples": [
+        "/evento criar 2027-01-01 19:00 | Reunião"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias."
+      ]
+    },
+    {
+      "id": "evento-config",
+      "command": "evento",
+      "aliases": [],
+      "category": "group",
+      "description": "Confirma presença e permite optar por lembrete privado.",
+      "usage": "/evento confirmar <código> [lembrete]",
+      "examples": [
+        "/evento confirmar abc12345 lembrete"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "evento-sair-codigo",
+      "command": "evento",
+      "aliases": [],
+      "category": "group",
+      "description": "Retira sua confirmação de presença.",
+      "usage": "/evento sair <código>",
+      "examples": [
+        "/evento sair abc12345"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "evento-nao-codigo",
+      "command": "evento",
+      "aliases": [],
+      "category": "group",
+      "description": "Registra que não participará do evento.",
+      "usage": "/evento nao <código>",
+      "examples": [
+        "/evento nao abc12345"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "evento-cancelar-codigo",
+      "command": "evento",
+      "aliases": [],
+      "category": "group",
+      "description": "Cancela um evento e suas repetições.",
+      "usage": "/evento cancelar <código>",
+      "examples": [
+        "/evento cancelar abc12345"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias."
+      ]
+    },
+    {
+      "id": "evento-remarcar-codigo-data-confirmar",
+      "command": "evento",
+      "aliases": [],
+      "category": "group",
+      "description": "Remarca o evento e redefine presenças.",
+      "usage": "/evento remarcar <código | data | confirmar>",
+      "examples": [
+        "/evento remarcar abc12345 | 2027-01-02 19:00 | confirmar"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias."
+      ]
+    },
+    {
+      "id": "mural",
+      "command": "mural",
+      "aliases": [],
+      "category": "group",
+      "description": "Consulta destaques e sugestões voluntárias deste grupo.",
+      "usage": "/mural [listar/ajuda]",
+      "examples": [
+        "/mural listar"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "mural-config",
+      "command": "mural",
+      "aliases": [],
+      "category": "group",
+      "description": "Ativa ou desativa destaques; desativar retira conteúdos existentes.",
+      "usage": "/mural configurar destaques <on/off>",
+      "examples": [
+        "/mural configurar destaques on"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias."
+      ]
+    },
+    {
+      "id": "mural-configurar-sugestoes-on-off",
+      "command": "mural",
+      "aliases": [],
+      "category": "group",
+      "description": "Ativa ou desativa sugestões coletivas.",
+      "usage": "/mural configurar sugestoes <on/off>",
+      "examples": [
+        "/mural configurar sugestoes on"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias."
+      ]
+    },
+    {
+      "id": "mural-configurar-limiar-2-20",
+      "command": "mural",
+      "aliases": [],
+      "category": "group",
+      "description": "Define quantas reações distintas são necessárias para publicar.",
+      "usage": "/mural configurar limiar <2-20>",
+      "examples": [
+        "/mural configurar limiar 3"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias."
+      ]
+    },
+    {
+      "id": "mural-group",
+      "command": "mural",
+      "aliases": [],
+      "category": "group",
+      "description": "Consulta itens autorizados e denúncias para revisão.",
+      "usage": "/mural revisar",
+      "examples": [
+        "/mural revisar"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias."
+      ]
+    },
+    {
+      "id": "mural-denunciar-codigo-motivo",
+      "command": "mural",
+      "aliases": [],
+      "category": "group",
+      "description": "Denuncia um item do próprio grupo.",
+      "usage": "/mural denunciar <código> <motivo>",
+      "examples": [
+        "/mural denunciar <código> privacy"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "mural-remover-codigo-confirmar",
+      "command": "mural",
+      "aliases": [],
+      "category": "group",
+      "description": "Remove um conteúdo do mural.",
+      "usage": "/mural remover <código> confirmar",
+      "examples": [
+        "/mural remover <código> confirmar"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "mural-restaurar-codigo-confirmar",
+      "command": "mural",
+      "aliases": [],
+      "category": "group",
+      "description": "Encerra revisão e restaura item elegível.",
+      "usage": "/mural restaurar <código> confirmar",
+      "examples": [
+        "/mural restaurar <código> confirmar"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "destaque",
+      "command": "destaque",
+      "aliases": [],
+      "category": "group",
+      "description": "Consulta destaques; indique mensagens com reação de estrela.",
+      "usage": "/destaque [listar/ajuda]",
+      "examples": [
+        "/destaque listar"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "destaque-config",
+      "command": "destaque",
+      "aliases": [],
+      "category": "group",
+      "description": "Autoriza a publicação respondendo à própria mensagem de texto original.",
+      "usage": "/destaque publicar confirmar",
+      "examples": [
+        "/destaque publicar confirmar"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "destaque-group",
+      "command": "destaque",
+      "aliases": [],
+      "category": "group",
+      "description": "Revoga a autorização de um destaque próprio no grupo ou no privado.",
+      "usage": "/destaque retirar <código>",
+      "examples": [
+        "/destaque retirar abc123def456"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "free-group"
+    },
+    {
+      "id": "sugestaogrupo",
+      "command": "sugestaogrupo",
+      "aliases": [],
+      "category": "group",
+      "description": "Consulta ideias da comunidade, sem abrir chamado privado de suporte.",
+      "usage": "/sugestaogrupo [listar/ajuda]",
+      "examples": [
+        "/sugestaogrupo listar"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "sugestaogrupo-config",
+      "command": "sugestaogrupo",
+      "aliases": [],
+      "category": "group",
+      "description": "Compartilha uma sugestão voluntariamente com os membros do grupo.",
+      "usage": "/sugestaogrupo criar confirmar <texto>",
+      "examples": [
+        "/sugestaogrupo criar confirmar Organizar uma noite de jogos."
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "sugestaogrupo-group",
+      "command": "sugestaogrupo",
+      "aliases": [],
+      "category": "group",
+      "description": "Apoia uma sugestão de outro membro.",
+      "usage": "/sugestaogrupo votar <código>",
+      "examples": [
+        "/sugestaogrupo votar <código>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "sugestaogrupo-desvotar-codigo",
+      "command": "sugestaogrupo",
+      "aliases": [],
+      "category": "group",
+      "description": "Retira seu voto da sugestão.",
+      "usage": "/sugestaogrupo desvotar <código>",
+      "examples": [
+        "/sugestaogrupo desvotar <código>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "sugestaogrupo-retirar-codigo",
+      "command": "sugestaogrupo",
+      "aliases": [],
+      "category": "group",
+      "description": "Retira uma sugestão própria no grupo ou no privado.",
+      "usage": "/sugestaogrupo retirar <código>",
+      "examples": [
+        "/sugestaogrupo retirar abc123def456"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "free-group"
+    },
+    {
+      "id": "sugestaogrupo-aceitar-codigo-motivo",
+      "command": "sugestaogrupo",
+      "aliases": [],
+      "category": "group",
+      "description": "Registra a decisão de aceitar uma ideia coletiva.",
+      "usage": "/sugestaogrupo aceitar <código> [motivo]",
+      "examples": [
+        "/sugestaogrupo aceitar <código>"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "sugestaogrupo-recusar-codigo-motivo",
+      "command": "sugestaogrupo",
+      "aliases": [],
+      "category": "group",
+      "description": "Registra a decisão de recusar uma ideia coletiva.",
+      "usage": "/sugestaogrupo recusar <código> [motivo]",
+      "examples": [
+        "/sugestaogrupo recusar <código>"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "temporada",
+      "command": "temporada",
+      "aliases": [
+        "temporadas"
+      ],
+      "category": "group",
+      "description": "Consulta a classificação e os destaques da temporada do grupo.",
+      "usage": "/temporada [ranking]",
+      "examples": [
+        "/temporada ranking"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "temporada-group",
+      "command": "temporada",
+      "aliases": [],
+      "category": "group",
+      "description": "Inicia competição cosmética por tempo determinado.",
+      "usage": "/temporada criar <7/14/30 | nome>",
+      "examples": [
+        "/temporada criar 14 | Comunidade ativa"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias."
+      ]
+    },
+    {
+      "id": "temporada-entrar-codigo",
+      "command": "temporada",
+      "aliases": [],
+      "category": "group",
+      "description": "Opta por participar da temporada e aparecer no ranking.",
+      "usage": "/temporada entrar [código]",
+      "examples": [
+        "/temporada entrar abc12345"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "temporada-sair-codigo",
+      "command": "temporada",
+      "aliases": [],
+      "category": "group",
+      "description": "Retira a participação e a pontuação da temporada.",
+      "usage": "/temporada sair [código]",
+      "examples": [
+        "/temporada sair abc12345"
+      ],
+      "context": "group",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "As permissões são verificadas pelo Tico no momento de executar."
+      ]
+    },
+    {
+      "id": "temporada-config",
+      "command": "temporada",
+      "aliases": [],
+      "category": "group",
+      "description": "Cancela temporada sem conceder títulos finais.",
+      "usage": "/temporada cancelar <código> confirmar",
+      "examples": [
+        "/temporada cancelar abc12345 confirmar"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias."
       ]
     },
     {
@@ -9105,5 +10496,12 @@
         "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
       ]
     }
-  ]
+  ],
+  "counts": {
+    "primaryCommands": 533,
+    "aliases": 135,
+    "totalNames": 668,
+    "documentedActions": 611,
+    "categories": 15
+  }
 }

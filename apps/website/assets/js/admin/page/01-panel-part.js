@@ -243,9 +243,9 @@
     });
 
     /* ===== NAVEGAÇÃO ===== */
-    const ABAS_VALIDAS = ['dashboard', 'grupos', 'cobranca', 'suporte', 'mensagens', 'warns', 'ppp', 'usuarios', 'economia', 'logs', 'contas'];
+    const ABAS_VALIDAS = ['dashboard', 'grupos', 'cobranca', 'suporte', 'figurinhas', 'mensagens', 'warns', 'ppp', 'usuarios', 'economia', 'logs', 'contas'];
 const titulosAbas  = {
-  dashboard: 'Visão geral', grupos: 'Grupos', cobranca: 'Cobrança', suporte: 'Suporte e feedback', mensagens: 'Mensagens',
+  dashboard: 'Visão geral', grupos: 'Grupos', cobranca: 'Cobrança', suporte: 'Suporte e feedback', figurinhas: 'Moderação de figurinhas', mensagens: 'Mensagens',
   warns: 'Warns / Bans', ppp: 'Moderação PPP', usuarios: 'Usuários', economia: 'Economia', logs: 'Logs', contas: 'Contas'
 };
 
@@ -268,6 +268,7 @@ const titulosAbas  = {
       fecharSidebar();
 
       if (aba === 'suporte') window.abrirSuporteAdmin(adminHeaders);
+      if (aba === 'figurinhas') window.abrirGaleriaAdmin?.(adminHeaders);
       if (aba === 'cobranca') carregarPainelCobranca();
       if (aba === 'economia') carregarEconomia();
       if (aba === 'logs')     carregarLogs();

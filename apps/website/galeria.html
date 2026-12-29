@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Galeria de figurinhas — Tico Bot</title>
+  <link rel="icon" href="favicon.png" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/pages/community.css?v=20261228-lote3" />
+  <link rel="stylesheet" href="assets/css/pages/sticker-gallery.css" />
+  <script src="assets/js/core/auth-pending.js"></script>
+  <script src="assets/js/core/api-config.js?v=20261228-render-v2" defer></script>
+  <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261228-integration" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261229-progress" defer></script>
+  <script src="assets/js/core/auth-guard.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/icons.js" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/group-panel-api.js?v=20261229-studio" defer></script>
+  <script src="assets/js/pages/sticker-gallery.js" defer></script>
+</head>
+<body class="community-page sticker-gallery-page" data-tico-preload="account">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
+    <a class="tico-floating-nav__item" href="index.html"><span class="tico-floating-nav__label">Ranking</span></a>
+    <a class="tico-floating-nav__item" href="perfil.html"><span class="tico-floating-nav__label">Perfil</span></a>
+    <a class="tico-floating-nav__item" href="buscar.html"><span class="tico-floating-nav__label">Buscar</span></a>
+    <a class="tico-floating-nav__item" href="ppp.html"><span class="tico-floating-nav__label">PPP</span></a>
+    <a class="tico-floating-nav__item" href="Jogos/cassino.html"><span class="tico-floating-nav__label">Jogos</span></a>
+    <a class="tico-floating-nav__item" href="admin.html" hidden><span class="tico-floating-nav__label">Admin</span></a>
+  </nav>
+  <header class="top-nav"><div class="nav-inner"><div class="tico-brand-group"><a class="nav-brand" href="index.html" aria-label="Tico Bot, início"><span class="nav-brand-name">Tico Bot</span></a></div><a class="tico-ui-button" href="studio.html">Tico Studio</a></div></header>
+  <main id="conteudo" class="gallery-main">
+    <header class="gallery-hero">
+      <div><span class="gallery-kicker">TICO STUDIO · FIGURINHAS</span><h1>Todas as suas<br /><span>criações em um lugar.</span></h1><p>Organize seu acervo, explore figurinhas da comunidade e encontre os pacotes dos seus grupos.</p><a class="tico-ui-button tico-ui-button--primary" href="studio.html">Criar figurinha <span aria-hidden="true">↗</span></a></div>
+      <aside class="gallery-intro"><div class="gallery-intro-icon"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#image"></use></svg></div><h2>Do seu jeito, com privacidade.</h2><p>Seu acervo é privado por padrão. Você escolhe o que envia para revisão da galeria comunitária. As criações guardadas permanecem no acervo até você removê-las. Consulte os detalhes de privacidade e direitos do conteúdo na <a href="privacidade.html">Política de Privacidade</a> e nos <a href="termos.html">Termos de Uso</a>.</p></aside>
+    </header>
+    <section class="gallery-panel" aria-labelledby="gallery-title">
+      <div class="gallery-panel-head"><div><span class="gallery-kicker">ACERVO</span><h2 id="gallery-title">Minhas figurinhas</h2><p id="gallery-subtitle">Criações guardadas por você.</p></div><span id="gallery-total" class="gallery-pill" aria-live="polite">— figurinhas</span></div>
+      <div class="gallery-tabs" role="tablist" aria-label="Acervos">
+        <button type="button" role="tab" id="tab-mine" aria-selected="true" aria-controls="gallery-content" data-tab="mine">Minhas</button>
+        <button type="button" role="tab" id="tab-favorites" aria-selected="false" aria-controls="gallery-content" data-tab="favorites">Favoritas</button>
+        <button type="button" role="tab" id="tab-public" aria-selected="false" aria-controls="gallery-content" data-tab="public">Comunidade</button>
+        <button type="button" role="tab" id="tab-group" aria-selected="false" aria-controls="gallery-content" data-tab="group">Grupos</button>
+      </div>
+      <div id="gallery-content" role="tabpanel" aria-labelledby="tab-mine">
+        <div id="gallery-group-field" hidden><label class="gallery-field">Grupo<select data-native-select id="gallery-group"><option value="">Selecione um grupo</option></select></label><p id="gallery-group-note">Acesso conforme suas permissões no WhatsApp.</p></div>
+        <form class="gallery-filters" id="gallery-filters">
+          <label class="gallery-field gallery-search">Pesquisar<input id="gallery-search" placeholder="Nome, categoria ou código" type="search" maxlength="24" autocomplete="off" /></label>
+          <label class="gallery-field">Categoria<input id="gallery-category" placeholder="Todas" maxlength="20" /></label>
+          <label class="gallery-field">Áudio<select data-native-select id="gallery-sound"><option value="">Todos</option><option value="yes">Com áudio</option><option value="no">Sem áudio</option></select></label>
+          <label class="gallery-field">Ordenar<select data-native-select id="gallery-sort"><option value="recent">Mais recentes</option><option value="popular">Mais utilizadas</option></select></label>
+          <button class="tico-ui-button" type="submit">Buscar</button>
+        </form>
+        <p id="gallery-status" class="gallery-status" role="status" aria-live="polite">Carregando acervo...</p>
+        <div class="gallery-grid" id="gallery-grid"></div>
+        <div class="gallery-pagination" id="gallery-pagination" hidden><button class="tico-ui-button" id="gallery-prev" type="button">Anterior</button><span id="gallery-page"></span><button class="tico-ui-button" id="gallery-next" type="button">Próxima</button></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="gallery-dialog" class="gallery-dialog" aria-labelledby="gallery-detail-name">
+    <div class="gallery-dialog-head"><div><span class="gallery-kicker">FIGURINHA</span><h2 id="gallery-detail-name">Detalhes</h2></div><button type="button" class="tico-ui-button" id="gallery-close" aria-label="Fechar detalhes">Fechar</button></div>
+    <div class="gallery-dialog-layout">
+      <div><div class="gallery-art gallery-detail-art"><img id="gallery-detail-image" alt="Prévia da figurinha" hidden /></div><audio id="gallery-detail-audio" controls preload="metadata" hidden></audio></div>
+      <div class="gallery-detail-controls"><p id="gallery-detail-meta"></p><p id="gallery-detail-review" hidden></p><div id="gallery-detail-actions"></div>
+        <form id="gallery-edit" hidden><label class="gallery-field">Nome<input id="gallery-edit-name" required pattern="[a-z0-9_-]{1,20}" maxlength="20" /></label><label class="gallery-field">Categoria<input id="gallery-edit-category" pattern="[a-z0-9_-]{0,20}" maxlength="20" /></label><button type="submit" class="tico-ui-button">Salvar alterações</button></form>
+        <form id="gallery-report" hidden><label class="gallery-field">Motivo<select data-native-select id="gallery-report-reason"><option value="rights">Direitos autorais</option><option value="privacy">Privacidade</option><option value="abuse">Conteúdo impróprio</option><option value="other">Outro motivo</option></select></label><button type="submit" class="tico-ui-button">Confirmar denúncia</button></form>
+        <p id="gallery-detail-status" class="gallery-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
