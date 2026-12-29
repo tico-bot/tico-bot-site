@@ -241,7 +241,11 @@
       'yuri22': 'assets/images/pets/yuri22.jpg',
     });
 
-    function renderPet(pet) {
+    function renderPet(pet, creatureMode=false) {
+      if(creatureMode){
+        const title=$('pet-title');if(title)title.textContent='Companheiro de Teralume';
+        const empty=$('pet-vazio');if(empty){empty.querySelector('p').textContent='Você ainda não tem um companheiro.';empty.querySelector('span').textContent='Use !menucriaturas em um grupo para começar.';}
+      }
       const card = $('pet-card');
       if (!card) return;
 
@@ -256,7 +260,7 @@
       const tipoPet = typeof pet.type === 'string' ? pet.type.trim().toLowerCase() : '';
       // Usa apenas caminhos de imagens predefinidos para não transformar o campo
       // `type` do MongoDB em um caminho arbitrário controlado por dados do usuário.
-      const imagemPet = PET_IMAGE_MAP[tipoPet] || null;
+      const imagemPet = creatureMode?null:(PET_IMAGE_MAP[tipoPet] || null);
       const raridade = typeof pet.rarity === 'string' && pet.rarity.trim()
         ? pet.rarity.trim()
         : 'Comum';
@@ -285,7 +289,7 @@
           <div class="pet-avatar" style="border-color:${cor};box-shadow:0 0 18px ${cor}33;">
             ${imagemPet
               ? `<img src="${imagemPet}" alt="${escapeHtml(nomePet)}" loading="lazy" decoding="async" />`
-              : '<span aria-hidden="true">🐾</span>'}
+              : (creatureMode?'<span aria-hidden="true">🐉</span>':'<span aria-hidden="true">🐾</span>')}
           </div>
           <div class="pet-info">
             <div class="pet-nome">${escapeHtml(nomePet)}</div>
@@ -296,8 +300,8 @@
               <span class="pet-nivel">Nível ${nivelPet}</span>
             </div>
             <div class="pet-barras">
-              ${barraHtml('❤️ Vida', pet.energy ?? 100, 100, '#ff6482')}
-              ${barraHtml('🍖 Fome', pet.fullness ?? 100, 100, '#ffd060')}
+              ${barraHtml('❤️ Vida', (creatureMode?pet.health:pet.energy) ?? 100, 100, '#ff6482')}
+              ${barraHtml(creatureMode?'🍖 Saciedade':'🍖 Fome', pet.fullness ?? 100, 100, '#ffd060')}
               ${barraHtml('😊 Humor', pet.happiness ?? 100, 100, '#d4d4d4')}
             </div>
           </div>
@@ -612,7 +616,7 @@
         : 'Nenhum';
       renderGrupos(u.grupos);
       renderRelacionamento(u);
-      renderPet(u.pet);
+      renderPet(u.creaturesMode?u.creatureCompanion:u.pet,Boolean(u.creaturesMode));
       if (typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent('tico-profile-loaded', { detail: currentProfileAvatar }));
     }
 

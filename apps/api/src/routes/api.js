@@ -846,7 +846,10 @@ if (!carteiras.length) {
     const carteirasParaPet = (carteirasContadoras.length ? carteirasContadoras : carteirasGruposValidos)
       .filter(c => c.pet && (c.pet.name || c.pet.nome))
       .sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0));
-    const petResolvido = petGlobal || carteirasParaPet[0]?.pet || null;
+    const creaturesMode=String(process.env.TICO_PETS_MODE||'legacy').trim().toLowerCase()!=='legacy';
+    const petResolvido = creaturesMode?null:(petGlobal || carteirasParaPet[0]?.pet || null);
+    let creatureCompanion=null;
+    if(creaturesMode){try{const response=await botBridge.getCreatureProfile(idWhatsApp);if(response.creaturesMode===true)creatureCompanion=response.creatureCompanion||null;}catch{ /* Perfil continua utilizável, sem revelar o acervo antigo. */ }}
 
     // Pontos globais podem ter sido gravados sob o outro identificador PN/LID.
     // A contagem dos documentos User e das carteiras é comparada, não somada entre fontes.
@@ -911,6 +914,8 @@ if (!carteiras.length) {
       goldHistory:      (usuario.goldHistory || []).slice(-20),
 
       pet:              petResolvido,
+      creaturesMode,
+      creatureCompanion,
 
       // Dados completos de relacionamento
       casamento:        casamentoInfo,
@@ -3784,6 +3789,7 @@ router.post('/admin/usuario/:idWhatsApp/inventario', adminAuth, async (req, res)
     const jidsBusca = await resolverIdentidadesUsuario(termoOriginal);
     if (!jidsBusca.length) return res.status(400).json({ error: 'Identificador inválido.' });
 
+    if(String(process.env.TICO_PETS_MODE||'legacy').trim().toLowerCase()!=='legacy'&&destino.campo==='itensPets')return res.status(409).json({error:'Acervo antigo preservado; edição indisponível.'});
     if (destino.escopo === 'global') {
       const usuario = await Usuario.findOneAndUpdate(
         { idWhatsApp: { $in: jidsBusca } },
@@ -3841,6 +3847,7 @@ router.delete('/admin/usuario/:idWhatsApp/inventario', adminAuth, async (req, re
     const jidsBusca = await resolverIdentidadesUsuario(termoOriginal);
     if (!jidsBusca.length) return res.status(400).json({ error: 'Identificador inválido.' });
 
+    if(String(process.env.TICO_PETS_MODE||'legacy').trim().toLowerCase()!=='legacy'&&(!area||area==='__legado__'||area==='__personalizado__'))return res.status(409).json({error:'Inventário legado preservado durante a migração.'});
     // Itens personalizados criados pela versão anterior do painel podiam ter
     // sido guardados com o nome digitado (incluindo espaços) como chave literal.
     if (area === '__personalizado__') {
@@ -3884,6 +3891,7 @@ router.delete('/admin/usuario/:idWhatsApp/inventario', adminAuth, async (req, re
     const destino = resolverDestinoInventarioAdmin(area, item, item);
     if (!destino) return res.status(400).json({ error: 'O item não pertence à área escolhida.' });
 
+    if(String(process.env.TICO_PETS_MODE||'legacy').trim().toLowerCase()!=='legacy'&&destino.campo==='itensPets')return res.status(409).json({error:'Acervo antigo preservado; edição indisponível.'});
     if (destino.escopo === 'global') {
       await Usuario.updateOne(
         { idWhatsApp: { $in: jidsBusca } },

@@ -105,6 +105,7 @@ async function assertAvailable() {
 
 module.exports = {
   assertAvailable,
+  getCreatureProfile: actorId=>request('creatures/profile',{actorId}),
   sendMessage: payload => request('send-message', payload),
   removeGroupMember: payload => request('remove-member', payload),
   synchronizeGroups: () => request('sync-groups', {}),

@@ -48,11 +48,6 @@
       "description": "Quiz, jogos de palavras e outras brincadeiras."
     },
     {
-      "id": "pets",
-      "label": "Pets (sistema legado)",
-      "description": "Coleção e cuidados dos personagens existentes."
-    },
-    {
       "id": "creatures",
       "label": "Tico Criaturas",
       "description": "Consultas e ações do sistema de criaturas, conforme habilitação."
@@ -261,34 +256,6 @@
       "context": "both",
       "permission": "everyone",
       "access": "conditional"
-    },
-    {
-      "id": "menupet",
-      "command": "menupet",
-      "aliases": [],
-      "category": "menus",
-      "description": "Abre o menu de pets já existente.",
-      "usage": "/menupet",
-      "examples": [
-        "/menupet"
-      ],
-      "context": "both",
-      "permission": "everyone",
-      "access": "free-group"
-    },
-    {
-      "id": "sistempet",
-      "command": "sistempet",
-      "aliases": [],
-      "category": "menus",
-      "description": "Consulta o funcionamento do sistema de pets.",
-      "usage": "/sistempet",
-      "examples": [
-        "/sistempet"
-      ],
-      "context": "both",
-      "permission": "everyone",
-      "access": "group-plan"
     },
     {
       "id": "menumediev",
@@ -3386,23 +3353,6 @@
       ]
     },
     {
-      "id": "lojapet",
-      "command": "lojapet",
-      "aliases": [],
-      "category": "economy",
-      "description": "Consulta a loja virtual de pets.",
-      "usage": "/lojapet",
-      "examples": [
-        "/lojapet"
-      ],
-      "context": "conditional",
-      "permission": "everyone",
-      "access": "free-group",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso."
-      ]
-    },
-    {
       "id": "lojafamilia",
       "command": "lojafamilia",
       "aliases": [],
@@ -5861,495 +5811,39 @@
       ]
     },
     {
-      "id": "capturapet",
-      "command": "capturapet",
-      "aliases": [
-        "capturar"
-      ],
-      "category": "pets",
-      "description": "Tenta capturar um personagem do sistema legado de pets.",
-      "usage": "/capturapet [esfera]",
+      "id": "acervocriatura",
+      "command": "acervocriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Consulta seu acervo histórico de pets preservados.",
+      "usage": "/acervocriatura [página]",
       "examples": [
-        "/capturapet [esfera]"
+        "/acervocriatura [página]"
       ],
-      "context": "conditional",
-      "permission": "conditional",
+      "context": "both",
+      "permission": "everyone",
       "access": "group-plan",
       "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar.",
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
         "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
       ]
     },
     {
-      "id": "colecaopet",
-      "command": "colecaopet",
-      "aliases": [
-        "pets"
-      ],
-      "category": "pets",
-      "description": "Consulta sua coleção de pets.",
-      "usage": "/colecaopet",
-      "examples": [
-        "/colecaopet"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "catalogopet",
-      "command": "catalogopet",
-      "aliases": [
-        "personagens"
-      ],
-      "category": "pets",
-      "description": "Consulta o catálogo de personagens.",
-      "usage": "/catalogopet",
-      "examples": [
-        "/catalogopet"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "verpet",
-      "command": "verpet",
+      "id": "menucriaturas",
+      "command": "menucriaturas",
       "aliases": [],
-      "category": "pets",
-      "description": "Abre a ficha de um personagem.",
-      "usage": "/verpet <número>",
+      "category": "creatures",
+      "description": "Abre o menu de Tico Criaturas e suas áreas.",
+      "usage": "/menucriaturas [seção]",
       "examples": [
-        "/verpet 1"
+        "/menucriaturas [seção]"
       ],
-      "context": "conditional",
-      "permission": "conditional",
+      "context": "both",
+      "permission": "everyone",
       "access": "group-plan",
       "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "buscarpet",
-      "command": "buscarpet",
-      "aliases": [],
-      "category": "pets",
-      "description": "Pesquisa um personagem na coleção.",
-      "usage": "/buscarpet <nome>",
-      "examples": [
-        "/buscarpet <nome>"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar.",
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
         "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
-      ]
-    },
-    {
-      "id": "ativarpet",
-      "command": "ativarpet",
-      "aliases": [
-        "petselecionar"
-      ],
-      "category": "pets",
-      "description": "Escolhe seu personagem ativo.",
-      "usage": "/ativarpet <número>",
-      "examples": [
-        "/ativarpet 1"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "renomearpet",
-      "command": "renomearpet",
-      "aliases": [
-        "nomearpet"
-      ],
-      "category": "pets",
-      "description": "Altera o nome do personagem.",
-      "usage": "/renomearpet <nome>",
-      "examples": [
-        "/renomearpet Sol"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "enviartreino",
-      "command": "enviartreino",
-      "aliases": [],
-      "category": "pets",
-      "description": "Inicia treinamento de personagem.",
-      "usage": "/enviartreino <número>",
-      "examples": [
-        "/enviartreino 1"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "treinoativo",
-      "command": "treinoativo",
-      "aliases": [],
-      "category": "pets",
-      "description": "Consulta o treinamento ativo.",
-      "usage": "/treinoativo",
-      "examples": [
-        "/treinoativo"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "resgatartreino",
-      "command": "resgatartreino",
-      "aliases": [],
-      "category": "pets",
-      "description": "Recolhe a experiência do treinamento pronto.",
-      "usage": "/resgatartreino",
-      "examples": [
-        "/resgatartreino"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "treinar",
-      "command": "treinar",
-      "aliases": [],
-      "category": "pets",
-      "description": "Realiza um treino rápido do pet.",
-      "usage": "/treinar",
-      "examples": [
-        "/treinar"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "passear",
-      "command": "passear",
-      "aliases": [],
-      "category": "pets",
-      "description": "Passeia com o personagem.",
-      "usage": "/passear",
-      "examples": [
-        "/passear"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "desafiapet",
-      "command": "desafiapet",
-      "aliases": [
-        "duelopet"
-      ],
-      "category": "pets",
-      "description": "Desafia outro personagem.",
-      "usage": "/desafiapet",
-      "examples": [
-        "/desafiapet"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "corridapet",
-      "command": "corridapet",
-      "aliases": [],
-      "category": "pets",
-      "description": "Participa de uma corrida de personagens.",
-      "usage": "/corridapet",
-      "examples": [
-        "/corridapet"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "rankpet",
-      "command": "rankpet",
-      "aliases": [
-        "petrank"
-      ],
-      "category": "pets",
-      "description": "Consulta o ranking de pets no grupo.",
-      "usage": "/rankpet",
-      "examples": [
-        "/rankpet"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "statuspet",
-      "command": "statuspet",
-      "aliases": [],
-      "category": "pets",
-      "description": "Consulta os atributos do personagem ativo.",
-      "usage": "/statuspet",
-      "examples": [
-        "/statuspet"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "equiparpet",
-      "command": "equiparpet",
-      "aliases": [],
-      "category": "pets",
-      "description": "Equipa um acessório no pet.",
-      "usage": "/equiparpet <item>",
-      "examples": [
-        "/equiparpet <item>"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar.",
-        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
-      ]
-    },
-    {
-      "id": "desequiparpet",
-      "command": "desequiparpet",
-      "aliases": [],
-      "category": "pets",
-      "description": "Retira um acessório do pet.",
-      "usage": "/desequiparpet <item>",
-      "examples": [
-        "/desequiparpet <item>"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar.",
-        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
-      ]
-    },
-    {
-      "id": "abrigo",
-      "command": "abrigo",
-      "aliases": [
-        "shelter"
-      ],
-      "category": "pets",
-      "description": "Consulta ou usa o abrigo temporário do personagem.",
-      "usage": "/abrigo [ação]",
-      "examples": [
-        "/abrigo [ação]"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar.",
-        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
-      ]
-    },
-    {
-      "id": "alimentar",
-      "command": "alimentar",
-      "aliases": [
-        "alimentarpet"
-      ],
-      "category": "pets",
-      "description": "Alimenta o personagem.",
-      "usage": "/alimentar",
-      "examples": [
-        "/alimentar"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "brincar",
-      "command": "brincar",
-      "aliases": [],
-      "category": "pets",
-      "description": "Brinca com o personagem.",
-      "usage": "/brincar",
-      "examples": [
-        "/brincar"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "curar",
-      "command": "curar",
-      "aliases": [
-        "curarpet"
-      ],
-      "category": "pets",
-      "description": "Cuida da saúde do personagem.",
-      "usage": "/curar",
-      "examples": [
-        "/curar"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "banhar",
-      "command": "banhar",
-      "aliases": [],
-      "category": "pets",
-      "description": "Dá banho no personagem.",
-      "usage": "/banhar",
-      "examples": [
-        "/banhar"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "vacinar",
-      "command": "vacinar",
-      "aliases": [],
-      "category": "pets",
-      "description": "Cuida da vacinação do personagem.",
-      "usage": "/vacinar",
-      "examples": [
-        "/vacinar"
-      ],
-      "context": "conditional",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "pet",
-      "command": "pet",
-      "aliases": [],
-      "category": "pets",
-      "description": "Consulta a configuração do sistema de pets no grupo.",
-      "usage": "/pet status",
-      "examples": [
-        "/pet status"
-      ],
-      "context": "group",
-      "permission": "conditional",
-      "access": "group-plan",
-      "notes": [
-        "As permissões são verificadas pelo Tico no momento de executar."
-      ]
-    },
-    {
-      "id": "pet-config",
-      "command": "pet",
-      "aliases": [],
-      "category": "pets",
-      "description": "Administra a ativação ou o aparecimento de pets no grupo.",
-      "usage": "/pet <on/off/spawn>",
-      "examples": [
-        "/pet on"
-      ],
-      "context": "group",
-      "permission": "group-admin",
-      "access": "group-plan",
-      "notes": [
-        "O sistema pode estar desativado.",
-        "Requer administração do grupo; o Tico também verifica as permissões necessárias."
       ]
     },
     {
@@ -6359,17 +5853,16 @@
         "dex"
       ],
       "category": "creatures",
-      "description": "Consulta o bestiário do universo Tico Criaturas.",
-      "usage": "/bestiario",
+      "description": "Consulta o bestiário e as fichas ilustradas de Teralume.",
+      "usage": "/bestiario [número/nome/afinidade/raridade/habitat]",
       "examples": [
-        "/bestiario"
+        "/bestiario 1"
       ],
-      "context": "conditional",
-      "permission": "conditional",
+      "context": "both",
+      "permission": "everyone",
       "access": "group-plan",
       "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar.",
+        "Use minhas ou faltam no grupo para consultar sua coleção.",
         "Recurso disponível conforme habilitação do sistema Tico Criaturas."
       ]
     },
@@ -6379,16 +5872,33 @@
       "aliases": [],
       "category": "creatures",
       "description": "Consulta sua coleção de criaturas.",
-      "usage": "/criaturas",
+      "usage": "/criaturas [página]",
       "examples": [
-        "/criaturas"
+        "/criaturas [página]"
       ],
-      "context": "conditional",
-      "permission": "conditional",
+      "context": "group",
+      "permission": "everyone",
       "access": "group-plan",
       "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar.",
+        "Use buscar + termo para filtrar.",
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "criaturas-creatures",
+      "command": "criaturas",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Pesquisa a coleção por espécie, apelido, afinidade, raridade ou habitat.",
+      "usage": "/criaturas buscar <termo> [| página]",
+      "examples": [
+        "/criaturas buscar chama"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
         "Recurso disponível conforme habilitação do sistema Tico Criaturas."
       ]
     },
@@ -6399,19 +5909,16 @@
         "ver"
       ],
       "category": "creatures",
-      "description": "Consulta detalhes de uma criatura.",
-      "usage": "/criatura <identificador>",
+      "description": "Consulta a ficha ilustrada de uma criatura da sua coleção.",
+      "usage": "/criatura <número>",
       "examples": [
-        "/criatura <identificador>"
+        "/criatura 1"
       ],
-      "context": "conditional",
-      "permission": "conditional",
+      "context": "group",
+      "permission": "everyone",
       "access": "group-plan",
       "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar.",
-        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
-        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
       ]
     },
     {
@@ -6436,22 +5943,38 @@
       ]
     },
     {
+      "id": "regioescriatura",
+      "command": "regioescriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Lista regiões de exploração e a região de evento.",
+      "usage": "/regioescriatura",
+      "examples": [
+        "/regioescriatura"
+      ],
+      "context": "both",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+      ]
+    },
+    {
       "id": "sintonizar",
       "command": "sintonizar",
       "aliases": [],
       "category": "creatures",
-      "description": "Interage com um encontro do sistema de criaturas.",
-      "usage": "/sintonizar",
+      "description": "Tenta capturar a criatura, com sintonia livre ou esfera.",
+      "usage": "/sintonizar [iris/aurora/eclipse]",
       "examples": [
-        "/sintonizar"
+        "/sintonizar [iris/aurora/eclipse]"
       ],
-      "context": "conditional",
-      "permission": "conditional",
+      "context": "group",
+      "permission": "everyone",
       "access": "group-plan",
       "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
-        "As permissões são verificadas pelo Tico no momento de executar.",
-        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
       ]
     },
     {
@@ -6459,10 +5982,10 @@
       "command": "expedicao",
       "aliases": [],
       "category": "creatures",
-      "description": "Cria expedição quando o grupo e a permissão permitem.",
-      "usage": "/expedicao",
+      "description": "Cria encontro na região escolhida, ou no ciclo regular.",
+      "usage": "/expedicao [região]",
       "examples": [
-        "/expedicao"
+        "/expedicao 1"
       ],
       "context": "group",
       "permission": "group-admin",
@@ -6473,14 +5996,512 @@
       ]
     },
     {
+      "id": "expedicao-config",
+      "command": "expedicao",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Configura encontros automáticos por grupo.",
+      "usage": "/expedicao auto <on/off/status>",
+      "examples": [
+        "/expedicao auto status"
+      ],
+      "context": "group",
+      "permission": "group-admin",
+      "access": "group-plan",
+      "notes": [
+        "Requer administração do grupo; o Tico também verifica as permissões necessárias.",
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+      ]
+    },
+    {
+      "id": "ligacriaturas",
+      "command": "ligacriaturas",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Consulta liga de Teralume, divisões e regras.",
+      "usage": "/ligacriaturas [código]",
+      "examples": [
+        "/ligacriaturas [código]"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "rankcriaturas",
+      "command": "rankcriaturas",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Consulta a classificação de criaturas da temporada do grupo.",
+      "usage": "/rankcriaturas [código]",
+      "examples": [
+        "/rankcriaturas [código]"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "minhaliga",
+      "command": "minhaliga",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Mostra o desempenho do participante na liga.",
+      "usage": "/minhaliga [código]",
+      "examples": [
+        "/minhaliga [código]"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "temporadacriaturas",
+      "command": "temporadacriaturas",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Administra ou participa voluntariamente de temporadas de criaturas.",
+      "usage": "/temporadacriaturas [iniciar/entrar/sair/cancelar]",
+      "examples": [
+        "/temporadacriaturas [iniciar/entrar/sair/cancelar]"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "conquistascriatura",
+      "command": "conquistascriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Consulta as conquistas e títulos de criaturas.",
+      "usage": "/conquistascriatura",
+      "examples": [
+        "/conquistascriatura"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+      ]
+    },
+    {
+      "id": "titulocriatura",
+      "command": "titulocriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Equipa um título cosmético de criatura desbloqueado.",
+      "usage": "/titulocriatura <id/remover>",
+      "examples": [
+        "/titulocriatura <id/remover>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "mercadocriaturas",
+      "command": "mercadocriaturas",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Pesquisa ofertas por Prata no grupo.",
+      "usage": "/mercadocriaturas [busca] [pagina=N] [min=N] [max=N] [nivel=N] [raridade=Raro]",
+      "examples": [
+        "/mercadocriaturas [busca] [pagina=N] [min=N] [max=N] [nivel=N] [raridade=Raro]"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "anunciarcriatura",
+      "command": "anunciarcriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Anuncia uma criatura por Prata do grupo.",
+      "usage": "/anunciarcriatura <número> <preço>",
+      "examples": [
+        "/anunciarcriatura <número> <preço>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "comprarcriatura",
+      "command": "comprarcriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Compra a criatura de uma oferta disponível.",
+      "usage": "/comprarcriatura <código>",
+      "examples": [
+        "/comprarcriatura <código>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "cancelaranunciocriatura",
+      "command": "cancelaranunciocriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Cancela uma oferta própria de venda, troca ou doação.",
+      "usage": "/cancelaranunciocriatura <código>",
+      "examples": [
+        "/cancelaranunciocriatura <código>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "meusanuncioscriatura",
+      "command": "meusanuncioscriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Consulta suas ofertas e recibos.",
+      "usage": "/meusanuncioscriatura [pagina=N]",
+      "examples": [
+        "/meusanuncioscriatura [pagina=N]"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "ofertacriatura",
+      "command": "ofertacriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Consulta detalhes e validade de uma oferta.",
+      "usage": "/ofertacriatura <código>",
+      "examples": [
+        "/ofertacriatura <código>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "proportrocacriatura",
+      "command": "proportrocacriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Propõe troca de dois indivíduos com consentimento.",
+      "usage": "/proportrocacriatura <seu número> <número desejado> @membro",
+      "examples": [
+        "/proportrocacriatura <seu número> <número desejado> @membro"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "doarcriatura",
+      "command": "doarcriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Oferece uma criatura com aceite obrigatório do destinatário.",
+      "usage": "/doarcriatura <número> @membro",
+      "examples": [
+        "/doarcriatura <número> @membro"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "aceitartrocacriatura",
+      "command": "aceitartrocacriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Aceita a troca e transfere os dois indivíduos atomicamente.",
+      "usage": "/aceitartrocacriatura <código>",
+      "examples": [
+        "/aceitartrocacriatura <código>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "recusartrocacriatura",
+      "command": "recusartrocacriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Recusa uma proposta de troca recebida.",
+      "usage": "/recusartrocacriatura <código>",
+      "examples": [
+        "/recusartrocacriatura <código>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "aceitardoacaocriatura",
+      "command": "aceitardoacaocriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Aceita uma criatura oferecida por outro membro do grupo.",
+      "usage": "/aceitardoacaocriatura <código>",
+      "examples": [
+        "/aceitardoacaocriatura <código>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "recusardoacaocriatura",
+      "command": "recusardoacaocriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Recusa uma doação recebida.",
+      "usage": "/recusardoacaocriatura <código>",
+      "examples": [
+        "/recusardoacaocriatura <código>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "lojacriatura",
+      "command": "lojacriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Consulta a loja de itens por Prata do grupo.",
+      "usage": "/lojacriatura",
+      "examples": [
+        "/lojacriatura"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+      ]
+    },
+    {
+      "id": "inventariocriatura",
+      "command": "inventariocriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Consulta o estoque de itens persistentes de criaturas.",
+      "usage": "/inventariocriatura",
+      "examples": [
+        "/inventariocriatura"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+      ]
+    },
+    {
+      "id": "compraritemcriatura",
+      "command": "compraritemcriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Compra itens com a Prata da carteira do grupo.",
+      "usage": "/compraritemcriatura <item> [quantidade]",
+      "examples": [
+        "/compraritemcriatura <item> [quantidade]"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "usaritemcriatura",
+      "command": "usaritemcriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Utiliza um item de cuidado na própria criatura.",
+      "usage": "/usaritemcriatura <racao/curativo> <número>",
+      "examples": [
+        "/usaritemcriatura <racao/curativo> <número>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "expedicaocriatura",
+      "command": "expedicaocriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Envia uma criatura para expedição pessoal e resgata recursos.",
+      "usage": "/expedicaocriatura [rotas/status/iniciar/resgatar]",
+      "examples": [
+        "/expedicaocriatura [rotas/status/iniciar/resgatar]"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "kitcriatura",
+      "command": "kitcriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Resgata ou consulta o kit diário gratuito de esferas.",
+      "usage": "/kitcriatura [status]",
+      "examples": [
+        "/kitcriatura [status]"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "incubarcriatura",
+      "command": "incubarcriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Inicia uma incubação gratuita diária.",
+      "usage": "/incubarcriatura",
+      "examples": [
+        "/incubarcriatura"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+      ]
+    },
+    {
+      "id": "incubadoracriatura",
+      "command": "incubadoracriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Consulta o ovo ativo e o tempo restante.",
+      "usage": "/incubadoracriatura",
+      "examples": [
+        "/incubadoracriatura"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+      ]
+    },
+    {
+      "id": "chocarcriatura",
+      "command": "chocarcriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Choca um ovo cuja incubação terminou.",
+      "usage": "/chocarcriatura",
+      "examples": [
+        "/chocarcriatura"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+      ]
+    },
+    {
       "id": "treinocriatura",
       "command": "treinocriatura",
       "aliases": [],
       "category": "creatures",
-      "description": "Consulta ou inicia treinamento de criatura.",
-      "usage": "/treinocriatura",
+      "description": "Inicia treinamento de criatura.",
+      "usage": "/treinocriatura <número> [foco]",
       "examples": [
-        "/treinocriatura"
+        "/treinocriatura 1 equilibrio"
       ],
       "context": "conditional",
       "permission": "conditional",
@@ -6497,9 +6518,9 @@
       "aliases": [],
       "category": "creatures",
       "description": "Resgata treinamento de criatura concluído.",
-      "usage": "/resgatartreinocriatura",
+      "usage": "/resgatartreinocriatura <número>",
       "examples": [
-        "/resgatartreinocriatura"
+        "/resgatartreinocriatura 1"
       ],
       "context": "conditional",
       "permission": "conditional",
@@ -6517,10 +6538,10 @@
         "atributos"
       ],
       "category": "creatures",
-      "description": "Consulta ou distribui atributos da criatura.",
-      "usage": "/distribuirpontoscriatura",
+      "description": "Distribui atributos da criatura.",
+      "usage": "/distribuirpontoscriatura <número> <atributo> [quantidade]",
       "examples": [
-        "/distribuirpontoscriatura"
+        "/distribuirpontoscriatura 1 ataque 1"
       ],
       "context": "conditional",
       "permission": "conditional",
@@ -6539,9 +6560,9 @@
       ],
       "category": "creatures",
       "description": "Consulta a progressão da criatura.",
-      "usage": "/progressocriatura",
+      "usage": "/progressocriatura <número>",
       "examples": [
-        "/progressocriatura"
+        "/progressocriatura 1"
       ],
       "context": "conditional",
       "permission": "conditional",
@@ -6557,10 +6578,10 @@
       "command": "treino",
       "aliases": [],
       "category": "creatures",
-      "description": "Consulta o treino do sistema de criaturas.",
-      "usage": "/treino",
+      "description": "Inicia ou resgata o treino de uma criatura.",
+      "usage": "/treino <número> [foco/resgatar]",
       "examples": [
-        "/treino"
+        "/treino 1 equilibrio"
       ],
       "context": "conditional",
       "permission": "conditional",
@@ -6577,17 +6598,17 @@
       "aliases": [],
       "category": "creatures",
       "description": "Consulta ou configura a equipe de criaturas.",
-      "usage": "/equipe",
+      "usage": "/equipe [add/rm número]",
       "examples": [
-        "/equipe"
+        "/equipe [add/rm número]"
       ],
-      "context": "conditional",
+      "context": "group",
       "permission": "conditional",
       "access": "group-plan",
       "notes": [
-        "Disponibilidade conforme o ambiente e as condições do recurso.",
         "As permissões são verificadas pelo Tico no momento de executar.",
-        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
       ]
     },
     {
@@ -6595,10 +6616,10 @@
       "command": "companheiro",
       "aliases": [],
       "category": "creatures",
-      "description": "Consulta ou seleciona companheiro.",
-      "usage": "/companheiro",
+      "description": "Consulta ou seleciona o companheiro da equipe.",
+      "usage": "/companheiro [número]",
       "examples": [
-        "/companheiro"
+        "/companheiro [número]"
       ],
       "context": "conditional",
       "permission": "conditional",
@@ -6606,6 +6627,112 @@
       "notes": [
         "Disponibilidade conforme o ambiente e as condições do recurso.",
         "As permissões são verificadas pelo Tico no momento de executar.",
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "cuidarcriatura",
+      "command": "cuidarcriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Consulta ou realiza cuidados gratuitos na criatura, com limites diários.",
+      "usage": "/cuidarcriatura <número> [ação]",
+      "examples": [
+        "/cuidarcriatura 1"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+      ]
+    },
+    {
+      "id": "cuidarcriatura-creatures",
+      "command": "cuidarcriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Realiza cuidados em uma criatura cuja tutoria foi autorizada.",
+      "usage": "/cuidarcriatura tutor <código> <ação>",
+      "examples": [
+        "/cuidarcriatura tutor <código> <ação>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "apelidocriatura",
+      "command": "apelidocriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Altera o apelido da criatura própria.",
+      "usage": "/apelidocriatura <número> <nome>",
+      "examples": [
+        "/apelidocriatura 1 Faísca"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+      ]
+    },
+    {
+      "id": "tutorcriatura",
+      "command": "tutorcriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Consulta, convida ou remove tutores da criatura própria.",
+      "usage": "/tutorcriatura <número> [convidar/remover]",
+      "examples": [
+        "/tutorcriatura <número> [convidar/remover]"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "tutorcriatura-creatures",
+      "command": "tutorcriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Aceita convite ou encerra sua tutoria.",
+      "usage": "/tutorcriatura aceitar/sair <código>",
+      "examples": [
+        "/tutorcriatura aceitar/sair <código>"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
+      "id": "evoluircriatura",
+      "command": "evoluircriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Consulta, prepara e confirma a transformação de uma criatura.",
+      "usage": "/evoluircriatura <número> [forma/confirmar código]",
+      "examples": [
+        "/evoluircriatura 1"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan",
+      "notes": [
         "Recurso disponível conforme habilitação do sistema Tico Criaturas."
       ]
     },
@@ -6614,10 +6741,10 @@
       "command": "tecnicas",
       "aliases": [],
       "category": "creatures",
-      "description": "Consulta técnicas do sistema de criaturas.",
-      "usage": "/tecnicas",
+      "description": "Consulta ou configura técnicas da criatura.",
+      "usage": "/tecnicas <número> [equipar/retirar técnica]",
       "examples": [
-        "/tecnicas"
+        "/tecnicas 1"
       ],
       "context": "conditional",
       "permission": "conditional",
@@ -6629,14 +6756,34 @@
       ]
     },
     {
+      "id": "chefecriatura",
+      "command": "chefecriatura",
+      "aliases": [],
+      "category": "creatures",
+      "description": "Enfrente um chefão sozinho ou em dupla.",
+      "usage": "/chefecriatura [eco/rocha] [@aliado]",
+      "examples": [
+        "/chefecriatura [eco/rocha] [@aliado]"
+      ],
+      "context": "conditional",
+      "permission": "conditional",
+      "access": "group-plan",
+      "notes": [
+        "Disponibilidade conforme o ambiente e as condições do recurso.",
+        "As permissões são verificadas pelo Tico no momento de executar.",
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
+      ]
+    },
+    {
       "id": "desafiocriatura",
       "command": "desafiocriatura",
       "aliases": [],
       "category": "creatures",
       "description": "Inicia desafio de criatura quando habilitado.",
-      "usage": "/desafiocriatura",
+      "usage": "/desafiocriatura @membro",
       "examples": [
-        "/desafiocriatura"
+        "/desafiocriatura @membro"
       ],
       "context": "conditional",
       "permission": "conditional",
@@ -6653,9 +6800,9 @@
       "aliases": [],
       "category": "creatures",
       "description": "Aceita batalha de criatura pendente.",
-      "usage": "/aceitarbatalha",
+      "usage": "/aceitarbatalha <ID>",
       "examples": [
-        "/aceitarbatalha"
+        "/aceitarbatalha <ID>"
       ],
       "context": "conditional",
       "permission": "conditional",
@@ -6663,7 +6810,8 @@
       "notes": [
         "Disponibilidade conforme o ambiente e as condições do recurso.",
         "As permissões são verificadas pelo Tico no momento de executar.",
-        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
       ]
     },
     {
@@ -6672,9 +6820,9 @@
       "aliases": [],
       "category": "creatures",
       "description": "Recusa batalha de criatura pendente.",
-      "usage": "/recusarbatalha",
+      "usage": "/recusarbatalha <ID>",
       "examples": [
-        "/recusarbatalha"
+        "/recusarbatalha <ID>"
       ],
       "context": "conditional",
       "permission": "conditional",
@@ -6682,7 +6830,8 @@
       "notes": [
         "Disponibilidade conforme o ambiente e as condições do recurso.",
         "As permissões são verificadas pelo Tico no momento de executar.",
-        "Recurso disponível conforme habilitação do sistema Tico Criaturas."
+        "Recurso disponível conforme habilitação do sistema Tico Criaturas.",
+        "Preencha os parâmetros entre < >; os campos entre [ ] são opcionais."
       ]
     },
     {
@@ -6710,9 +6859,9 @@
       "aliases": [],
       "category": "creatures",
       "description": "Seleciona técnica em batalha quando disponível.",
-      "usage": "/tecnica",
+      "usage": "/tecnica <posição>",
       "examples": [
-        "/tecnica"
+        "/tecnica 1"
       ],
       "context": "conditional",
       "permission": "conditional",
@@ -6728,7 +6877,7 @@
       "command": "guardar",
       "aliases": [],
       "category": "creatures",
-      "description": "Consulta ação de guardar criatura.",
+      "description": "Protege a criatura durante o turno.",
       "usage": "/guardar",
       "examples": [
         "/guardar"
@@ -6747,10 +6896,10 @@
       "command": "trocarcriatura",
       "aliases": [],
       "category": "creatures",
-      "description": "Consulta troca de criatura em batalha.",
-      "usage": "/trocarcriatura",
+      "description": "Alterna a criatura ativa durante a batalha.",
+      "usage": "/trocarcriatura <posição>",
       "examples": [
-        "/trocarcriatura"
+        "/trocarcriatura 2"
       ],
       "context": "conditional",
       "permission": "conditional",
@@ -10498,10 +10647,10 @@
     }
   ],
   "counts": {
-    "primaryCommands": 533,
-    "aliases": 135,
-    "totalNames": 668,
-    "documentedActions": 611,
-    "categories": 15
+    "primaryCommands": 540,
+    "aliases": 125,
+    "totalNames": 665,
+    "documentedActions": 621,
+    "categories": 14
   }
 }
