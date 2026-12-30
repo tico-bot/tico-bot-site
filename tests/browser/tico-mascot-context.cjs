@@ -103,6 +103,64 @@ test('ranking: mascote lateral sem ocupar o espaço do título',async t=>{
   });
  }finally{await browser.close();}
 });
+test('progresso: mascote integrado ao cartão de conquistas',async t=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+ try{
+  for(const width of [1920,1440,768,390,320])await t.test(String(width),async()=>{
+   const page=await browser.newPage({viewport:{width,height:940},reducedMotion:'reduce'});
+   try{
+    const {stage,errors}=await fixture(page,'progresso.html',true);
+    assert.equal(await stage.evaluate(el=>el.closest('aside')?.classList.contains('progress-mascot-card')),true);
+    const mascot=await stage.boundingBox(),card=await page.locator('.progress-mascot-card').boundingBox(),desc=await page.locator('.progress-mascot-card>p').boundingBox();
+    assert.ok(mascot&&card&&desc&&mascot.x>=card.x&&mascot.x+mascot.width<=card.x+card.width&&mascot.y+mascot.height<=desc.y);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if(process.env.TICO_MASCOT_PREVIEWS)await page.screenshot({path:path.join(process.env.TICO_MASCOT_PREVIEWS,'progress-position-'+width+'.png')});
+    assert.deepEqual(errors,[]);
+   }finally{await page.close();}
+  });
+ }finally{await browser.close();}
+});
+test('perfil: mascote no cartão sem competir com identidade ou métricas',async t=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+ try{
+  for(const width of [1920,1440,768,390,320])await t.test(String(width),async()=>{
+   const page=await browser.newPage({viewport:{width,height:940},reducedMotion:'reduce'});
+   try{
+    const {stage,errors}=await fixture(page,'perfil.html',true);
+    await page.evaluate(()=>{document.querySelector('#perfil-nome').textContent='Pessoa de Teste';document.querySelector('#perfil-username').textContent='@perfilteste';document.querySelector('#avatar-iniciais').textContent='PT';});
+    const mascot=await stage.boundingBox(),card=await page.locator('.profile-social-hero').boundingBox(),name=await page.locator('#perfil-nome').boundingBox(),metrics=await page.locator('.profile-social-metrics').boundingBox();
+    assert.ok(mascot&&card&&name&&metrics&&mascot.x>=card.x&&mascot.x+mascot.width<=card.x+card.width);
+    assert.ok(mascot.x>=name.x+name.width-1);
+    assert.ok(mascot.y+mascot.height<=metrics.y+1);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if(process.env.TICO_MASCOT_PREVIEWS)await page.screenshot({path:path.join(process.env.TICO_MASCOT_PREVIEWS,'profile-position-'+width+'.png')});
+    assert.deepEqual(errors,[]);
+   }finally{await page.close();}
+  });
+ }finally{await browser.close();}
+});
+test('mascotes das demais apresentações ficam alinhados ao conteúdo',async t=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+ const pages=[['planos.html','.tico-context-hero','.tico-context-copy h1','.com-free-pill'],['novidades.html','.tico-context-hero','.tico-context-copy h1','.tico-context-copy .com-actions'],['suporte.html','.tico-customer-mascot','.tico-customer-mascot h1','.tico-customer-mascot-actions>.com-btn'],['assinaturas.html','.tico-customer-mascot','.tico-customer-mascot h1','.tico-customer-mascot-actions>.com-btn'],['Jogos/cassino.html','.community-lobby>.lobby-heading','#community-games-title',null]];
+ try{
+  for(const [file,parent,titleSel,actionSel] of pages)for(const width of [1920,1440,768,390,320])await t.test(file+' '+width,async()=>{
+   const page=await browser.newPage({viewport:{width,height:940},reducedMotion:'reduce'});
+   try{
+    const {stage,errors}=await fixture(page,file,true);
+    const mascot=await stage.boundingBox(),container=await page.locator(parent).boundingBox(),title=await page.locator(titleSel).boundingBox();
+    assert.ok(mascot&&container&&title);
+    assert.ok(mascot.x>=container.x-1&&mascot.x+mascot.width<=container.x+container.width+1);
+    assert.ok(mascot.y>=container.y-1&&mascot.y+mascot.height<=container.y+container.height+1);
+    const overlaps=(a,b)=>a.x<b.x+b.width-1&&a.x+a.width>b.x+1&&a.y<b.y+b.height-1&&a.y+a.height>b.y+1;
+    assert.ok(!overlaps(mascot,title),'personagem sobre o título');
+    if(actionSel){const action=await page.locator(actionSel).boundingBox();assert.ok(action&&!overlaps(mascot,action),'personagem sobre a ação');}
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if(process.env.TICO_MASCOT_PREVIEWS)await page.screenshot({path:path.join(process.env.TICO_MASCOT_PREVIEWS,'audit-'+file.replaceAll('/','-')+'-'+width+'.png')});
+    assert.deepEqual(errors,[]);
+   }finally{await page.close();}
+  });
+ }finally{await browser.close();}
+});
 test('páginas de erro mantêm navegação e mascote sem JavaScript',async()=>{
  const browser=await chromium.launch({channel:'chrome'});
  try{

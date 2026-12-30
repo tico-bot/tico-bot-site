@@ -81,7 +81,7 @@
   </section>
 
   <main id="painel" class="profile-page hidden">
-    <header class="profile-page-intro"><div><div class="tico-stage" data-context="profile" data-size="92"><div class="tico-figure"><img src="assets/tico-3d.webp" alt="Tico" width="92" height="92" /></div></div><span class="profile-eyebrow">SUA CONTA TICO</span><h1>Minha área pessoal</h1><p>Seu perfil, suas conexões e sua evolução na comunidade.</p></div><a href="buscar.html" class="profile-community-link"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg> Encontrar pessoas</a></header>
+    <header class="profile-page-intro"><div><span class="profile-eyebrow">SUA CONTA TICO</span><h1>Minha área pessoal</h1><p>Seu perfil, suas conexões e sua evolução na comunidade.</p></div><a href="buscar.html" class="profile-community-link"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg> Encontrar pessoas</a></header>
     <p id="profile-refresh-status" class="profile-refresh-status" role="status" hidden></p>
     <section class="perfil-header profile-hero profile-social-hero" aria-labelledby="perfil-nome">
       <div class="profile-social-main">
@@ -90,10 +90,15 @@
           <a class="profile-ticobox-trigger" href="ticobox.html" aria-label="Abrir TicoBox" title="TicoBox"><span aria-hidden="true">+</span></a>
         </div>
         <div class="perfil-info profile-social-identity">
-          <span class="profile-eyebrow">MEU PERFIL</span>
-          <h2 id="perfil-nome">-</h2>
-          <span id="perfil-cosmetic-title" class="progress-title-chip" hidden></span>
-          <p class="profile-own-username" id="perfil-username"></p>
+          <div class="profile-identity-top">
+            <div class="profile-identity-copy">
+              <span class="profile-eyebrow">MEU PERFIL</span>
+              <h2 id="perfil-nome">-</h2>
+              <span id="perfil-cosmetic-title" class="progress-title-chip" hidden></span>
+              <p class="profile-own-username" id="perfil-username"></p>
+            </div>
+            <div class="tico-stage" data-context="profile" data-size="132"><div class="tico-figure"><img src="assets/tico-3d.webp" alt="Tico" width="132" height="132" /></div></div>
+          </div>
           <div class="profile-social-metrics" aria-label="Estat&iacute;sticas sociais">
             <button type="button" data-own-connections="following" aria-label="Ver quem você segue">
               <strong id="own-following-count">-</strong><span>Seguindo</span>

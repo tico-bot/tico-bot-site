@@ -61,7 +61,7 @@
 .tico-stage[data-pose="search"] .tico-prop{top:45%;left:66%;border-radius:50%}
 .tico-stage[data-context] canvas:focus-visible{outline:2px solid #a2efc4}
 
-.tico-stage:is([data-context=login],[data-context=register],[data-context=profile],[data-context=progress]){float:right;margin:0 8px 4px 12px}
+.tico-stage:is([data-context=login],[data-context=register]){float:right;margin:0 8px 4px 12px}
 .auth-panel-heading:has(.tico-stage){display:flow-root}
 @media(max-width:600px){
   .tico-stage[data-context]{width:min(var(--size),88px)}
@@ -71,7 +71,7 @@
 /* Mascote contextual: não cobre os controles principais. */
 .tico-stage[hidden]{display:none!important}
 .tico-stage[data-size="90"]{--size:90px}.tico-stage[data-size="92"]{--size:92px}.tico-stage[data-size="116"]{--size:116px}.tico-stage[data-size="132"]{--size:132px}.tico-stage[data-size="160"]{--size:160px}.tico-stage[data-size="188"]{--size:188px}
-.tico-stage:is([data-context="plans"],[data-context="news"],[data-context="support"],[data-context="subscriptions"],[data-context="trainer"],[data-context="games"],[data-context="expired"]){float:right;margin:0 8px 8px 16px}
+.tico-stage:is([data-context="trainer"],[data-context="expired"]){float:right;margin:0 8px 8px 16px}
 .tico-stage:is([data-context="missing"],[data-context="failure"],[data-context="forbidden"]){margin:0 auto 4px;float:none}
 .tico-stage[data-context="trainer"]{margin-left:auto}
 .tico-stage[data-context] .tico-prop svg{display:block}
@@ -88,3 +88,55 @@
   .community-ranking .ranking-intro .community-hero-actions{grid-column:1;grid-row:4;margin-top:14px}
   .community-ranking .ranking-intro .tico-stage[data-context="ranking"]{grid-column:2;grid-row:4;width:clamp(68px,18vw,100px);margin:0;align-self:center}
 }
+
+/* Meu progresso: personagem integrado ao cartão explicativo. */
+.progress-page .progress-mascot-card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center}
+.progress-page .progress-mascot-card>.tico-icon{grid-column:1;grid-row:1;align-self:start}
+.progress-page .progress-mascot-card>h2{grid-column:1;grid-row:2;margin-top:8px;align-self:center}
+.progress-page .progress-mascot-card>.tico-stage[data-context="progress"]{grid-column:2;grid-row:1/3;float:none;width:clamp(92px,11vw,132px);margin:0;align-self:center;justify-self:end}
+.progress-page .progress-mascot-card>p{grid-column:1/-1;grid-row:3;margin:10px 0 0}
+.progress-page .progress-mascot-card .tico-prop svg{padding:0;background:none;border-radius:0}
+@media(max-width:600px){.progress-page .progress-mascot-card{column-gap:12px}.progress-page .progress-mascot-card>.tico-stage[data-context="progress"]{width:88px}}
+
+/* Perfil próprio: a identidade é um bloco, não linhas distribuídas pelo mascote. */
+.profile-community-own .profile-identity-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;width:100%}
+.profile-community-own .profile-identity-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.profile-community-own .profile-identity-top>.tico-stage[data-context="profile"]{width:clamp(96px,10vw,132px);margin:0;float:none;justify-self:end;align-self:center}
+@media(max-width:680px){
+ body.profile-community-own.profile-body:not(.social-profile-body) .profile-social-main{grid-template-columns:76px minmax(0,1fr) auto;column-gap:10px}
+ .profile-community-own :is(.profile-identity-top,.profile-identity-copy){display:contents}
+ .profile-community-own .profile-identity-copy>.profile-eyebrow{grid-column:2;grid-row:1;align-self:end;margin:0 0 3px;font-size:.62rem}
+ .profile-community-own .profile-identity-copy>#perfil-nome{grid-column:2;grid-row:2;align-self:center;min-width:0;margin:0;font-size:clamp(1.1rem,4.8vw,1.35rem);line-height:1.2;overflow-wrap:anywhere}
+ .profile-community-own .profile-identity-copy>.profile-own-username{grid-column:2;grid-row:3;align-self:start;min-width:0;margin:4px 0 0;font-size:.76rem;overflow-wrap:anywhere}
+ .profile-community-own .profile-identity-top>.tico-stage[data-context="profile"]{grid-column:3;grid-row:1/4;width:clamp(56px,16vw,76px);float:none;margin:0;justify-self:end;align-self:center}
+ .profile-community-own .profile-identity-copy>#perfil-cosmetic-title{grid-column:1/-1;grid-row:9;justify-self:start}
+}
+@media(max-width:360px){body.profile-community-own.profile-body:not(.social-profile-body) .profile-social-main{grid-template-columns:68px minmax(0,1fr) auto;column-gap:8px}}
+
+/* Apresentações públicas: coluna do personagem alinhada ao conteúdo. */
+.tico-context-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,4vw,48px);align-items:center}
+.tico-context-copy{min-width:0}
+.tico-context-hero>.tico-stage[data-context]{width:clamp(150px,19vw,224px);float:none;margin:0 clamp(0px,2vw,24px) 0 0;justify-self:end;align-self:center;grid-row:auto}
+.tico-context-copy>.com-free-pill{max-width:100%}
+@media(max-width:760px){
+ .tico-context-hero{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}
+ .tico-context-copy{display:contents}
+ .tico-context-copy>:is(.com-eyebrow,h1,.com-lead){grid-column:1/-1}
+ .tico-context-copy>:is(.com-actions,.com-free-pill){grid-column:1;grid-row:4;justify-self:start}
+ .tico-context-hero>.tico-stage[data-context]{grid-column:2;grid-row:4;width:clamp(72px,18vw,104px);margin:0}
+}
+/* Central do cliente: mascote e ação principal pertencem ao mesmo conjunto. */
+.subs-hero.customer-hero.tico-customer-mascot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(18px,4vw,48px)}
+.subs-hero.customer-hero>.tico-customer-mascot-actions{display:flex;flex:0 0 auto;align-items:center;flex-direction:column;gap:9px}
+.tico-customer-mascot-actions>.tico-stage[data-context]{width:clamp(104px,12vw,148px);margin:0;float:none}
+.tico-customer-mascot-actions>.com-btn{white-space:normal;text-align:center}
+@media(max-width:720px){
+ .subs-hero.customer-hero.tico-customer-mascot{grid-template-columns:minmax(0,1fr);gap:12px}
+ .subs-hero.customer-hero>.tico-customer-mascot-actions{width:100%;flex-direction:row-reverse;justify-content:space-between;gap:14px}
+ .tico-customer-mascot-actions>.tico-stage[data-context]{width:clamp(68px,20vw,96px)}
+ .tico-customer-mascot-actions>.com-btn{flex:1;min-width:0}
+}
+/* Somente o cabeçalho das modalidades recreativas em comunidade. */
+.community-lobby>.lobby-heading{align-items:center;gap:clamp(12px,3vw,28px)}
+.community-lobby>.lobby-heading>.lobby-heading-copy{flex:1;min-width:0}
+.community-lobby>.lobby-heading>.tico-stage[data-context="games"]{width:clamp(72px,12vw,116px);margin:0;float:none;align-self:center;flex:none}
