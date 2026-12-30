@@ -51,7 +51,6 @@
 .tico-effects.celebration{filter:drop-shadow(0 0 7px #ffc95a99)}
 .tico-effects.heart svg,.tico-effects.celebration svg{display:block;width:100%}
 
-.tico-stage .tico-pause{position:absolute;right:0;bottom:0;width:29px;height:29px;border:1px solid #9feac53b;color:#cce4d9;background:#13201c;border-radius:50%;cursor:pointer;font:600 12px Arial;z-index:2}
 .tico-stage[data-context]{width:var(--size,112px);max-width:100%;margin:0 auto;position:relative;display:block;flex:none;line-height:1;animation:none}
 .tico-stage[data-context] .tico-figure{inset:0}
 .tico-stage[data-context] .tico-figure img,.tico-stage[data-context] canvas{max-width:100%;border-radius:0;box-shadow:none}
@@ -60,8 +59,7 @@
 .tico-stage[data-context] .tico-prop svg{width:77%;height:77%;fill:none;stroke:currentColor}
 .tico-stage:is([data-pose="trophy"],[data-pose="medal"]) .tico-prop{background:#432f14;color:#ffdd8f;border-color:#ffdb90}
 .tico-stage[data-pose="search"] .tico-prop{top:45%;left:66%;border-radius:50%}
-.tico-stage[data-context] .tico-pause{right:-6px;bottom:1px;min-width:26px;width:26px;height:26px;min-height:26px;padding:0}
-.tico-stage[data-context] canvas:focus-visible,.tico-stage .tico-pause:focus-visible{outline:2px solid #a2efc4}
+.tico-stage[data-context] canvas:focus-visible{outline:2px solid #a2efc4}
 
 .tico-stage:is([data-context=login],[data-context=register],[data-context=profile],[data-context=progress]){float:right;margin:0 8px 4px 12px}
 .auth-panel-heading:has(.tico-stage){display:flow-root}
@@ -78,5 +76,4 @@
 .tico-stage:is([data-context="missing"],[data-context="failure"],[data-context="forbidden"]){margin:0 auto 4px;float:none}
 .tico-stage[data-context="trainer"]{margin-left:auto}
 .tico-stage[data-context] .tico-prop svg{display:block}
-.tico-stage[data-context] .tico-pause{width:32px;height:32px;min-width:32px;min-height:32px;right:0}
 @media(max-width:600px){.tico-stage[data-context]{width:min(var(--size,112px),88px)}.tico-stage:is([data-context="missing"],[data-context="failure"],[data-context="forbidden"]){width:136px}.tico-stage:is([data-context="login"],[data-context="register"],[data-context="profile"]){width:68px}}

@@ -25,18 +25,7 @@
     forbidden:['shield','point','greeting'],expired:['point','greeting','curious']
   };
   const actions=presets[context];
-  const pause=document.createElement('button');
-  let paused=false,disposed=false,publicEvent='',priorityUntil=0,privacy=false;
-  try{paused=localStorage.getItem('tico-mascot-paused')==='1';}catch{}
-  pause.type='button';
-  pause.className='tico-pause';
-  function pauseLabel(){
-    pause.title=paused?'Ativar animações do Tico':'Pausar animações do Tico';
-    pause.setAttribute('aria-label',pause.title);
-    pause.textContent=paused?'▶':'Ⅱ';
-  }
-  pauseLabel();
-  stage.append(pause);
+  let disposed=false,publicEvent='',priorityUntil=0,privacy=false;
   if(compact){
     const figure=stage.querySelector('.tico-figure');
     const view=document.createElement('canvas');
@@ -75,7 +64,7 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let visible=false,started=false,draw,frame=0,last=0;
   let yaw=.23,pitch=-.065,target=.23,tilt=-.065,drag=null,release=0,reaction=0;
-  const active=()=>visible&&!document.hidden&&!paused&&!disposed;
+  const active=()=>visible&&!document.hidden&&!disposed;
   function wake(){
     if(draw&&active()&&!frame)frame=requestAnimationFrame(render);
   }
@@ -92,7 +81,7 @@
   const bag=[];
   let previous='',streak=0,special=false,lastClick=-Infinity;
   function respond(){
-    if(privacy||paused||clock<priorityUntil)return;
+    if(privacy||clock<priorityUntil)return;
     if(!bag.length)bag.push(...reactions);
     const choices=bag.filter(name=>name!==previous);
     previous=choices[Math.floor(Math.random()*choices.length)];
@@ -338,7 +327,7 @@
     gazeX=gazeY=0;drag=null;target=.23;tilt=-.065;release=0;wake();
   }
   function fallback(){
-    drag=null;draw=null;poster.hidden=false;canvas.hidden=true;transition(compact&&!paused?(publicEvent||actions?.[0]||'idle'):'idle');
+    drag=null;draw=null;poster.hidden=false;canvas.hidden=true;transition(compact?(publicEvent||actions?.[0]||'idle'):'idle');
     if(!reaction)hint.textContent='Selecione um recurso';
   }
   async function init(){
@@ -350,7 +339,7 @@
       draw=window.createTicoModel(canvas,!compact||context==='games');
       resize();
       draw(yaw,pitch,0,rig);
-      canvas.hidden=paused;poster.hidden=!paused;
+      canvas.hidden=false;poster.hidden=true;
       if(!reaction){
         hint.textContent='Toque no Tico ou arraste para girar';
         transition(privacy?'privacy':publicEvent||actions?.[0]||(reduced.matches?'idle':'greeting'));
@@ -367,18 +356,6 @@
     wake();
   }
   let sizeObserver,observer;
-  function setPaused(value){
-    paused=value;pauseLabel();
-    if(paused){canvas.hidden=true;poster.hidden=false;prop.hidden=true;effects.forEach(e=>e.hidden=true);}
-    else if(draw){canvas.hidden=false;poster.hidden=true;transition(privacy?'privacy':'idle');}
-    sync();
-  }
-  pause.addEventListener('click',()=>{
-    const next=!paused;
-    try{localStorage.setItem('tico-mascot-paused',next?'1':'0');}catch{}
-    window.dispatchEvent(new CustomEvent('tico-mascot-pause',{detail:next}));
-  });
-  window.addEventListener('tico-mascot-pause',event=>setPaused(event.detail===true));
   window.addEventListener('pagehide',event=>{
     if(event.persisted)return;
     disposed=true;sync();
@@ -390,7 +367,7 @@
   }else{visible=true;sync();}
   document.addEventListener('visibilitychange',sync);
   function react(name,confirmed=false){
-    if(paused||disposed||privacy||!Object.hasOwn(durations,name))return;
+    if(disposed||privacy||!Object.hasOwn(durations,name))return;
     if(!confirmed&&clock<priorityUntil)return;
     if(confirmed)priorityUntil=clock+1500;
     if(!draw){publicEvent=name;if(started&&compact)transition(name,confirmed);return;}

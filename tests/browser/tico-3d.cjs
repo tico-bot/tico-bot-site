@@ -43,6 +43,7 @@ test('Tico 3D',async t=>{
       const visual=webgl?canvas:page.locator('.tico-figure img');
       await visual.waitFor();
       const stage=page.locator('.tico-stage');
+      assert.equal(await stage.locator('.tico-pause').count(),0);
       if(webgl && width===1920)assert.equal(await stage.getAttribute('data-pose'),'greeting');
       if(webgl)await page.screenshot({path:path.join(os.tmpdir(),'tico-preview-'+width+'.png')});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

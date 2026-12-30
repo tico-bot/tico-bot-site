@@ -22,6 +22,7 @@ async function fixture(page,file,webgl){
    if(fs.existsSync(local)&&fs.statSync(local).isFile())return route.fulfill({path:local});
    return route.fulfill({status:404,body:''});
  });
+ await page.addInitScript(()=>localStorage.setItem('tico-mascot-paused','1'));
  await page.goto('http://localhost/'+file);
  // Keep the real markup/layout; replace only auth-gate visibility for isolated component tests.
  if(file==='perfil.html')await page.evaluate(()=>document.querySelector('#painel').classList.remove('hidden'));
@@ -44,11 +45,7 @@ test('mascote contextual: rotas, modo estático, tamanhos e interação',async t
      assert.equal(await stage.getAttribute('data-context'),context);
      assert.ok(await stage.evaluate(el=>el.getBoundingClientRect().width>0));
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-     const pose=await stage.getAttribute('data-pose');
-     await stage.locator('.tico-pause').click();
-     assert.ok(await stage.locator('img').isVisible());
-     assert.equal(await stage.getAttribute('data-pose'),pose);
-     await stage.locator('.tico-pause').click();
+     assert.equal(await stage.locator('.tico-pause').count(),0);
      if(webgl){
       await stage.locator('canvas').waitFor();
       if(context==='login'){
