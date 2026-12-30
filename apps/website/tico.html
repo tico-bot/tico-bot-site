@@ -38,16 +38,32 @@
         <span class="com-eyebrow"><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#bot"></use></svg> SEU GRUPO, DO SEU JEITO</span>
         <h1>Dê vida à sua <span>comunidade.</span></h1>
         <p class="com-lead">O Tico reúne moderação, figurinhas, entretenimento e ferramentas de organização para o WhatsApp. Tudo em uma experiência integrada, com controle para quem administra e liberdade para quem participa.</p>
-        <div class="com-actions"><a class="com-btn com-btn--primary" href="planos.html">Explorar planos <svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a><a class="com-btn" href="funcionalidades.html">Ver funcionalidades</a></div>
+        <div class="com-actions"><a class="com-btn com-btn--primary" href="planos.html">Explorar planos <svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a><a class="com-btn" href="funcionalidades.html">Ver funcionalidades</a><a class="com-btn" href="experimentar.html"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#play"></use></svg> Experimente o Tico</a></div>
         <div class="com-micro"><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#check-circle"></use></svg> Conversa privada gratuita · Planos para grupos · Gestão pelo painel web</div>
       </div>
       <div class="com-showcase" aria-label="Ilustração da experiência Tico">
         <div class="com-window com-window--panel">
           <div class="com-window-bar"><span><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#shield-check"></use></svg> Painel do grupo</span><span class="com-window-tag">Ilustração</span></div>
-          <div class="com-mini-tabs"><span class="com-mini-active">Visão geral</span><span>Moderação</span><span>Configurações</span></div>
+          <div class="com-mini-tabs" role="tablist" aria-label="Seções do painel de exemplo">
+            <button type="button" role="tab" id="preview-tab-0" aria-controls="preview-panel-0" aria-selected="true" tabindex="0">Visão geral</button>
+            <button type="button" role="tab" id="preview-tab-1" aria-controls="preview-panel-1" aria-selected="false" tabindex="-1">Moderação</button>
+            <button type="button" role="tab" id="preview-tab-2" aria-controls="preview-panel-2" aria-selected="false" tabindex="-1">Configurações</button>
+          </div>
+          <div role="tabpanel" id="preview-panel-0" aria-labelledby="preview-tab-0" tabindex="0">
           <div class="com-panel-line"><span class="com-panel-icon"><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#link-2"></use></svg></span><div><strong>Proteção Anti-Link</strong><small>Regras do grupo</small></div><span class="com-chip">Ativo</span></div>
           <div class="com-panel-line"><span class="com-panel-icon"><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#clock-3"></use></svg></span><div><strong>Atividade semanal</strong><small>Configurações do grupo</small></div><span class="com-chip">Configurar</span></div>
           <div class="com-panel-line"><span class="com-panel-icon"><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#users-round"></use></svg></span><div><strong>Membros</strong><small>Gestão e permissões</small></div><span class="com-chip">Consultar</span></div>
+          </div>
+          <div role="tabpanel" id="preview-panel-1" aria-labelledby="preview-tab-1" tabindex="0" hidden>
+            <div class="com-panel-line"><span class="com-panel-icon"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#shield-alert"></use></svg></span><div><strong>Anti-Flood</strong><small>Limite de mensagens</small></div><span class="com-chip">Ativo</span></div>
+            <div class="com-panel-line"><span class="com-panel-icon"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#alert-triangle"></use></svg></span><div><strong>Advertências</strong><small>Histórico do grupo</small></div><span class="com-chip">Consultar</span></div>
+            <div class="com-panel-line"><span class="com-panel-icon"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#clock-3"></use></svg></span><div><strong>Slow Mode</strong><small>Intervalo entre envios</small></div><span class="com-chip">5 s</span></div>
+          </div>
+          <div role="tabpanel" id="preview-panel-2" aria-labelledby="preview-tab-2" tabindex="0" hidden>
+            <div class="com-panel-line"><span class="com-panel-icon"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#message-square"></use></svg></span><div><strong>Boas-vindas</strong><small>Mensagem de entrada</small></div><span class="com-chip">Editar</span></div>
+            <div class="com-panel-line"><span class="com-panel-icon"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#type"></use></svg></span><div><strong>Prefixo</strong><small>Início dos comandos</small></div><span class="com-chip">/</span></div>
+            <div class="com-panel-line"><span class="com-panel-icon"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#clock-3"></use></svg></span><div><strong>Horários</strong><small>Abertura e fechamento</small></div><span class="com-chip">Definir</span></div>
+          </div>
         </div>
         <div class="com-window com-window--chat">
           <div class="com-window-bar"><span><img src="favicon.png" width="29" height="29" alt="" /> Tico Bot</span><span class="com-window-tag">Exemplo</span></div>
@@ -75,7 +91,7 @@
   <footer class="com-footer">
     <div class="com-container com-footer-inner">
       <div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Comunidades mais organizadas, dentro e fora do WhatsApp.</p></div>
-      <nav aria-label="Links úteis"><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a><a href="planos.html#duvidas">Perguntas frequentes</a><a href="index.html">Ranking</a><a href="login.html">Minha conta</a><a href="juridico.html">Central Jurídica</a></nav>
+      <nav aria-label="Links úteis"><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a><a href="planos.html#duvidas">Perguntas frequentes</a><a href="index.html">Ranking</a><a href="login.html">Minha conta</a><a href="experimentar.html">Experimente o Tico</a><a href="novidades.html">Novidades</a><a href="status.html">Status do Tico</a><a href="juridico.html">Central Jurídica</a></nav>
       <p class="com-footer-note">Tico Bot · Plataforma independente para comunidades.</p>
     </div>
   </footer>
@@ -86,5 +102,6 @@
   <script src="assets/js/core/tico-inteligente.js?v=20261229-public-messages" defer></script>
   <script src="assets/js/core/checkout-navigation.js?v=20261229-progress" defer></script>
   <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/pages/group-preview.js" defer></script>
 </body>
 </html>

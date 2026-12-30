@@ -17,7 +17,7 @@ test('the registry points only to existing pages and works in project subpaths a
   assert.equal(nav.relativeHref('/perfil.html','__proto__'),null);
   assert.equal(nav.routeForPath('/tico-bot-site/').key,'ranking');
   assert.equal(nav.menuRoutes.some(r=>r.key==='grupos'),true);
-  for(const key of ['ticobox','studio','galeria','agenda','progresso','assinaturas','suporte','admin','apresentacao','comandos','planos','juridico'])assert.ok(nav.menuRoutes.some(r=>r.key===key),key);
+  for(const key of ['ticobox','studio','galeria','agenda','progresso','assinaturas','suporte','admin','apresentacao','comandos','planos','novidades','experimentar','status','juridico'])assert.ok(nav.menuRoutes.some(r=>r.key===key),key);
 });
 test('login returns only to allowlisted member pages; untrusted URL parameters never propagate',()=>{
   for(const route of Object.values(nav.ROUTES).filter(r=>['member','account'].includes(r.access)&&r.key!=='contratar')) {
@@ -52,7 +52,7 @@ test('menu access separates ordinary accounts, profile sessions and admin sessio
 });
 test('all member navigation pages load the same registry before guard and nav, anonymous questions remain isolated',()=>{
   const files=[...fs.readdirSync(website).filter(f=>f.endsWith('.html')),...fs.readdirSync(path.join(website,'Jogos')).filter(f=>f.endsWith('.html')).map(f=>'Jogos/'+f)];
-  assert.equal(files.length,41);
+  assert.equal(files.length,44);
   for(const file of files){
     const html=read(file);
     if(html.includes('floating-nav.js')){
@@ -109,5 +109,15 @@ test('Ranking is retained in the member floating bar and omitted from the top co
     const html=fs.readFileSync(path.join(root,'dist',file),'utf8');
     const header=html.match(/<nav class="com-nav-links"[^>]*>[\s\S]*?<\/nav>/)[0];
     assert.doesNotMatch(header,/href="index\.html"|com-rank-link/,file);
+  }
+});
+
+test('todas as referências de ícones do HTML apontam para símbolos existentes',()=>{
+  const sprite=read('assets/icons/tico.svg');
+  const symbols=new Set([...sprite.matchAll(/<symbol id="([^"]+)"/g)].map(match=>match[1]));
+  for(const file of fs.readdirSync(website,{recursive:true}).filter(name=>name.endsWith('.html'))){
+    for(const [,icon] of read(file).matchAll(/tico[.]svg#([a-z0-9-]+)/g)){
+      assert.ok(symbols.has(icon),file+' #'+icon);
+    }
   }
 });

@@ -193,7 +193,7 @@ test('Tico Inteligente tem uma fachada central e os utilitários genéricos cont
 });
 
 test('novas páginas usam os módulos existentes com pré-carregamento leve, apenas para sessão confirmada',()=>{
-  const pages=['tico.html','funcionalidades.html','comandos.html','planos.html','contratar.html','assinaturas.html','suporte.html','grupos.html','recuperar.html'];
+  const pages=['tico.html','funcionalidades.html','comandos.html','planos.html','novidades.html','experimentar.html','status.html','contratar.html','assinaturas.html','suporte.html','grupos.html','recuperar.html'];
   for(const page of pages){
     const html=read('apps/website/'+page);
     assert.match(html,/data-tico-preload="account"/,page);

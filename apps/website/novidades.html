@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Acompanhe as novidades e correções publicadas no Tico Bot." />
+  <title>Novidades | Tico Bot</title>
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/pages/novidades.css" />
+</head>
+<body class="commercial-page" data-tico-preload="account">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal"></nav>
+  <a class="com-skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="com-header">
+    <div class="com-container com-nav">
+      <a href="tico.html" class="com-brand" aria-label="Tico Bot, apresentação"><img src="favicon.png" alt="" width="34" height="34" /><span>Tico<span class="com-brand-muted"> Bot</span></span></a>
+      <nav class="com-nav-links" aria-label="Navegação comercial">
+        <a href="tico.html">Apresentação</a>
+        <a href="funcionalidades.html">Funcionalidades</a>
+        <a href="comandos.html">Comandos</a>
+        <a href="planos.html">Planos</a>
+      </nav>
+      <a class="com-btn com-btn--nav" href="login.html" data-session-entry><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#user-round"></use></svg><span>Entrar</span></a>
+    </div>
+  </header>
+  <main id="conteudo">
+    <section class="com-container com-page-hero tico-news-hero">
+      <span class="com-eyebrow">EVOLUÇÃO DO TICO</span>
+      <h1>O Tico está sempre evoluindo.</h1>
+      <p class="com-lead">Acompanhe novos recursos, melhorias e correções. Encontre o que mudou no WhatsApp e na plataforma web.</p>
+      <div class="com-actions"><a class="com-btn com-btn--primary" href="#historico">Ver atualizações</a><a class="com-btn" href="index.html">Voltar ao ranking</a></div>
+    </section>
+    <section class="com-container com-section tico-news-section" id="historico" aria-labelledby="news-heading">
+      <div class="com-section-heading"><div><span class="com-eyebrow">HISTÓRICO DE PUBLICAÇÕES</span><h2 id="news-heading">O que mudou</h2></div><p>As datas correspondem às publicações. Alguns recursos dependem das permissões, da configuração do grupo ou de sua ativação.</p></div>
+      <div class="tico-news-filters" role="group" aria-label="Filtrar atualizações" hidden>
+        <button class="com-btn" type="button" data-news-filter="all" aria-pressed="true">Todas</button>
+        <button class="com-btn" type="button" data-news-filter="WhatsApp" aria-pressed="false">WhatsApp</button>
+        <button class="com-btn" type="button" data-news-filter="Site" aria-pressed="false">Site</button>
+        <button class="com-btn" type="button" data-news-filter="Correções" aria-pressed="false">Correções</button>
+      </div>
+      <p class="tico-news-count" role="status" aria-live="polite" hidden></p>
+      <div class="com-feature-grid tico-news-grid">
+      <article class="com-card tico-news-card" data-news-category="Correções" id="atualizacao-1">
+        <div class="tico-news-meta"><time datetime="2026-12-29">29/12/2026</time><span class="com-chip">Correções</span></div>
+        <span class="com-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#shield-check"></use></svg></span>
+        <h3>Advertências mais consistentes</h3><p>O comando de reportar e a proteção contra figurinhas bloqueadas passaram a usar a mesma lógica de advertências. A remoção só é confirmada quando concluída.</p>
+        <a class="com-text-link" href="comandos.html">Consultar comandos <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a>
+      </article>
+      <article class="com-card tico-news-card" data-news-category="Correções" id="atualizacao-2">
+        <div class="tico-news-meta"><time datetime="2026-12-29">29/12/2026</time><span class="com-chip">Correções</span></div>
+        <span class="com-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#message-square"></use></svg></span>
+        <h3>Mensagens de erro mais claras</h3><p>As mensagens públicas foram padronizadas para explicar indisponibilidades sem expor detalhes internos dos serviços.</p>
+        <a class="com-text-link" href="suporte.html">Central de suporte <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a>
+      </article>
+      <article class="com-card tico-news-card" data-news-category="WhatsApp" id="atualizacao-3">
+        <div class="tico-news-meta"><time datetime="2026-12-29">29/12/2026</time><span class="com-chip">WhatsApp</span></div>
+        <span class="com-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#gamepad-2"></use></svg></span>
+        <h3>Jogos em comunidade mais simples</h3><p>Comandos curtos para Stop, caça-palavras, Sudoku, história coletiva e torneio de quiz. O gerenciamento das partidas foi integrado ao comando /jogo.</p>
+        <a class="com-text-link" href="comandos.html">Ver catálogo de comandos <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a>
+      </article>
+      <article class="com-card tico-news-card" data-news-category="Site" id="atualizacao-4">
+        <div class="tico-news-meta"><time datetime="2026-12-29">29/12/2026</time><span class="com-chip">Site</span></div>
+        <span class="com-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#user-round"></use></svg></span>
+        <h3>Uma navegação mais fluida</h3><p>O perfil reutiliza informações recentes em segundo plano e os campos de pesquisa foram ajustados para evitar contornos duplicados.</p>
+        <a class="com-text-link" href="perfil.html">Meu perfil <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a>
+      </article>
+      <article class="com-card tico-news-card" data-news-category="Site" id="atualizacao-5">
+        <div class="tico-news-meta"><time datetime="2026-12-29">29/12/2026</time><span class="com-chip">Site</span></div>
+        <span class="com-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#trophy"></use></svg></span>
+        <h3>Tico Criaturas no perfil</h3><p>O perfil e o catálogo do site receberam a integração com Tico Criaturas. A disponibilidade no WhatsApp depende da ativação do recurso.</p>
+        <a class="com-text-link" href="perfil.html">Consultar perfil <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a>
+      </article>
+      <article class="com-card tico-news-card" data-news-category="Site" id="atualizacao-6">
+        <div class="tico-news-meta"><time datetime="2026-12-29">29/12/2026</time><span class="com-chip">Site</span></div>
+        <span class="com-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#image"></use></svg></span>
+        <h3>Estúdio, progresso e comunidade</h3><p>O site recebeu áreas de criação de figurinhas, galeria, agenda, progresso e gerenciamento dos grupos.</p>
+        <a class="com-text-link" href="studio.html">Conhecer Tico Studio <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a>
+      </article>
+      <article class="com-card tico-news-card" data-news-category="Site" id="atualizacao-7">
+        <div class="tico-news-meta"><time datetime="2026-12-28">28/12/2026</time><span class="com-chip">Site</span></div>
+        <span class="com-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#shield-check"></use></svg></span>
+        <h3>Central jurídica do Tico</h3><p>Os Termos de Uso, a Política de Privacidade e os demais documentos foram reunidos em uma central, com aceite no cadastro.</p>
+        <a class="com-text-link" href="juridico.html">Central jurídica <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a>
+      </article>
+      <article class="com-card tico-news-card" data-news-category="Site" id="atualizacao-8">
+        <div class="tico-news-meta"><time datetime="2026-12-28">28/12/2026</time><span class="com-chip">Site</span></div>
+        <span class="com-card-icon"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#bot"></use></svg></span>
+        <h3>Uma nova experiência no site</h3><p>Apresentação, catálogo de comandos e páginas de planos foram reorganizados com uma navegação integrada ao ranking e à conta.</p>
+        <a class="com-text-link" href="tico.html">Conhecer o Tico <svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a>
+      </article>
+      </div>
+    </section>
+    <section class="com-container com-section com-banner">
+      <div><span class="com-eyebrow">EXPLORE O TICO</span><h2>Descubra tudo que pode fazer.</h2><p>Consulte o catálogo de comandos ou conheça as funcionalidades do Tico.</p></div>
+      <div class="com-actions"><a class="com-btn com-btn--primary" href="comandos.html">Ver comandos</a><a class="com-btn" href="funcionalidades.html">Funcionalidades</a></div>
+    </section>
+  </main>
+  <footer class="com-footer">
+    <div class="com-container com-footer-inner">
+      <div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Comunidades mais organizadas, dentro e fora do WhatsApp.</p></div>
+      <nav aria-label="Links úteis"><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a><a href="planos.html#duvidas">Perguntas frequentes</a><a href="index.html">Ranking</a><a href="login.html">Minha conta</a><a href="novidades.html" aria-current="page">Novidades</a><a href="status.html">Status do Tico</a><a href="juridico.html">Central Jurídica</a></nav>
+      <p class="com-footer-note">Tico Bot · Plataforma independente para comunidades.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/core/api-config.js?v=20261229-public-messages" defer></script>
+  <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261229-public-messages" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261229-progress" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/pages/novidades.js" defer></script>
+</body>
+</html>

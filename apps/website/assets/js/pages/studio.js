@@ -6,7 +6,19 @@
   const FILE_LIMIT=8*1024*1024,AUDIO_LIMIT=5*1024*1024;
   const state={visual:null,audio:null,visualUrl:null,audioUrl:null,previewUrls:[],visualDuration:null,audioDuration:null,animated:false,result:null,busy:false,sending:false,generation:0,controller:null,expiryTimer:null,token:sessionStorage.getItem('piro_jwt')};
   const api=window.TicoMemberApi;
-  function say(text,kind=''){status.textContent=text;status.dataset.kind=kind;}
+  let original=null,originalUrl=null,groupsRequest=null,groupsUntil=0;
+  function groups(){
+    if(!groupsRequest||Date.now()>groupsUntil){
+      groupsUntil=Date.now()+60000;
+      const request=window.TicoGroupPanelApi.request('/groups').catch(error=>{
+        if(request===groupsRequest)groupsRequest=null;
+        throw error;
+      });
+      groupsRequest=request;
+    }
+    return groupsRequest;
+  }
+  function say(text,kind=''){status.textContent=kind==='error'?window.TicoPublicErrorMessage(text):text;status.dataset.kind=kind;}
   function revoke(url){if(url)URL.revokeObjectURL(url);}
   function toObjectURL(base64,mime){
     const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));return URL.createObjectURL(new Blob([bytes],{type:mime}));
@@ -18,6 +30,8 @@
   function safeNumber(value){return Number.isFinite(Number(value))?Number(value):0;}
   function maxMode(){return modes[$('studio-mode').value]||10;}
   function discardResult(remote=true){
+    $('studio-compare').hidden=true;$('studio-compare').setAttribute('aria-pressed','false');
+    $('studio-compare').textContent='Ver original';$('preview-note').hidden=true;
     const result=state.result;state.result=null;$('studio-library').hidden=true;$('studio-library').reset();$('studio-library-group-field').hidden=true;
     clearTimeout(state.expiryTimer);
     state.previewUrls.forEach(revoke);state.previewUrls=[];
@@ -40,6 +54,7 @@
     $('preview-badge').textContent=value?'Processando':state.result?'Pronta':'Rascunho';
     // Permite cancelar e alterar parâmetros; qualquer alteração invalida o processamento pendente.
     $('studio-reset').disabled=state.sending;
+    $('studio-render').textContent=value?'Gerando…':'Gerar figurinha';
   }
   function startTimeline(type,duration){
     const limit=Number.isFinite(duration)&&duration>0?Math.min(duration,35):35;
@@ -76,21 +91,29 @@
     if(silent)source.value='none';
     else if(source.value==='none'||(source.value==='video'&&source.querySelector('option[value=video]').disabled))source.value=state.animated&&!source.querySelector('option[value=video]').disabled?'video':'file';
     $('audio-upload').hidden=source.value!=='file';
+    $('audio-timeline').disabled=source.value!=='file';
+    if(source.value!=='file')$('source-audio').pause();
+    $('source-video').muted=source.value!=='video';
     $('studio-bg').disabled=!state.visual||state.animated;
     if($('studio-bg').disabled)$('studio-bg').checked=false;
     $('studio-crop').hidden=!state.visual||state.animated;
   }
-  function clearVisual(){
+  function clearVisual(keepOriginal=false){
+    if(!keepOriginal){original=null;revoke(originalUrl);originalUrl=null;}
+    $('studio-restore').hidden=true;
     state.visual=null;revoke(state.visualUrl);state.visualUrl=null;state.visualDuration=null;state.animated=false;
     $('source-video').pause();$('source-video').removeAttribute('src');$('source-video').hidden=true;
     $('source-image').removeAttribute('src');$('source-image').hidden=true;
     $('studio-source').hidden=true;$('visual-timeline').hidden=true;$('visual-file-row').hidden=true;
     $('studio-visual').value='';updateSourceOptions();
   }
-  function chooseVisual(file){
-    if(!file)return;
-    if(file.size>FILE_LIMIT||!['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'].includes(file.type)){say('Selecione uma mídia compatível de até 8 MB.','error');return;}
-    invalidate();clearVisual();state.visual=file;state.visualUrl=URL.createObjectURL(file);
+  function chooseVisual(file,cropped=false){
+    if(!file||state.sending)return;
+    if(!file.size||file.size>FILE_LIMIT||!['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'].includes(file.type)){say('Selecione uma mídia compatível de até 8 MB.','error');return;}
+    invalidate();clearVisual(cropped);
+    if(!cropped){original=file;originalUrl=URL.createObjectURL(file);}
+    $('studio-restore').hidden=!cropped;
+    state.visual=file;state.visualUrl=URL.createObjectURL(file);
     $('visual-file-name').textContent=file.name||'Imagem recortada';$('visual-file-row').hidden=false;$('studio-source').hidden=false;
     state.animated=file.type.startsWith('video/')||file.type==='image/gif';
     if(file.type.startsWith('video/')){$('source-video').hidden=false;$('source-video').src=state.visualUrl;}
@@ -106,8 +129,8 @@
     $('audio-timeline').hidden=true;$('audio-file-name').textContent='';$('studio-audio').value='';
   }
   function chooseAudio(file){
-    if(!file)return;
-    if(file.size>AUDIO_LIMIT||!(/^(audio\/|video\/(mp4|webm))/u.test(file.type))){say('Selecione um áudio compatível de até 5 MB.','error');return;}
+    if(!file||state.sending)return;
+    if(!file.size||file.size>AUDIO_LIMIT||!(/^(audio\/|video\/(mp4|webm))/u.test(file.type))){say('Selecione um áudio compatível de até 5 MB.','error');return;}
     invalidate();clearAudio();state.audio=file;state.audioUrl=URL.createObjectURL(file);
     $('audio-file-name').textContent=file.name;$('source-audio').src=state.audioUrl;$('source-audio').hidden=false;$('audio-timeline').hidden=false;
     startTimeline('audio',null);
@@ -138,20 +161,41 @@
   }
   $('studio-mode').addEventListener('change',()=>{
     invalidate();updateSourceOptions();
-    if(state.animated)startTimeline('visual',state.visualDuration);
-    if(state.audio)startTimeline('audio',state.audioDuration);
+    for(const type of ['visual','audio']){
+      if(type==='visual'?!state.animated:!state.audio)continue;
+      const start=Number($(type+'-start').value),end=Number($(type+'-end').value);
+      if(end-start>maxMode())say('O trecho excede o novo limite. Ajuste o fim antes de gerar.','error');
+    }
   });
   $('studio-sound').addEventListener('change',()=>{invalidate();updateSourceOptions();});
-  for(const id of ['studio-fit','studio-shape','studio-border','studio-bg','studio-rights'])$(id).addEventListener('change',invalidate);
+  for(const id of ['studio-position','studio-style','studio-fit','studio-shape','studio-border','studio-bg','studio-rights'])$(id).addEventListener('change',invalidate);
   $('studio-text').addEventListener('input',()=>{invalidate();$('studio-text-count').textContent=$('studio-text').value.length+' / 100';});
   $('studio-crop').addEventListener('click',async()=>{
     const file=state.visual;if(!file||state.animated)return;
-    try{const cropped=await window.TicoImageCropper.open(file,{purpose:'sticker'});if(cropped&&state.visual===file)chooseVisual(new File([cropped],'recorte.png',{type:'image/png'}));}
+    try{const cropped=await window.TicoImageCropper.open(file,{purpose:'sticker'});if(cropped&&state.visual===file)chooseVisual(new File([cropped],'recorte.png',{type:'image/png'}),true);}
     catch(error){say(error.message,'error');}
   });
+  $('studio-restore').onclick=()=>{if(original)chooseVisual(original);};
+  $('studio-compare').onclick=()=>{
+    if(!state.result||!originalUrl)return;
+    const show=$('studio-compare').getAttribute('aria-pressed')!=='true';
+    $('studio-compare').setAttribute('aria-pressed',String(show));
+    $('studio-compare').textContent=show?'Ver resultado':'Ver original';
+    $('preview-image').src=show?originalUrl:state.previewUrls[0];
+    $('preview-image').alt=show?'Imagem original':'Prévia da figurinha criada';
+  };
+  $('audio-play').onclick=()=>{
+    const player=$('source-audio');
+    try{player.currentTime=readTimeline('audio').start;player.play().catch(()=>say('O navegador não conseguiu reproduzir o áudio.','error'));}
+    catch(error){say(error.message,'error');}
+  };
+  $('preview-audio').onerror=()=>{if(state.result?.audio)say('Este navegador não reproduz o áudio da prévia. O arquivo sonoro continua anexado.');};
   function renderPreview(result){
     if(!result||typeof result.id!=='string'||typeof result.sticker?.base64!=='string'||result.sticker.mime!=='image/webp')throw new Error('Não foi possível gerar a prévia. Tente novamente.');
     const image=toObjectURL(result.sticker.base64,'image/webp');state.previewUrls.push(image);
+    $('studio-compare').hidden=!original||original.type.startsWith('video/');
+    $('preview-image').alt='Prévia da figurinha criada';
+    $('preview-note').hidden=!result.audio;
     $('preview-image').src=image;$('preview-image').hidden=false;$('preview-empty').hidden=true;
     if(result.audio?.base64){const url=toObjectURL(result.audio.base64,result.audio.mime);state.previewUrls.push(url);$('preview-audio').src=url;$('preview-audio').hidden=false;}
     $('preview-meta').textContent=[Math.ceil(result.sticker.bytes/1024)+' KB',result.duration?Number(result.duration).toLocaleString('pt-BR',{maximumFractionDigits:2})+' s':'Estática',result.audio?'Com áudio':'Sem áudio'].join(' · ');
@@ -161,12 +205,13 @@
     say('Figurinha pronta! Confira a prévia e escolha o destino.','success');
   }
   form.addEventListener('submit',async event=>{
-    event.preventDefault();if(state.busy||state.sending)return;if(!api){say('O estúdio está temporariamente indisponível.','error');return;}
+    event.preventDefault();if(state.busy||state.sending||state.saving)return;if(!api){say('O estúdio está temporariamente indisponível.','error');return;}
+    if(state.result&&state.result.expiresAt>Date.now()){say('A prévia já está pronta. Altere o editor para criar outra.');return;}
     const generation=++state.generation;discardResult();
     try{
       if(!$('studio-rights').checked)throw new Error('Confirme a autorização de uso da mídia.');
       if(!state.visual&&!$('studio-text').value.trim())throw new Error('Selecione uma mídia ou escreva um texto.');
-      if(state.visualDuration>35.25||state.audioDuration>35.25)throw new Error('Os vídeos e áudios de entrada devem ter até 35 segundos.');
+      if(state.visualDuration>35.25||($('studio-sound').value==='file'&&state.audioDuration>35.25))throw new Error('Os vídeos e áudios de entrada devem ter até 35 segundos.');
       const mode=$('studio-mode').value,soundSource=$('studio-sound').value;
       if(soundSource==='file'&&!state.audio)throw new Error('Escolha um arquivo de áudio.');
       const interval=state.animated?readTimeline('visual'):null;
@@ -177,7 +222,7 @@
       const [visualData,audioData]=await Promise.all([fileBase64(visual),fileBase64(soundSource==='file'?audio:null)]);
       if(generation!==state.generation)return;
       const result=await api.request('/studio/render',{method:'POST',timeoutMs:180000,signal:state.controller.signal,body:{visual:visualData,audio:audioData,mode,soundSource,interval,audioInterval,
-        appearance:{fit:$('studio-fit').value,shape:$('studio-shape').value,border:$('studio-border').checked,text:$('studio-text').value,removeBackground:$('studio-bg').checked},rights:true}});
+        appearance:{position:$('studio-position').value,style:$('studio-style').value,fit:$('studio-fit').value,shape:$('studio-shape').value,border:$('studio-border').checked,text:$('studio-text').value,removeBackground:$('studio-bg').checked},rights:true}});
       if(generation!==state.generation)return;
       renderPreview(result);
     }catch(error){if(generation===state.generation){say(error.name==='AbortError'?'Processamento cancelado. O arquivo não será enviado.':error.name==='TimeoutError'?'A conversão demorou além do esperado. Tente um trecho menor.':error.message||'Não consegui gerar a figurinha.','error');}}
@@ -190,15 +235,15 @@
   $('studio-destination').addEventListener('change',async()=>{
     const select=$('studio-group'),group=$('studio-destination').value==='group';$('studio-group-field').hidden=!group;
     if(!group)return;select.replaceChildren(new Option('Carregando grupos…',''));select.disabled=true;
-    try{const {groups}=await window.TicoGroupPanelApi.request('/groups');if($('studio-destination').value!=='group')return;
-      select.replaceChildren(new Option('Selecione um grupo',''),...(groups||[]).filter(g=>g.canConfigure).map(g=>new Option(g.name,g.id)));if(select.options.length===1)say('Nenhum grupo autorizado encontrado. Você pode receber no privado.');
+    try{const {groups:items}=await groups();if($('studio-destination').value!=='group')return;
+      select.replaceChildren(new Option('Selecione um grupo',''),...(items||[]).filter(g=>g.canConfigure).map(g=>new Option(g.name,g.id)));if(select.options.length===1)say('Nenhum grupo autorizado encontrado. Você pode receber no privado.');
     }catch(error){say(error.message||'Não consegui carregar os grupos.','error');select.replaceChildren(new Option('Grupos indisponíveis',''));}
     finally{select.disabled=false;}
   });
   $('studio-library-scope').addEventListener('change',async()=>{
     const group=$('studio-library-scope').value==='group',select=$('studio-library-group');$('studio-library-group-field').hidden=!group;if(!group)return;
     select.disabled=true;select.replaceChildren(new Option('Carregando…',''));
-    try{const {groups}=await window.TicoGroupPanelApi.request('/groups');select.replaceChildren(new Option('Selecione um grupo',''),...(groups||[]).filter(g=>g.canConfigure).map(g=>new Option(g.name,g.id)));}
+    try{const {groups:items}=await groups();select.replaceChildren(new Option('Selecione um grupo',''),...(items||[]).filter(g=>g.canConfigure).map(g=>new Option(g.name,g.id)));}
     catch(error){say(error.message,'error');select.replaceChildren(new Option('Grupos indisponíveis',''));}finally{select.disabled=false;}
   });
   $('studio-library').addEventListener('submit',async e=>{
@@ -231,7 +276,13 @@
       }
     }finally{state.sending=false;controls.forEach(el=>el.disabled=false);$('studio-destination').disabled=false;$('studio-group').disabled=false;updateSourceOptions();}
   });
-  window.addEventListener('tico-auth-state-change',()=>{if(sessionStorage.getItem('piro_jwt')!==state.token){invalidate();discardResult(false);clearVisual();clearAudio();say('Sessão alterada. Entre novamente.','error');}});
-  window.addEventListener('pagehide',()=>{state.controller?.abort();discardResult(false);revoke(state.visualUrl);revoke(state.audioUrl);});
+  window.addEventListener('tico-auth-state-change',()=>{if(sessionStorage.getItem('piro_jwt')!==state.token){
+    state.token=sessionStorage.getItem('piro_jwt');groupsRequest=null;
+    state.controller?.abort();state.generation++;setBusy(false);discardResult(false);clearVisual();clearAudio();form.reset();
+    $('studio-text-count').textContent='0 / 100';$('studio-destination').value='private';$('studio-group-field').hidden=true;
+    for(const id of ['studio-group','studio-library-group'])$(id).replaceChildren(new Option('Selecione um grupo',''));
+    updateSourceOptions();say('Sessão alterada. Entre novamente.','error');}});
+  window.addEventListener('pagehide',()=>{state.controller?.abort();discardResult(false);revoke(originalUrl);revoke(state.visualUrl);revoke(state.audioUrl);});
+  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
   updateSourceOptions();
 })();

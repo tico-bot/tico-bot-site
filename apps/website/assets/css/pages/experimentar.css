@@ -1,0 +1,80 @@
+.demo{padding-block:28px 54px}
+.demo-intro{margin-bottom:26px}
+.demo h1{font-size:clamp(2.1rem,4vw,3.75rem);margin:8px 0 12px;letter-spacing:-.055em}
+.demo em{color:var(--com-accent);font-style:normal}
+.demo-intro p{max-width:940px;font-size:1rem}
+.demo-layout{display:grid;grid-template-columns:minmax(295px, .86fr) minmax(0,1.7fr);gap:22px;align-items:start}
+.demo-layout>*{min-width:0;background:#141615;border:1px solid #313732;border-radius:22px}
+.demo button,.demo select,.demo input{color:inherit;font:inherit;min-width:0;border:1px solid #343c36;background:#1b201d;border-radius:12px}
+.demo button,.demo select{cursor:pointer}
+.demo button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:8px 12px}
+.demo button:hover,.demo select:hover{border-color:var(--com-accent);background:#24322b}
+.demo .tico-icon{width:18px;height:18px;flex:none}
+.demo-shelf{padding:20px}
+.demo-shelf h2{font-size:1.3rem}
+.demo-shelf select{width:100%;padding:10px;margin:16px 0 10px;font-size:.9rem}
+#demo-examples{display:grid;gap:5px}
+#demo-examples button{font-size:.88rem;background:transparent;border-color:transparent;text-align:left;padding:7px 8px}
+#demo-examples button:hover{background:#233129}
+#demo-examples button span{flex:1}
+#demo-examples svg,.demo a,.demo-bubble strong{color:var(--com-accent)}
+#demo-examples code{font-size:.78rem;background:#252b27;border-radius:7px;padding:2px 6px}
+.demo-shelf a{display:inline-block;font-size:.85rem;margin:14px 0 0 6px}
+.demo-chat{display:flex;flex-direction:column;overflow:hidden;scroll-margin-block:90px 105px}
+.demo-chat header{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid #303832}
+.demo-chat header img{border-radius:50%}
+.demo-chat header div{flex:1;line-height:1.35}
+.demo-chat small{display:block;color:var(--com-muted)}
+.demo-badge{font-size:.75rem;font-weight:650;color:#baf0d0;background:#22392c;padding:4px 10px;border-radius:20px}
+#demo-history{height:clamp(300px,calc(100svh - 575px),480px);padding:14px;overflow-y:auto;overflow-wrap:anywhere;background-color:#0e1310;background-image:radial-gradient(#222d27 1px,transparent 1px)!important;background-size:19px 19px;scrollbar-color:#47594d transparent;outline-offset:-3px}
+.demo-bubble{width:fit-content;max-width:min(86%,450px);padding:10px 15px;margin-bottom:12px;background:#202622;border-radius:4px 17px 17px;white-space:pre-wrap;line-height:1.48;font-size:.91rem;animation:demo-in .17s ease-out}
+.demo-bubble strong,.demo-bubble b{display:block;margin-bottom:4px;font-size:.82rem}
+.demo-bubble b{letter-spacing:.045em;border-bottom:1px solid #415047;padding-bottom:6px}
+.demo-bubble.friend strong{color:#ffd39e}
+.demo-bubble.mine{margin-left:auto;background:#21543e;border-radius:17px 4px 17px 17px}
+.demo-scene{isolation:isolate;position:relative;overflow:hidden;display:grid;place-items:center;width:min(100%,270px);height:124px;border-radius:12px;margin:6px 0 9px;background-image:radial-gradient(circle at 73% 40%,#ffedb5 0 16%,transparent 16.6%),linear-gradient(#8171b2,#ffab83 73%,#ffd296)!important}
+.demo-scene:not(.cut):before,.demo-scene:not(.cut):after{content:'';position:absolute;inset:48% 0 0;clip-path:polygon(0 30%,18% 0,43% 64%,57% 22%,85% 80%,100% 30%,100% 100%,0 100%);background:#4b416c;z-index:-1}
+.demo-scene:not(.cut):after{inset:60% 0 0;background:#202e4c;transform:scaleX(-1)}
+.demo-plane{color:white;font:64px/1 sans-serif;transform:translate(-28px,-10px) rotate(-23deg);text-shadow:0 5px 0 #b6bfd9}
+.demo-scene.playing .demo-plane{animation:fly 1.2s ease-in-out}
+.demo-scene button{position:absolute;right:8px;bottom:8px;font-size:.76rem;border:0;background:#0b1415df;min-height:34px}
+.demo-scene.cut{background-image:repeating-conic-gradient(#444 0 25%,#333 0 50%)!important;background-size:20px 20px}
+.demo-scene.sound,.demo-scene.sticker{width:160px;height:160px;border-radius:24px}
+#demo-choices{display:flex;flex-wrap:wrap;gap:7px;padding:10px 16px 0}
+#demo-choices:empty{display:none}
+#demo-choices button{color:var(--com-accent);font-weight:600;font-size:.84rem;border-radius:20px;min-height:36px;padding:5px 13px}
+#demo-form{display:flex;gap:9px;position:relative;padding:14px 16px}
+#demo-input{padding:12px 15px;flex:1;font-size:16px}
+#demo-form button{background:var(--com-accent);color:#102419;width:49px}
+#demo-form svg{width:23px;height:23px}
+#demo-options{position:absolute;bottom:100%;left:16px;right:16px;border-radius:12px;background:#222925;box-shadow:0 6px 26px #0008;border:1px solid #3c5044}
+#demo-options div{display:flex;gap:10px;align-items:center;padding:10px;cursor:pointer;font-size:.85rem}
+#demo-options span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ccc}
+#demo-options div:hover,#demo-options [aria-selected=true]{background:#30523f}
+#demo-status{font-size:.82rem;text-align:right;margin-top:12px}
+@keyframes demo-in{from{opacity:0;transform:translateY(5px)}}
+@keyframes fly{50%{transform:translate(26px,-26px) rotate(-10deg)}}
+@media(max-width:740px){
+ .demo{padding-top:24px}.demo-layout{display:flex;flex-direction:column;gap:16px}.demo-layout>*{width:100%}
+ .demo-chat{order:-1}.demo-chat header{padding:11px;gap:7px}.demo-chat header small{display:none}
+ .demo-chat header img{width:31px;height:31px}.demo-chat header button{padding:6px;min-height:35px}
+ .demo-badge{font-size:.68rem;padding:4px 7px}#demo-history{padding:12px;height:clamp(254px,calc(100svh - 603px),425px)}
+ .demo-bubble{max-width:95%}#demo-form{padding:10px}#demo-choices{padding:9px 10px 0}
+ #demo-status{text-align:left}.demo-intro p{font-size:.92rem}.demo-shelf{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){.demo *{animation:none!important;transition:none!important}}
+
+.demo #demo-form,.demo #demo-input,.demo button{scroll-margin-block:110px}
+.demo .demo-chat:focus-within{border-color:#50785e}
+@media(max-width:740px){
+ .demo-chat{scroll-margin-block:108px}
+ .demo-intro{margin-bottom:15px}
+ .demo-scene.source{height:94px}
+ .demo-bubble{padding:8px 11px;font-size:.86rem;line-height:1.4;margin-bottom:8px}
+ .demo-chat header{min-height:58px}
+}
+@media(min-width:741px) and (max-height:950px){
+ #demo-examples{gap:1px}
+ #demo-examples button{min-height:34px;padding-block:5px}
+ .demo-shelf{padding-block:16px}
+}

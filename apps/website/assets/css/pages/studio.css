@@ -77,3 +77,9 @@
 @media(max-width:900px){.studio-main{width:min(100% - 32px,680px);padding-top:26px}.studio-hero{grid-template-columns:1fr;gap:18px}.studio-workspace{grid-template-columns:1fr}.studio-preview{position:static}.studio-stage{max-height:430px}.studio-hero h1{font-size:clamp(2.5rem,8vw,4rem)}}
 @media(max-width:420px){.studio-main{width:calc(100% - 24px)}.studio-card{padding:16px;border-radius:16px}.studio-hero{padding-bottom:22px;margin-bottom:20px}.studio-hero-info{padding:15px}.studio-fields.two{grid-template-columns:1fr}.studio-actions .tico-ui-button{flex:1 1 auto}.studio-hero p{font-size:.95rem}}
 @media(prefers-reduced-motion:reduce){.studio-spinner{animation:none}.studio-page *{transition:none!important}}
+
+#studio-compare{width:100%;margin-top:12px}
+#studio-compare[aria-pressed=true]{color:var(--tico-accent);border-color:currentColor}
+#preview-note{display:block;margin-block:8px}
+.studio-page button:focus-visible,.studio-drop:focus-within{outline:2px solid var(--tico-accent);outline-offset:3px}
+.studio-page .studio-file-row span,#audio-file-name{overflow-wrap:anywhere;min-width:0}

@@ -16,3 +16,12 @@
 @media(max-width:900px){.report-grid{grid-template-columns:1fr}.report-hour-grid{grid-template-columns:repeat(12,minmax(0,1fr))}}
 @media(max-width:520px){.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.report-stat{padding:12px}.report-filters{grid-template-columns:1fr}.report-command-cells{grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid{gap:0}.report-hour-grid{gap:4px}.report-bar-row{grid-template-columns:minmax(60px,1fr) minmax(35px,1fr) minmax(30px,.7fr);font-size:.73rem}.report-stat small{font-size:.69rem}}
 @media(prefers-reduced-motion:reduce){.report-track span,.report-hour-track span{transition:none}}
+
+.report-diagnosis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;margin-top:16px}
+.report-diagnosis article{border-inline-start:3px solid #e3b06e;overflow-wrap:anywhere}
+.report-diagnosis [data-state="ok"]{border-inline-start-color:#52cf9e}
+.report-diagnosis [data-state="unknown"]{border-inline-start-color:#94a3b8}
+.report-diagnosis h4,.report-diagnosis p{margin:0}
+.report-diagnosis span{display:block;font-weight:700;margin:6px 0}
+.report-template .agenda-consent{margin-block:12px}
+.report-template :focus-visible{outline:3px solid currentColor;outline-offset:3px}

@@ -113,13 +113,14 @@ const fixture = (publishedLegalManifest) => {
   const evaluate=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result?.value;
   const failures=[];let count=0;
   const legalPages=['juridico.html','termos.html','privacidade.html','politica-assinaturas.html','diretrizes.html','cookies.html','seguranca.html'];
-  const publicPages=new Set([...legalPages,...pages.filter(p=>p.startsWith('legal/versions/')),'403.html','404.html','500.html','503.html','tico.html','funcionalidades.html','comandos.html','planos.html','perguntas.html','login.html','cadastro.html','recuperar.html','admin.html','usuario.html']);
+  const publicPages=new Set([...legalPages,...pages.filter(p=>p.startsWith('legal/versions/')),'403.html','404.html','500.html','503.html','tico.html','funcionalidades.html','comandos.html','planos.html','novidades.html','experimentar.html','status.html','perguntas.html','login.html','cadastro.html','recuperar.html','admin.html','usuario.html']);
   const protectedPages=new Set(['index.html','perfil.html','buscar.html','ppp.html','grupos.html','ticobox.html','studio.html','galeria.html','agenda.html','progresso.html','Jogos/cassino.html','Jogos/corrida.html','Jogos/minas.html','Jogos/slots.html','Jogos/cara-ou-coroa.html','assinaturas.html','contratar.html','suporte.html','cassino.html','corrida.html']);
   const fieldPages=new Set(['admin.html','buscar.html','perfil.html','ticobox.html','index.html','comandos.html','Jogos/cara-ou-coroa.html','Jogos/minas.html']);
   for(const width of [1440,390,320]){
     await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
     await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     for(const page of pages){
+      if(process.env.TICO_SMOKE_NEWS_ONLY && page!=='novidades.html')continue;
       if(process.env.TICO_SMOKE_FIELDS_ONLY&&!fieldPages.has(page))continue;
       if(process.env.TICO_SMOKE_ADMIN_ONLY && page!=='admin.html')continue;
       if(process.env.TICO_SMOKE_ACCOUNT_HEADER && page!=='index.html')continue;
@@ -151,6 +152,11 @@ const fixture = (publishedLegalManifest) => {
         if(info?.writes?.length)reasons.push('requisição de alteração bloqueada: '+info.writes.join(','));
         if(mode==='guest'&&protectedPages.has(page)&&!info?.href.endsWith('/login.html'))reasons.push('rota protegida não redirecionou');
         if(mode==='guest'&&publicPages.has(page)&&info?.href!=='/'+page)reasons.push('rota pública redirecionou');
+        if(page==='novidades.html'){
+          const result=await evaluate(`(()=>{const filter=document.querySelector('[data-news-filter="Correções"]'),all=document.querySelector('[data-news-filter="all"]');const total=document.querySelectorAll('[data-news-category]').length;filter.focus();filter.click();const current=[...document.querySelectorAll('[data-news-category]:not([hidden])')];const valid=current.length>0&&current.every(c=>c.dataset.newsCategory==='Correções')&&filter.getAttribute('aria-pressed')==='true'&&document.activeElement===filter;all.click();return {valid,total,restored:document.querySelectorAll('[data-news-category]:not([hidden])').length,live:document.querySelector('.tico-news-count').textContent};})()`);
+          if(!result?.valid||!result.total||result.restored!==result.total||!result.live.startsWith(String(result.total)))reasons.push('filtro de novidades: '+JSON.stringify(result));
+        }
+
         if(page==='admin.html'&&!['member','adminOnly'].includes(mode)&&info?.admin)reasons.push('painel administrativo aberto sem sessão');
         if(mode==='adminOnly'&&page==='admin.html'){
           const expected=['ranking','perfil','buscar','ppp','jogos','Mais'];

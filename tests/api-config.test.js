@@ -363,6 +363,6 @@ test('mensagens públicas suprimem diagnósticos sem ocultar orientações útei
   const {window}=runConfig();
   const publicMessage=window.TicoPublicErrorMessage;
   const fallback='Tente novamente em instantes.';
-  for(const message of ['MongoDB replica set indisponível','FFmpeg command failed','Erro em https://tico-bot.onrender.com/api','API selecionada na porta 3000','connect ECONNREFUSED 127.0.0.1:3000','Unexpected TypeError','Falha no Cloudflare','API_KEY ausente']) assert.equal(publicMessage(message,fallback),fallback);
+  for(const message of ['Error: internal server error at https://internal.invalid/private','Falha em /api/studio/render','at render (studio.js:9:15)','MongoDB replica set indisponível','FFmpeg command failed','Erro em https://tico-bot.onrender.com/api','API selecionada na porta 3000','connect ECONNREFUSED 127.0.0.1:3000','Unexpected TypeError','Falha no Cloudflare','API_KEY ausente']) assert.equal(publicMessage(message,fallback),fallback);
   for(const message of ['Sua sessão expirou.','Saldo insuficiente.','Envie uma imagem de até 10 MB.','Você não possui permissão.']) assert.equal(publicMessage(message,fallback),message);
 });

@@ -57,8 +57,15 @@
 .com-window-bar img { border-radius: 8px; }
 .com-window-tag { color: #a7a7a7; font-size: .65rem; text-transform: uppercase; letter-spacing: .08em; }
 .com-mini-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 13px 13px 6px; font-size: .72rem; color: #aaa; }
-.com-mini-tabs span { padding: 5px 8px; border-radius: 7px; }
-.com-mini-tabs .com-mini-active { background: #303030; color: #fff; }
+.com-mini-tabs button { font: inherit; color: inherit; background: transparent; border: 0; cursor: pointer; padding: 5px 8px; min-height: 36px; border-radius: 7px; }
+.com-mini-tabs button:hover { color: var(--com-accent); }
+.com-mini-tabs button:focus-visible,.com-window--panel [role="tabpanel"]:focus-visible { outline: 2px solid var(--com-accent); outline-offset: -2px; }
+.com-window--panel [hidden] { display: none; }
+@media(max-width:420px) {
+  .com-mini-tabs { gap: 2px; padding-inline: 5px; justify-content: space-evenly; }
+  .com-mini-tabs button { padding-inline: 3px; }
+}
+.com-mini-tabs button[aria-selected="true"] { background: #303030; color: #fff; }
 .com-panel-line { display: flex; align-items: center; gap: 9px; margin: 6px 12px; padding: 9px; background: #ffffff06; border: 1px solid #343434; border-radius: 9px; font-size: .75rem; min-width: 0; }
 .com-panel-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 8px; background: #262626; color: #ddd; }
 .com-panel-icon .tico-icon { width: 16px; height: 16px; }

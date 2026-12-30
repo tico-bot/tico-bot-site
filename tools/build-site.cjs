@@ -14,7 +14,7 @@ const { assertPublishable, verifyArchive, copyPublishedArchives } = require('./l
 const ROOT_PAGES = [
   'index.html', 'suporte.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html', 'grupos.html', 'studio.html', 'galeria.html', 'agenda.html', 'progresso.html',
   'login.html', 'cadastro.html', 'recuperar.html', 'ticobox.html', 'perguntas.html',
-  'cassino.html', 'corrida.html', 'tico.html', 'funcionalidades.html', 'comandos.html', 'planos.html', 'contratar.html', 'assinaturas.html',
+  'cassino.html', 'corrida.html', 'tico.html', 'funcionalidades.html', 'comandos.html', 'planos.html', ROUTES.novidades.href, ROUTES.experimentar.href, ROUTES.status.href, 'contratar.html', 'assinaturas.html',
   ...['juridico','termos','privacidade','politica-assinaturas','diretrizes','cookies','seguranca'].map(key=>ROUTES[key].href),
 ];
 const ERROR_PAGES = ['403.html', '404.html', '500.html', '503.html'];
@@ -83,7 +83,7 @@ function addGlobalSelectUI() {
 // Keep the static document navigable without JavaScript. The generated
 // public/checkout header uses the same route registry as the member menu.
 function canonicalizeCommercialHeaders() {
-  const publicPages = ['tico.html','funcionalidades.html','comandos.html','planos.html','login.html','cadastro.html','recuperar.html'];
+  const publicPages = ['tico.html','funcionalidades.html','comandos.html','planos.html','novidades.html','experimentar.html','status.html','login.html','cadastro.html','recuperar.html'];
   const clientPages = ['contratar.html','assinaturas.html','suporte.html'];
   for (const page of [...publicPages,...clientPages]) {
     const file=path.join(DIST,page);

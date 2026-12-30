@@ -400,6 +400,34 @@
       "access": "free-group"
     },
     {
+      "id": "afk",
+      "command": "afk",
+      "aliases": [],
+      "category": "tools",
+      "description": "Avisa quem mencionar você ou responder no grupo. Dura até 24 h e termina ao conversar.",
+      "usage": "/afk [motivo]",
+      "examples": [
+        "/afk estudando"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
+      "id": "afk-tools",
+      "command": "afk",
+      "aliases": [],
+      "category": "tools",
+      "description": "Encerra sua ausência neste grupo.",
+      "usage": "/afk voltar",
+      "examples": [
+        "/afk voltar"
+      ],
+      "context": "group",
+      "permission": "everyone",
+      "access": "group-plan"
+    },
+    {
       "id": "ping",
       "command": "ping",
       "aliases": [],
@@ -10368,10 +10396,10 @@
     }
   ],
   "counts": {
-    "primaryCommands": 541,
+    "primaryCommands": 542,
     "aliases": 128,
-    "totalNames": 669,
-    "documentedActions": 603,
+    "totalNames": 670,
+    "documentedActions": 605,
     "categories": 14
   }
 }

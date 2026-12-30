@@ -13,9 +13,9 @@
   <link rel="stylesheet" href="assets/css/shared/auth-guard.css" />
   <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
   <link rel="stylesheet" href="assets/css/pages/community.css?v=20261228-lote3" />
-  <link rel="stylesheet" href="assets/css/pages/sticker-gallery.css" />
+  <link rel="stylesheet" href="assets/css/pages/sticker-gallery.css?v=20261230-studio3" />
   <script src="assets/js/core/auth-pending.js"></script>
-  <script src="assets/js/core/api-config.js?v=20261229-public-messages" defer></script>
+  <script src="assets/js/core/api-config.js?v=20261230-studio3" defer></script>
   <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/core/tico-inteligente.js?v=20261229-public-messages" defer></script>
@@ -24,7 +24,7 @@
   <script src="assets/js/core/icons.js" defer></script>
   <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/group-panel-api.js?v=20261229-public-messages" defer></script>
-  <script src="assets/js/pages/sticker-gallery.js?v=20261229-public-messages" defer></script>
+  <script src="assets/js/pages/sticker-gallery.js?v=20261230-studio3" defer></script>
 </head>
 <body class="community-page sticker-gallery-page" data-tico-preload="account">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
@@ -52,12 +52,23 @@
       <div id="gallery-content" role="tabpanel" aria-labelledby="tab-mine">
         <div id="gallery-group-field" hidden><label class="gallery-field">Grupo<select data-native-select id="gallery-group"><option value="">Selecione um grupo</option></select></label><p id="gallery-group-note">Acesso conforme suas permissões no WhatsApp.</p></div>
         <form class="gallery-filters" id="gallery-filters">
-          <label class="gallery-field gallery-search">Pesquisar<input id="gallery-search" placeholder="Nome, categoria ou código" type="search" maxlength="24" autocomplete="off" /></label>
+          <label class="gallery-field gallery-search">Pesquisar<input id="gallery-search" placeholder="Nome, categoria, etiqueta ou código" type="search" maxlength="24" autocomplete="off" /></label>
           <label class="gallery-field">Categoria<input id="gallery-category" placeholder="Todas" maxlength="20" /></label>
+          <label class="gallery-field">Movimento<select data-native-select id="gallery-type"><option value="">Todos</option><option value="animated">Animadas</option><option value="static">Estáticas</option></select></label>
           <label class="gallery-field">Áudio<select data-native-select id="gallery-sound"><option value="">Todos</option><option value="yes">Com áudio</option><option value="no">Sem áudio</option></select></label>
           <label class="gallery-field">Ordenar<select data-native-select id="gallery-sort"><option value="recent">Mais recentes</option><option value="popular">Mais utilizadas</option></select></label>
           <button class="tico-ui-button" type="submit">Buscar</button>
         </form>
+        <div id="gallery-organizer" hidden>
+          <label class="gallery-field">Coleção<select data-native-select id="gallery-collection"><option value="">Todas as coleções</option></select></label>
+          <button id="gallery-select" class="tico-ui-button" type="button" aria-pressed="false">Selecionar</button>
+          <form id="gallery-move" hidden>
+            <label class="gallery-field">Mover para<input id="gallery-target" list="gallery-options" placeholder="Nova coleção ou existente" maxlength="20" pattern="[a-z0-9_\-]{1,20}" required /></label>
+            <datalist id="gallery-options"></datalist>
+            <button class="tico-ui-button" id="gallery-apply" disabled>Organizar (0)</button>
+            <button type="button" class="tico-ui-button" id="gallery-unfile" disabled>Retirar da coleção</button>
+          </form>
+        </div>
         <p id="gallery-status" class="gallery-status" role="status" aria-live="polite">Carregando acervo...</p>
         <div class="gallery-grid" id="gallery-grid"></div>
         <div class="gallery-pagination" id="gallery-pagination" hidden><button class="tico-ui-button" id="gallery-prev" type="button">Anterior</button><span id="gallery-page"></span><button class="tico-ui-button" id="gallery-next" type="button">Próxima</button></div>
@@ -69,7 +80,7 @@
     <div class="gallery-dialog-layout">
       <div><div class="gallery-art gallery-detail-art"><img id="gallery-detail-image" alt="Prévia da figurinha" hidden /></div><audio id="gallery-detail-audio" controls preload="metadata" hidden></audio></div>
       <div class="gallery-detail-controls"><p id="gallery-detail-meta"></p><p id="gallery-detail-review" hidden></p><div id="gallery-detail-actions"></div>
-        <form id="gallery-edit" hidden><label class="gallery-field">Nome<input id="gallery-edit-name" required pattern="[a-z0-9_-]{1,20}" maxlength="20" /></label><label class="gallery-field">Categoria<input id="gallery-edit-category" pattern="[a-z0-9_-]{0,20}" maxlength="20" /></label><button type="submit" class="tico-ui-button">Salvar alterações</button></form>
+        <form id="gallery-edit" hidden><label class="gallery-field">Nome<input id="gallery-edit-name" required pattern="[a-z0-9_-]{1,20}" maxlength="20" /></label><label class="gallery-field">Categoria<input id="gallery-edit-category" pattern="[a-z0-9_-]{0,20}" maxlength="20" /></label><label class="gallery-field">Etiquetas (até 5, separadas por vírgula)<input id="gallery-tags" maxlength="108" placeholder="bom-dia, humor" /></label><button type="submit" class="tico-ui-button">Salvar alterações</button></form>
         <form id="gallery-report" hidden><label class="gallery-field">Motivo<select data-native-select id="gallery-report-reason"><option value="rights">Direitos autorais</option><option value="privacy">Privacidade</option><option value="abuse">Conteúdo impróprio</option><option value="other">Outro motivo</option></select></label><button type="submit" class="tico-ui-button">Confirmar denúncia</button></form>
         <p id="gallery-detail-status" class="gallery-status" role="status" aria-live="polite"></p>
       </div>

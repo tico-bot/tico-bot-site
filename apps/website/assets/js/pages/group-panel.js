@@ -17,7 +17,7 @@
     security: ['Segurança', 'Controle quais mensagens podem circular e a consequência de cada infração.'],
     season: ['Temporadas', 'Organize competições opcionais e acompanhe os destaques da comunidade.'],
     board: ['Mural da comunidade','Destaques autorizados, sugestões coletivas, votação e revisão de conteúdo.'],
-    reports: ['Relatórios do grupo','Acompanhe interações, comandos, tendências e modelos de configuração com segurança.'],
+    reports: ['Relatórios do grupo','Consulte o diagnóstico, compare modelos de configuração e acompanhe interações e comandos.'],
     agenda: ['Agenda', 'Organize eventos, confirmações de presença e enquetes persistentes.'],
     automation: ['Automações', 'Organize respostas automáticas, horários do grupo e mensagens programadas.'],
     settings: ['Configurações', 'Personalize a experiência, mensagens e atividade do seu grupo.'],
@@ -27,7 +27,7 @@
   };
   const modes = { del: 'Apagar', adv: 'Advertir', ban: 'Remover', adv_del: 'Advertir e apagar' };
   const auditStages = { recepcao: 'Recepção', deduplicacao: 'Deduplicação', encaminhamento: 'Encaminhamento', analise: 'Análise', extracao: 'Extração', deteccao: 'Detecção', configuracao: 'Configuração', identidade: 'Identidade', decisao: 'Decisão', exclusao: 'Exclusão', remocao: 'Remoção', notificacao: 'Notificação', erro: 'Erro' };
-  const auditLabels = { 'report-template-equilibrado':'Modelo equilibrado aplicado','report-template-movimentado':'Modelo movimentado aplicado','report-template-reforcado':'Controle reforçado aplicado', 'board-config':'Configuração do mural','board-accept':'Sugestão aceita','board-decline':'Sugestão recusada','board-remove':'Item removido','board-restore':'Item restaurado', 'season-start':'Temporada iniciada','season-cancel':'Temporada cancelada','agenda-event-create':'Evento criado','agenda-event-edit':'Evento editado','agenda-event-cancel':'Evento cancelado','agenda-poll-create':'Enquete publicada','agenda-poll-close':'Contagem encerrada', configuracao: 'Configurações alteradas', 'remover-participante': 'Remoção de participante', 'gatilho-add': 'Gatilho adicionado', 'gatilho-edit': 'Gatilho editado', 'gatilho-remove': 'Gatilho removido', 'mensagem-programada-add': 'Mensagem programada criada', 'mensagem-programada-edit': 'Mensagem programada editada', 'mensagem-programada-pause': 'Mensagem pausada', 'mensagem-programada-resume': 'Mensagem retomada', 'mensagem-programada-cancel': 'Mensagem cancelada', mute: 'Participante silenciado', unmute: 'Silêncio removido', 'clear-warnings': 'Advertências zeradas', concluida: 'Confirmada', falha: 'Não confirmada' };
+  const auditLabels = { 'report-template-amigos':'Modelo de amigos aplicado','report-template-comunidade':'Modelo de comunidade aplicado','report-template-estudos':'Modelo de estudos aplicado', 'report-template-equilibrado':'Modelo equilibrado aplicado','report-template-movimentado':'Modelo movimentado aplicado','report-template-reforcado':'Controle reforçado aplicado', 'board-config':'Configuração do mural','board-accept':'Sugestão aceita','board-decline':'Sugestão recusada','board-remove':'Item removido','board-restore':'Item restaurado', 'season-start':'Temporada iniciada','season-cancel':'Temporada cancelada','agenda-event-create':'Evento criado','agenda-event-edit':'Evento editado','agenda-event-cancel':'Evento cancelado','agenda-poll-create':'Enquete publicada','agenda-poll-close':'Contagem encerrada', configuracao: 'Configurações alteradas', 'remover-participante': 'Remoção de participante', 'gatilho-add': 'Gatilho adicionado', 'gatilho-edit': 'Gatilho editado', 'gatilho-remove': 'Gatilho removido', 'mensagem-programada-add': 'Mensagem programada criada', 'mensagem-programada-edit': 'Mensagem programada editada', 'mensagem-programada-pause': 'Mensagem pausada', 'mensagem-programada-resume': 'Mensagem retomada', 'mensagem-programada-cancel': 'Mensagem cancelada', mute: 'Participante silenciado', unmute: 'Silêncio removido', 'clear-warnings': 'Advertências zeradas', concluida: 'Confirmada', falha: 'Não confirmada' };
   const format = n => Number(n || 0).toLocaleString('pt-BR');
   const date = value => value ? new Date(value).toLocaleString('pt-BR') : '—';
   function el(tag, cls, text) {
@@ -559,7 +559,7 @@
       apply:async body=>{
         if(state.busy)return;setBusy(true);message('Aplicando modelo de configuração...');
         try{await request(root+'/templates',{method:'POST',body});if(state.id!==id)return;await openSection('reports',true,{days:period});message('Modelo aplicado ao grupo.','success');}
-        catch(error){if(error.status===409){await openSection('reports',true,{days:period});message('A configuração mudou. Revise a nova prévia.','error');}else contextError(error);}finally{setBusy(false);}
+        catch(error){if(state.id!==id)return;if(error.status===409){await openSection('reports',true,{days:period});message('A configuração mudou. Revise a nova prévia.','error');}else contextError(error);}finally{setBusy(false);}
       }
     });
   }

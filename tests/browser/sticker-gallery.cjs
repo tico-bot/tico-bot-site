@@ -31,6 +31,16 @@ test('Galeria: pesquisa, favoritos, revisão voluntária, grupo e mobile',async 
    });
    await page.goto('http://localhost/galeria.html');
    await page.getByRole('button',{name:'Abrir bom-dia'}).waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await page.locator('#gallery-type').selectOption('static');
+   await page.locator('#gallery-select').waitFor({state:'visible'});
+   await page.locator('#gallery-select').press('Enter');
+   await page.getByRole('button',{name:'Abrir bom-dia'}).press('Space');
+   await page.locator('#gallery-target').fill('humor');
+   await page.locator('#gallery-apply').click();
+   await page.locator('#gallery-move').waitFor({state:'hidden'});
+   assert.deepEqual(writes[0].data,{ids:[id],collection:'humor'});
+   assert.ok(requests.some(r=>r.type==='static'));
+   await page.locator('#gallery-type').selectOption('');
    await page.locator('#gallery-search').fill('inexistente');await page.getByText('Nenhuma figurinha encontrada.',{exact:true}).waitFor();assert.ok(requests.some(r=>r.q==='inexistente'));
    await page.locator('#gallery-search').fill('');await page.getByRole('button',{name:'Abrir bom-dia'}).click();
    await page.locator('#gallery-detail-image').waitFor({state:'visible'});
@@ -46,5 +56,8 @@ test('Galeria: pesquisa, favoritos, revisão voluntária, grupo e mobile',async 
    assert.ok(writes.some(w=>w.path.endsWith('/send')&&w.data.groupId==='123@g.us'));
    await page.getByRole('button',{name:'Fechar detalhes'}).click();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);
    await page.screenshot({path:path.join(os.tmpdir(),'tico-gallery-'+width+'.png'),fullPage:true});
+   await page.evaluate(()=>{sessionStorage.removeItem('piro_jwt');window.dispatchEvent(new Event('tico-auth-state-change'));});
+   assert.equal(await page.locator('.gallery-card').count(),0);
+   assert.equal(await page.locator('#gallery-group option').count(),1);
  });
 });

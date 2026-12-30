@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Consulte a disponibilidade do Tico e confira a última verificação." />
+  <title>Status do Tico | Tico Bot</title>
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/pages/status.css" />
+</head>
+<body class="commercial-page" data-tico-preload="account">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal"></nav>
+  <a class="com-skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="com-header">
+    <div class="com-container com-nav">
+      <a href="tico.html" class="com-brand" aria-label="Tico Bot, apresentação"><img src="favicon.png" alt="" width="34" height="34" /><span>Tico<span class="com-brand-muted"> Bot</span></span></a>
+      <nav class="com-nav-links" aria-label="Navegação comercial">
+        <a href="tico.html">Apresentação</a>
+        <a href="funcionalidades.html">Funcionalidades</a>
+        <a href="comandos.html">Comandos</a>
+        <a href="planos.html">Planos</a>
+      </nav>
+      <a class="com-btn com-btn--nav" href="login.html" data-session-entry><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#user-round"></use></svg><span>Entrar</span></a>
+    </div>
+  </header>
+  <main id="conteudo" class="com-container health">
+    <span class="com-eyebrow">CENTRAL DE STATUS</span>
+    <h1>Status do Tico</h1>
+    <section class="health-summary" aria-label="Situação geral">
+      <div role="status" aria-atomic="true">
+        <h2 id="overall" data-level="unknown">Não foi possível verificar</h2>
+        <p id="coverage">Aguardando informações dos componentes.</p>
+        <p id="checked"></p>
+      </div>
+      <button type="button" class="com-btn" id="refresh" disabled>Atualizar agora</button>
+    </section>
+    <noscript>Ative o JavaScript para consultar os indicadores.</noscript>
+    <h2>Componentes</h2>
+    <div id="components"></div>
+    <p class="health-note">Atualização automática a cada 2 minutos enquanto esta página estiver visível. Os horários seguem o seu dispositivo.</p>
+    <details><summary>Entenda os estados</summary><dl id="legend"></dl></details>
+    <p>Encontrou um problema? <a href="suporte.html">Acesse a Central de suporte</a></p>
+  </main>
+  <footer class="com-footer">
+    <div class="com-container com-footer-inner">
+      <div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Comunidades mais organizadas, dentro e fora do WhatsApp.</p></div>
+      <nav aria-label="Links úteis"><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a><a href="planos.html#duvidas">Perguntas frequentes</a><a href="index.html">Ranking</a><a href="login.html">Minha conta</a><a href="novidades.html">Novidades</a><a href="status.html">Status do Tico</a><a href="juridico.html">Central Jurídica</a></nav>
+      <p class="com-footer-note">Tico Bot · Plataforma independente para comunidades.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/core/api-config.js?v=20261229-public-messages" defer></script>
+  <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261229-public-messages" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261229-progress" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/pages/status.js" defer></script>
+</body>
+</html>

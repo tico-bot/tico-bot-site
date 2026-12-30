@@ -14,9 +14,9 @@
   <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
   <link rel="stylesheet" href="assets/css/pages/community.css?v=20261228-lote3" />
   <link rel="stylesheet" href="assets/css/shared/image-cropper.css" />
-  <link rel="stylesheet" href="assets/css/pages/studio.css" />
+  <link rel="stylesheet" href="assets/css/pages/studio.css?v=20261230-studio3" />
   <script src="assets/js/core/auth-pending.js"></script>
-  <script src="assets/js/core/api-config.js?v=20261229-public-messages" defer></script>
+  <script src="assets/js/core/api-config.js?v=20261230-studio3" defer></script>
   <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
   <script src="assets/js/core/tico-inteligente.js?v=20261229-public-messages" defer></script>
@@ -26,7 +26,7 @@
   <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/group-panel-api.js?v=20261229-public-messages" defer></script>
   <script src="assets/js/core/image-cropper.js?v=20261229-studio" defer></script>
-  <script src="assets/js/pages/studio.js?v=20261229-public-messages" defer></script>
+  <script src="assets/js/pages/studio.js?v=20261230-studio3" defer></script>
 </head>
 <body class="community-page studio-page" data-tico-preload="account">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
@@ -68,11 +68,12 @@
             <video id="source-video" controls muted playsinline preload="metadata" hidden></video>
           </div>
           <button type="button" class="tico-ui-button" id="studio-crop" hidden>Ajustar enquadramento</button>
+          <button type="button" class="tico-ui-button" id="studio-restore" hidden>Restaurar original</button>
           <fieldset id="visual-timeline" class="studio-timeline" hidden>
             <legend>Trecho da animação</legend><p id="visual-duration" class="studio-muted">Escolha o início e o fim em segundos.</p>
-            <div class="studio-range-wrap"><label for="visual-start-range">Início</label><input id="visual-start-range" type="range" min="0" max="35" step=".05" value="0" /></div>
-            <div class="studio-range-wrap"><label for="visual-end-range">Fim</label><input id="visual-end-range" type="range" min="0" max="35" step=".05" value="10" /></div>
-            <div class="studio-fields two"><label>De (s)<input id="visual-start" type="number" min="0" max="35" step=".05" value="0" /></label><label>Até (s)<input id="visual-end" type="number" min=".25" max="35" step=".05" value="10" /></label></div>
+            <div class="studio-range-wrap"><label for="visual-start-range">Início</label><input id="visual-start-range" type="range" min="0" max="35" step="0.001" value="0" /></div>
+            <div class="studio-range-wrap"><label for="visual-end-range">Fim</label><input id="visual-end-range" type="range" min="0" max="35" step="0.001" value="10" /></div>
+            <div class="studio-fields two"><label>De (s)<input id="visual-start" type="number" min="0" max="35" step="0.001" value="0" /></label><label>Até (s)<input id="visual-end" type="number" min=".25" max="35" step="0.001" value="10" /></label></div>
             <div class="studio-time-info"><span id="visual-length">10 s</span><button type="button" id="visual-play" class="tico-ui-button" hidden>Reproduzir trecho</button></div>
           </fieldset>
         </section>
@@ -85,6 +86,10 @@
           <label class="studio-check"><input type="checkbox" id="studio-border" /><span>Adicionar borda branca</span></label>
           <label class="studio-check"><input type="checkbox" id="studio-bg" /><span>Remover fundo da foto <small>Somente imagens estáticas</small></span></label>
           <label class="studio-field">Texto opcional<textarea id="studio-text" maxlength="100" rows="2" placeholder="Escreva uma frase ou legenda..."></textarea><small id="studio-text-count">0 / 100</small></label>
+          <div class="studio-fields two">
+            <label>Estilo do texto<select data-native-select id="studio-style"><option value="outline">Branco com contorno</option><option value="mint">Verde suave</option><option value="highlight">Fundo escuro</option></select></label>
+            <label>Posição do texto<select data-native-select id="studio-position"><option value="bottom">Embaixo</option><option value="middle">No centro</option><option value="top">Em cima</option></select></label>
+          </div>
         </section>
         <section class="studio-card" aria-labelledby="audio-title">
           <div class="studio-step"><span>03</span><div><h2 id="audio-title">Adicione som</h2><p>A figurinha sonora usa o próprio vídeo ou um áudio separado.</p></div></div>
@@ -96,10 +101,11 @@
             <label class="studio-drop audio" for="studio-audio"><strong>Selecionar áudio</strong><span>MP3, OGG, WAV, M4A ou WebM · até 5 MB</span><input id="studio-audio" type="file" accept="audio/*,video/mp4,video/webm" /></label>
             <span id="audio-file-name" class="studio-muted"></span><audio id="source-audio" controls preload="metadata" hidden></audio>
             <fieldset id="audio-timeline" class="studio-timeline" hidden><legend>Trecho do áudio</legend>
-              <div class="studio-range-wrap"><label for="audio-start-range">Início</label><input id="audio-start-range" type="range" min="0" max="35" step=".05" value="0" /></div>
-              <div class="studio-range-wrap"><label for="audio-end-range">Fim</label><input id="audio-end-range" type="range" min="0" max="35" step=".05" value="10" /></div>
-              <div class="studio-fields two"><label>De (s)<input id="audio-start" type="number" min="0" max="35" step=".05" value="0" /></label><label>Até (s)<input id="audio-end" type="number" min=".25" max="35" step=".05" value="10" /></label></div>
+              <div class="studio-range-wrap"><label for="audio-start-range">Início</label><input id="audio-start-range" type="range" min="0" max="35" step="0.001" value="0" /></div>
+              <div class="studio-range-wrap"><label for="audio-end-range">Fim</label><input id="audio-end-range" type="range" min="0" max="35" step="0.001" value="10" /></div>
+              <div class="studio-fields two"><label>De (s)<input id="audio-start" type="number" min="0" max="35" step="0.001" value="0" /></label><label>Até (s)<input id="audio-end" type="number" min=".25" max="35" step="0.001" value="10" /></label></div>
               <p class="studio-muted" id="audio-length">Se usar vídeo com áudio separado, escolha trechos de mesma duração.</p>
+              <button type="button" class="tico-ui-button" id="audio-play">Ouvir trecho</button>
             </fieldset>
           </div>
         </section>
@@ -117,7 +123,9 @@
             <img id="preview-image" alt="Prévia da figurinha criada" hidden />
             <div id="preview-processing" class="studio-busy" hidden><span class="studio-spinner" aria-hidden="true"></span><strong>Preparando a figurinha...</strong><span>Vídeos longos podem demorar um pouco.</span></div>
           </div>
+          <button type="button" id="studio-compare" class="tico-ui-button" aria-pressed="false" hidden>Ver original</button>
           <audio id="preview-audio" controls preload="metadata" hidden></audio>
+          <small id="preview-note" class="studio-muted" hidden>O som é reproduzido separadamente. A sincronização e o suporte ao áudio podem variar no navegador e no WhatsApp.</small>
           <p id="preview-meta" class="studio-muted">Formato WebP · limite de 1 MB</p>
           <div id="preview-delivery" hidden class="studio-delivery">
             <h3>Receber no WhatsApp</h3><p>Escolha o destino e confirme o envio.</p>

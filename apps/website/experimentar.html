@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Teste comandos do Tico Bot em uma conversa simulada, sem cadastro." />
+  <title>Experimente o Tico | Tico Bot</title>
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261228-nav-lote1" />
+  <link rel="stylesheet" href="assets/css/shared/icons.css" />
+  <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
+  <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/pages/experimentar.css" />
+</head>
+<body class="commercial-page" data-tico-preload="account">
+  <nav class="tico-floating-nav" hidden aria-label="Navegação principal"></nav>
+  <a class="com-skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="com-header">
+    <div class="com-container com-nav">
+      <a href="tico.html" class="com-brand" aria-label="Tico Bot, apresentação"><img src="favicon.png" alt="" width="34" height="34" /><span>Tico<span class="com-brand-muted"> Bot</span></span></a>
+      <nav class="com-nav-links" aria-label="Navegação comercial">
+        <a href="tico.html">Apresentação</a>
+        <a href="funcionalidades.html">Funcionalidades</a>
+        <a href="comandos.html">Comandos</a>
+        <a href="planos.html">Planos</a>
+      </nav>
+      <a class="com-btn com-btn--nav" href="login.html" data-session-entry><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#user-round"></use></svg><span>Entrar</span></a>
+    </div>
+  </header>
+  <main id="conteudo" class="com-container demo">
+    <section class="demo-intro">
+      <span class="com-eyebrow">DEMONSTRAÇÃO INTERATIVA</span>
+      <h1>Experimente o <em>Tico.</em></h1>
+      <p>Escolha um comando ou digite no chat. Tudo acontece neste navegador, sem cadastro e sem enviar nada ao WhatsApp.</p>
+    </section>
+    <div class="demo-layout">
+      <section class="demo-shelf" aria-labelledby="demo-heading">
+        <h2 id="demo-heading">O que quer testar?</h2>
+        <label for="demo-category" class="com-sr-only">Categoria dos comandos</label>
+        <select data-native-select id="demo-category"><option value="">Todas as categorias</option></select>
+        <div id="demo-examples"></div>
+        <a href="comandos.html">Ver catálogo completo ↗</a>
+      </section>
+      <section class="demo-chat" aria-label="Conversa simulada">
+        <header><img src="favicon.png" alt="" width="42" height="42" />
+          <div><strong>Turma do Tico</strong><small>Você, Lia, Caio e Tico</small></div>
+          <span class="demo-badge">Simulação</span>
+          <button id="demo-reset" type="button" aria-label="Reiniciar conversa" title="Reiniciar conversa"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#refresh-cw"></use></svg></button>
+        </header>
+        <div id="demo-history" role="log" aria-label="Histórico da simulação" aria-live="polite" tabindex="0"></div>
+        <div id="demo-choices" role="group" aria-label="Respostas rápidas"></div>
+        <form id="demo-form" autocomplete="off">
+          <div id="demo-options" role="listbox" aria-label="Comandos sugeridos" hidden></div>
+          <input id="demo-input" maxlength="160" role="combobox" aria-label="Mensagem simulada" aria-autocomplete="list" aria-expanded="false" aria-controls="demo-options" placeholder="Digite / para explorar" spellcheck="false" disabled />
+          <button type="submit" aria-label="Enviar na simulação" disabled><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></button>
+        </form>
+      </section>
+    </div>
+    <p id="demo-status" role="status">Carregando exemplos…</p>
+    <noscript>Ative o JavaScript para simular uma conversa.</noscript>
+  </main>
+  <footer class="com-footer">
+    <div class="com-container com-footer-inner">
+      <div><a class="com-brand" href="tico.html"><img src="favicon.png" alt="" width="28" height="28" /><span>Tico Bot</span></a><p>Comunidades mais organizadas, dentro e fora do WhatsApp.</p></div>
+      <nav aria-label="Links úteis"><a href="funcionalidades.html">Funcionalidades</a><a href="comandos.html">Comandos</a><a href="planos.html">Planos</a><a href="planos.html#duvidas">Perguntas frequentes</a><a href="index.html">Ranking</a><a href="login.html">Minha conta</a><a href="novidades.html">Novidades</a><a href="status.html">Status do Tico</a><a href="juridico.html">Central Jurídica</a></nav>
+      <p class="com-footer-note">Tico Bot · Plataforma independente para comunidades.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/core/api-config.js?v=20261229-public-messages" defer></script>
+  <script src="assets/js/core/session-cache.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/core/profile-avatar.js?v=20261212-avatar-fast" defer></script>
+  <script src="assets/js/core/tico-inteligente.js?v=20261229-public-messages" defer></script>
+  <script src="assets/js/core/checkout-navigation.js?v=20261229-progress" defer></script>
+  <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
+  <script src="assets/js/pages/commercial-plans.js" defer></script>
+  <script src="assets/js/pages/command-catalog.js" defer></script>
+  <script src="assets/js/pages/experimentar-cenarios.js" defer></script>
+  <script src="assets/js/pages/experimentar.js" defer></script>
+</body>
+</html>

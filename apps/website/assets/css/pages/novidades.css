@@ -1,0 +1,15 @@
+/* Complementos locais; os cartões e controles usam a base comercial. */
+.tico-news-hero { padding-bottom: 32px; }
+.tico-news-section { padding-top: 30px; }
+.tico-news-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tico-news-filters .com-btn[aria-pressed="true"] { background: var(--com-accent); border-color: var(--com-accent); color: var(--com-accent-ink); }
+.tico-news-count { font-size: .8rem; margin-bottom: 16px !important; }
+.tico-news-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--com-muted); font-size: .78rem; }
+.tico-news-card { scroll-margin-top: 140px; transition: border-color .18s ease; }
+.tico-news-card:hover { border-color: #567362; }
+.tico-news-grid { align-items: stretch; }
+@media (max-width: 720px) {
+  .tico-news-section { scroll-margin-top: 155px; }
+  .tico-news-grid { grid-template-columns: minmax(0, 1fr); }
+  .tico-news-card { padding: 20px; }
+}

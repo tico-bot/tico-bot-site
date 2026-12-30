@@ -76,19 +76,46 @@
    const cats=card('Tipos de interação','Cada evento encaminhado à contagem entra em apenas uma categoria.');
    cats.append(barList(Object.entries(report.categories||{}).map(([key,value])=>({key,value})),{label:x=>activityLabels[x.key]||x.key,value:x=>x.value}));
    const grid=el('div','','report-grid');grid.append(dailyChart(report),hourlyChart(report),outcomes,cats);
-   return [tool,summary,legacy,grid,commandTable(report,labels),memberList(report),renderTemplates(templates,callbacks)];
+   return [tool,renderDiagnosis(templates),renderTemplates(templates,callbacks),summary,legacy,grid,commandTable(report,labels),memberList(report)];
  }
  function formatValue(field,value){if(typeof value==='boolean')return value?'Ativo':'Desativado';if(field==='antiFloodJanelaMs')return num(value/1000)+' s';if(field==='slowModeSegundos')return num(value)+' s';return num(value);}
+ function renderDiagnosis(data){
+   const panel=card('Diagnóstico do grupo','Consulta das configurações atuais. Recursos inativos por escolha do grupo não exigem correção.');
+   const labels={ok:'Tudo certo',attention:'Atenção necessária',setup:'Requer configuração',unknown:'Não foi possível verificar'};
+   const rows=data?.diagnostics||[];
+   if(!rows.length)panel.append(el('p',labels.unknown+'. Atualize o painel para tentar novamente.','gp-note'));
+   const grid=el('div','','report-diagnosis');
+   for(const item of [...rows.filter(x=>x.status!=='ok'),...rows.filter(x=>x.status==='ok')]){
+     const row=el('article','','report-stat');
+     row.dataset.state=item.status;
+     row.append(el('h4',item.title),el('span',labels[item.status]||labels.unknown),el('p',item.detail));
+     grid.append(row);
+   }
+   panel.append(grid);
+   return panel;
+ }
  function renderTemplates(data,callbacks){
-   const panel=card('Modelos de configuração','Prévia de mudanças apenas em Anti-Flood e Slow Mode. Não alteram preços, cargos, punições, links permitidos ou dados pessoais.');
+   const panel=card('Modelos de configuração','Prévia de mudanças apenas em Anti-Flood e Slow Mode. Compare o valor atual com o sugerido (atual → sugerido). Cargos e listas personalizadas são preservados.');
    if(!data?.canApply)panel.append(el('p','Somente administradores de grupos com acesso completo podem aplicar um modelo.','gp-note'));
    for(const template of data?.templates||[]){
-     const row=el('article','','agenda-event report-template'),head=el('div','','agenda-event-head'),left=el('div');left.append(el('h4',template.title),el('p',template.description));head.append(left,badge(template.changes.length+' alteração(ões)'));row.append(head);
+     const row=el('article','','agenda-event report-template'),head=el('div','','agenda-event-head'),left=el('div');if(template.audience)left.append(el('small',template.audience));left.append(el('h4',template.title),el('p',template.description));head.append(left,badge(template.changes.length+' alteração(ões)'));row.append(head);
      const changes=el('div','','report-template-changes');
      for(const change of template.changes){const line=el('div');line.append(el('span',change.label),el('small',formatValue(change.field,change.from)+' → '+formatValue(change.field,change.to)));changes.append(line);}
      if(!template.changes.length)changes.append(el('p','O grupo já utiliza os valores deste modelo.','gp-note'));
      row.append(changes);
-     if(data.canApply&&template.changes.length){const confirmation=check('Revisei as alterações e autorizo aplicar este modelo ao grupo.');const button=btn('Aplicar modelo',()=>{if(confirmation.input.checked)callbacks.apply({id:template.id,fingerprint:template.fingerprint,confirm:true});});button.disabled=true;confirmation.input.onchange=()=>{button.disabled=!confirmation.input.checked;};row.append(confirmation.el,button);}
+     if(data.canApply&&template.changes.length){
+       const risk=template.requiresRemovalConsent?check('Autorizo o Anti-Flood a remover participantes automaticamente em caso de reincidência.'):null;
+       const confirmation=check('Revisei as alterações e autorizo aplicar este modelo ao grupo.');
+       const ready=()=>confirmation.input.checked&&(!risk||risk.input.checked);
+       const button=btn('Aplicar modelo',()=>{
+         if(ready())callbacks.apply({id:template.id,fingerprint:template.fingerprint,confirm:true,...(risk?{acceptRemoval:true}:{})});
+       });
+       const update=()=>{button.disabled=!ready();};
+       if(risk){row.append(risk.el);risk.input.onchange=update;}
+       confirmation.input.onchange=update;
+       update();
+       row.append(confirmation.el,button);
+     }
      panel.append(row);
    }
    return panel;
