@@ -85,6 +85,24 @@ test('mascote contextual: rotas, modo estático, tamanhos e interação',async t
   }finally{await browser.close();}
  }
 });
+test('ranking: mascote lateral sem ocupar o espaço do título',async t=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+ try{
+  for(const width of [1920,1440,768,390,320])await t.test(String(width),async()=>{
+   const page=await browser.newPage({viewport:{width,height:940},reducedMotion:'reduce'});
+   try{
+    const {stage,errors}=await fixture(page,'index.html',true);
+    const mascot=await stage.boundingBox(),title=await page.locator('.hero-title').boundingBox(),actions=await page.locator('.community-hero-actions').boundingBox();
+    assert.ok(mascot&&title&&actions);
+    if(width>760){assert.ok(mascot.x>=title.x+title.width);assert.ok(mascot.y<title.y+title.height);}
+    else {assert.ok(mascot.y>=title.y+title.height);assert.ok(mascot.x>=actions.x+actions.width);}
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if(process.env.TICO_MASCOT_PREVIEWS)await page.screenshot({path:path.join(process.env.TICO_MASCOT_PREVIEWS,'ranking-position-'+width+'.png')});
+    assert.deepEqual(errors,[]);
+   }finally{await page.close();}
+  });
+ }finally{await browser.close();}
+});
 test('páginas de erro mantêm navegação e mascote sem JavaScript',async()=>{
  const browser=await chromium.launch({channel:'chrome'});
  try{

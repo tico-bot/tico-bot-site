@@ -63,7 +63,6 @@
 
 .tico-stage:is([data-context=login],[data-context=register],[data-context=profile],[data-context=progress]){float:right;margin:0 8px 4px 12px}
 .auth-panel-heading:has(.tico-stage){display:flow-root}
-.tico-stage[data-context=ranking]{margin-bottom:10px}
 @media(max-width:600px){
   .tico-stage[data-context]{width:min(var(--size),88px)}
   .tico-stage:is([data-context=login],[data-context=register],[data-context=profile]){width:68px}
@@ -77,3 +76,15 @@
 .tico-stage[data-context="trainer"]{margin-left:auto}
 .tico-stage[data-context] .tico-prop svg{display:block}
 @media(max-width:600px){.tico-stage[data-context]{width:min(var(--size,112px),88px)}.tico-stage:is([data-context="missing"],[data-context="failure"],[data-context="forbidden"]){width:136px}.tico-stage:is([data-context="login"],[data-context="register"],[data-context="profile"]){width:68px}}
+
+/* Ranking: protagonista é a classificação, mascote ocupa a coluna lateral. */
+.community-ranking .ranking-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,4vw,52px);align-items:center}
+.community-ranking .ranking-intro .hero-content{min-width:0;max-width:760px}
+.community-ranking .ranking-intro .tico-stage[data-context="ranking"]{width:clamp(150px,19vw,224px);margin:0 clamp(0px,2vw,24px) 0 0;justify-self:end;grid-row:auto;align-self:center}
+@media(max-width:760px){
+  .community-ranking .ranking-intro{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+  .community-ranking .ranking-intro .hero-content{display:contents}
+  .community-ranking .ranking-intro :is(.hero-kicker,.hero-title,.hero-subtitle){grid-column:1/-1}
+  .community-ranking .ranking-intro .community-hero-actions{grid-column:1;grid-row:4;margin-top:14px}
+  .community-ranking .ranking-intro .tico-stage[data-context="ranking"]{grid-column:2;grid-row:4;width:clamp(68px,18vw,100px);margin:0;align-self:center}
+}
