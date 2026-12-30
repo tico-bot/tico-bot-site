@@ -1148,7 +1148,7 @@
       "command": "figlista",
       "aliases": [],
       "category": "stickers",
-      "description": "Busca figurinhas salvas por nome ou categoria no grupo.",
+      "description": "Busca figurinhas por nome ou categoria. Use @tico para o pacote oficial.",
       "usage": "/figlista [termo]",
       "examples": [
         "/figlista reacao"
@@ -1162,7 +1162,7 @@
       "command": "figenviar",
       "aliases": [],
       "category": "stickers",
-      "description": "Envia uma figurinha do pacote do grupo.",
+      "description": "Envia uma figurinha do grupo ou do mascote com @tico oi.",
       "usage": "/figenviar <nome>",
       "examples": [
         "/figenviar sorriso"

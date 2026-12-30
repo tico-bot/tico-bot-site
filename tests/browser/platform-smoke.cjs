@@ -114,12 +114,13 @@ const fixture = (publishedLegalManifest) => {
   const failures=[];let count=0;
   const legalPages=['juridico.html','termos.html','privacidade.html','politica-assinaturas.html','diretrizes.html','cookies.html','seguranca.html'];
   const publicPages=new Set([...legalPages,...pages.filter(p=>p.startsWith('legal/versions/')),'403.html','404.html','500.html','503.html','tico.html','funcionalidades.html','comandos.html','planos.html','novidades.html','experimentar.html','status.html','perguntas.html','login.html','cadastro.html','recuperar.html','admin.html','usuario.html']);
-  const protectedPages=new Set(['index.html','perfil.html','buscar.html','ppp.html','grupos.html','ticobox.html','studio.html','galeria.html','agenda.html','progresso.html','Jogos/cassino.html','Jogos/corrida.html','Jogos/minas.html','Jogos/slots.html','Jogos/cara-ou-coroa.html','assinaturas.html','contratar.html','suporte.html','cassino.html','corrida.html']);
+  const protectedPages=new Set(['index.html','perfil.html','buscar.html','ppp.html','grupos.html','ticobox.html','criaturas.html','studio.html','galeria.html','agenda.html','progresso.html','Jogos/cassino.html','Jogos/corrida.html','Jogos/minas.html','Jogos/slots.html','Jogos/cara-ou-coroa.html','assinaturas.html','contratar.html','suporte.html','cassino.html','corrida.html']);
   const fieldPages=new Set(['admin.html','buscar.html','perfil.html','ticobox.html','index.html','comandos.html','Jogos/cara-ou-coroa.html','Jogos/minas.html']);
   for(const width of [1440,390,320]){
     await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
     await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     for(const page of pages){
+      if(process.env.TICO_SMOKE_WORLD_ONLY&&!['criaturas.html','studio.html','perfil.html'].includes(page))continue;
       if(process.env.TICO_SMOKE_NEWS_ONLY && page!=='novidades.html')continue;
       if(process.env.TICO_SMOKE_FIELDS_ONLY&&!fieldPages.has(page))continue;
       if(process.env.TICO_SMOKE_ADMIN_ONLY && page!=='admin.html')continue;
@@ -143,7 +144,11 @@ const fixture = (publishedLegalManifest) => {
         await call('Page.navigate',{url:origin+'/'+page+'?'+qs});
         let info;
         const expectedRedirect=mode==='guest'&&protectedPages.has(page)?'/login.html':mode!=='guest'&&['login.html','cadastro.html'].includes(page)?'/perfil.html':null;
-        for(let tries=0;tries<35;tries++){await sleep(130);info=await evaluate(`(()=>({ready:document.readyState,href:location.pathname,scroll:document.documentElement.scrollWidth,width:innerWidth,heading:document.querySelector('h1,h2')?.textContent?.trim(),authPending:document.documentElement.classList.contains('auth-pending'),writes:window.__smokeWrites||[],nav:!!document.querySelector('.tico-floating-nav:not([hidden])'),admin:!!document.querySelector('#painel:not(.hidden)'),visible:!!document.body&&getComputedStyle(document.body).visibility!=='hidden',overflow:[...document.querySelectorAll('main *,body > section *')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().right>innerWidth+2).slice(0,6).map(e=>[e.className,e.getBoundingClientRect().right])}))()`);if(info?.ready==='complete'&&!info.authPending&&(!expectedRedirect||info.href===expectedRedirect)){await sleep(100);break;}}
+        for(let tries=0;tries<35;tries++){await sleep(130);info=await evaluate(`(()=>({ready:document.readyState,href:location.pathname,scroll:document.documentElement.scrollWidth,width:innerWidth,heading:document.querySelector('h1,h2')?.textContent?.trim(),authPending:document.documentElement.classList.contains('auth-pending'),writes:window.__smokeWrites||[],nav:!!document.querySelector('.tico-floating-nav:not([hidden])'),admin:!!document.querySelector('#painel:not(.hidden)'),visible:!!document.body&&getComputedStyle(document.body).visibility!=='hidden',overflow:[...document.querySelectorAll('main *,body > section *')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().right>innerWidth+2).slice(0,6).map(e=>[e.className,e.getBoundingClientRect().right])}))()`).catch(error=>{
+          // A troca de documento durante o redirecionamento invalida só esta leitura.
+          if(tries<34&&error.code===-32000&&/Inspected target navigated or closed|Cannot find context/.test(error.message))return null;
+          throw error;
+        });if(info?.ready==='complete'&&!info.authPending&&(!expectedRedirect||info.href===expectedRedirect)){await sleep(100);break;}}
         count++;
         const reasons=[];
         if(!info?.visible||info.authPending)reasons.push('conteúdo não liberado');

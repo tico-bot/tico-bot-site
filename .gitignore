@@ -17,3 +17,21 @@ desktop.ini
 .idea/
 *.log
 npm-debug.log*
+
+# Tico Criaturas: prévia local. NÃO publicar até aprovação explícita.
+/apps/website/criaturas.html
+/apps/website/assets/js/pages/brazil-scene.js
+/apps/website/assets/js/pages/world.js
+/apps/website/assets/js/pages/world-dialogue.js
+/apps/website/assets/world/catalog.js
+/apps/website/assets/world/*.webp
+/tests/browser/brasil.cjs
+/tests/browser/capivara.cjs
+/tests/browser/caramelo.cjs
+/tests/browser/world-dialogue.cjs
+/tests/browser/world.cjs
+/tools/import-creatures.cjs
+/tools/preview-criaturas.cjs
+/tools/render-brazil.cjs
+/docs/fauna-brasileira.md
+/docs/universo-tico.md

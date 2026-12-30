@@ -66,7 +66,7 @@ test('mascote contextual: rotas, modo estático, tamanhos e interação',async t
       if(context==='ranking'){
        await page.evaluate(()=>{sessionStorage.setItem('piro_jwt','a.b.c');window.TicoMascot.observe('rank',9,'xp');window.TicoMascot.observe('rank',3,'xp')});
        assert.equal(await stage.getAttribute('data-pose'),'medal');
-       assert.ok(await stage.locator('.tico-prop').isVisible());
+       assert.equal(await stage.locator('.tico-prop').isVisible(),false,'o acessório deve estar dentro do canvas');
       }
       if(context==='subscriptions'){
        await page.evaluate(()=>{sessionStorage.setItem('piro_jwt','a.b.c');window.TicoMascot.observe('subscriptions',[]);window.TicoMascot.observe('subscriptions',['confirmed'])});
@@ -170,4 +170,65 @@ test('páginas de erro mantêm navegação e mascote sem JavaScript',async()=>{
   assert.ok(await page.locator('.tico-stage img').isVisible());
   assert.ok(await page.getByRole('link',{name:'Voltar ao ranking'}).isVisible());
  }finally{await browser.close();}
+});
+
+
+// Reproduz a pose de asas abertas e as demais reações reais de mascotes
+// pequenos. Comparamos pixels do renderer, não apenas o posicionamento CSS.
+test('acessórios compactos permanecem abaixo do rosto em todas as poses',async t=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:390,height:940},reducedMotion:'reduce'});
+ await page.addInitScript(()=>{
+   let create;
+   Object.defineProperty(window,'createTicoModel',{configurable:true,get:()=>create,set:fn=>{
+     window.rawTicoCreate=fn;
+     create=(...args)=>{
+       const draw=fn(...args);
+       const wrapped=(yaw,pitch,lift,rig)=>{window.lastMascotRig=structuredClone(rig);return draw(yaw,pitch,lift,rig);};
+       wrapped.ready=draw.ready;
+       return wrapped;
+     };
+   }});
+ });
+ const {stage,errors}=await fixture(page,'planos.html',true);
+ const result=await page.evaluate(async()=>{
+   const canvas=document.createElement('canvas');
+   canvas.width=canvas.height=640;
+   const draw=window.rawTicoCreate(canvas,false,location.origin+'/assets/tico-props.svg');
+   const gl=canvas.getContext('webgl'),size=canvas.width,ready=await draw.ready,states=[];
+   function pixels(yaw,pitch,rig){
+     draw(yaw,pitch,0,rig);
+     const data=new Uint8Array(size*size*4);
+     gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,data);
+     return data;
+   }
+   const names=['community','shield','trophy','medal','clipboard','repair','card','announce','search','trainer','clap'];
+   for(const name of names){
+     window.TicoMascot.react(name,true);
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     const rig=structuredClone(window.lastMascotRig);
+     const views=[];
+     for(const [yaw,pitch] of [[0,-.065],[.75,-.12],[-.75,-.12],[1.35,.05],[-1.35,.05]]){
+       const before=pixels(yaw,pitch,{...rig,props:[]}),after=pixels(yaw,pitch,rig);
+       let count=0,top=0;
+       for(let i=0;i<before.length;i+=4){
+         let difference=0;
+         for(let c=0;c<4;c++)difference+=Math.abs(before[i+c]-after[i+c]);
+         if(difference>42){count++;top=Math.max(top,Math.floor((i/4)/size));}
+       }
+       views.push({yaw,pitch,count,top});
+     }
+     states.push({name,props:rig.props,views});
+   }
+   return {ready,states,error:gl.getError()};
+ });
+ assert.ok(result.ready&&result.error===0);
+ for(const state of result.states){
+   assert.equal(state.props.length,1,state.name);
+   assert.ok(state.views[0].count>100,state.name+': '+JSON.stringify(state.views));
+   assert.ok(state.views.every(v=>v.top<320),state.name+': objeto ocupa o rosto '+JSON.stringify(state.views));
+ }
+ assert.equal(await stage.locator('.tico-prop').isVisible(),false);
+ assert.deepEqual(errors,[]);
 });

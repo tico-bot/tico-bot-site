@@ -48,6 +48,9 @@ jobs:
             echo 'publishable=false' >> "$GITHUB_OUTPUT"
             echo 'Legal draft: validation completed; publication intentionally skipped.'
           fi
+      - name: Build public release (exclude private previews)
+        if: steps.legal.outputs.publishable == 'true'
+        run: npm run build:release && npm run check
       - name: Configure Pages
         if: steps.legal.outputs.publishable == 'true'
         uses: actions/configure-pages@v5

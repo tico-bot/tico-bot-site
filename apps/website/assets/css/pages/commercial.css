@@ -101,10 +101,12 @@
 .com-text-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .85rem; text-decoration: none; color: #f6f6f6; }
 .com-text-link .tico-icon { width: 14px; height: 14px; color: var(--com-accent); }
 .com-text-link:hover { text-decoration: underline; }
-.com-banner { background: linear-gradient(110deg,#1c241f,#171717 75%); border: 1px solid #3e4c42; border-radius: 18px; display: flex; justify-content: space-between; align-items: center; gap: 25px; padding: 32px !important; margin-bottom: 60px; }
+.com-banner { background: linear-gradient(110deg,#1c241f,#171717 75%); border: 1px solid #3e4c42; border-radius: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 25px; padding: 32px !important; margin-bottom: 60px; }
+.com-banner > :first-child { flex: 1 1 300px; min-width: 0; }
+.com-banner > .com-actions { flex: 0 0 auto; max-width: 100%; min-width: 0; }
 .com-banner .com-eyebrow { margin-bottom: 9px; }
 .com-banner p { max-width: 650px; margin-top: 13px; }
-.com-banner .com-btn { flex: none; }
+.com-banner .com-btn { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .com-page-hero { padding-block: 68px 10px; }
 .com-page-hero h1 { font-size: clamp(2.65rem, 5.5vw, 4.6rem); max-width: 810px; margin: 14px 0 18px; font-weight: 700; }
 .com-page-hero .com-lead { max-width: 660px; }
@@ -213,7 +215,8 @@
   .com-feature-card { scroll-margin-top: 130px; }
   .com-card, .com-plan-card { padding: 20px; }
   .com-banner { display: block; padding: 24px !important; margin-bottom: 40px; }
-  .com-banner .com-btn { margin-top: 20px; }
+  .com-banner > .com-btn, .com-banner > .com-actions { margin-top: 20px; }
+  .com-banner > .com-actions { justify-content: flex-start; }
   .com-page-hero { padding-top: 40px; }
   .com-page-hero h1 { font-size: clamp(2.5rem,8vw,3.6rem); }
   .com-plan-toolbar { align-items: stretch; flex-direction: column; gap: 17px; }

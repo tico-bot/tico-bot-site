@@ -1,0 +1,110 @@
+.atlas,.workbench{color:#eaf6f3;font:16px/1.55 system-ui;max-width:1120px;margin:auto;padding:32px 5% 160px;overflow-wrap:anywhere}
+.atlas h1{font-size:clamp(32px,5vw,60px);letter-spacing:-.05em;margin:10px 0 24px}
+.atlas a,.atlas strong,.workbench a{color:#7cf3bf}
+.expedition{display:grid;grid-template-columns:230px 1fr;gap:12px}
+.atlas :is(button,select),.workbench :is(button,select){color:inherit;background:#172322;border:1px solid #344642;border-radius:14px;font:inherit;padding:10px;cursor:pointer;max-width:100%}
+.atlas button:hover,.atlas button[aria-pressed=true],.workbench button:hover{background:#154535;border-color:#65eeb3}
+#regions{display:grid;gap:6px}
+#regions button{text-align:left}
+.land,.portrait{position:relative;isolation:isolate;border-radius:24px;background:#152625 center/cover;overflow:hidden}
+.land h2{margin:0;padding:18px;background:linear-gradient(#0009,transparent);color:white}
+.land .tico-stage[data-context]{position:absolute;left:8%;bottom:5%;width:36%}
+#animal{position:absolute;bottom:7%;right:10%;width:43%;height:65%;object-fit:contain;filter:drop-shadow(0 12px 9px #0007)}
+#guide,#journey,.workbench,.atlas details{padding:18px 22px;border:1px solid #ffffff21;border-radius:20px;margin:16px 0;background:#101918}
+.atlas h2{margin:4px 0}
+#species{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:12px}
+#species img{width:100%;height:135px;object-fit:contain;display:block}
+.choices{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.choices label{display:grid;gap:4px;max-width:100%;font-size:14px}
+@media(max-width:760px){.expedition{grid-template-columns:100%}#regions{grid-template-columns:repeat(2,1fr);font-size:14px}.land{min-height:260px}.land .tico-stage[data-context]{width:44%;left:2%}#animal{right:5%;width:49%}}
+@media(prefers-reduced-motion:no-preference){.land{transition:background-image .45s}#animal{transition:transform .35s}#animal:hover{transform:translateY(-6px)}}
+.workbench{padding:14px;min-width:0}
+.workbench summary{cursor:pointer;color:#8cf4c9;font-weight:650}
+.portrait{margin:14px 0;background-color:#213534}
+.workbench .choices label{flex:1 1 130px;min-width:0}
+.workbench button{font-size:14px;margin:3px}
+.archipelago{position:relative;height:clamp(138px,18vw,204px);border:1px solid #295350;border-radius:20px;overflow:hidden;background:radial-gradient(#163938,#0d2126);margin-bottom:12px}
+.archipelago svg{width:100%;height:100%}
+.atlas .archipelago button{position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;padding:0;box-shadow:0 4px 12px #0019;border-color:#559a88}
+.atlas .archipelago button[aria-pressed=true]{background:#98f6c9;color:#0e3025;font-weight:800}
+.atlas summary{cursor:pointer}
+#team span{display:inline-block;border-radius:9px;padding:5px 10px;background:#20302a;margin:5px}
+#team article{display:flex;align-items:center;gap:14px;border-top:1px solid #ffffff20;padding:14px 0;margin-top:12px}
+#team article img{width:24%;max-width:115px;border-radius:12px}
+
+
+/* Legenda cinematográfica, sem cartão de texto permanente.
+   A faixa inferior é reservada para não cobrir o Tico ou a criatura. */
+.land .tico-stage[data-context]{bottom:calc(5% + 30px)}
+.land #animal{bottom:calc(7% + 40px);height:calc(65% - 40px)}
+.world-subtitle{position:absolute;z-index:5;left:50%;bottom:9px;transform:translateX(-50%);width:max-content;max-width:94%;pointer-events:none;text-align:center}
+.world-subtitle[hidden]{display:none}
+.world-subtitle p{margin:0;display:inline-block;color:#fff;font:650 clamp(.91rem,1.6vw,1.13rem)/1.35 system-ui,sans-serif;text-shadow:0 2px 3px #000,0 0 5px #000;overflow-wrap:anywhere;background:#0009;border-radius:5px;padding:5px 11px}
+.world-subtitle__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.world-subtitle--viewport{position:fixed;bottom:clamp(88px,14vh,135px);z-index:1000;max-width:min(700px,92vw)}
+.world-voice-controls{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.atlas .world-voice-controls button{font-size:.78rem;min-height:36px;padding:5px 12px;border-radius:9px}
+#answer:not(:empty){padding:12px 15px;border-left:3px solid #85d6b0;border-radius:0 12px 12px 0;background:#17261e;color:#e3f1e8}
+#answer:not(:empty)::before{content:"Tico · ";color:#9be7bd;font-weight:700}
+@media(max-width:760px){.land{min-height:290px}.land .tico-stage[data-context]{bottom:calc(5% + 45px)}.land #animal{bottom:calc(7% + 40px)}}
+@media(max-width:540px){.world-subtitle p{font-size:.86rem;line-height:1.3;padding:4px 8px}.world-voice-controls{justify-content:flex-start}.atlas .world-voice-controls button{min-height:44px;flex:1 1 auto}}
+
+/* O enquadramento mantém o rodapé das legendas fora da área de ação. */
+.atlas{max-width:1440px;padding-top:16px}
+.expedition{grid-template-columns:minmax(222px,23%) minmax(0,1fr);gap:22px}
+.biomes small{display:block;color:#accaaf;font-size:12px;margin:0 0 13px}
+.biomes .archipelago{height:auto;aspect-ratio:280/244;margin:0 0 6px}
+.atlas .archipelago button{width:36px;height:36px}
+.land{height:clamp(375px,36vw,560px);background:#121e1c;transition:none}
+.land h2{position:absolute;z-index:4;top:0;left:0;margin:0;color:white;text-shadow:0 1px 6px #001e19;pointer-events:none;padding:12px 18px;background:linear-gradient(130deg,#041b18af,transparent);border-radius:0 0 22px 0}
+.land .tico-stage[data-context=world]{inset:0 0 72px;width:100%;height:auto;max-width:none;aspect-ratio:auto;margin:0;z-index:1}
+.land .tico-stage:before,.land .tico-stage:after,.land .tico-stage img,.land .tico-stage .tico-prop{display:none!important}
+.land canvas{touch-action:pan-y}
+.land #animal{inset:0;width:100%;height:calc(100% - 72px);object-fit:cover;filter:none;transition:none;transform:none}
+.land:has([data-live]) #animal{display:none}
+.observation:not(:has([data-live])) .lens-tools{display:none}
+.world-subtitle:not(.world-subtitle--viewport){bottom:0;height:72px;align-content:center}
+.lens-tools{display:flex;gap:6px;margin-top:10px}
+.lens-tools button{min-width:42px;min-height:42px;padding:5px 9px}
+#guide{margin-bottom:0}
+#guide h2{font-size:1.12rem}
+#guide p{color:#96daba;font-size:.9rem;margin-bottom:0}
+#species img{height:auto;aspect-ratio:1.75;border-radius:9px;object-fit:cover;margin-bottom:7px}
+@media(max-width:800px){
+ .expedition{grid-template-columns:100%}
+ .biomes{display:grid;grid-template-columns:38% 1fr;gap:5px 10px}
+ .biomes .archipelago{align-self:end}
+ .biomes small{font-size:11px;grid-column:1}
+ #regions{grid-column:2;grid-row:1/3;grid-template-columns:1fr;gap:3px}
+ #regions button{padding:5px 9px;font-size:13px}
+ .land{height:clamp(295px,68vw,400px)}
+ .land h2{font-size:17px;padding:8px 12px}
+ .atlas .archipelago button{width:26px;height:26px;font-size:12px}
+ .atlas .archipelago{min-width:0}
+ .atlas{padding-inline:3%}
+ .lens-tools{gap:4px}
+ .lens-tools button{font-size:14px;min-width:37px}
+ .choices button{font-size:14px}
+}
+
+.land .tico-stage[data-context=world]{bottom:0}
+.land #animal{height:100%}
+.world-subtitle:not(.world-subtitle--viewport){width:100%;max-width:none;background:linear-gradient(transparent,#071612bb);height:auto;padding:10px}
+.world-subtitle p{background:#061414ab;border-radius:10px}
+.observation{display:grid;grid-template-columns:1fr auto;align-content:start}
+.observation .land,#guide,#neighbors{grid-column:1/-1}
+.observation .world-voice-controls{grid-column:2;grid-row:2}
+.observation #neighbors{margin-bottom:0}
+@media(max-width:990px){.observation{display:block}}
+
+/* Interações específicas sem ocupar o espaço do diorama ou das legendas. */
+.cap-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 16px;margin:10px 0;border:1px solid #34534b;border-radius:14px;background:#14201c;color:#e6f2eb}
+.cap-actions[hidden]{display:none!important}
+.cap-actions label{font-weight:750;display:block}
+.cap-actions p{margin:5px 0 0;font-size:.82rem;color:#a7c5b7}
+.cap-action-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%;min-width:0}
+.cap-action-controls select,.cap-action-controls button{box-sizing:border-box;max-width:100%;min-width:0;border:1px solid #4d7568;border-radius:10px;padding:10px 12px;font:inherit;color:#e6f2eb;background:#1b2d27}
+.cap-action-controls select{width:min(260px,100%)}
+.cap-action-controls button{background:#b6ecd2;color:#10291e;font-weight:750;cursor:pointer}
+.cap-action-controls button:disabled{opacity:.5;cursor:default}
+@media(max-width:600px){.cap-actions{padding:12px}.cap-action-controls{width:100%}.cap-action-controls select{flex:1 1 145px}.cap-action-controls button{flex:0 0 auto}}

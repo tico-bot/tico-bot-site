@@ -47,9 +47,8 @@
 .tico-hint{line-height:1.25;text-wrap:balance}
 @media(max-width:720px){.tico-hint{bottom:-4px}}
 
-.tico-effects.heart{inset:50% 41% auto;filter:drop-shadow(0 0 10px #ff536799)}
 .tico-effects.celebration{filter:drop-shadow(0 0 7px #ffc95a99)}
-.tico-effects.heart svg,.tico-effects.celebration svg{display:block;width:100%}
+.tico-effects.celebration svg{display:block;width:100%}
 
 .tico-stage[data-context]{width:var(--size,112px);max-width:100%;margin:0 auto;position:relative;display:block;flex:none;line-height:1;animation:none}
 .tico-stage[data-context] .tico-figure{inset:0}
@@ -58,7 +57,7 @@
 .tico-stage[data-context] .tico-prop{position:absolute;top:68%;left:50%;width:27%;aspect-ratio:1;pointer-events:none;display:grid;place-items:center;color:#adffd5;background:#14372b;border:1px solid #a9fcd2;border-radius:30%;box-shadow:0 3px 9px #0007}
 .tico-stage[data-context] .tico-prop svg{width:77%;height:77%;fill:none;stroke:currentColor}
 .tico-stage:is([data-pose="trophy"],[data-pose="medal"]) .tico-prop{background:#432f14;color:#ffdd8f;border-color:#ffdb90}
-.tico-stage[data-pose="search"] .tico-prop{top:45%;left:66%;border-radius:50%}
+.tico-stage[data-pose="search"] .tico-prop{border-radius:50%}
 .tico-stage[data-context] canvas:focus-visible{outline:2px solid #a2efc4}
 
 .tico-stage:is([data-context=login],[data-context=register]){float:right;margin:0 8px 4px 12px}

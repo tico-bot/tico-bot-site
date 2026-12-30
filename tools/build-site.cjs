@@ -5,18 +5,26 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const WEBSITE = path.join(ROOT, 'apps', 'website');
-const DIST = path.join(ROOT, 'dist');
+const CHECK_PUBLIC = process.argv.includes('--check-public-release');
+const PUBLIC_RELEASE = CHECK_PUBLIC || process.argv.includes('--public-release') || process.env.VERCEL==='1' || !!process.env.VERCEL_ENV;
+// Experimental pages are opt-in for local development only. Both hosted builds
+// use this exact policy; publication must not depend on hiding a menu in CSS.
+const PREVIEW_ONLY = Object.freeze([{key:'criaturas',file:'criaturas.html'}]);
+const PRIVATE_ASSETS = new Set(['assets/js/pages/brazil-scene.js','assets/js/pages/world.js','assets/js/pages/world-dialogue.js','assets/world/catalog.js']);
+const INCLUDE_PREVIEW = !PUBLIC_RELEASE && [...PREVIEW_ONLY.map(r=>r.file),...PRIVATE_ASSETS].every(file=>fs.existsSync(path.join(WEBSITE,file)));
+const isPrivateAsset = file=>PRIVATE_ASSETS.has(file)||/^assets\/world\/.*\.webp$/i.test(file);
+const DIST = CHECK_PUBLIC ? fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tico-public-release-')) : path.join(ROOT, 'dist');
 const { ROUTES } = require('../apps/website/assets/js/core/checkout-navigation');
 const { RELEASE, DOCUMENTS, PUBLIC_CONTACT } = require('../apps/api/src/config/tico-legal');
 const { format: formatPhone } = require('../apps/website/assets/js/core/phone-display.js');
 const { assertPublishable, verifyArchive, copyPublishedArchives } = require('./legal-release.cjs');
 
 const ROOT_PAGES = [
-  'index.html', 'suporte.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html', 'grupos.html', 'studio.html', 'galeria.html', 'agenda.html', 'progresso.html',
+  'index.html', 'suporte.html', 'perfil.html', 'usuario.html', 'buscar.html', 'ppp.html', 'admin.html', 'grupos.html', 'criaturas.html', 'studio.html', 'galeria.html', 'agenda.html', 'progresso.html',
   'login.html', 'cadastro.html', 'recuperar.html', 'ticobox.html', 'perguntas.html',
   'cassino.html', 'corrida.html', 'tico.html', 'funcionalidades.html', 'comandos.html', 'planos.html', ROUTES.novidades.href, ROUTES.experimentar.href, ROUTES.status.href, 'contratar.html', 'assinaturas.html',
   ...['juridico','termos','privacidade','politica-assinaturas','diretrizes','cookies','seguranca'].map(key=>ROUTES[key].href),
-];
+].filter(page=>INCLUDE_PREVIEW||!PREVIEW_ONLY.some(route=>route.file===page));
 const ERROR_PAGES = ['403.html', '404.html', '500.html', '503.html'];
 const GAME_PAGES = ['Jogos/cassino.html', 'Jogos/slots.html', 'Jogos/corrida.html', 'Jogos/minas.html', 'Jogos/cara-ou-coroa.html'];
 const ADMIN_PARTS = [
@@ -138,9 +146,43 @@ function validateLegalRelease() {
   }
 }
 
+function enforcePreviewPolicy() {
+  if (INCLUDE_PREVIEW) return;
+  // Registry is copied from the same canonical source used by local navigation.
+  const nav=path.join(DIST,'assets/js/core/checkout-navigation.js');
+  let registry=fs.readFileSync(nav,'utf8');
+  for(const route of PREVIEW_ONLY){
+    const before=registry;
+    registry=registry.split('\n').filter(line=>!line.trimStart().startsWith("['"+route.key+"','"+route.file+"',")).join('\n');
+    if(before===registry)throw Error('Preview-only route missing from source registry: '+route.key);
+  }
+  fs.writeFileSync(nav,registry,'utf8');
+  const htmlFiles=[...ROOT_PAGES,...GAME_PAGES,...ERROR_PAGES];
+  for(const page of htmlFiles){
+    const file=path.join(DIST,page);let html=fs.readFileSync(file,'utf8');
+    for(const route of PREVIEW_ONLY){
+      // Remove only anchors pointing to the reserved page, preserving unrelated
+      // account links, the existing profile companion and shared Studio assets.
+      const escaped=route.file.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      const pattern=new RegExp('<a\\b[^>]*\\bhref=["\'](?:\\.\\.\\/|\\.\\/|/)?'+escaped+'(?:[?#][^"\']*)?["\'][^>]*>[\\s\\S]*?<\\/a>','gi');
+      html=html.replace(pattern,'');
+      if(new RegExp('(?:href|src|action)=["\'][^"\']*'+escaped,'i').test(html))throw Error('Preview-only link remains in '+page);
+    }
+    fs.writeFileSync(file,html,'utf8');
+  }
+  const publicNav=require(nav);
+  for(const route of PREVIEW_ONLY){
+    if(fs.existsSync(path.join(DIST,route.file))||Object.hasOwn(publicNav.ROUTES,route.key))throw Error('Preview-only route would be published: '+route.key);
+  }
+  for(const file of PRIVATE_ASSETS)if(fs.existsSync(path.join(DIST,file)))throw Error('Preview-only asset would be published: '+file);
+  const worldDir=path.join(DIST,'assets','world');
+  if(fs.existsSync(worldDir)&&fs.readdirSync(worldDir).some(f=>/\.webp$/i.test(f)))throw Error('Preview-only creature image would be published');
+  console.log('Publicação: rotas em prévia excluídas do pacote público.');
+}
+
 function build() {
   validateLegalRelease();
-  if(process.argv.includes('--public-release')||process.env.VERCEL==='1'||process.env.VERCEL_ENV){assertPublishable();verifyArchive();}
+  if(PUBLIC_RELEASE){assertPublishable();verifyArchive();}
   if(RELEASE.status==='active')verifyArchive();
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
@@ -151,14 +193,17 @@ function build() {
   fs.cpSync(path.join(WEBSITE, 'assets'), path.join(DIST, 'assets'), {
     recursive: true,
     filter(source) {
-      return !source.includes(partialsPath);
+      const relative=path.relative(WEBSITE,source).split(path.sep).join('/');
+      return !source.includes(partialsPath)&&(INCLUDE_PREVIEW||!isPrivateAsset(relative));
     },
   });
 
+  require('./build-tico-props.cjs').buildTicoProps(path.join(DIST,'assets','tico-props.svg'));
   buildAdminBundle();
   canonicalizeCommercialHeaders();
   rewriteSpriteReferences();
   addGlobalSelectUI();
+  enforcePreviewPolicy();
   copyPublishedArchives(DIST);
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
 
@@ -169,7 +214,13 @@ function build() {
 
 try {
   build();
+  if(CHECK_PUBLIC){
+    const check=require('node:child_process').spawnSync(process.execPath,[path.join(__dirname,'check-site.cjs')],{env:{...process.env,TICO_CHECK_DIST:DIST},stdio:'inherit'});
+    if(check.status!==0)throw Error('Public preview validation failed');
+  }
 } catch (error) {
   console.error('Falha ao construir o site:', error.message);
   process.exitCode = 1;
+} finally {
+  if(CHECK_PUBLIC)fs.rmSync(DIST,{recursive:true,force:true});
 }

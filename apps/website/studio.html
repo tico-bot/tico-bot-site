@@ -26,6 +26,12 @@
   <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
   <script src="assets/js/core/group-panel-api.js?v=20261229-public-messages" defer></script>
   <script src="assets/js/core/image-cropper.js?v=20261229-studio" defer></script>
+  <link rel="stylesheet" href="assets/css/pages/tico-3d.css">
+  <link rel="stylesheet" href="assets/css/pages/world.css">
+  <script defer src="assets/world/studio-catalog.js"></script>
+  <script defer src="assets/world/wardrobe.js"></script>
+  <script defer src="assets/js/pages/tico-3d.js"></script>
+  <script defer src="assets/js/pages/portrait.js"></script>
   <script src="assets/js/pages/studio.js?v=20261230-studio3" defer></script>
 </head>
 <body class="community-page studio-page" data-tico-preload="account">
@@ -57,6 +63,19 @@
       <form id="studio-form" class="studio-editor" aria-label="Editor de figurinhas">
         <section class="studio-card" aria-labelledby="visual-title">
           <div class="studio-step"><span>01</span><div><h2 id="visual-title">Escolha a mídia</h2><p>Foto, GIF ou vídeo. Você também pode criar apenas com texto.</p></div></div>
+          <details class="workbench" id="mascot">
+            <summary>Personalizar e usar o Tico 3D</summary>
+            <div class="portrait">
+              <div class="tico-stage" data-context="editor" data-size="340"><div class="tico-figure"><img src="assets/tico-3d.webp" alt="Tico clássico"></div></div>
+            </div>
+            <div class="choices" id="wardrobe"></div>
+            <button type="button" id="classic">Restaurar clássico</button>
+            <button type="button" id="equip">Salvar aparência</button>
+            <button type="button" id="snapshot">Usar imagem</button>
+            <button type="button" id="clip">Criar clipe de 3 s</button>
+            <button type="button" hidden id="stop-clip">Cancelar clipe</button>
+            <p role="status" id="outfit-status"></p>
+          </details>
           <label class="studio-drop" id="visual-drop" for="studio-visual">
             <svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#image"></use></svg>
             <strong>Selecionar arquivo</strong><span>JPEG, PNG, WebP, GIF, MP4 ou WebM · até 8 MB</span>

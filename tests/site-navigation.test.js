@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..');
 const website=path.join(root,'apps/website');
 const read=file=>fs.readFileSync(path.join(website,file),'utf8');
-const nav=require('../apps/website/assets/js/core/checkout-navigation.js');
+const nav=require('../dist/assets/js/core/checkout-navigation.js');
 
 test('the registry points only to existing pages and works in project subpaths and games',()=>{
   for(const route of Object.values(nav.ROUTES)) {
@@ -52,7 +52,7 @@ test('menu access separates ordinary accounts, profile sessions and admin sessio
 });
 test('all member navigation pages load the same registry before guard and nav, anonymous questions remain isolated',()=>{
   const files=[...fs.readdirSync(website).filter(f=>f.endsWith('.html')),...fs.readdirSync(path.join(website,'Jogos')).filter(f=>f.endsWith('.html')).map(f=>'Jogos/'+f)];
-  assert.equal(files.length,44);
+  assert.equal(files.length,fs.existsSync(path.join(website,'criaturas.html'))?45:44);
   for(const file of files){
     const html=read(file);
     if(html.includes('floating-nav.js')){

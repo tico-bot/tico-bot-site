@@ -11,6 +11,7 @@
   ['ppp','ppp.html','PPP','heart','member','primary'],
   ['jogos','Jogos/cassino.html','Jogos','gamepad-2','member','primary'],
   ['ticobox','ticobox.html','TicoBox','message-square','account','social'],
+  ['criaturas','criaturas.html','Tico Criaturas','paw-print','account','social'],
   ['studio','studio.html','Tico Studio','image','account','social'],
   ['galeria','galeria.html','Galeria de figurinhas','image','account','social'],
   ['agenda','agenda.html','Minha agenda','clock-3','account','account'],

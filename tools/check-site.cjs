@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '..');
-const DIST = path.join(ROOT, 'dist');
+const DIST = process.env.TICO_CHECK_DIST ? path.resolve(process.env.TICO_CHECK_DIST) : path.join(ROOT, 'dist');
 const failures = [];
 
 function walk(directory) {
