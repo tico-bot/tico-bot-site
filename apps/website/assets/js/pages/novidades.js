@@ -16,7 +16,7 @@
     }
     count.textContent = visible === 1 ? '1 atualização' : visible + ' atualizações';
   }
-  for (const button of buttons) button.addEventListener('click', () => select(button.dataset.newsFilter));
+  for (const button of buttons) button.addEventListener('click', () => {select(button.dataset.newsFilter);window.TicoMascot?.react('announce');});
   select('all');
   filters.hidden = false;
   count.hidden = false;

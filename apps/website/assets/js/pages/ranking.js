@@ -151,6 +151,13 @@
       writeRankingCache(sortBy, data);
       state.loading = false;
       applyRankingData(data);
+      if(sessionStorage.getItem('piro_jwt')){
+        void window.TicoInteligente?.getAccountIdentity?.().then(identity=>{
+          if(sequence!==requestSequence||state.loadedSort!==sortBy||!identity?.profileId)return;
+          const mine=state.ranking.find(row=>row.profileId===identity.profileId);
+          if(mine)window.TicoMascot?.observe('rank',Number(mine.posicao),sortBy);
+        }).catch(()=>{});
+      }
       if (notify) View.showToast('Classificação atualizada.');
     } catch (error) {
       if (error.name === 'AbortError' || sequence !== requestSequence) return;

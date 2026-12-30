@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
   <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
   <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/pages/tico-3d.css" />
+  <script src="assets/js/pages/tico-3d.js" defer></script>
 </head>
 <body class="commercial-page" data-tico-preload="account">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal"></nav>
@@ -33,7 +35,7 @@
     </div>
   </header>
   <main id="conteudo">
-    <section class="com-container com-page-hero com-page-hero--plans"><span class="com-eyebrow">PLANOS PARA GRUPOS</span><h1>Escolha o plano ideal.</h1><p class="com-lead">Aproveite o Tico com os benefícios que fazem sentido para a sua comunidade. Compare os períodos, valores e recursos.</p><p class="com-free-pill"><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#check-circle"></use></svg> Uso privado gratuito, sem assinatura</p></section>
+    <section class="com-container com-page-hero com-page-hero--plans"><div class="tico-stage" data-context="plans" data-size="132"><div class="tico-figure"><img src="assets/tico-3d.webp" alt="Tico" width="132" height="132" /></div></div><span class="com-eyebrow">PLANOS PARA GRUPOS</span><h1>Escolha o plano ideal.</h1><p class="com-lead">Aproveite o Tico com os benefícios que fazem sentido para a sua comunidade. Compare os períodos, valores e recursos.</p><p class="com-free-pill"><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#check-circle"></use></svg> Uso privado gratuito, sem assinatura</p></section>
     <section class="com-container com-section com-plans-section" aria-labelledby="plan-heading">
       <div class="com-plan-toolbar"><div><h2 id="plan-heading">Compare os planos</h2><p class="com-catalog-status" id="catalog-status" role="status" aria-live="polite">Carregando catálogo comercial...</p></div><fieldset class="com-period" id="plan-period" disabled><legend>Período</legend><div class="com-period-options"><label><input type="radio" name="period" value="1" checked /><span>1 mês</span></label><label><input type="radio" name="period" value="2" /><span>2 meses</span></label><label><input type="radio" name="period" value="3" /><span>3 meses</span></label><label><input type="radio" name="period" value="6" /><span>6 meses</span></label><label><input type="radio" name="period" value="12" /><span>12 meses</span></label></div></fieldset></div>
       <div class="com-plan-grid" id="plan-cards" aria-live="polite"></div>

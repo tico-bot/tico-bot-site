@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="assets/css/pages/profile-own-mobile.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-own-mobile-layout.css" />
   <link rel="stylesheet" href="assets/css/pages/profile-own-mobile-topbar.css" />
+  <script src="assets/js/pages/tico-3d.js" defer></script>
   <script src="assets/js/core/icons.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
 
@@ -37,6 +38,7 @@
   <link rel="stylesheet" href="assets/css/pages/profile-platform.css?v=20261229-profile-cache" />
   <link rel="stylesheet" href="assets/css/shared/legal-acceptance.css?v=2" />
   <link rel="stylesheet" href="assets/css/pages/progress.css" />
+<link rel="stylesheet" href="assets/css/pages/tico-3d.css" />
 </head>
 <body class="profile-body profile-community profile-community-own">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
@@ -79,7 +81,7 @@
   </section>
 
   <main id="painel" class="profile-page hidden">
-    <header class="profile-page-intro"><div><span class="profile-eyebrow">SUA CONTA TICO</span><h1>Minha área pessoal</h1><p>Seu perfil, suas conexões e sua evolução na comunidade.</p></div><a href="buscar.html" class="profile-community-link"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg> Encontrar pessoas</a></header>
+    <header class="profile-page-intro"><div><div class="tico-stage" data-context="profile" data-size="92"><div class="tico-figure"><img src="assets/tico-3d.webp" alt="Tico" width="92" height="92" /></div></div><span class="profile-eyebrow">SUA CONTA TICO</span><h1>Minha área pessoal</h1><p>Seu perfil, suas conexões e sua evolução na comunidade.</p></div><a href="buscar.html" class="profile-community-link"><svg class="tico-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/icons/tico.svg#search"></use></svg> Encontrar pessoas</a></header>
     <p id="profile-refresh-status" class="profile-refresh-status" role="status" hidden></p>
     <section class="perfil-header profile-hero profile-social-hero" aria-labelledby="perfil-nome">
       <div class="profile-social-main">
@@ -469,7 +471,7 @@
             <p>Veja o nível e os atributos do seu companheiro.</p>
           </div>
         </div>
-        <div id="pet-card"></div>
+        <div class="tico-stage" data-context="trainer" data-size="116" hidden><div class="tico-figure"><img src="assets/tico-3d.webp" alt="Tico" width="116" height="116" /></div></div><div id="pet-card"></div>
         <div id="pet-vazio" class="inventario-vazio hidden">
           <p>Você ainda não tem um pet.</p>
           <span>Use <strong>!capturar</strong> em um grupo para conseguir um.</span>

@@ -56,6 +56,7 @@
   UI.bindValidationReset(form);
 
   function showMessage(message, type = 'error') {
+    if(type==='error')window.TicoMascot?.react('bow');
     UI.setMessage(messageBox, message, type);
   }
 
@@ -163,9 +164,10 @@
     clearMessage();
     UI.clearInvalid(form);
     const payload = validateForm();
-    if (!payload) return;
+    if (!payload) { window.TicoMascot?.react('bow'); return; }
 
     UI.setBusy(submitButton, true);
+    window.TicoMascot?.react('waiting');
     try {
       const legalAcceptance = await legal.collect(legalBox,'registration');
       if (legalAcceptance) payload.legalAcceptance = legalAcceptance;
@@ -199,6 +201,7 @@
         return;
       }
 
+      window.TicoMascot?.react('clap',true);
       showMessage('Conta criada com sucesso. Redirecionando para o Login…', 'success');
       setTimeout(() => window.location.replace(loginDestination), 1500);
     } catch (error) {

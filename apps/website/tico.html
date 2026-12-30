@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="assets/css/shared/site-theme.css" />
   <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
   <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote2" />
+  <link rel="stylesheet" href="assets/css/pages/tico-3d.css" />
 </head>
 <body class="commercial-page" data-tico-preload="account">
   <nav class="tico-floating-nav" hidden aria-label="Navegação principal"></nav>
@@ -40,6 +41,49 @@
         <p class="com-lead">O Tico reúne moderação, figurinhas, entretenimento e ferramentas de organização para o WhatsApp. Tudo em uma experiência integrada, com controle para quem administra e liberdade para quem participa.</p>
         <div class="com-actions"><a class="com-btn com-btn--primary" href="planos.html">Explorar planos <svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a><a class="com-btn" href="funcionalidades.html">Ver funcionalidades</a><a class="com-btn" href="experimentar.html"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#play"></use></svg> Experimente o Tico</a></div>
         <div class="com-micro"><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#check-circle"></use></svg> Conversa privada gratuita · Planos para grupos · Gestão pelo painel web</div>
+      </div>
+      <div class="tico-stage" aria-label="Tico e seus recursos" role="group">
+        <div class="tico-base"></div>
+        <div class="tico-figure">
+          <img src="assets/tico-3d.webp" width="880" height="880" alt="Tico, pinguim de boina preta com estrela prateada" />
+          <canvas hidden aria-label="Tico. Clique, toque ou use Enter ou Espaço para reagir. Gire com as setas ou arraste. Início restaura a pose." tabindex="0" role="button"></canvas>
+        </div>
+        <div class="tico-effects celebration" hidden aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="#ffe9ad">
+            <path d="M22 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM75 13l1 4 4 1-4 2-1 4-2-4-4-2 4-1zM83 43l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM17 47l1 3 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+          </svg>
+        </div>
+        <div class="tico-effects heart" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#f54c65" stroke="#ffb7c4" d="M12 21 3 12C-3 4 7-1 12 6 17-1 27 4 21 12Z"/></svg></div>
+        <div class="tico-effects stickers" hidden aria-hidden="true">
+          <span><svg class="tico-icon"><use href="assets/icons/tico.svg#heart"></use></svg></span>
+          <span><svg class="tico-icon"><use href="assets/icons/tico.svg#paw-print"></use></svg></span>
+          <span><svg class="tico-icon"><use href="assets/icons/tico.svg#zap"></use></svg></span>
+        </div>
+        <div class="tico-effects community" hidden aria-hidden="true">
+          <span><svg class="tico-icon"><use href="assets/icons/tico.svg#users-round"></use></svg></span>
+          <span><svg class="tico-icon"><use href="assets/icons/tico.svg#message-square"></use></svg></span>
+          <span><svg class="tico-icon"><use href="assets/icons/tico.svg#user-round"></use></svg></span>
+          <span><svg class="tico-icon"><use href="assets/icons/tico.svg#message-circle-heart"></use></svg></span>
+        </div>
+        <div class="tico-effects shield" hidden aria-hidden="true">
+          <svg viewBox="0 0 120 130" fill="none">
+            <path d="M60 5Q85 21 113 24V57Q112 99 60 124Q8 99 7 57V24Q35 21 60 5Z" fill="#005c42" fill-opacity=".58" stroke="#adffda" stroke-width="3"/>
+            <path d="M60 10Q38 24 12 28V57Q13 95 60 118Z" fill="#a1ffdc" fill-opacity=".22"/>
+            <path d="m38 61 15 15 30-32" stroke="#edfff6" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+          </svg>
+        </div>
+        <button type="button" class="tico-feature feature-0" title="Figurinhas" aria-label="Figurinhas" aria-pressed="false" data-action="stickers" data-tip="Transforme vídeos em figurinhas com áudio com /sa"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#image"></use></svg></button>
+        <button type="button" class="tico-feature feature-1" title="Proteção" aria-label="Proteção" aria-pressed="false" data-action="shield" data-tip="Mantenha seu grupo protegido com /antilink"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#shield-check"></use></svg></button>
+        <button type="button" class="tico-feature feature-2" title="Jogos" aria-label="Jogos" aria-pressed="false" data-action="games" data-tip="Desafie seus amigos com /quiz"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#gamepad-2"></use></svg></button>
+        <button type="button" class="tico-feature feature-3" title="Comunidade" aria-label="Comunidade" aria-pressed="false" data-action="community" data-tip="Descubra quem mais interage com /rankativo"><svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#users-round"></use></svg></button>
+        <span class="tico-hint" role="status">Selecione um recurso</span>
+      </div>
+    </section>
+    <section class="com-container com-strip" aria-label="Diferenciais"><div><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#shield-check"></use></svg><span><strong>Moderação</strong><small>Regras sob seu controle</small></span></div><div><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#message-square"></use></svg><span><strong>Dentro do WhatsApp</strong><small>Comandos na conversa</small></span></div><div><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#sliders-horizontal"></use></svg><span><strong>Gestão web</strong><small>Painel dos seus grupos</small></span></div></section>
+    <section class="com-container com-section tico-action">
+      <div class="com-section-heading">
+        <div><span class="com-eyebrow">DEMONSTRAÇÃO INTERATIVA</span><h2>Conheça o Tico em ação</h2></div>
+        <a class="com-btn" href="experimentar.html">Experimente o Tico <svg class="tico-icon" aria-hidden="true"><use href="assets/icons/tico.svg#arrow-up-right"></use></svg></a>
       </div>
       <div class="com-showcase" aria-label="Ilustração da experiência Tico">
         <div class="com-window com-window--panel">
@@ -69,12 +113,12 @@
           <div class="com-window-bar"><span><img src="favicon.png" width="29" height="29" alt="" /> Tico Bot</span><span class="com-window-tag">Exemplo</span></div>
           <div class="com-chat-bubble com-chat-bubble--sent"><code>/menu</code></div>
           <div class="com-chat-bubble"><strong>Menu do Tico</strong><span>Figurinhas · Ferramentas</span><span>Jogos · Perfil · Administração</span></div>
-          <div class="com-chat-bubble com-chat-bubble--sent"><code>/perfil</code></div>
+          <div class="com-chat-bubble com-chat-bubble--sent"><code>/sa</code></div>
+          <div class="com-chat-bubble"><strong>Figurinha com áudio</strong><span>Responda a um vídeo com /sa.</span></div>
           <div class="com-chat-caption">Conversa ilustrativa, não é uma captura real.</div>
         </div>
       </div>
     </section>
-    <section class="com-container com-strip" aria-label="Diferenciais"><div><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#shield-check"></use></svg><span><strong>Moderação</strong><small>Regras sob seu controle</small></span></div><div><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#message-square"></use></svg><span><strong>Dentro do WhatsApp</strong><small>Comandos na conversa</small></span></div><div><svg class="tico-icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/icons/tico.svg#sliders-horizontal"></use></svg><span><strong>Gestão web</strong><small>Painel dos seus grupos</small></span></div></section>
     <section class="com-container com-section">
       <div class="com-section-heading"><div><span class="com-eyebrow">UMA EXPERIÊNCIA, VÁRIAS POSSIBILIDADES</span><h2>Para administrar. Para participar.</h2></div><p>Recursos para transformar a rotina do grupo, sem precisar instalar um aplicativo adicional.</p></div>
       <div class="com-feature-grid com-feature-grid--three">
@@ -103,5 +147,6 @@
   <script src="assets/js/core/checkout-navigation.js?v=20261229-progress" defer></script>
   <script src="assets/js/core/floating-nav.js?v=20261228-privacy" defer></script>
   <script src="assets/js/pages/group-preview.js" defer></script>
+  <script src="assets/js/pages/tico-3d.js" defer></script>
 </body>
 </html>

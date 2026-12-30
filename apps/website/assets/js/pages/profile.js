@@ -621,6 +621,7 @@
       renderGrupos(u.grupos);
       renderRelacionamento(u);
       renderPet(u.creaturesMode?u.creatureCompanion:u.pet,Boolean(u.creaturesMode));
+      window.TicoMascot?.companion(Boolean(u.creaturesMode&&(u.creatureCompanion?.nome||u.creatureCompanion?.name)));
       if (typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent('tico-profile-loaded', { detail: currentProfileAvatar }));
     }
 
@@ -728,6 +729,7 @@
         if (!validProfile(meData)) throw new Error('Não foi possível carregar seu perfil. Tente novamente.');
         window.confirmarApiLocalTico?.();
         showProfile(meData, jwtSalvo);
+        window.TicoMascot?.observe('level',Number(meData.level));
         $('profile-refresh-status').hidden = true;
       } catch (err) {
         if (sequence !== profileInitSequence) return;

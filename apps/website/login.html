@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="assets/css/pages/auth-pro.css" />
   <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
   <link rel="stylesheet" href="assets/css/pages/auth-commercial.css?v=20261228-nav-lote2" />
+<link rel="stylesheet" href="assets/css/pages/tico-3d.css" />
 </head>
 <body class="auth-page commercial-page auth-commercial">
 <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
@@ -64,7 +65,8 @@
 
     <section class="auth-panel" aria-labelledby="login-title">
       <header class="auth-panel-heading">
-        <span class="auth-panel-kicker">BEM-VINDO DE VOLTA</span>
+        <div class="tico-stage" data-context="login" data-size="90"><div class="tico-figure"><img src="assets/tico-3d.webp" alt="Tico" width="90" height="90" /></div></div>
+      <span class="auth-panel-kicker">BEM-VINDO DE VOLTA</span>
         <h2 id="login-title">Entrar</h2>
         <p>Use seu e-mail, telefone ou nome de usuário para acessar a plataforma.</p>
       </header>
@@ -115,6 +117,7 @@
     </div>
   </footer>
 
+  <script src="assets/js/pages/tico-3d.js" defer></script>
   <script src="assets/js/core/icons.js" defer></script>
   <script src="assets/js/core/api-config.js?v=20261229-public-messages" defer></script>
   <script src="assets/js/core/session-cache.js?v=20261213-auth-prefetch" defer></script>

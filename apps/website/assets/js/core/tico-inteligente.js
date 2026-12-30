@@ -969,7 +969,7 @@
   });
 
   window.TicoInteligente = Object.freeze({
-    getJSON,
+    scheduleIdle, getJSON,
     getUserProfile, getCachedUserProfile, invalidateUserProfile, profileCacheRevision: () => profileRevision,
     getAccountIdentity,
     renderProfileAvatar,

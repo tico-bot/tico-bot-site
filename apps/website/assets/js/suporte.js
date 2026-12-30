@@ -135,6 +135,7 @@
       const result = await request(path, body);
       editor.replaceChildren();
       const ticket = result.ticket || result;
+      if(!admin&&!result.repeated&&ticket.ticketId)window.TicoMascot?.react('clap',true);
       filters.reset();
       if (admin) filters.elements.days.value = '';
       for (const select of filters.querySelectorAll('select')) window.TicoCustomSelects?.refresh(select);
@@ -142,6 +143,7 @@
       await load((result.repeated ? 'Protocolo já registrado' : 'Salvo com sucesso') + ' · ' + ticket.ticketId);
       await detail(ticket.ticketId);
     } catch (error) {
+      if(!admin)window.TicoMascot?.react('bow');
       form.querySelector('output').textContent = error.message;
     } finally { submitButton.disabled = false; }
   }

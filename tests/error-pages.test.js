@@ -20,7 +20,9 @@ test('páginas de erro estáticas usam o design compartilhado e funcionam sem AP
     assert.match(html,/href="\/assets\/css\/pages\/error-platform\.css/);
     assert.match(html,/href="\/index\.html"/);
     assert.match(html,/href="\/suporte\.html"/);
-    assert.ok(!html.includes('<script') && !html.includes('/api/'));
+    assert.ok(!html.includes('/api/'));
+    assert.deepEqual([...html.matchAll(/<script[^>]*>/g)].map(m=>m[0]),['<script src="/assets/js/pages/tico-3d.js" defer>']);
+    assert.match(html,/<img src="\/assets\/tico-3d\.webp"/);
   }
 });
 test('preview retorna 404 real com página personalizada mesmo em rota aninhada',async t=>{

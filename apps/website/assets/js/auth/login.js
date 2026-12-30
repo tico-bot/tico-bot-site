@@ -60,6 +60,7 @@
   }
 
   function showError(message) {
+    window.TicoMascot?.react('bow');
     UI.setMessage(errorBox, message, 'error');
     UI.clearMessage(infoBox);
   }
@@ -116,6 +117,7 @@
     }
 
     UI.setBusy(button, true);
+    window.TicoMascot?.react('waiting');
     try {
       const response = await fetchWithRetry(`${API}/auth/login`, {
         method: 'POST',
@@ -144,6 +146,7 @@
       window.dispatchEvent(new Event('tico-auth-session-changed'));
       window.dispatchEvent(new Event('tico-admin-session-changed'));
       localStorage.removeItem('jwt');
+      window.TicoMascot?.authenticated();
       window.location.replace(destination);
     } catch {
       showError('Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.');

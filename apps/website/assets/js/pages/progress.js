@@ -51,7 +51,8 @@
    try{const data=await api.request('/progress/seasons/'+encodeURIComponent(id));if(seq!==state.detailSeq)return;root.replaceChildren(btn('Fechar classificação',()=>{state.detailSeq++;root.replaceChildren();},{secondary:true}),seasonDetails(data));root.focus();}
    catch(e){if(seq===state.detailSeq)root.replaceChildren(el('p',e.message,'gp-message'));}
  }
- async function loadProgress(){const seq=++state.seq;say('Consultando progresso…');try{const data=await api.request('/progress');if(seq!==state.seq)return;state.data=data;renderProgress();say('');}catch(e){if(seq===state.seq)say(e.message,'error');}}
+ async function loadProgress(){const seq=++state.seq;say('Consultando progresso…');try{const data=await api.request('/progress');if(seq!==state.seq)return;state.data=data;renderProgress();
+   window.TicoMascot?.observe('achievements',data.achievements.filter(a=>a.unlocked).map(a=>a.id));say('');}catch(e){if(seq===state.seq)say(e.message,'error');}}
  async function loadSeasons(){const target=$('progress-season-status');say('Consultando temporadas…','',target);try{state.seasons=await api.request('/progress/seasons');renderSeasons();say('','',target);}catch(e){say(e.message,'error',target);}}
  async function mutate(path,method,body,message){
    if(state.busy)return;setBusy(true);try{const data=await api.request(path,{method,body});await loadProgress();say(path.endsWith('check-in')&&!data.claimed?'Presença já registrada.':message,'success');}catch(e){say(e.message,'error');}finally{setBusy(false);renderProgress();}

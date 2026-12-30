@@ -113,6 +113,7 @@
  function renderSubscriptions(result){
   if(!result||!Array.isArray(result.subscriptions))throw Error('Não foi possível consultar suas assinaturas.');
   items=result.subscriptions.map(normalizeSubscription).filter(Boolean);
+  win.TicoMascot?.observe('subscriptions',items.filter(x=>displayStatus(x)==='active').map(x=>x.id));
   $('metric-active').textContent=items.filter(x=>displayStatus(x)==='active').length;
 
   $('metric-inactive').textContent=items.filter(x=>displayStatus(x)!=='active'&&x.kind!=='permanent').length;

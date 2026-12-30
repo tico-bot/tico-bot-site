@@ -20,6 +20,10 @@
     "validate": "npm run build && npm run check && npm test && npm run api:check && npm run api:audit",
     "preview": "npm run build && node tools/preview-server.cjs",
     "api:audit": "npm --prefix apps/api run audit",
-    "test:browser": "npm run build && node tests/browser/platform-smoke.cjs"
+    "test:browser": "npm run build && node tests/browser/platform-smoke.cjs",
+    "test:mascot": "npm run build && node --test --test-concurrency=1 tests/browser/tico-3d.cjs tests/browser/tico-mascot-context.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
   }
 }

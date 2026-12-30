@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="assets/css/pages/commercial.css?v=20261228-nav-lote2" />
   <link rel="stylesheet" href="assets/css/pages/auth-commercial.css?v=20261228-nav-lote2" />
   <link rel="stylesheet" href="assets/css/shared/legal-acceptance.css?v=1" />
+<link rel="stylesheet" href="assets/css/pages/tico-3d.css" />
 </head>
 <body class="auth-page commercial-page auth-commercial">
 <nav class="tico-floating-nav" hidden aria-label="Navegação principal">
@@ -65,7 +66,8 @@
 
     <section class="auth-panel auth-panel--register" aria-labelledby="register-title">
       <header class="auth-panel-heading">
-        <span class="auth-panel-kicker">CRIE SUA CONTA GRATUITA</span>
+        <div class="tico-stage" data-context="register" data-size="90"><div class="tico-figure"><img src="assets/tico-3d.webp" alt="Tico" width="90" height="90" /></div></div>
+      <span class="auth-panel-kicker">CRIE SUA CONTA GRATUITA</span>
         <h2 id="register-title">Criar conta</h2>
         <p>Confirme seu WhatsApp e defina seus dados de acesso.</p>
       </header>
@@ -179,6 +181,7 @@
     </div>
   </footer>
 
+  <script src="assets/js/pages/tico-3d.js" defer></script>
   <script src="assets/js/core/icons.js" defer></script>
   <script src="assets/js/core/api-config.js?v=20261229-public-messages" defer></script>
   <script src="assets/js/core/session-cache.js?v=20261213-auth-prefetch" defer></script>
