@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="assets/css/pages/admin-users.css" />
   <link rel="stylesheet" href="assets/css/pages/anti-link-audit.css" />
   <link rel="stylesheet" href="assets/css/pages/admin-billing.css" />
-  <link rel="stylesheet" href="./assets/css/pages/admin-extensions.css" />
+  <link rel="stylesheet" href="./assets/css/pages/admin-extensions.css?v=20261231-broadcast-image" />
   <link rel="stylesheet" href="assets/css/pages/admin-ppp.css" />
   <link rel="stylesheet" href="assets/css/shared/design-system.css?v=20261229-input-shell" />
   <link rel="stylesheet" href="assets/css/shared/floating-nav.css?v=20261228-nav-lote1" />
@@ -587,6 +587,17 @@
               <p class="broadcast-message-hint">O comunicado será enviado como mensagem do Tico. O envio é feito em sequência para evitar disparos simultâneos.</p>
             </div>
 
+            <div class="broadcast-attachment">
+              <div class="broadcast-message-label"><label for="broadcast-image-input">Imagem do comunicado (opcional)</label></div>
+              <input type="file" id="broadcast-image-input" accept="image/jpeg,image/png,image/webp" />
+              <div id="broadcast-image-selection" class="broadcast-image-selection hidden">
+                <img id="broadcast-image-thumb" alt="Imagem selecionada" />
+                <div><strong id="broadcast-image-name"></strong><small id="broadcast-image-size"></small></div>
+                <button type="button" class="btn-ghost" id="broadcast-remove-image">Remover</button>
+              </div>
+              <p id="broadcast-image-status" class="broadcast-message-hint" role="status">JPG, PNG ou WebP. A imagem será enviada junto à mensagem, como legenda.</p>
+            </div>
+
             <div class="broadcast-actions">
               <span id="broadcast-feedback" class="broadcast-feedback hidden" aria-live="polite"></span>
               <button type="button" class="btn-ghost" id="btn-preview-broadcast">Pré-visualizar</button>
@@ -597,7 +608,10 @@
             </div>
             <div id="broadcast-preview" class="broadcast-preview hidden">
               <span>PRÉ-VISUALIZAÇÃO DA MENSAGEM</span>
-              <div id="broadcast-preview-text"></div>
+              <div class="broadcast-preview-message">
+                <img id="broadcast-preview-image" class="hidden" alt="Imagem do comunicado" />
+                <div id="broadcast-preview-text"></div>
+              </div>
             </div>
 
             <div id="broadcast-progress" class="broadcast-progress hidden" aria-live="polite">
@@ -1281,6 +1295,6 @@
   <script src="assets/js/suporte.js?v=20261229-public-messages" defer></script>
     <script src="assets/js/pages/sticker-gallery-admin.js" defer></script>
   <script src="assets/js/core/phone-display.js?v=1" defer></script>
-  <script src="./assets/js/pages/admin.js?v=20261229-gallery" defer></script>
+  <script src="./assets/js/pages/admin.js?v=20261231-broadcast-image" defer></script>
 </body>
 </html>

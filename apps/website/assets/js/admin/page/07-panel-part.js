@@ -11,6 +11,97 @@
     let broadcastPollTimer = null;
     let broadcastWatchId = null;
     let broadcastPollBusy = false;
+    let broadcastImage = null;
+    let broadcastImageBusy = false;
+    let broadcastImageVersion = 0;
+    const BROADCAST_IMAGE_MAX_BYTES = 640 * 1024;
+    const BROADCAST_IMAGE_MAX_SIDE = 1600;
+    const BROADCAST_IMAGE_INPUT_LIMIT = 15 * 1024 * 1024;
+
+    function atualizarImagemBroadcast() {
+      const dataUrl = broadcastImage ? broadcastImage.dataUrl : '';
+      for (const id of ['broadcast-image-thumb', 'broadcast-preview-image']) {
+        if (dataUrl) $(id).src = dataUrl;
+        else $(id).removeAttribute('src');
+      }
+      $('broadcast-image-selection').classList.toggle('hidden', !broadcastImage);
+      $('broadcast-preview-image').classList.toggle('hidden', !broadcastImage);
+      $('broadcast-image-name').textContent = broadcastImage?.name || '';
+      $('broadcast-image-size').textContent = broadcastImage ? Math.ceil(broadcastImage.size / 1024) + ' KB · JPEG' : '';
+      hide('broadcast-preview');
+    }
+
+    function limparImagemBroadcast() {
+      broadcastImageVersion++;
+      broadcastImageBusy = false;
+      broadcastImage = null;
+      $('broadcast-image-input').value = '';
+      $('broadcast-image-status').textContent = 'JPG, PNG ou WebP. A imagem será enviada junto à mensagem, como legenda.';
+      atualizarImagemBroadcast();
+    }
+
+    async function prepararImagemBroadcast(file) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+          file.size > BROADCAST_IMAGE_INPUT_LIMIT || !file.size) {
+        throw new Error('Selecione uma imagem JPG, PNG ou WebP de até 15 MB.');
+      }
+      const bitmap = await createImageBitmap(file);
+      try {
+        if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > 36_000_000) {
+          throw new Error('Imagem muito grande. Reduza as dimensões e tente novamente.');
+        }
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        for (const side of [BROADCAST_IMAGE_MAX_SIDE, 1280, 960, 720]) {
+          const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          for (const quality of [0.9, 0.82, 0.72, 0.6]) {
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+            if (blob && blob.type === 'image/jpeg' && blob.size <= BROADCAST_IMAGE_MAX_BYTES) {
+              const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+              });
+              return { name: file.name, size: blob.size, dataUrl, base64: dataUrl.split(',')[1] };
+            }
+          }
+        }
+        throw new Error('Não foi possível compactar a imagem para envio.');
+      } finally {
+        bitmap.close();
+      }
+    }
+
+    $('broadcast-remove-image').addEventListener('click', limparImagemBroadcast);
+    $('broadcast-image-input').addEventListener('change', async event => {
+      const version = ++broadcastImageVersion;
+      const file = event.target.files[0];
+      broadcastImage = null;
+      atualizarImagemBroadcast();
+      if (!file) { limparImagemBroadcast(); return; }
+      broadcastImageBusy = true;
+      $('broadcast-image-status').textContent = 'Preparando a imagem...';
+      try {
+        const prepared = await prepararImagemBroadcast(file);
+        if (version !== broadcastImageVersion) return;
+        broadcastImage = prepared;
+        $('broadcast-image-status').textContent = 'Imagem pronta. O texto será a legenda da mesma mensagem.';
+        atualizarImagemBroadcast();
+      } catch (error) {
+        if (version !== broadcastImageVersion) return;
+        limparImagemBroadcast();
+        $('broadcast-image-status').textContent = error?.message || 'Não foi possível preparar a imagem.';
+        toast($('broadcast-image-status').textContent, 'erro');
+      } finally {
+        if (version === broadcastImageVersion) broadcastImageBusy = false;
+      }
+    });
 
     function gruposBroadcastFiltrados() {
       const termo = $('broadcast-group-search').value.trim().toLowerCase();
@@ -109,10 +200,13 @@
     $('msg-comunicado').addEventListener('input', () => {
       $('broadcast-char-count').textContent = $('msg-comunicado').value.length + ' / 4000';
       hide('broadcast-feedback');
+      hide('broadcast-preview');
     });
 
     $('btn-preview-broadcast').addEventListener('click', async () => {
+      if (broadcastImageBusy) { toast('Aguarde a preparação da imagem.', 'erro'); return; }
       const texto = $('msg-comunicado').value.trim();
+      const imageVersion = broadcastImageVersion;
       if (!texto) {
         toast('Escreva a mensagem antes de pré-visualizar.', 'erro');
         return;
@@ -131,6 +225,7 @@
         if (!res.ok || typeof data.preview !== 'string') {
           throw new Error(data.error || 'Não foi possível pré-visualizar o comunicado.');
         }
+        if (imageVersion !== broadcastImageVersion || texto !== $('msg-comunicado').value.trim()) return;
         $('broadcast-preview-text').textContent = data.preview;
         show('broadcast-preview');
       } catch (error) {
@@ -223,7 +318,9 @@
     }
 
     function confirmarDisparoComunicado() {
+      if (broadcastImageBusy) { toast('Aguarde a preparação da imagem.', 'erro'); return; }
       const message = $('msg-comunicado').value.trim();
+      const imageBase64 = broadcastImage?.base64;
       const allGroups = broadcastMode === 'all';
       const groupJids = allGroups ? [] : [...broadcastSelectedGroups];
       const total = allGroups ? gruposCache.length : groupJids.length;
@@ -239,10 +336,11 @@
       }
 
       const destino = allGroups ? 'todos os grupos cadastrados' : formatNum(total) + ' grupo(s) selecionado(s)';
-      const modoEnvio = BROADCAST_SEND_MODES[broadcastSendingMode];
+      const sendingMode = broadcastSendingMode;
+      const modoEnvio = BROADCAST_SEND_MODES[sendingMode];
       abrirModal(
         'Confirmar envio do comunicado',
-        'O Tico enviará esta mensagem para ' + destino + ' no modo ' + modoEnvio.label + ', com pausa de ' + String(modoEnvio.seconds).replace('.', ',') + ' segundo(s) entre grupos. O envio não poderá ser desfeito. Deseja continuar?',
+        'O Tico enviará esta mensagem para ' + destino + (imageBase64 ? ' com a imagem anexada e o texto como legenda' : '') + ' no modo ' + modoEnvio.label + ', com pausa de ' + String(modoEnvio.seconds).replace('.', ',') + ' segundo(s) entre grupos. O envio não poderá ser desfeito. Deseja continuar?',
         async () => {
           const button = $('btn-send-broadcast');
           button.disabled = true;
@@ -254,7 +352,7 @@
             const res = await fetch(API_MENSAGENS + '/admin/messages/broadcasts', {
               method: 'POST',
               headers: adminHeaders(),
-              body: JSON.stringify({ message, allGroups, groupJids, sendingMode: broadcastSendingMode }),
+              body: JSON.stringify({ message, allGroups, groupJids, sendingMode, ...(imageBase64 ? { imageBase64 } : {}) }),
             });
             const data = await res.json().catch(() => ({}));
             if (res.status === 409 && data.broadcastId) {
