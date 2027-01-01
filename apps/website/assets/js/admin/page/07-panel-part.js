@@ -349,7 +349,7 @@
           hide('broadcast-feedback');
 
           try {
-            const res = await fetch(API_MENSAGENS + '/admin/messages/broadcasts', {
+            const res = await fetch(API_MENSAGENS + '/admin/messages/broadcasts' + (imageBase64 ? '/image' : ''), {
               method: 'POST',
               headers: adminHeaders(),
               body: JSON.stringify({ message, allGroups, groupJids, sendingMode, ...(imageBase64 ? { imageBase64 } : {}) }),

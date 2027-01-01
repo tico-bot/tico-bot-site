@@ -28,7 +28,7 @@ const server=http.createServer((req,res)=>{
  if(u.pathname.endsWith('/admin/verify'))data={ok:true,expiresAt:Date.now()+3600000};
  else if(u.pathname.endsWith('/api/grupos'))data={grupos:[{idGrupo:'120363000000000001@g.us',nome:'Grupo teste',nomeGrupo:'Grupo teste',membros:3}]};
  else if(u.pathname.endsWith('/admin/messages/broadcasts/preview'))data={preview:req.postDataJSON().message};
- else if(u.pathname.endsWith('/admin/messages/broadcasts')){captured.push(req.postDataJSON());data={broadcastId:'000000000000000000000001',total:1,status:'queued'};}
+ else if(u.pathname.endsWith('/admin/messages/broadcasts/image')){captured.push(req.postDataJSON());data={broadcastId:'000000000000000000000001',total:1,status:'queued'};}
  else if(u.pathname.includes('/admin/messages/broadcasts/'))data={broadcast:{status:'completed',total:1,sentCount:1,failedCount:0,targets:[]}};
  else if(u.pathname.endsWith('/user/me'))data={idWhatsApp:'5511999999999@s.whatsapp.net',nome:'Teste'};
  else if(u.pathname.endsWith('/admin/usuarios'))data={usuarios:[]};
